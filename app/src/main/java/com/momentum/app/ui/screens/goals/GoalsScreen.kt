@@ -86,7 +86,7 @@ fun GoalsScreen(
             isRefreshing = isLoading,
             onRefresh = {
                 viewModel.refreshQuote()
-                viewModel.refresh()
+                viewModel.refresh(refreshQuote = false)
             },
             modifier = Modifier
                 .fillMaxSize()

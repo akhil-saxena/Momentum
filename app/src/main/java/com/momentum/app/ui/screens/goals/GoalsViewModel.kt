@@ -86,13 +86,15 @@ class GoalsViewModel @Inject constructor(
         }
     }
 
-    fun refresh() {
+    fun refresh(refreshQuote: Boolean = true) {
         viewModelScope.launch {
             _isLoading.value = true
             _projects.value = projectRepo.getDashboard()
             tagMappings = tagRepo.getAllMappings()
                 .groupBy({ it.projectId }, { it.tagId })
-            _quote.value = quoteRepo.getDailyQuote()
+            if (refreshQuote && _quote.value == null) {
+                _quote.value = quoteRepo.getDailyQuote()
+            }
             _isLoading.value = false
         }
     }

@@ -8,8 +8,11 @@ import com.momentum.app.data.model.ProjectEntity
 import com.momentum.app.data.repository.LogRepository
 import com.momentum.app.data.repository.ProjectRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -31,6 +34,11 @@ class LogHistoryViewModel @Inject constructor(
 
     private val _hasMore = MutableStateFlow(true)
     val hasMore: StateFlow<Boolean> = _hasMore.asStateFlow()
+
+    private val _snackbarEvent = MutableSharedFlow<String>()
+    val snackbarEvent: SharedFlow<String> = _snackbarEvent.asSharedFlow()
+
+    private var _lastDeletedLog: LogEntity? = null
 
     private var currentPage = 0
     private val pageSize = 20
@@ -58,18 +66,20 @@ class LogHistoryViewModel @Inject constructor(
         }
     }
 
-    fun deleteLog(id: String) {
+    fun deleteLog(log: LogEntity) {
+        _lastDeletedLog = log
         viewModelScope.launch {
-            logRepo.deleteLog(id)
+            logRepo.deleteLog(log.id)
             refresh()
+            _snackbarEvent.emit("deleted")
         }
     }
 
-    fun batchAddLogs(projectId: String, entries: List<Pair<String, Double>>) {
+    fun undoDelete() {
+        val log = _lastDeletedLog ?: return
         viewModelScope.launch {
-            entries.forEach { (date, amount) ->
-                logRepo.addLog(projectId, date, amount)
-            }
+            logRepo.reInsertLog(log)
+            _lastDeletedLog = null
             refresh()
         }
     }

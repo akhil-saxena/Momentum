@@ -7,35 +7,57 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
-// Rose accent matching the React Native app
-val Rose = Color(0xFFE88D9B)
-val RoseLight = Color(0xFFFDE8EC)
-val RoseDark = Color(0xFFE8567A)
+object MomentumColors {
+    val Rose = Color(0xFFE88D9B)
+    val RoseLight = Color(0xFFFDE8EC)
+    val RoseDark = Color(0xFFE8567A)
+    val LightBackground = Color(0xFFFAFAF8)
+    val LightSurface = Color(0xFFFFFFFF)
+    val LightOnSurface = Color(0xFF1A1A1A)
+    val LightOutline = Color(0xFFE8E4E0)
+    val LightOutlineVariant = Color(0xFFF2EFEC)
+    val DarkBackground = Color(0xFF0D0D0F)
+    val DarkSurface = Color(0xFF1A1A1F)
+    val DarkOnSurface = Color(0xFFF0F0F0)
+    val DarkOutline = Color(0xFF2C2C35)
+    val DarkOutlineVariant = Color(0xFF1F1F28)
+    val Error = Color(0xFFE05252)
+}
 
-private val LightColors = lightColorScheme(
-    primary = Rose,
+val LightColors = lightColorScheme(
+    primary = MomentumColors.Rose,
     onPrimary = Color.White,
-    primaryContainer = RoseLight,
-    background = Color(0xFFFAFAF8),
-    surface = Color.White,
-    onBackground = Color(0xFF1A1A1A),
-    onSurface = Color(0xFF1A1A1A),
-    outline = Color(0xFFE8E4E0),
-    outlineVariant = Color(0xFFF2EFEC),
-    error = Color(0xFFE05252),
+    primaryContainer = MomentumColors.RoseLight,
+    onPrimaryContainer = MomentumColors.RoseDark,
+    secondary = MomentumColors.Rose,
+    background = MomentumColors.LightBackground,
+    surface = MomentumColors.LightSurface,
+    onBackground = MomentumColors.LightOnSurface,
+    onSurface = MomentumColors.LightOnSurface,
+    outline = MomentumColors.LightOutline,
+    outlineVariant = MomentumColors.LightOutlineVariant,
+    error = MomentumColors.Error,
+    onError = Color.White,
+    surfaceVariant = MomentumColors.LightOutlineVariant,
+    onSurfaceVariant = Color(0xFF6B6B6B),
 )
 
-private val DarkColors = darkColorScheme(
-    primary = Rose,
+val DarkColors = darkColorScheme(
+    primary = MomentumColors.Rose,
     onPrimary = Color.White,
-    primaryContainer = Color(0xFF3A1520),
-    background = Color(0xFF0D0D0F),
-    surface = Color(0xFF1A1A1F),
-    onBackground = Color(0xFFF0F0F0),
-    onSurface = Color(0xFFF0F0F0),
-    outline = Color(0xFF2C2C35),
-    outlineVariant = Color(0xFF1F1F28),
-    error = Color(0xFFE05252),
+    primaryContainer = MomentumColors.RoseDark,
+    onPrimaryContainer = MomentumColors.RoseLight,
+    secondary = MomentumColors.Rose,
+    background = MomentumColors.DarkBackground,
+    surface = MomentumColors.DarkSurface,
+    onBackground = MomentumColors.DarkOnSurface,
+    onSurface = MomentumColors.DarkOnSurface,
+    outline = MomentumColors.DarkOutline,
+    outlineVariant = MomentumColors.DarkOutlineVariant,
+    error = MomentumColors.Error,
+    onError = Color.White,
+    surfaceVariant = MomentumColors.DarkOutlineVariant,
+    onSurfaceVariant = Color(0xFF9E9E9E),
 )
 
 @Composable
@@ -43,8 +65,9 @@ fun MomentumTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit,
 ) {
+    val colorScheme = if (darkTheme) DarkColors else LightColors
     MaterialTheme(
-        colorScheme = if (darkTheme) DarkColors else LightColors,
+        colorScheme = colorScheme,
         typography = MomentumTypography,
         content = content,
     )

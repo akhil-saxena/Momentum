@@ -125,6 +125,9 @@ class SettingsViewModel @Inject constructor(
 
     // ── Google Drive backup ──────────────────────────────────────────────
 
+    /** Exposed so the RestorePickerSheet can list and restore backups. */
+    fun getBackupRepository(): BackupRepository = backupRepo
+
     fun onSignedIn(email: String) {
         _driveEmail.value = email
         driveRepo.initialize(email)

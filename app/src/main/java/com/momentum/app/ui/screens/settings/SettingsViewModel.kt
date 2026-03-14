@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.momentum.app.data.dao.SettingsDao
+import com.momentum.app.data.db.MomentumDatabase
 import com.momentum.app.data.model.SettingsEntity
 import com.momentum.app.util.NotificationUtils
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -17,12 +18,15 @@ import javax.inject.Inject
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
     private val settingsDao: SettingsDao,
+    private val database: MomentumDatabase,
     @ApplicationContext private val context: Context,
 ) : ViewModel() {
 
-    private val _darkMode = MutableStateFlow(false)
-    val darkMode: StateFlow<Boolean> = _darkMode.asStateFlow()
+    // Theme state (system / light / dark)
+    private val _themeMode = MutableStateFlow("system")
+    val themeMode: StateFlow<String> = _themeMode.asStateFlow()
 
+    // Notification state
     private val _notificationsEnabled = MutableStateFlow(false)
     val notificationsEnabled: StateFlow<Boolean> = _notificationsEnabled.asStateFlow()
 
@@ -32,19 +36,24 @@ class SettingsViewModel @Inject constructor(
     private val _reminderMinute = MutableStateFlow(0)
     val reminderMinute: StateFlow<Int> = _reminderMinute.asStateFlow()
 
+    // Two-step delete state (0 = idle, 1 = first confirm, 2 = final confirm)
+    private val _deleteStep = MutableStateFlow(0)
+    val deleteStep: StateFlow<Int> = _deleteStep.asStateFlow()
+
     init {
         viewModelScope.launch {
-            _darkMode.value = settingsDao.get("dark_mode") == "true"
+            val savedTheme = settingsDao.get("theme_mode")
+            _themeMode.value = savedTheme ?: "system"
             _notificationsEnabled.value = settingsDao.get("notifications_enabled") == "true"
             _reminderHour.value = settingsDao.get("reminder_hour")?.toIntOrNull() ?: 20
             _reminderMinute.value = settingsDao.get("reminder_minute")?.toIntOrNull() ?: 0
         }
     }
 
-    fun setDarkMode(enabled: Boolean) {
-        _darkMode.value = enabled
+    fun setThemeMode(mode: String) {
+        _themeMode.value = mode
         viewModelScope.launch {
-            settingsDao.set(SettingsEntity("dark_mode", enabled.toString()))
+            settingsDao.set(SettingsEntity("theme_mode", mode))
         }
     }
 
@@ -70,6 +79,25 @@ class SettingsViewModel @Inject constructor(
             if (_notificationsEnabled.value) {
                 NotificationUtils.scheduleDailyReminder(context, hour, minute)
             }
+        }
+    }
+
+    fun requestDeleteAll() {
+        _deleteStep.value = 1
+    }
+
+    fun confirmDeleteStep1() {
+        _deleteStep.value = 2
+    }
+
+    fun cancelDelete() {
+        _deleteStep.value = 0
+    }
+
+    fun executeDeleteAll() {
+        viewModelScope.launch {
+            database.clearAllTables()
+            _deleteStep.value = 0
         }
     }
 }

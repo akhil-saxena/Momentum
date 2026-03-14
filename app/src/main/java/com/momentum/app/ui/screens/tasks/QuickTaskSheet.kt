@@ -46,6 +46,13 @@ fun QuickTaskSheet(
                 onValueChange = { title = it },
                 label = { Text("Task title") },
                 modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                    focusedBorderColor = MaterialTheme.colorScheme.primary,
+                    unfocusedBorderColor = androidx.compose.ui.graphics.Color.Transparent,
+                ),
                 singleLine = true,
             )
 
@@ -155,6 +162,13 @@ fun QuickTaskSheet(
                 onValueChange = { notes = it },
                 label = { Text("Notes (optional)") },
                 modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                    focusedBorderColor = MaterialTheme.colorScheme.primary,
+                    unfocusedBorderColor = androidx.compose.ui.graphics.Color.Transparent,
+                ),
                 maxLines = 2,
             )
 
@@ -172,9 +186,10 @@ fun QuickTaskSheet(
                         onDismiss()
                     }
                 },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().height(48.dp),
+                shape = RoundedCornerShape(24.dp),
             ) {
-                Text("Add Task")
+                Text("Add Task", fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
             }
 
             Spacer(Modifier.height(16.dp))

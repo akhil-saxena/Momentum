@@ -80,7 +80,7 @@ fun TaskCard(
                     }
                     onToggle()
                 },
-                modifier = Modifier.size(32.dp),
+                modifier = Modifier.size(28.dp),
             ) {
                 Icon(
                     imageVector = if (task.isCompleted) FeatherIcon.resolve("check-circle")
@@ -88,10 +88,10 @@ fun TaskCard(
                     contentDescription = if (task.isCompleted) "Completed" else "Mark complete",
                     tint = if (task.isCompleted) MaterialTheme.colorScheme.primary
                            else MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(22.dp),
+                    modifier = Modifier.size(20.dp),
                 )
             }
-            Spacer(Modifier.width(Spacing.md))
+            Spacer(Modifier.width(Spacing.sm))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = task.title,

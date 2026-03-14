@@ -116,12 +116,13 @@ fun EditGoalScreen(
             // 1. Icon circle + name field (inline row, matching RN)
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
+                verticalAlignment = Alignment.Top,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 // Icon circle - 40dp, inline
                 Box(
                     modifier = Modifier
+                        .padding(top = 8.dp)
                         .size(40.dp)
                         .clip(CircleShape)
                         .background(selectedColor.copy(alpha = 0.15f))
@@ -141,6 +142,13 @@ fun EditGoalScreen(
                     onValueChange = { name = it; nameTouched = true; hasChanges = true },
                     label = { Text("Goal name") },
                     modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                        focusedBorderColor = MaterialTheme.colorScheme.primary,
+                        unfocusedBorderColor = Color.Transparent,
+                    ),
                     singleLine = true,
                     isError = nameError,
                     supportingText = if (nameError) { { Text("Goal name is required") } } else null,
@@ -154,6 +162,13 @@ fun EditGoalScreen(
                 label = { Text("Total target ($unit)") },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                    focusedBorderColor = MaterialTheme.colorScheme.primary,
+                    unfocusedBorderColor = Color.Transparent,
+                ),
                 singleLine = true,
                 isError = targetError,
                 supportingText = if (targetError) {
@@ -162,8 +177,13 @@ fun EditGoalScreen(
             )
 
             // 4. Date range picker
+            Spacer(Modifier.height(8.dp))
             Text("Date Range", style = MaterialTheme.typography.labelMedium)
-            OutlinedButton(onClick = { showDateRangePicker = true }) {
+            OutlinedButton(
+                onClick = { showDateRangePicker = true },
+                shape = RoundedCornerShape(12.dp),
+                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            ) {
                 Text(
                     if (startDate.isNotBlank() || deadline.isNotBlank())
                         "${DateUtils.formatDisplay(startDate)} — ${if (deadline.isNotBlank()) DateUtils.formatDisplay(deadline) else "No end"}"
@@ -172,6 +192,7 @@ fun EditGoalScreen(
             }
 
             // 5. Planning mode — vertical radio cards
+            Spacer(Modifier.height(8.dp))
             Text("Planning Mode", style = MaterialTheme.typography.labelMedium)
 
             // Smart card
@@ -225,6 +246,7 @@ fun EditGoalScreen(
             }
 
             // 6. Rest days presets + custom
+            Spacer(Modifier.height(8.dp))
             Text("Rest Days", style = MaterialTheme.typography.labelMedium)
 
             Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
@@ -315,11 +337,12 @@ fun EditGoalScreen(
                     )
                     onNavigateBack()
                 },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().height(48.dp),
                 enabled = saveEnabled,
+                shape = RoundedCornerShape(24.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = selectedColor),
             ) {
-                Text("Save Changes")
+                Text("Save Changes", fontWeight = FontWeight.SemiBold)
             }
 
             // Danger zone
@@ -329,10 +352,14 @@ fun EditGoalScreen(
             OutlinedButton(
                 onClick = { viewModel.archiveGoal(); onNavigateBack() },
                 modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp),
+                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
             ) { Text("Archive") }
             OutlinedButton(
                 onClick = { viewModel.deleteGoal(); onNavigateBack() },
                 modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp),
+                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.5f)),
                 colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
             ) { Text("Delete Goal") }
         }

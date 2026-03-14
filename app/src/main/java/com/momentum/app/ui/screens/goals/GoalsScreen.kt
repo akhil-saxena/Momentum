@@ -3,6 +3,7 @@ package com.momentum.app.ui.screens.goals
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.*
@@ -11,6 +12,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -126,7 +128,7 @@ fun GoalsScreen(
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(32.dp),
+                                .padding(16.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
@@ -169,8 +171,12 @@ fun GoalsScreen(
 
                             Spacer(modifier = Modifier.height(8.dp))
 
-                            Button(onClick = { onNavigateToNewGoal("goal/new") }) {
-                                Text("Create Your First Goal")
+                            Button(
+                                onClick = { onNavigateToNewGoal("goal/new") },
+                                modifier = Modifier.height(48.dp),
+                                shape = RoundedCornerShape(24.dp),
+                            ) {
+                                Text("Create Your First Goal", fontWeight = FontWeight.SemiBold)
                             }
                         }
                     }

@@ -116,12 +116,13 @@ fun NewGoalScreen(
             // 1. Icon circle + name field (inline row, matching RN)
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
+                verticalAlignment = Alignment.Top,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 // Icon circle - 40dp, inline
                 Box(
                     modifier = Modifier
+                        .padding(top = 8.dp)
                         .size(40.dp)
                         .clip(CircleShape)
                         .background(selectedColor.copy(alpha = 0.15f))
@@ -141,6 +142,13 @@ fun NewGoalScreen(
                     onValueChange = { name = it; nameTouched = true; hasChanges = true },
                     label = { Text("Goal name") },
                     modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                        focusedBorderColor = MaterialTheme.colorScheme.primary,
+                        unfocusedBorderColor = Color.Transparent,
+                    ),
                     singleLine = true,
                     isError = nameError,
                     supportingText = if (nameError) { { Text("Goal name is required") } } else null,
@@ -148,6 +156,7 @@ fun NewGoalScreen(
             }
 
             // 3. Unit selection
+            Spacer(Modifier.height(8.dp))
             Text("Unit", style = MaterialTheme.typography.labelMedium)
             Row(
                 horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
@@ -173,6 +182,13 @@ fun NewGoalScreen(
                     onValueChange = { customUnit = it },
                     label = { Text("Custom unit name") },
                     modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                        focusedBorderColor = MaterialTheme.colorScheme.primary,
+                        unfocusedBorderColor = Color.Transparent,
+                    ),
                     singleLine = true,
                 )
             }
@@ -184,6 +200,13 @@ fun NewGoalScreen(
                 label = { Text("Total target (optional)") },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                    focusedBorderColor = MaterialTheme.colorScheme.primary,
+                    unfocusedBorderColor = Color.Transparent,
+                ),
                 singleLine = true,
                 isError = targetError,
                 supportingText = if (targetError) {
@@ -192,8 +215,13 @@ fun NewGoalScreen(
             )
 
             // 5. Date range picker
+            Spacer(Modifier.height(8.dp))
             Text("Date Range", style = MaterialTheme.typography.labelMedium)
-            OutlinedButton(onClick = { showDateRangePicker = true }) {
+            OutlinedButton(
+                onClick = { showDateRangePicker = true },
+                shape = RoundedCornerShape(12.dp),
+                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            ) {
                 Text(
                     if (startDate.isNotBlank() || deadline.isNotBlank())
                         "${DateUtils.formatDisplay(startDate)} — ${if (deadline.isNotBlank()) DateUtils.formatDisplay(deadline) else "No end"}"
@@ -202,6 +230,7 @@ fun NewGoalScreen(
             }
 
             // 6. Planning mode — vertical radio cards
+            Spacer(Modifier.height(8.dp))
             Text("Planning Mode", style = MaterialTheme.typography.labelMedium)
 
             // Smart card
@@ -255,6 +284,7 @@ fun NewGoalScreen(
             }
 
             // 7. Rest days presets + custom
+            Spacer(Modifier.height(8.dp))
             Text("Rest Days", style = MaterialTheme.typography.labelMedium)
 
             Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
@@ -348,11 +378,12 @@ fun NewGoalScreen(
                     )
                     onNavigateBack()
                 },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().height(48.dp),
                 enabled = createEnabled,
+                shape = RoundedCornerShape(24.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = selectedColor),
             ) {
-                Text("Create Goal")
+                Text("Create Goal", fontWeight = FontWeight.SemiBold)
             }
         }
     }

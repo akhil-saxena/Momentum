@@ -1,11 +1,13 @@
 package com.momentum.app.ui.components
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 
@@ -21,7 +23,7 @@ fun EmptyState(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(32.dp),
+            .padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -47,8 +49,12 @@ fun EmptyState(
         )
         if (ctaText != null && onCta != null) {
             Spacer(modifier = Modifier.height(8.dp))
-            Button(onClick = onCta) {
-                Text(ctaText)
+            Button(
+                onClick = onCta,
+                modifier = Modifier.height(48.dp),
+                shape = RoundedCornerShape(24.dp),
+            ) {
+                Text(ctaText, fontWeight = FontWeight.SemiBold)
             }
         }
     }

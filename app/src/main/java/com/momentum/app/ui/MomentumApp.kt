@@ -8,6 +8,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -54,16 +55,18 @@ fun MomentumApp(deepLinkGoalId: String? = null) {
     Scaffold(
         bottomBar = {
             if (showBottomBar) {
-                NavigationBar {
-                    Tab.entries.forEachIndexed { index, tab ->
-                        NavigationBarItem(
-                            selected = pagerState.currentPage == index,
-                            onClick = {
-                                coroutineScope.launch { pagerState.animateScrollToPage(index) }
-                            },
-                            icon = { Icon(FeatherIcon.resolve(tab.iconName), contentDescription = tab.label) },
-                            label = { Text(tab.label) },
-                        )
+                Surface(shadowElevation = 8.dp, tonalElevation = 0.dp) {
+                    NavigationBar {
+                        Tab.entries.forEachIndexed { index, tab ->
+                            NavigationBarItem(
+                                selected = pagerState.currentPage == index,
+                                onClick = {
+                                    coroutineScope.launch { pagerState.animateScrollToPage(index) }
+                                },
+                                icon = { Icon(FeatherIcon.resolve(tab.iconName), contentDescription = tab.label) },
+                                label = { Text(tab.label) },
+                            )
+                        }
                     }
                 }
             }

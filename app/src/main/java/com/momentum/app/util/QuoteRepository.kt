@@ -31,6 +31,8 @@ class QuoteRepository @Inject constructor() {
         Quote("Motivation gets you going. Habit keeps you growing.", "John C. Maxwell"),
     )
 
+    fun getRandomQuote(): Quote = fallbackQuotes.random()
+
     suspend fun getDailyQuote(): Quote {
         // Try fetching from zenquotes.io with 3s timeout
         val remote = withTimeoutOrNull(3000L) {

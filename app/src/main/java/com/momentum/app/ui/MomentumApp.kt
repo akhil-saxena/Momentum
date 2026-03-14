@@ -7,10 +7,12 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.momentum.app.ui.screens.calendar.CalendarScreen
 import com.momentum.app.ui.screens.goals.AddMilestoneScreen
 import com.momentum.app.ui.screens.logs.LogHistoryScreen
@@ -68,7 +70,7 @@ fun MomentumApp() {
                     when (Tab.entries[page]) {
                         Tab.Goals -> GoalsScreen(
                             onNavigateToGoal = { id -> navController.navigate("goal/$id") },
-                            onNavigateToNewGoal = { navController.navigate("goal/new") },
+                            onNavigateToNewGoal = { route -> navController.navigate(route) },
                             onNavigateToSettings = { navController.navigate("settings") },
                         )
                         Tab.Tasks -> TasksScreen(
@@ -86,8 +88,22 @@ fun MomentumApp() {
                     onNavigateToEdit = { id -> navController.navigate("goal/edit/$id") },
                 )
             }
-            composable("goal/new") {
-                NewGoalScreen(onNavigateBack = { navController.popBackStack() })
+            composable(
+                route = "goal/new?name={name}&icon={icon}&unit={unit}&target={target}",
+                arguments = listOf(
+                    navArgument("name") { type = NavType.StringType; defaultValue = "" },
+                    navArgument("icon") { type = NavType.StringType; defaultValue = "" },
+                    navArgument("unit") { type = NavType.StringType; defaultValue = "" },
+                    navArgument("target") { type = NavType.StringType; defaultValue = "" },
+                ),
+            ) { entry ->
+                NewGoalScreen(
+                    onNavigateBack = { navController.popBackStack() },
+                    prefillName = entry.arguments?.getString("name") ?: "",
+                    prefillIcon = entry.arguments?.getString("icon") ?: "",
+                    prefillUnit = entry.arguments?.getString("unit") ?: "",
+                    prefillTarget = entry.arguments?.getString("target") ?: "",
+                )
             }
             composable("goal/edit/{id}") {
                 EditGoalScreen(onNavigateBack = { navController.popBackStack() })

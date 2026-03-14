@@ -25,14 +25,24 @@ import java.util.UUID
 @Composable
 fun NewGoalScreen(
     onNavigateBack: () -> Unit = {},
+    prefillName: String = "",
+    prefillIcon: String = "",
+    prefillUnit: String = "",
+    prefillTarget: String = "",
     viewModel: NewGoalViewModel = hiltViewModel(),
 ) {
-    var name by remember { mutableStateOf("") }
-    var icon by remember { mutableStateOf("target") }
+    val standardUnits = listOf("hours", "pages", "words", "km")
+    val resolvedUnit = when {
+        prefillUnit.isBlank() -> "hours"
+        prefillUnit in standardUnits -> prefillUnit
+        else -> "custom"
+    }
+    var name by remember { mutableStateOf(prefillName) }
+    var icon by remember { mutableStateOf(prefillIcon.ifBlank { "target" }) }
     var color by remember { mutableStateOf("#E88D9B") }
-    var unit by remember { mutableStateOf("hours") }
-    var customUnit by remember { mutableStateOf("") }
-    var targetAmount by remember { mutableStateOf("") }
+    var unit by remember { mutableStateOf(resolvedUnit) }
+    var customUnit by remember { mutableStateOf(if (resolvedUnit == "custom") prefillUnit else "") }
+    var targetAmount by remember { mutableStateOf(prefillTarget) }
     var startDate by remember { mutableStateOf(DateUtils.today()) }
     var deadline by remember { mutableStateOf("") }
     var planningMode by remember { mutableStateOf("fixed") }

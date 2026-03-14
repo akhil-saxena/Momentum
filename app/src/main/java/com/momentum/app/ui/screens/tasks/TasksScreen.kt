@@ -1,31 +1,25 @@
 package com.momentum.app.ui.screens.tasks
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.outlined.RadioButtonUnchecked
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.momentum.app.data.model.TaskEntity
-import com.momentum.app.data.model.TaskWithGoal
 import com.momentum.app.ui.components.EmptyState
+import com.momentum.app.ui.components.TaskCard
+import com.momentum.app.ui.components.TaskDisplayData
+import com.momentum.app.ui.theme.Spacing
 import com.momentum.app.util.DateUtils
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -86,6 +80,7 @@ fun TasksScreen(
                     .fillMaxSize()
                     .padding(padding),
                 contentPadding = PaddingValues(vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(Spacing.md),
             ) {
                 // Active tasks
                 if (activeTasks.isNotEmpty()) {
@@ -93,14 +88,24 @@ fun TasksScreen(
                         Text(
                             "Active",
                             style = MaterialTheme.typography.titleMedium,
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                            modifier = Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.sm),
                         )
                     }
                     items(activeTasks, key = { it.task.id }) { twg ->
-                        TaskRow(
-                            twg = twg,
+                        TaskCard(
+                            task = TaskDisplayData(
+                                id = twg.task.id,
+                                title = twg.task.title,
+                                isCompleted = twg.task.completedAt != null,
+                                dueDate = twg.task.dueDate?.let { d -> DateUtils.formatDisplay(d) },
+                                dueTime = twg.task.dueTime,
+                                goalName = twg.goalName,
+                                goalColor = twg.goalColor,
+                                recurring = twg.task.recurring,
+                            ),
                             onToggle = { viewModel.completeTask(twg.task.id) },
                             onClick = { selectedTask = twg.task },
+                            modifier = Modifier.padding(horizontal = Spacing.lg),
                         )
                     }
                 }
@@ -116,10 +121,20 @@ fun TasksScreen(
                     }
                     if (showCompleted) {
                         items(completedTasks, key = { it.task.id }) { twg ->
-                            TaskRow(
-                                twg = twg,
+                            TaskCard(
+                                task = TaskDisplayData(
+                                    id = twg.task.id,
+                                    title = twg.task.title,
+                                    isCompleted = twg.task.completedAt != null,
+                                    dueDate = twg.task.dueDate?.let { d -> DateUtils.formatDisplay(d) },
+                                    dueTime = twg.task.dueTime,
+                                    goalName = twg.goalName,
+                                    goalColor = twg.goalColor,
+                                    recurring = twg.task.recurring,
+                                ),
                                 onToggle = { viewModel.uncompleteTask(twg.task.id) },
                                 onClick = { selectedTask = twg.task },
+                                modifier = Modifier.padding(horizontal = Spacing.lg),
                             )
                         }
                     }
@@ -136,10 +151,20 @@ fun TasksScreen(
                     }
                     if (showUpcoming) {
                         items(upcomingTasks, key = { it.task.id }) { twg ->
-                            TaskRow(
-                                twg = twg,
+                            TaskCard(
+                                task = TaskDisplayData(
+                                    id = twg.task.id,
+                                    title = twg.task.title,
+                                    isCompleted = twg.task.completedAt != null,
+                                    dueDate = twg.task.dueDate?.let { d -> DateUtils.formatDisplay(d) },
+                                    dueTime = twg.task.dueTime,
+                                    goalName = twg.goalName,
+                                    goalColor = twg.goalColor,
+                                    recurring = twg.task.recurring,
+                                ),
                                 onToggle = { viewModel.completeTask(twg.task.id) },
                                 onClick = { selectedTask = twg.task },
+                                modifier = Modifier.padding(horizontal = Spacing.lg),
                             )
                         }
                     }
@@ -166,76 +191,6 @@ fun TasksScreen(
         onSave = { viewModel.updateTask(it) },
         onDelete = { viewModel.deleteTask(it) },
     )
-}
-
-@Composable
-private fun TaskRow(
-    twg: TaskWithGoal,
-    onToggle: () -> Unit,
-    onClick: () -> Unit,
-) {
-    val task = twg.task
-    val isCompleted = task.completedAt != null
-    val goalColor = twg.goalColor?.let {
-        try { Color(android.graphics.Color.parseColor(it)) } catch (_: Exception) { null }
-    }
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        IconButton(onClick = onToggle, modifier = Modifier.size(24.dp)) {
-            Icon(
-                imageVector = if (isCompleted) Icons.Outlined.CheckCircle
-                else Icons.Outlined.RadioButtonUnchecked,
-                contentDescription = if (isCompleted) "Uncomplete" else "Complete",
-                tint = if (isCompleted) MaterialTheme.colorScheme.primary
-                else MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-
-        Spacer(Modifier.width(12.dp))
-
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = task.title,
-                style = MaterialTheme.typography.bodyMedium,
-                textDecoration = if (isCompleted) TextDecoration.LineThrough else null,
-                color = if (isCompleted) MaterialTheme.colorScheme.onSurfaceVariant
-                else MaterialTheme.colorScheme.onSurface,
-            )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (task.dueDate != null) {
-                    Text(
-                        DateUtils.formatShort(task.dueDate),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                if (twg.goalName != null) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        if (goalColor != null) {
-                            Box(
-                                Modifier
-                                    .size(6.dp)
-                                    .clip(CircleShape)
-                                    .background(goalColor)
-                            )
-                            Spacer(Modifier.width(4.dp))
-                        }
-                        Text(
-                            twg.goalName,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
-            }
-        }
-    }
 }
 
 @Composable

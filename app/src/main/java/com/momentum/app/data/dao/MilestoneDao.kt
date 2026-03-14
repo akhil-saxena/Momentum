@@ -13,4 +13,7 @@ interface MilestoneDao {
 
     @Query("DELETE FROM milestones WHERE id = :id")
     suspend fun delete(id: String)
+
+    @Query("UPDATE milestones SET status = :status WHERE id = :id")
+    suspend fun updateStatus(id: String, status: String)
 }

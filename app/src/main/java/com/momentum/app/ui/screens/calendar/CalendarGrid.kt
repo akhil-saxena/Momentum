@@ -118,16 +118,6 @@ private fun DayCell(
             else MaterialTheme.colorScheme.onSurface,
         )
 
-        // Today dot
-        if (isToday) {
-            Box(
-                modifier = Modifier
-                    .size(4.dp)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.primary),
-            )
-        }
-
         // Indicator
         if (info != null) {
             when (viewMode) {

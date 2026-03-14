@@ -1,0 +1,46 @@
+package com.momentum.app.ui.theme
+
+import androidx.compose.ui.graphics.vector.ImageVector
+import compose.icons.FeatherIcons
+import compose.icons.feathericons.*
+
+object FeatherIcon {
+    private val iconMap: Map<String, ImageVector> = mapOf(
+        "target" to FeatherIcons.Target,
+        "book" to FeatherIcons.Book,
+        "code" to FeatherIcons.Code,
+        "briefcase" to FeatherIcons.Briefcase,
+        "activity" to FeatherIcons.Activity,
+        "award" to FeatherIcons.Award,
+        "star" to FeatherIcons.Star,
+        "zap" to FeatherIcons.Zap,
+        "heart" to FeatherIcons.Heart,
+        "globe" to FeatherIcons.Globe,
+        "music" to FeatherIcons.Music,
+        "pen-tool" to FeatherIcons.PenTool,
+        "check-circle" to FeatherIcons.CheckCircle,
+        "calendar" to FeatherIcons.Calendar,
+        "chevron-right" to FeatherIcons.ChevronRight,
+        "chevron-left" to FeatherIcons.ChevronLeft,
+        "x" to FeatherIcons.X,
+        "plus" to FeatherIcons.Plus,
+        "more-horizontal" to FeatherIcons.MoreHorizontal,
+        "trash-2" to FeatherIcons.Trash2,
+        "check" to FeatherIcons.Check,
+        "settings" to FeatherIcons.Settings,
+        "navigation" to FeatherIcons.Navigation,
+        "feather" to FeatherIcons.Feather,
+        "trending-up" to FeatherIcons.TrendingUp,
+        "edit-3" to FeatherIcons.Edit3,
+        "shield" to FeatherIcons.Shield,
+        "clock" to FeatherIcons.Clock,
+        "cpu" to FeatherIcons.Cpu,
+        "layers" to FeatherIcons.Layers,
+        "circle" to FeatherIcons.Circle,
+        "refresh-cw" to FeatherIcons.RefreshCw,
+    )
+
+    private val fallback: ImageVector = FeatherIcons.Circle
+
+    fun resolve(name: String): ImageVector = iconMap[name] ?: fallback
+}

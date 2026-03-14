@@ -1,14 +1,12 @@
 package com.momentum.app.ui
 
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CalendarMonth
-import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.outlined.FlagCircle
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -22,55 +20,66 @@ import com.momentum.app.ui.screens.goals.GoalDetailScreen
 import com.momentum.app.ui.screens.goals.GoalsScreen
 import com.momentum.app.ui.screens.goals.NewGoalScreen
 import com.momentum.app.ui.screens.tasks.TasksScreen
+import com.momentum.app.ui.theme.FeatherIcon
+import kotlinx.coroutines.launch
 
-enum class Tab(val route: String, val label: String, val icon: ImageVector) {
-    Goals("goals", "Goals", Icons.Outlined.FlagCircle),
-    Tasks("tasks", "Tasks", Icons.Outlined.CheckCircle),
-    Calendar("calendar", "Calendar", Icons.Outlined.CalendarMonth),
+enum class Tab(val route: String, val label: String, val iconName: String) {
+    Goals("goals", "Goals", "target"),
+    Tasks("tasks", "Tasks", "check-circle"),
+    Calendar("calendar", "Calendar", "calendar"),
 }
 
 @Composable
 fun MomentumApp() {
     val navController = rememberNavController()
-    val currentEntry by navController.currentBackStackEntryAsState()
-    val currentRoute = currentEntry?.destination?.route
+    val pagerState = rememberPagerState(pageCount = { Tab.entries.size })
+    val coroutineScope = rememberCoroutineScope()
+
+    val navBackStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = navBackStackEntry?.destination?.route
+    val showBottomBar = currentRoute == "home" || currentRoute == null
 
     Scaffold(
         bottomBar = {
-            NavigationBar {
-                Tab.entries.forEach { tab ->
-                    NavigationBarItem(
-                        selected = currentRoute == tab.route,
-                        onClick = {
-                            navController.navigate(tab.route) {
-                                popUpTo(navController.graph.startDestinationId) { saveState = true }
-                                launchSingleTop = true
-                                restoreState = true
-                            }
-                        },
-                        icon = { Icon(tab.icon, contentDescription = tab.label) },
-                        label = { Text(tab.label) },
-                    )
+            if (showBottomBar) {
+                NavigationBar {
+                    Tab.entries.forEachIndexed { index, tab ->
+                        NavigationBarItem(
+                            selected = pagerState.currentPage == index,
+                            onClick = {
+                                coroutineScope.launch { pagerState.animateScrollToPage(index) }
+                            },
+                            icon = { Icon(FeatherIcon.resolve(tab.iconName), contentDescription = tab.label) },
+                            label = { Text(tab.label) },
+                        )
+                    }
                 }
             }
         }
     ) { padding ->
-        NavHost(navController, startDestination = Tab.Goals.route, Modifier.padding(padding)) {
-            composable(Tab.Goals.route) {
-                GoalsScreen(
-                    onNavigateToGoal = { id ->
-                        navController.navigate("goal/$id")
-                    },
-                    onNavigateToNewGoal = {
-                        navController.navigate("goal/new")
-                    },
-                    onNavigateToSettings = {
-                        navController.navigate("settings")
-                    },
-                )
+        NavHost(navController = navController, startDestination = "home") {
+            composable("home") {
+                HorizontalPager(
+                    state = pagerState,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(padding),
+                ) { page ->
+                    when (Tab.entries[page]) {
+                        Tab.Goals -> GoalsScreen(
+                            onNavigateToGoal = { id -> navController.navigate("goal/$id") },
+                            onNavigateToNewGoal = { navController.navigate("goal/new") },
+                            onNavigateToSettings = { navController.navigate("settings") },
+                        )
+                        Tab.Tasks -> TasksScreen(
+                            onNavigateToSettings = { navController.navigate("settings") },
+                        )
+                        Tab.Calendar -> CalendarScreen(
+                            onNavigateToSettings = { navController.navigate("settings") },
+                        )
+                    }
+                }
             }
-            composable(Tab.Tasks.route) { TasksScreen() }
-            composable(Tab.Calendar.route) { CalendarScreen() }
             composable("goal/{id}") {
                 GoalDetailScreen(
                     onNavigateBack = { navController.popBackStack() },

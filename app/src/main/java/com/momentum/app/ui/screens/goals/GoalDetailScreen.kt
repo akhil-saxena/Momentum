@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.momentum.app.ui.components.MomentumCard
+import com.momentum.app.ui.theme.FeatherIcon
 import com.momentum.app.util.DateUtils
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -55,7 +56,21 @@ fun GoalDetailScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(p.name) },
+                title = {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        val iconColor = try {
+                            Color(android.graphics.Color.parseColor(p.color))
+                        } catch (_: Exception) { MaterialTheme.colorScheme.primary }
+                        Icon(
+                            imageVector = FeatherIcon.resolve(p.icon),
+                            contentDescription = null,
+                            tint = iconColor,
+                            modifier = Modifier.size(22.dp),
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text(p.name, style = MaterialTheme.typography.titleLarge)
+                    }
+                },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")

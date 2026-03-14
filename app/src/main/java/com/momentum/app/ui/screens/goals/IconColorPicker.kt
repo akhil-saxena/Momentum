@@ -16,6 +16,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.momentum.app.ui.components.MomentumBottomSheet
+import com.momentum.app.ui.theme.FeatherIcon
 import com.momentum.app.ui.theme.ProjectDefaults
 
 @Composable
@@ -40,7 +41,7 @@ fun IconColorPicker(
                 columns = GridCells.Fixed(6),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
-                modifier = Modifier.height(80.dp),
+                modifier = Modifier.wrapContentHeight(),
             ) {
                 items(ProjectDefaults.COLORS) { colorHex ->
                     val color = try {
@@ -68,7 +69,7 @@ fun IconColorPicker(
                 columns = GridCells.Fixed(6),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
-                modifier = Modifier.height(80.dp),
+                modifier = Modifier.wrapContentHeight(),
             ) {
                 items(ProjectDefaults.ICONS) { icon ->
                     val isSelected = icon == selectedIcon
@@ -83,9 +84,12 @@ fun IconColorPicker(
                             .clickable { onIconSelected(icon) },
                         contentAlignment = Alignment.Center,
                     ) {
-                        Text(
-                            text = icon.take(2),
-                            style = MaterialTheme.typography.labelSmall,
+                        Icon(
+                            imageVector = FeatherIcon.resolve(icon),
+                            contentDescription = icon,
+                            tint = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer
+                                   else MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(20.dp),
                         )
                     }
                 }

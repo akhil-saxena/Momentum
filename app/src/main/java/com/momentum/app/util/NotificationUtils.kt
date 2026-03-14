@@ -2,8 +2,14 @@ package com.momentum.app.util
 
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.app.PendingIntent
 import android.content.Context
+import android.content.Intent
+import androidx.room.Room
 import androidx.work.*
+import com.momentum.app.MainActivity
+import com.momentum.app.R
+import com.momentum.app.data.db.MomentumDatabase
 import java.util.concurrent.TimeUnit
 
 object NotificationUtils {
@@ -61,13 +67,44 @@ class ReminderWorker(
 ) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
-        val manager = applicationContext.getSystemService(NotificationManager::class.java)
+        NotificationUtils.createChannel(applicationContext)
+
+        val db = Room.databaseBuilder(
+            applicationContext,
+            MomentumDatabase::class.java,
+            "momentum.db",
+        ).build()
+        val goalCount = try {
+            db.projectDao().getActiveProjectCount()
+        } catch (_: Exception) {
+            0
+        }
+
+        val contentText = if (goalCount > 0) {
+            "Time to log your progress! You have $goalCount goal${if (goalCount != 1) "s" else ""} to work on today."
+        } else {
+            "Time to log your progress!"
+        }
+
+        val intent = Intent(applicationContext, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        }
+        val pendingIntent = PendingIntent.getActivity(
+            applicationContext,
+            0,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+
         val notification = android.app.Notification.Builder(applicationContext, NotificationUtils.getChannelId())
-            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setSmallIcon(R.mipmap.ic_launcher)
             .setContentTitle("Momentum")
-            .setContentText("Don't forget to log your progress today!")
+            .setContentText(contentText)
+            .setContentIntent(pendingIntent)
             .setAutoCancel(true)
             .build()
+
+        val manager = applicationContext.getSystemService(NotificationManager::class.java)
         manager.notify(1, notification)
         return Result.success()
     }

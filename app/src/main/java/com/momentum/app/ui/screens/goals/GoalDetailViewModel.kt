@@ -14,7 +14,10 @@ import com.momentum.app.engine.DailyTargetEngine
 import com.momentum.app.engine.MilestoneEngine
 import com.momentum.app.engine.StreakEngine
 import com.momentum.app.util.DateUtils
+import android.content.Context
+import android.content.Intent
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.*
@@ -30,6 +33,7 @@ class GoalDetailViewModel @Inject constructor(
     private val logDao: LogDao,
     private val milestoneDao: MilestoneDao,
     private val taskDao: TaskDao,
+    @ApplicationContext private val appContext: Context,
 ) : ViewModel() {
 
     private val projectId: String = savedStateHandle["id"] ?: ""
@@ -139,6 +143,9 @@ class GoalDetailViewModel @Inject constructor(
             val loggedToday = logDao.getLoggedForDate(projectId, today)
             val dailyHit = project != null && project.dailyTarget > 0 && loggedToday >= project.dailyTarget
             _lastLogResult.value = LogResult(amount, unit, dailyHit)
+
+            // Refresh home screen widget
+            appContext.sendBroadcast(Intent("com.momentum.app.WIDGET_REFRESH"))
 
             loadAll()
         }

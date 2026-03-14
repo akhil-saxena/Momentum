@@ -6,6 +6,7 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -34,10 +35,17 @@ enum class Tab(val route: String, val label: String, val iconName: String) {
 }
 
 @Composable
-fun MomentumApp() {
+fun MomentumApp(deepLinkGoalId: String? = null) {
     val navController = rememberNavController()
     val pagerState = rememberPagerState(pageCount = { Tab.entries.size })
     val coroutineScope = rememberCoroutineScope()
+
+    // Handle deep link from widget
+    LaunchedEffect(deepLinkGoalId) {
+        if (!deepLinkGoalId.isNullOrEmpty()) {
+            navController.navigate("goal/$deepLinkGoalId")
+        }
+    }
 
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route

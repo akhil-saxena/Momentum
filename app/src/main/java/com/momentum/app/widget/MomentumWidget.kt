@@ -1,15 +1,20 @@
 package com.momentum.app.widget
 
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.*
+import androidx.glance.action.ActionParameters
+import androidx.glance.action.actionParametersOf
 import androidx.glance.action.actionStartActivity
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
+import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
+import androidx.glance.appwidget.LinearProgressIndicator
 import androidx.glance.appwidget.provideContent
 import androidx.glance.layout.*
 import androidx.glance.text.FontWeight
@@ -18,19 +23,26 @@ import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import androidx.room.Room
 import com.momentum.app.MainActivity
+import com.momentum.app.ui.QuickLogActivity
 import com.momentum.app.data.db.MomentumDatabase
 import com.momentum.app.engine.DailyTargetEngine
 import com.momentum.app.util.DateUtils
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 class MomentumWidget : GlanceAppWidget() {
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val data = withContext(Dispatchers.IO) { loadWidgetData(context) }
+        val updatedAt = SimpleDateFormat("h:mm a", Locale.getDefault()).format(Date())
 
         provideContent {
-            WidgetContent(data)
+            WidgetContent(data, updatedAt)
         }
     }
 
@@ -56,6 +68,7 @@ class MomentumWidget : GlanceAppWidget() {
             } else 0f
 
             WidgetGoal(
+                id = project.id,
                 name = project.name,
                 color = project.color,
                 progress = progress,
@@ -63,23 +76,35 @@ class MomentumWidget : GlanceAppWidget() {
             )
         }
     }
+
+    companion object {
+        suspend fun refreshAll(context: Context) {
+            val manager = GlanceAppWidgetManager(context)
+            val ids = manager.getGlanceIds(MomentumWidget::class.java)
+            ids.forEach { id ->
+                MomentumWidget().update(context, id)
+            }
+        }
+    }
 }
 
 private data class WidgetGoal(
+    val id: String,
     val name: String,
     val color: String,
     val progress: Float,
     val message: String,
 )
 
+private val GOAL_ID_KEY = ActionParameters.Key<String>("goal_id")
+
 @Composable
-private fun WidgetContent(goals: List<WidgetGoal>) {
+private fun WidgetContent(goals: List<WidgetGoal>, updatedAt: String) {
     Column(
         modifier = GlanceModifier
             .fillMaxSize()
             .padding(12.dp)
-            .background(GlanceTheme.colors.surface)
-            .clickable(actionStartActivity<MainActivity>()),
+            .background(GlanceTheme.colors.surface),
         verticalAlignment = Alignment.Top,
     ) {
         Text(
@@ -104,48 +129,102 @@ private fun WidgetContent(goals: List<WidgetGoal>) {
                 Spacer(GlanceModifier.height(6.dp))
             }
         }
+
+        Spacer(GlanceModifier.defaultWeight())
+
+        Text(
+            text = "Last updated: $updatedAt",
+            style = TextStyle(fontSize = 10.sp, color = GlanceTheme.colors.onSurfaceVariant),
+        )
     }
 }
 
 @Composable
 private fun WidgetGoalRow(goal: WidgetGoal) {
-    Column(modifier = GlanceModifier.fillMaxWidth()) {
-        Row(
-            modifier = GlanceModifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = goal.name,
-                style = TextStyle(
-                    fontWeight = FontWeight.Medium,
-                    fontSize = 13.sp,
-                    color = GlanceTheme.colors.onSurface,
+    Row(
+        modifier = GlanceModifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(
+            modifier = GlanceModifier
+                .defaultWeight()
+                .clickable(
+                    actionStartActivity<MainActivity>(
+                        actionParametersOf(GOAL_ID_KEY to goal.id)
+                    )
                 ),
-                modifier = GlanceModifier.defaultWeight(),
+        ) {
+            Row(
+                modifier = GlanceModifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = goal.name,
+                    style = TextStyle(
+                        fontWeight = FontWeight.Medium,
+                        fontSize = 13.sp,
+                        color = GlanceTheme.colors.onSurface,
+                    ),
+                    modifier = GlanceModifier.defaultWeight(),
+                )
+                Text(
+                    text = "${(goal.progress * 100).toInt()}%",
+                    style = TextStyle(fontSize = 11.sp, color = GlanceTheme.colors.onSurfaceVariant),
+                )
+            }
+
+            Spacer(GlanceModifier.height(2.dp))
+
+            LinearProgressIndicator(
+                progress = goal.progress,
+                modifier = GlanceModifier.fillMaxWidth(),
+                color = ColorProvider(android.graphics.Color.parseColor(goal.color)),
+                backgroundColor = GlanceTheme.colors.surfaceVariant,
             )
+
+            Spacer(GlanceModifier.height(2.dp))
+
             Text(
-                text = "${(goal.progress * 100).toInt()}%",
+                text = goal.message,
                 style = TextStyle(fontSize = 11.sp, color = GlanceTheme.colors.onSurfaceVariant),
             )
         }
 
-        // Simple progress bar using Box
+        Spacer(GlanceModifier.width(8.dp))
+
+        // Quick log "+" button
         Box(
             modifier = GlanceModifier
-                .fillMaxWidth()
-                .height(4.dp)
-                .background(GlanceTheme.colors.surfaceVariant),
+                .size(28.dp)
+                .background(GlanceTheme.colors.primary)
+                .clickable(
+                    actionStartActivity<QuickLogActivity>(
+                        actionParametersOf(GOAL_ID_KEY to goal.id)
+                    )
+                ),
+            contentAlignment = Alignment.Center,
         ) {
-            // Glance doesn't support fractional width easily, so show the percentage as text
+            Text(
+                text = "+",
+                style = TextStyle(
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 16.sp,
+                    color = GlanceTheme.colors.onPrimary,
+                ),
+            )
         }
-
-        Text(
-            text = goal.message,
-            style = TextStyle(fontSize = 11.sp, color = GlanceTheme.colors.onSurfaceVariant),
-        )
     }
 }
 
 class MomentumWidgetReceiver : GlanceAppWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = MomentumWidget()
+
+    override fun onReceive(context: Context, intent: Intent) {
+        super.onReceive(context, intent)
+        if (intent.action == "com.momentum.app.WIDGET_REFRESH") {
+            MainScope().launch {
+                MomentumWidget.refreshAll(context)
+            }
+        }
+    }
 }

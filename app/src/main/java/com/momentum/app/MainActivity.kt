@@ -1,5 +1,6 @@
 package com.momentum.app
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -23,14 +24,22 @@ class MainActivity : ComponentActivity() {
         installSplashScreen()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+
+        val goalId = intent?.getStringExtra("goal_id")
+
         setContent {
             val themeMode by settingsDao.observeValue("theme_mode")
                 .map { it?.value ?: "system" }
                 .collectAsStateWithLifecycle(initialValue = "system")
 
             MomentumTheme(themeMode = themeMode) {
-                MomentumApp()
+                MomentumApp(deepLinkGoalId = goalId)
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
     }
 }

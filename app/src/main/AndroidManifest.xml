@@ -1,13 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <application
         android:name=".MomentumApp"
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
         android:label="Momentum"
         android:supportsRtl="true"
-        android:theme="@style/Theme.Momentum">
+        android:enableOnBackInvokedCallback="true"
+        android:theme="@style/Theme.Momentum.Splash">
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -17,5 +20,16 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <receiver
+            android:name=".widget.MomentumWidgetReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/momentum_widget_info" />
+        </receiver>
     </application>
 </manifest>

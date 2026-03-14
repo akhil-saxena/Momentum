@@ -32,4 +32,7 @@ interface TaskDao {
 
     @Query("SELECT * FROM tasks WHERE completedAt IS NOT NULL AND completedAt >= :start AND completedAt <= :end")
     suspend fun getCompletedTasksForDateRange(start: String, end: String): List<TaskEntity>
+
+    @Query("SELECT * FROM tasks")
+    suspend fun getAll(): List<TaskEntity>
 }

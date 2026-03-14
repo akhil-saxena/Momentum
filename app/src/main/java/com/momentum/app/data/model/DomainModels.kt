@@ -105,3 +105,23 @@ data class TaskWithGoal(
     val goalName: String?,
     val goalColor: String?,
 )
+
+enum class CalendarViewMode { TASKS, PROJECT }
+
+data class DayInfo(
+    val date: String,
+    val logged: Double = 0.0,
+    val required: Double = 0.0,
+    val taskCount: Int = 0,
+    val completedTaskCount: Int = 0,
+    val hasLog: Boolean = false,
+)
+
+data class DayDetail(
+    val date: String,
+    val required: Double,
+    val logged: Double,
+    val remaining: Double,
+    val logs: List<LogEntity>,
+    val tasks: List<TaskEntity>,
+)

@@ -5,7 +5,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.*
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.*
@@ -16,6 +15,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.momentum.app.ui.components.ChipItem
 import com.momentum.app.ui.components.ChipRow
 import com.momentum.app.ui.components.EmptyState
+import com.momentum.app.ui.theme.FeatherIcon
 import com.momentum.app.util.DateUtils
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -43,7 +43,7 @@ fun GoalsScreen(
                 },
                 actions = {
                     IconButton(onClick = onNavigateToSettings) {
-                        Icon(Icons.Outlined.Settings, contentDescription = "Settings")
+                        Icon(FeatherIcon.resolve("settings"), contentDescription = "Settings")
                     }
                 },
             )

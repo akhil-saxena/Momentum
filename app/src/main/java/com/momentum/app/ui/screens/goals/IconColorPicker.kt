@@ -1,0 +1,97 @@
+package com.momentum.app.ui.screens.goals
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import com.momentum.app.ui.components.MomentumBottomSheet
+import com.momentum.app.ui.theme.ProjectDefaults
+
+@Composable
+fun IconColorPicker(
+    visible: Boolean,
+    onDismiss: () -> Unit,
+    selectedIcon: String,
+    selectedColor: String,
+    onIconSelected: (String) -> Unit,
+    onColorSelected: (String) -> Unit,
+) {
+    MomentumBottomSheet(visible = visible, onDismiss = onDismiss) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 24.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            Text("Choose Color", style = MaterialTheme.typography.titleMedium)
+
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(6),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier.height(80.dp),
+            ) {
+                items(ProjectDefaults.COLORS) { colorHex ->
+                    val color = try {
+                        Color(android.graphics.Color.parseColor(colorHex))
+                    } catch (_: Exception) { Color.Gray }
+                    val isSelected = colorHex == selectedColor
+
+                    Box(
+                        modifier = Modifier
+                            .size(36.dp)
+                            .clip(CircleShape)
+                            .background(color)
+                            .then(
+                                if (isSelected) Modifier.border(2.dp, MaterialTheme.colorScheme.onSurface, CircleShape)
+                                else Modifier
+                            )
+                            .clickable { onColorSelected(colorHex) },
+                    )
+                }
+            }
+
+            Text("Choose Icon", style = MaterialTheme.typography.titleMedium)
+
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(6),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier.height(80.dp),
+            ) {
+                items(ProjectDefaults.ICONS) { icon ->
+                    val isSelected = icon == selectedIcon
+                    val bgColor = if (isSelected) MaterialTheme.colorScheme.primaryContainer
+                    else MaterialTheme.colorScheme.outlineVariant
+
+                    Box(
+                        modifier = Modifier
+                            .size(36.dp)
+                            .clip(CircleShape)
+                            .background(bgColor)
+                            .clickable { onIconSelected(icon) },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            text = icon.take(2),
+                            style = MaterialTheme.typography.labelSmall,
+                        )
+                    }
+                }
+            }
+
+            Spacer(Modifier.height(16.dp))
+        }
+    }
+}

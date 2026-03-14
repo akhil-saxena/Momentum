@@ -7,6 +7,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -21,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -124,7 +126,7 @@ fun GoalDetailScreen(
                     .fillMaxSize()
                     .padding(padding),
                 contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 // 1. Progress Ring
                 item {
@@ -165,6 +167,11 @@ fun GoalDetailScreen(
                     }
                 }
 
+                // Divider: after Progress Ring + Today card
+                item {
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp), color = MaterialTheme.colorScheme.outlineVariant)
+                }
+
                 // 3. Timer
                 item {
                     TimerWidget(
@@ -175,6 +182,11 @@ fun GoalDetailScreen(
                     )
                 }
 
+                // Divider: after Timer
+                item {
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp), color = MaterialTheme.colorScheme.outlineVariant)
+                }
+
                 // 4. Milestones
                 item {
                     Text("Milestones", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
@@ -182,6 +194,7 @@ fun GoalDetailScreen(
                     if (milestones.isNotEmpty()) {
                         LazyRow(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            contentPadding = PaddingValues(horizontal = 16.dp),
                         ) {
                             items(milestones) { m ->
                                 MilestoneChip(
@@ -209,12 +222,18 @@ fun GoalDetailScreen(
                     }
                 }
 
+                // Divider: after Milestones
+                item {
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp), color = MaterialTheme.colorScheme.outlineVariant)
+                }
+
                 // 5. Badges
                 item {
                     Text("Badges", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(8.dp))
                     LazyRow(
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        contentPadding = PaddingValues(horizontal = 16.dp),
                     ) {
                         items(badges.earned) { badge ->
                             BadgeCircle(badge = badge, earned = true)
@@ -241,45 +260,63 @@ fun GoalDetailScreen(
                     }
                 }
 
-                // 6. Recent Logs — tap to edit, "View All" link
+                // Divider: after Badges
                 item {
-                    Text("Recent Logs", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp), color = MaterialTheme.colorScheme.outlineVariant)
+                }
+
+                // 6. Recent Logs — mini cards, tap to edit, "View All" link
+                item {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text("Recent Logs", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                        if (recentLogs.isNotEmpty()) {
+                            TextButton(onClick = { onNavigateToLogs(p.id) }) {
+                                Text("View All", style = MaterialTheme.typography.labelSmall)
+                            }
+                        }
+                    }
                 }
                 if (recentLogs.isNotEmpty()) {
                     items(recentLogs) { log ->
-                        Row(
+                        Card(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clickable { editingLog = log }
-                                .padding(vertical = 4.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
+                                .clickable { editingLog = log },
+                            shape = RoundedCornerShape(12.dp),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                         ) {
-                            Column {
-                                Text(
-                                    "%.1f %s".format(log.amount, p.unit),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                )
-                                if (log.note.isNotBlank()) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
                                     Text(
-                                        log.note,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        text = "${String.format("%.1f", log.amount)} ${p.unit}",
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        fontWeight = FontWeight.Medium,
                                     )
+                                    if (log.note.isNotBlank()) {
+                                        Text(
+                                            text = log.note,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                    }
                                 }
+                                Text(
+                                    text = DateUtils.formatDisplay(log.date),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
                             }
-                            Text(
-                                DateUtils.formatShort(log.date),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    }
-                    item {
-                        TextButton(
-                            onClick = { onNavigateToLogs(p.id) },
-                            modifier = Modifier.fillMaxWidth(),
-                        ) {
-                            Text("View All Logs")
                         }
                     }
                 } else {
@@ -299,7 +336,12 @@ fun GoalDetailScreen(
                     }
                 }
 
-                // 7. Tasks — with add button and "View All" link
+                // Divider: before Tasks
+                item {
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp), color = MaterialTheme.colorScheme.outlineVariant)
+                }
+
+                // 7. Tasks — mini cards, with add button
                 item {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -318,29 +360,47 @@ fun GoalDetailScreen(
                 }
                 if (tasks.isNotEmpty()) {
                     items(tasks) { task ->
-                        Row(
+                        Card(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clickable { viewModel.completeTask(task.id) }
-                                .padding(vertical = 4.dp),
-                            verticalAlignment = Alignment.CenterVertically,
+                                .clickable { viewModel.completeTask(task.id) },
+                            shape = RoundedCornerShape(12.dp),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                         ) {
-                            Icon(
-                                imageVector = if (task.completedAt != null)
-                                    Icons.Outlined.CheckCircle else Icons.Outlined.RadioButtonUnchecked,
-                                contentDescription = null,
-                                tint = if (task.completedAt != null) projectColor
-                                else MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(20.dp),
-                            )
-                            Spacer(Modifier.width(8.dp))
-                            Text(
-                                task.title,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = if (task.completedAt != null)
-                                    MaterialTheme.colorScheme.onSurfaceVariant
-                                else MaterialTheme.colorScheme.onSurface,
-                            )
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Icon(
+                                    imageVector = if (task.completedAt != null)
+                                        Icons.Outlined.CheckCircle else Icons.Outlined.RadioButtonUnchecked,
+                                    contentDescription = null,
+                                    tint = if (task.completedAt != null) projectColor
+                                    else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(20.dp),
+                                )
+                                Spacer(Modifier.width(10.dp))
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        task.title,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        fontWeight = FontWeight.Medium,
+                                        color = if (task.completedAt != null)
+                                            MaterialTheme.colorScheme.onSurfaceVariant
+                                        else MaterialTheme.colorScheme.onSurface,
+                                    )
+                                    if (task.dueDate != null) {
+                                        Text(
+                                            text = "Due ${DateUtils.formatShort(task.dueDate)}",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
+                                }
+                            }
                         }
                     }
                 }

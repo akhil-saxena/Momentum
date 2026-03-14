@@ -14,8 +14,11 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.momentum.app.ui.screens.calendar.CalendarScreen
+import com.momentum.app.ui.screens.goals.AddMilestoneScreen
+import com.momentum.app.ui.screens.goals.EditGoalScreen
 import com.momentum.app.ui.screens.goals.GoalDetailScreen
 import com.momentum.app.ui.screens.goals.GoalsScreen
+import com.momentum.app.ui.screens.goals.NewGoalScreen
 import com.momentum.app.ui.screens.tasks.TasksScreen
 
 enum class Tab(val route: String, val label: String, val icon: ImageVector) {
@@ -72,9 +75,20 @@ fun MomentumApp() {
                     onNavigateToEdit = { id -> navController.navigate("goal/edit/$id") },
                 )
             }
+            composable("goal/new") {
+                NewGoalScreen(onNavigateBack = { navController.popBackStack() })
+            }
+            composable("goal/edit/{id}") {
+                EditGoalScreen(onNavigateBack = { navController.popBackStack() })
+            }
+            composable("milestone/add/{projectId}") { entry ->
+                val projectId = entry.arguments?.getString("projectId") ?: ""
+                AddMilestoneScreen(
+                    projectId = projectId,
+                    onNavigateBack = { navController.popBackStack() },
+                )
+            }
             // Placeholder routes for future screens
-            composable("goal/new") { /* NewGoalScreen - Week 7 */ }
-            composable("goal/edit/{id}") { /* EditGoalScreen - Week 7 */ }
             composable("settings") { /* SettingsScreen - Week 9 */ }
         }
     }

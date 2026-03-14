@@ -38,6 +38,9 @@ object FeatherIcon {
         "layers" to FeatherIcons.Layers,
         "circle" to FeatherIcons.Circle,
         "refresh-cw" to FeatherIcons.RefreshCw,
+        "flag" to FeatherIcons.Flag,
+        "inbox" to FeatherIcons.Inbox,
+        "sun" to FeatherIcons.Sun,
     )
 
     private val fallback: ImageVector = FeatherIcons.Circle

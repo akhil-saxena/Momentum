@@ -130,6 +130,12 @@ fun GoalsScreen(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
+                            Icon(
+                                imageVector = FeatherIcon.resolve("target"),
+                                contentDescription = null,
+                                modifier = Modifier.size(32.dp),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
                             Text(
                                 text = "What do you want to achieve?",
                                 style = MaterialTheme.typography.titleMedium,

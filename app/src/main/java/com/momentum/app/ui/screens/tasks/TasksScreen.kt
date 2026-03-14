@@ -79,6 +79,7 @@ fun TasksScreen(
                     subtitle = "Add your first task to stay organized",
                     ctaText = "Add Task",
                     onCta = { showQuickTask = true },
+                    icon = FeatherIcon.resolve("check-circle"),
                 )
             }
         } else {

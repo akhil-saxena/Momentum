@@ -8,7 +8,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -19,6 +18,7 @@ import com.momentum.app.data.model.TaskEntity
 import com.momentum.app.ui.components.EmptyState
 import com.momentum.app.ui.components.TaskCard
 import com.momentum.app.ui.components.TaskDisplayData
+import com.momentum.app.ui.theme.FeatherIcon
 import com.momentum.app.ui.theme.Spacing
 import com.momentum.app.util.DateUtils
 
@@ -49,7 +49,7 @@ fun TasksScreen(
                 },
                 actions = {
                     IconButton(onClick = onNavigateToSettings) {
-                        Icon(Icons.Outlined.Settings, contentDescription = "Settings")
+                        Icon(FeatherIcon.resolve("settings"), contentDescription = "Settings")
                     }
                 },
             )

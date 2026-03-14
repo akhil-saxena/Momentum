@@ -106,7 +106,7 @@ class TasksViewModel @Inject constructor(
     }
 
     fun completeTask(id: String) {
-        viewModelScope.launch { taskRepo.complete(id) }
+        viewModelScope.launch { taskRepo.completeWithRecurrence(id) }
     }
 
     fun uncompleteTask(id: String) {

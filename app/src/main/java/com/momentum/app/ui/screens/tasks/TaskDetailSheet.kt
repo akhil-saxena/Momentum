@@ -3,10 +3,13 @@ package com.momentum.app.ui.screens.tasks
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.momentum.app.data.model.ProjectEntity
 import com.momentum.app.data.model.TaskEntity
 import com.momentum.app.ui.components.MomentumBottomSheet
@@ -62,13 +65,27 @@ fun TaskDetailSheet(
                     FilterChip(
                         selected = selectedGoalId == null,
                         onClick = { selectedGoalId = null },
-                        label = { Text("None") },
+                        label = { Text("None", fontSize = 13.sp, fontWeight = FontWeight.Medium) },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                            selectedLabelColor = MaterialTheme.colorScheme.primary,
+                            containerColor = MaterialTheme.colorScheme.outlineVariant,
+                            labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        ),
+                        shape = RoundedCornerShape(20.dp),
                     )
                     goals.forEach { goal ->
                         FilterChip(
                             selected = selectedGoalId == goal.id,
                             onClick = { selectedGoalId = goal.id },
-                            label = { Text(goal.name) },
+                            label = { Text(goal.name, fontSize = 13.sp, fontWeight = FontWeight.Medium) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                selectedLabelColor = MaterialTheme.colorScheme.primary,
+                                containerColor = MaterialTheme.colorScheme.outlineVariant,
+                                labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            ),
+                            shape = RoundedCornerShape(20.dp),
                         )
                     }
                 }
@@ -82,7 +99,9 @@ fun TaskDetailSheet(
                     label = {
                         Text(
                             if (dueDate.isNotBlank()) DateUtils.formatDisplay(dueDate)
-                            else "No due date"
+                            else "No due date",
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Medium,
                         )
                     },
                     leadingIcon = {
@@ -98,13 +117,24 @@ fun TaskDetailSheet(
                             }
                         }
                     } else null,
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                        selectedLabelColor = MaterialTheme.colorScheme.primary,
+                        containerColor = MaterialTheme.colorScheme.outlineVariant,
+                        labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    ),
+                    shape = RoundedCornerShape(20.dp),
                 )
 
                 FilterChip(
                     selected = dueTime.isNotBlank(),
                     onClick = { showTimePicker = true },
                     label = {
-                        Text(if (dueTime.isNotBlank()) dueTime else "No time")
+                        Text(
+                            if (dueTime.isNotBlank()) dueTime else "No time",
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Medium,
+                        )
                     },
                     leadingIcon = {
                         Icon(FeatherIcon.resolve("clock"), null, Modifier.size(16.dp))
@@ -119,6 +149,13 @@ fun TaskDetailSheet(
                             }
                         }
                     } else null,
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                        selectedLabelColor = MaterialTheme.colorScheme.primary,
+                        containerColor = MaterialTheme.colorScheme.outlineVariant,
+                        labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    ),
+                    shape = RoundedCornerShape(20.dp),
                 )
             }
 
@@ -137,7 +174,14 @@ fun TaskDetailSheet(
                     FilterChip(
                         selected = recurring == value,
                         onClick = { recurring = value },
-                        label = { Text(label) },
+                        label = { Text(label, fontSize = 13.sp, fontWeight = FontWeight.Medium) },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                            selectedLabelColor = MaterialTheme.colorScheme.primary,
+                            containerColor = MaterialTheme.colorScheme.outlineVariant,
+                            labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        ),
+                        shape = RoundedCornerShape(20.dp),
                     )
                 }
             }

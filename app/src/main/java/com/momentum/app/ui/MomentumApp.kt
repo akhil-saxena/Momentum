@@ -86,6 +86,7 @@ fun MomentumApp() {
                 GoalDetailScreen(
                     onNavigateBack = { navController.popBackStack() },
                     onNavigateToEdit = { id -> navController.navigate("goal/edit/$id") },
+                    onNavigateToLogs = { id -> navController.navigate("logs/$id") },
                 )
             }
             composable(

@@ -142,6 +142,13 @@ fun EditGoalScreen(
                     onValueChange = { name = it; nameTouched = true; hasChanges = true },
                     label = { Text("Goal name") },
                     modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                        focusedBorderColor = MaterialTheme.colorScheme.primary,
+                        unfocusedBorderColor = Color.Transparent,
+                    ),
                     singleLine = true,
                     isError = nameError,
                     supportingText = if (nameError) { { Text("Goal name is required") } } else null,
@@ -155,6 +162,13 @@ fun EditGoalScreen(
                 label = { Text("Total target ($unit)") },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                    focusedBorderColor = MaterialTheme.colorScheme.primary,
+                    unfocusedBorderColor = Color.Transparent,
+                ),
                 singleLine = true,
                 isError = targetError,
                 supportingText = if (targetError) {

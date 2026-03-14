@@ -179,7 +179,11 @@ fun EditGoalScreen(
             // 4. Date range picker
             Spacer(Modifier.height(8.dp))
             Text("Date Range", style = MaterialTheme.typography.labelMedium)
-            OutlinedButton(onClick = { showDateRangePicker = true }) {
+            OutlinedButton(
+                onClick = { showDateRangePicker = true },
+                shape = RoundedCornerShape(12.dp),
+                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            ) {
                 Text(
                     if (startDate.isNotBlank() || deadline.isNotBlank())
                         "${DateUtils.formatDisplay(startDate)} — ${if (deadline.isNotBlank()) DateUtils.formatDisplay(deadline) else "No end"}"
@@ -333,11 +337,12 @@ fun EditGoalScreen(
                     )
                     onNavigateBack()
                 },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().height(48.dp),
                 enabled = saveEnabled,
+                shape = RoundedCornerShape(24.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = selectedColor),
             ) {
-                Text("Save Changes")
+                Text("Save Changes", fontWeight = FontWeight.SemiBold)
             }
 
             // Danger zone
@@ -347,10 +352,14 @@ fun EditGoalScreen(
             OutlinedButton(
                 onClick = { viewModel.archiveGoal(); onNavigateBack() },
                 modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp),
+                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
             ) { Text("Archive") }
             OutlinedButton(
                 onClick = { viewModel.deleteGoal(); onNavigateBack() },
                 modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp),
+                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.5f)),
                 colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
             ) { Text("Delete Goal") }
         }

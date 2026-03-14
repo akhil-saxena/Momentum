@@ -66,6 +66,8 @@ fun AddMilestoneScreen(
             OutlinedButton(
                 onClick = { showDatePicker = true },
                 modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp),
+                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
             ) {
                 Text(if (date.isBlank()) "Select target date" else "Date: ${DateUtils.formatDisplay(date)}")
             }
@@ -118,9 +120,10 @@ fun AddMilestoneScreen(
                     )
                     onNavigateBack()
                 },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().height(48.dp),
+                shape = RoundedCornerShape(24.dp),
             ) {
-                Text("Create Milestone")
+                Text("Create Milestone", fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
             }
         }
     }

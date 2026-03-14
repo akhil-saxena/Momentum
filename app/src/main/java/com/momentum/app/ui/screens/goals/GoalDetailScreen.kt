@@ -159,10 +159,11 @@ fun GoalDetailScreen(
                         Spacer(Modifier.height(12.dp))
                         Button(
                             onClick = { showLogModal = true },
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.fillMaxWidth().height(48.dp),
+                            shape = RoundedCornerShape(24.dp),
                             colors = ButtonDefaults.buttonColors(containerColor = projectColor),
                         ) {
-                            Text("Log Progress")
+                            Text("Log Progress", fontWeight = FontWeight.SemiBold)
                         }
                     }
                 }

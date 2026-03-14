@@ -117,8 +117,9 @@ private fun QuickLogDialog(
                                 onLogged()
                             }
                         },
+                        shape = RoundedCornerShape(24.dp),
                     ) {
-                        Text("Log")
+                        Text("Log", fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
                     }
                 }
             }

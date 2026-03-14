@@ -429,12 +429,13 @@ private fun BadgeCircle(badge: com.momentum.app.data.model.Badge, earned: Boolea
                 .background(if (earned) bgColor else MaterialTheme.colorScheme.outlineVariant),
             contentAlignment = Alignment.Center,
         ) {
-            Text(
-                text = badge.icon.take(2).uppercase(),
-                style = MaterialTheme.typography.bodySmall,
-                color = if (earned) {
+            Icon(
+                imageVector = FeatherIcon.resolve(badge.icon),
+                contentDescription = badge.title,
+                tint = if (earned) {
                     try { Color(android.graphics.Color.parseColor(badge.iconColor)) } catch (_: Exception) { MaterialTheme.colorScheme.primary }
                 } else MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(20.dp),
             )
         }
         Text(

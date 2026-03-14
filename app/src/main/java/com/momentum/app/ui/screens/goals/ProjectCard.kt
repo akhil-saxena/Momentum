@@ -19,7 +19,7 @@ import com.momentum.app.ui.components.MomentumCard
 import com.momentum.app.ui.theme.FeatherIcon
 import com.momentum.app.util.DateUtils
 
-enum class ProjectAction { ARCHIVE, DELETE, DUPLICATE }
+enum class ProjectAction { ARCHIVE, DELETE }
 
 @Composable
 fun ProjectCard(
@@ -135,10 +135,6 @@ private fun ProjectMenu(onAction: (ProjectAction) -> Unit) {
             )
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            DropdownMenuItem(
-                text = { Text("Duplicate") },
-                onClick = { expanded = false; onAction(ProjectAction.DUPLICATE) },
-            )
             DropdownMenuItem(
                 text = { Text("Archive") },
                 onClick = { expanded = false; onAction(ProjectAction.ARCHIVE) },

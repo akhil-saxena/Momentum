@@ -22,6 +22,7 @@ object DatabaseModule {
             MomentumDatabase::class.java,
             "momentum.db",
         )
+            .addMigrations(MomentumDatabase.MIGRATION_2_3)
             .fallbackToDestructiveMigration()
             .build()
     }

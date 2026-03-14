@@ -26,4 +26,7 @@ interface ProjectDao {
 
     @Query("SELECT COUNT(*) FROM projects WHERE archived = 0")
     suspend fun getActiveProjectCount(): Int
+
+    @Query("UPDATE projects SET confettiShown = :shown WHERE id = :id")
+    suspend fun setConfettiShown(id: String, shown: Int)
 }

@@ -1,11 +1,13 @@
 package com.momentum.app.ui.screens.calendar
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.momentum.app.data.model.DayDetail
 import com.momentum.app.ui.components.MomentumBottomSheet
@@ -88,10 +90,11 @@ fun DayDetailSheet(
 
             Button(
                 onClick = onLogProgress,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().height(48.dp),
+                shape = RoundedCornerShape(24.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = projectColor),
             ) {
-                Text("Log Progress")
+                Text("Log Progress", fontWeight = FontWeight.SemiBold)
             }
 
             Spacer(Modifier.height(16.dp))

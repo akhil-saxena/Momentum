@@ -3,12 +3,15 @@ package com.momentum.app.ui.screens.settings
 import android.app.Activity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.google.android.gms.auth.api.signin.GoogleSignIn
 import com.google.android.gms.auth.api.signin.GoogleSignInOptions
@@ -67,9 +70,10 @@ fun DriveBackupSheet(
                 )
                 Button(
                     onClick = { launcher.launch(signInClient.signInIntent) },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().height(48.dp),
+                    shape = RoundedCornerShape(24.dp),
                 ) {
-                    Text("Connect Google Drive")
+                    Text("Connect Google Drive", fontWeight = FontWeight.SemiBold)
                 }
             } else {
                 // Signed in
@@ -89,7 +93,8 @@ fun DriveBackupSheet(
 
                 Button(
                     onClick = onBackupNow,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().height(48.dp),
+                    shape = RoundedCornerShape(24.dp),
                     enabled = !isBackingUp,
                 ) {
                     if (isBackingUp) {
@@ -101,15 +106,17 @@ fun DriveBackupSheet(
                         Spacer(Modifier.width(8.dp))
                         Text("Backing up\u2026")
                     } else {
-                        Text("Backup Now")
+                        Text("Backup Now", fontWeight = FontWeight.SemiBold)
                     }
                 }
 
                 OutlinedButton(
                     onClick = onOpenRestore,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().height(48.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                 ) {
-                    Text("Restore from Backup")
+                    Text("Restore from Backup", fontWeight = FontWeight.SemiBold)
                 }
 
                 TextButton(

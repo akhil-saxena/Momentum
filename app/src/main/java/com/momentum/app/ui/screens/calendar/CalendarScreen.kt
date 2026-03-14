@@ -28,6 +28,7 @@ import java.util.Locale
 @Composable
 fun CalendarScreen(
     onNavigateToSettings: () -> Unit = {},
+    onNavigateToLogHistory: (String) -> Unit = {},
     viewModel: CalendarViewModel = hiltViewModel(),
 ) {
     val year by viewModel.year.collectAsState()
@@ -153,6 +154,9 @@ fun CalendarScreen(
         projectColor = projectColor,
         onDismiss = { viewModel.dismissDayDetail() },
         onLogProgress = { showLogModal = true },
+        onNavigateToLogHistory = {
+            selectedProject?.id?.let { onNavigateToLogHistory(it) }
+        },
     )
 
     // Log modal

@@ -18,6 +18,7 @@ fun DayDetailSheet(
     projectColor: Color,
     onDismiss: () -> Unit,
     onLogProgress: () -> Unit,
+    onNavigateToLogHistory: () -> Unit = {},
 ) {
     MomentumBottomSheet(visible = dayDetail != null, onDismiss = onDismiss) {
         val detail = dayDetail ?: return@MomentumBottomSheet
@@ -60,6 +61,15 @@ fun DayDetailSheet(
                             )
                         }
                     }
+                }
+                TextButton(onClick = {
+                    onDismiss()
+                    onNavigateToLogHistory()
+                }) {
+                    Text(
+                        "Edit in Log History \u2192",
+                        style = MaterialTheme.typography.labelSmall,
+                    )
                 }
             }
 

@@ -1,0 +1,93 @@
+package com.momentum.app.ui.screens.goals
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.momentum.app.data.model.ProjectDashboardItem
+import com.momentum.app.data.model.Quote
+import com.momentum.app.data.model.TagEntity
+import com.momentum.app.data.repository.ProjectRepository
+import com.momentum.app.data.repository.TagRepository
+import com.momentum.app.util.QuoteRepository
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+@HiltViewModel
+class GoalsViewModel @Inject constructor(
+    private val projectRepo: ProjectRepository,
+    private val tagRepo: TagRepository,
+    private val quoteRepo: QuoteRepository,
+) : ViewModel() {
+
+    private val _projects = MutableStateFlow<List<ProjectDashboardItem>>(emptyList())
+    val projects: StateFlow<List<ProjectDashboardItem>> = _projects.asStateFlow()
+
+    private val _tags = MutableStateFlow<List<TagEntity>>(emptyList())
+    val tags: StateFlow<List<TagEntity>> = _tags.asStateFlow()
+
+    private val _selectedTagId = MutableStateFlow<String?>(null)
+    val selectedTagId: StateFlow<String?> = _selectedTagId.asStateFlow()
+
+    private val _quote = MutableStateFlow<Quote?>(null)
+    val quote: StateFlow<Quote?> = _quote.asStateFlow()
+
+    private val _isLoading = MutableStateFlow(false)
+    val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
+
+    private var tagMappings: Map<String, List<String>> = emptyMap()
+
+    val filteredProjects: StateFlow<List<ProjectDashboardItem>> =
+        combine(_projects, _selectedTagId) { projects, tagId ->
+            if (tagId == null) projects
+            else {
+                val projectIds = tagMappings
+                    .filter { it.value.contains(tagId) }
+                    .keys
+                projects.filter { it.project.id in projectIds }
+            }
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    init {
+        refresh()
+        viewModelScope.launch {
+            tagRepo.getAllTags().collect { _tags.value = it }
+        }
+    }
+
+    fun selectTag(tagId: String?) {
+        _selectedTagId.value = tagId
+    }
+
+    fun archiveProject(id: String) {
+        viewModelScope.launch {
+            projectRepo.archive(id)
+            refresh()
+        }
+    }
+
+    fun deleteProject(id: String) {
+        viewModelScope.launch {
+            projectRepo.delete(id)
+            refresh()
+        }
+    }
+
+    fun duplicateProject(id: String) {
+        viewModelScope.launch {
+            projectRepo.duplicate(id)
+            refresh()
+        }
+    }
+
+    fun refresh() {
+        viewModelScope.launch {
+            _isLoading.value = true
+            _projects.value = projectRepo.getDashboard()
+            tagMappings = tagRepo.getAllMappings()
+                .groupBy({ it.projectId }, { it.tagId })
+            _quote.value = quoteRepo.getDailyQuote()
+            _isLoading.value = false
+        }
+    }
+}

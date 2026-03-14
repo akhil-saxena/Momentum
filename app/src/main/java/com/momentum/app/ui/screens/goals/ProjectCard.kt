@@ -16,6 +16,7 @@ import androidx.compose.ui.unit.dp
 import com.momentum.app.data.model.ProjectDashboardItem
 import com.momentum.app.ui.components.AnimatedProgressBar
 import com.momentum.app.ui.components.MomentumCard
+import com.momentum.app.ui.theme.FeatherIcon
 import com.momentum.app.util.DateUtils
 
 enum class ProjectAction { ARCHIVE, DELETE, DUPLICATE }
@@ -57,10 +58,18 @@ fun ProjectCard(
         ) {
             Box(
                 modifier = Modifier
-                    .size(10.dp)
+                    .size(32.dp)
                     .clip(CircleShape)
-                    .background(projectColor),
-            )
+                    .background(projectColor.copy(alpha = 0.15f)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = FeatherIcon.resolve(project.icon),
+                    contentDescription = null,
+                    tint = projectColor,
+                    modifier = Modifier.size(18.dp),
+                )
+            }
             Spacer(Modifier.width(8.dp))
             Text(
                 text = project.name,

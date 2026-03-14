@@ -1,0 +1,16 @@
+package com.momentum.app.data.dao
+
+import androidx.room.*
+import com.momentum.app.data.model.MilestoneEntity
+
+@Dao
+interface MilestoneDao {
+    @Query("SELECT * FROM milestones WHERE projectId = :projectId ORDER BY date ASC")
+    suspend fun getForProject(projectId: String): List<MilestoneEntity>
+
+    @Upsert
+    suspend fun upsert(milestone: MilestoneEntity)
+
+    @Query("DELETE FROM milestones WHERE id = :id")
+    suspend fun delete(id: String)
+}

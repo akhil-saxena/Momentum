@@ -18,12 +18,16 @@ import com.momentum.app.data.model.CalendarViewMode
 import com.momentum.app.ui.components.ChipItem
 import com.momentum.app.ui.components.ChipRow
 import com.momentum.app.ui.screens.goals.SmartLogModal
+import com.momentum.app.ui.theme.FeatherIcon
+import com.momentum.app.util.DateUtils
 import java.time.Month
 import java.time.format.TextStyle
 import java.util.Locale
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CalendarScreen(
+    onNavigateToSettings: () -> Unit = {},
     viewModel: CalendarViewModel = hiltViewModel(),
 ) {
     val year by viewModel.year.collectAsState()
@@ -43,81 +47,100 @@ fun CalendarScreen(
 
     val monthName = Month.of(month).getDisplayName(TextStyle.FULL, Locale.getDefault())
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(vertical = 8.dp),
-    ) {
-        // Project / Tasks chip row
-        val chips = buildList {
-            add(ChipItem("__tasks__", "Tasks"))
-            projects.forEach { add(ChipItem(it.id, it.name)) }
-        }
-        ChipRow(
-            chips = chips,
-            selectedId = when (viewMode) {
-                CalendarViewMode.TASKS -> "__tasks__"
-                CalendarViewMode.PROJECT -> selectedProject?.id
-            },
-            onSelect = { id ->
-                when (id) {
-                    null, "__tasks__" -> viewModel.switchToTasksMode()
-                    else -> viewModel.selectProject(projects.find { it.id == id })
-                }
-            },
-        )
-
-        Spacer(Modifier.height(16.dp))
-
-        // Month navigation
-        Row(
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = {
+                    Text(
+                        text = DateUtils.formatDisplay(DateUtils.today()),
+                        style = MaterialTheme.typography.headlineLarge,
+                    )
+                },
+                actions = {
+                    IconButton(onClick = onNavigateToSettings) {
+                        Icon(FeatherIcon.resolve("settings"), contentDescription = "Settings")
+                    }
+                },
+            )
+        },
+    ) { padding ->
+        Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
+                .fillMaxSize()
+                .padding(padding)
+                .verticalScroll(rememberScrollState())
+                .padding(vertical = 8.dp),
         ) {
-            IconButton(onClick = { viewModel.prevMonth() }) {
-                Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, "Previous month")
+            // Project / Tasks chip row
+            val chips = buildList {
+                add(ChipItem("__tasks__", "Tasks"))
+                projects.forEach { add(ChipItem(it.id, it.name)) }
             }
-            Text("$monthName $year", style = MaterialTheme.typography.titleMedium)
-            IconButton(onClick = { viewModel.nextMonth() }) {
-                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, "Next month")
-            }
-        }
+            ChipRow(
+                chips = chips,
+                selectedId = when (viewMode) {
+                    CalendarViewMode.TASKS -> "__tasks__"
+                    CalendarViewMode.PROJECT -> selectedProject?.id
+                },
+                onSelect = { id ->
+                    when (id) {
+                        null, "__tasks__" -> viewModel.switchToTasksMode()
+                        else -> viewModel.selectProject(projects.find { it.id == id })
+                    }
+                },
+            )
 
-        Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(16.dp))
 
-        // Calendar grid
-        CalendarGrid(
-            year = year,
-            month = month,
-            dayData = dayData,
-            selectedDay = selectedDay,
-            viewMode = viewMode,
-            projectColor = projectColor,
-            onDayClick = { viewModel.selectDay(it) },
-            modifier = Modifier.padding(horizontal = 8.dp),
-        )
-
-        Spacer(Modifier.height(16.dp))
-
-        // Legend
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            when (viewMode) {
-                CalendarViewMode.PROJECT -> {
-                    LegendItem(color = projectColor.copy(alpha = 0.3f), label = "Partial")
-                    LegendItem(color = projectColor, label = "Met target")
+            // Month navigation
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                IconButton(onClick = { viewModel.prevMonth() }) {
+                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, "Previous month")
                 }
-                CalendarViewMode.TASKS -> {
-                    LegendItem(color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f), label = "Has tasks")
-                    LegendItem(color = MaterialTheme.colorScheme.primary, label = "All done")
+                Text("$monthName $year", style = MaterialTheme.typography.titleMedium)
+                IconButton(onClick = { viewModel.nextMonth() }) {
+                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, "Next month")
+                }
+            }
+
+            Spacer(Modifier.height(8.dp))
+
+            // Calendar grid
+            CalendarGrid(
+                year = year,
+                month = month,
+                dayData = dayData,
+                selectedDay = selectedDay,
+                viewMode = viewMode,
+                projectColor = projectColor,
+                onDayClick = { viewModel.selectDay(it) },
+                modifier = Modifier.padding(horizontal = 8.dp),
+            )
+
+            Spacer(Modifier.height(16.dp))
+
+            // Legend
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                when (viewMode) {
+                    CalendarViewMode.PROJECT -> {
+                        LegendItem(color = projectColor.copy(alpha = 0.3f), label = "Partial")
+                        LegendItem(color = projectColor, label = "Met target")
+                    }
+                    CalendarViewMode.TASKS -> {
+                        LegendItem(color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f), label = "Has tasks")
+                        LegendItem(color = MaterialTheme.colorScheme.primary, label = "All done")
+                    }
                 }
             }
         }

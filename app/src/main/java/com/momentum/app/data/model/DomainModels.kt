@@ -99,3 +99,9 @@ data class BadgeState(
     val earned: List<Badge> = emptyList(),
     val next: BadgeProgress? = null,
 )
+
+data class TaskWithGoal(
+    val task: TaskEntity,
+    val goalName: String?,
+    val goalColor: String?,
+)

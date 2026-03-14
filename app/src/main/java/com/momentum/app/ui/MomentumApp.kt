@@ -16,7 +16,9 @@ import androidx.navigation.navArgument
 import com.momentum.app.ui.screens.calendar.CalendarScreen
 import com.momentum.app.ui.screens.goals.AddMilestoneScreen
 import com.momentum.app.ui.screens.logs.LogHistoryScreen
+import com.momentum.app.ui.screens.settings.PrivacyScreen
 import com.momentum.app.ui.screens.settings.SettingsScreen
+import com.momentum.app.ui.screens.settings.TermsScreen
 import com.momentum.app.ui.screens.goals.EditGoalScreen
 import com.momentum.app.ui.screens.goals.GoalDetailScreen
 import com.momentum.app.ui.screens.goals.GoalsScreen
@@ -121,7 +123,17 @@ fun MomentumApp() {
                 LogHistoryScreen(onNavigateBack = { navController.popBackStack() })
             }
             composable("settings") {
-                SettingsScreen(onNavigateBack = { navController.popBackStack() })
+                SettingsScreen(
+                    onNavigateBack = { navController.popBackStack() },
+                    onNavigateToTerms = { navController.navigate("terms") },
+                    onNavigateToPrivacy = { navController.navigate("privacy") },
+                )
+            }
+            composable("terms") {
+                TermsScreen(onBack = { navController.popBackStack() })
+            }
+            composable("privacy") {
+                PrivacyScreen(onBack = { navController.popBackStack() })
             }
         }
     }

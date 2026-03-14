@@ -38,4 +38,7 @@ class TaskRepository @Inject constructor(
         val endDate = LocalDate.parse(afterDate, dateFmt).plusDays(days.toLong()).format(dateFmt)
         return taskDao.getTasksForRange(afterDate, endDate)
     }
+
+    suspend fun getCompletedForDateRange(start: String, end: String): List<TaskEntity> =
+        taskDao.getCompletedTasksForDateRange(start, end)
 }

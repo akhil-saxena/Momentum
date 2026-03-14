@@ -16,7 +16,11 @@ import androidx.compose.ui.unit.dp
 import com.momentum.app.data.model.ProjectDashboardItem
 import com.momentum.app.ui.components.AnimatedProgressBar
 import com.momentum.app.ui.components.MomentumCard
+import com.momentum.app.ui.components.MomentumIconButton
+import com.momentum.app.ui.theme.ComponentSize
 import com.momentum.app.ui.theme.FeatherIcon
+import com.momentum.app.ui.theme.IconSize
+import com.momentum.app.ui.theme.Spacing
 import com.momentum.app.util.DateUtils
 
 enum class ProjectAction { ARCHIVE, DELETE }
@@ -58,7 +62,7 @@ fun ProjectCard(
         ) {
             Box(
                 modifier = Modifier
-                    .size(32.dp)
+                    .size(ComponentSize.goalIconSize)
                     .clip(CircleShape)
                     .background(projectColor.copy(alpha = 0.15f)),
                 contentAlignment = Alignment.Center,
@@ -67,10 +71,10 @@ fun ProjectCard(
                     imageVector = FeatherIcon.resolve(project.icon),
                     contentDescription = null,
                     tint = projectColor,
-                    modifier = Modifier.size(18.dp),
+                    modifier = Modifier.size(ComponentSize.goalIconInnerSize),
                 )
             }
-            Spacer(Modifier.width(8.dp))
+            Spacer(Modifier.width(Spacing.sm))
             Text(
                 text = project.name,
                 style = MaterialTheme.typography.titleMedium,
@@ -79,7 +83,7 @@ fun ProjectCard(
             ProjectMenu(onMenuAction)
         }
 
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(Spacing.md))
 
         // Progress bar
         AnimatedProgressBar(
@@ -87,7 +91,7 @@ fun ProjectCard(
             color = projectColor,
         )
 
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(Spacing.sm))
 
         // Stats row
         Row(
@@ -112,7 +116,7 @@ fun ProjectCard(
 
         // Nudge text
         if (item.requiredMessage.isNotBlank()) {
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(Spacing.xs))
             Text(
                 text = item.requiredMessage,
                 style = MaterialTheme.typography.bodySmall,
@@ -127,13 +131,11 @@ private fun ProjectMenu(onAction: (ProjectAction) -> Unit) {
     var expanded by remember { mutableStateOf(false) }
 
     Box {
-        IconButton(onClick = { expanded = true }) {
-            Icon(
-                Icons.Default.MoreVert,
-                contentDescription = "Menu",
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+        MomentumIconButton(
+            icon = Icons.Default.MoreVert,
+            onClick = { expanded = true },
+            contentDescription = "Menu",
+        )
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             DropdownMenuItem(
                 text = { Text("Archive") },

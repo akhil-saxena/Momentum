@@ -31,4 +31,6 @@ object DatabaseModule {
     @Provides fun provideLogDao(db: MomentumDatabase) = db.logDao()
     @Provides fun provideMilestoneDao(db: MomentumDatabase) = db.milestoneDao()
     @Provides fun provideTagDao(db: MomentumDatabase) = db.tagDao()
+    @Provides fun provideSettingsDao(db: MomentumDatabase) = db.settingsDao()
+    @Provides fun provideTimerDao(db: MomentumDatabase) = db.timerDao()
 }

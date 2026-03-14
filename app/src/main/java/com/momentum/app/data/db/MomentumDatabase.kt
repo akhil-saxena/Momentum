@@ -12,8 +12,10 @@ import com.momentum.app.data.model.*
         MilestoneEntity::class,
         TagEntity::class,
         ProjectTagMap::class,
+        TimerSessionEntity::class,
+        SettingsEntity::class,
     ],
-    version = 1,
+    version = 2,
     exportSchema = false,
 )
 abstract class MomentumDatabase : RoomDatabase() {
@@ -22,4 +24,6 @@ abstract class MomentumDatabase : RoomDatabase() {
     abstract fun logDao(): LogDao
     abstract fun milestoneDao(): MilestoneDao
     abstract fun tagDao(): TagDao
+    abstract fun settingsDao(): SettingsDao
+    abstract fun timerDao(): TimerDao
 }

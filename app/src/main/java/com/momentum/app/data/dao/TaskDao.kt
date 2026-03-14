@@ -23,4 +23,10 @@ interface TaskDao {
 
     @Query("DELETE FROM tasks WHERE id = :id")
     suspend fun delete(id: String)
+
+    @Query("SELECT * FROM tasks WHERE goalId = :goalId ORDER BY completedAt IS NOT NULL, createdAt DESC")
+    suspend fun getTasksForGoal(goalId: String): List<TaskEntity>
+
+    @Query("SELECT * FROM tasks WHERE completedAt IS NOT NULL AND completedAt >= :start AND completedAt <= :end")
+    suspend fun getCompletedTasksForDateRange(start: String, end: String): List<TaskEntity>
 }

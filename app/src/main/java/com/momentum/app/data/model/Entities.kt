@@ -79,3 +79,19 @@ data class ProjectTagMap(
     val projectId: String,
     val tagId: String,
 )
+
+@Entity(tableName = "timer_sessions")
+data class TimerSessionEntity(
+    @PrimaryKey val id: String,
+    val projectId: String,
+    val startTime: String,
+    val endTime: String? = null,
+    val durationMinutes: Double? = null,
+    val date: String,
+)
+
+@Entity(tableName = "settings")
+data class SettingsEntity(
+    @PrimaryKey val key: String,
+    val value: String,
+)

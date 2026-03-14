@@ -116,12 +116,13 @@ fun NewGoalScreen(
             // 1. Icon circle + name field (inline row, matching RN)
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
+                verticalAlignment = Alignment.Top,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 // Icon circle - 40dp, inline
                 Box(
                     modifier = Modifier
+                        .padding(top = 8.dp)
                         .size(40.dp)
                         .clip(CircleShape)
                         .background(selectedColor.copy(alpha = 0.15f))
@@ -148,6 +149,7 @@ fun NewGoalScreen(
             }
 
             // 3. Unit selection
+            Spacer(Modifier.height(8.dp))
             Text("Unit", style = MaterialTheme.typography.labelMedium)
             Row(
                 horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
@@ -192,6 +194,7 @@ fun NewGoalScreen(
             )
 
             // 5. Date range picker
+            Spacer(Modifier.height(8.dp))
             Text("Date Range", style = MaterialTheme.typography.labelMedium)
             OutlinedButton(onClick = { showDateRangePicker = true }) {
                 Text(
@@ -202,6 +205,7 @@ fun NewGoalScreen(
             }
 
             // 6. Planning mode — vertical radio cards
+            Spacer(Modifier.height(8.dp))
             Text("Planning Mode", style = MaterialTheme.typography.labelMedium)
 
             // Smart card
@@ -255,6 +259,7 @@ fun NewGoalScreen(
             }
 
             // 7. Rest days presets + custom
+            Spacer(Modifier.height(8.dp))
             Text("Rest Days", style = MaterialTheme.typography.labelMedium)
 
             Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {

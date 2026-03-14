@@ -2,9 +2,11 @@ package com.momentum.app.data.repository
 
 import com.momentum.app.data.dao.TaskDao
 import com.momentum.app.data.model.TaskEntity
+import com.momentum.app.util.DateUtils
 import kotlinx.coroutines.flow.Flow
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
+import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -41,4 +43,39 @@ class TaskRepository @Inject constructor(
 
     suspend fun getCompletedForDateRange(start: String, end: String): List<TaskEntity> =
         taskDao.getCompletedTasksForDateRange(start, end)
+
+    suspend fun completeWithRecurrence(id: String): TaskEntity? {
+        val task = taskDao.getById(id) ?: return null
+        val today = DateUtils.today()
+
+        // Mark current task complete
+        taskDao.setCompleted(id, today)
+
+        // If recurring, create next occurrence
+        if (task.recurring != null && task.recurring != "none") {
+            val nextDueDate = calculateNextDueDate(task.dueDate, task.recurring)
+            val nextTask = task.copy(
+                id = UUID.randomUUID().toString(),
+                completedAt = null,
+                dueDate = nextDueDate,
+                createdAt = today,
+            )
+            taskDao.upsert(nextTask)
+            return nextTask
+        }
+        return null
+    }
+
+    private fun calculateNextDueDate(currentDueDate: String?, recurring: String): String? {
+        if (currentDueDate == null) return null
+        return try {
+            val date = LocalDate.parse(currentDueDate)
+            when (recurring) {
+                "daily" -> date.plusDays(1).toString()
+                "weekly" -> date.plusWeeks(1).toString()
+                "monthly" -> date.plusMonths(1).toString()
+                else -> null
+            }
+        } catch (_: Exception) { null }
+    }
 }

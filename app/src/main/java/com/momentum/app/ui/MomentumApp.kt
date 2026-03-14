@@ -78,6 +78,7 @@ fun MomentumApp() {
                         )
                         Tab.Calendar -> CalendarScreen(
                             onNavigateToSettings = { navController.navigate("settings") },
+                            onNavigateToLogHistory = { projectId -> navController.navigate("logs/$projectId") },
                         )
                     }
                 }

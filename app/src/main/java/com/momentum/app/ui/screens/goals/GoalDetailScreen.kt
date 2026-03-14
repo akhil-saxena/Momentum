@@ -20,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -143,7 +144,7 @@ fun GoalDetailScreen(
                 // 2. Today Card
                 item {
                     MomentumCard {
-                        Text("Today", style = MaterialTheme.typography.titleMedium)
+                        Text("Today", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                         Spacer(Modifier.height(8.dp))
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -177,7 +178,7 @@ fun GoalDetailScreen(
                 // 4. Milestones
                 if (milestones.isNotEmpty()) {
                     item {
-                        Text("Milestones", style = MaterialTheme.typography.titleMedium)
+                        Text("Milestones", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                         Spacer(Modifier.height(8.dp))
                         LazyRow(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -197,7 +198,7 @@ fun GoalDetailScreen(
 
                 // 5. Badges
                 item {
-                    Text("Badges", style = MaterialTheme.typography.titleMedium)
+                    Text("Badges", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(8.dp))
                     LazyRow(
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -223,7 +224,7 @@ fun GoalDetailScreen(
                 // 6. Recent Logs — tap to edit, "View All" link
                 if (recentLogs.isNotEmpty()) {
                     item {
-                        Text("Recent Logs", style = MaterialTheme.typography.titleMedium)
+                        Text("Recent Logs", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     }
                     items(recentLogs) { log ->
                         Row(
@@ -270,7 +271,7 @@ fun GoalDetailScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text("Tasks", style = MaterialTheme.typography.titleMedium)
+                        Text("Tasks", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                         IconButton(onClick = { showCreateTaskDialog = true }) {
                             Icon(
                                 Icons.Default.Add,

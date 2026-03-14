@@ -70,6 +70,9 @@ dependencies {
     // Material Icons Extended
     implementation("androidx.compose.material:material-icons-extended")
 
+    // Feather Icons (compose-icons)
+    implementation("br.com.devsrsouza.compose.icons:feather:1.1.1")
+
     // WorkManager (for notifications)
     implementation("androidx.work:work-runtime-ktx:2.10.0")
     implementation("androidx.hilt:hilt-work:1.2.0")

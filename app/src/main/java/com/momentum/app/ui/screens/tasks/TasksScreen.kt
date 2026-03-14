@@ -66,7 +66,7 @@ fun TasksScreen(
                 onClick = { showQuickTask = true },
                 containerColor = MaterialTheme.colorScheme.primary,
             ) {
-                Icon(Icons.Default.Add, contentDescription = "New Task")
+                Icon(FeatherIcon.resolve("plus"), contentDescription = "New Task")
             }
         },
     ) { padding ->
@@ -87,7 +87,7 @@ fun TasksScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(padding),
-                contentPadding = PaddingValues(vertical = 8.dp),
+                contentPadding = PaddingValues(vertical = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(Spacing.md),
             ) {
                 // Active tasks

@@ -30,6 +30,15 @@ fun SmartLogModal(
         var note by remember { mutableStateOf("") }
         val remaining = (required - logged).coerceAtLeast(0.0)
 
+        val parsedAmount = amountText.toDoubleOrNull()
+        val amountError = when {
+            amountText.isBlank() -> null
+            parsedAmount == null -> "Enter a valid number"
+            parsedAmount <= 0 -> "Amount must be greater than 0"
+            else -> null
+        }
+        val isValid = parsedAmount != null && parsedAmount > 0
+
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -59,6 +68,8 @@ fun SmartLogModal(
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
+                isError = amountError != null,
+                supportingText = amountError?.let { error -> { Text(error) } },
             )
 
             // Note input
@@ -73,13 +84,12 @@ fun SmartLogModal(
             // Submit button
             Button(
                 onClick = {
-                    val amount = amountText.toDoubleOrNull() ?: return@Button
-                    if (amount > 0) {
-                        onSubmit(amount, note)
-                        onDismiss()
-                    }
+                    val amount = parsedAmount ?: return@Button
+                    onSubmit(amount, note)
+                    onDismiss()
                 },
                 modifier = Modifier.fillMaxWidth(),
+                enabled = isValid,
                 colors = ButtonDefaults.buttonColors(containerColor = accentColor),
             ) {
                 Text("Log Progress")

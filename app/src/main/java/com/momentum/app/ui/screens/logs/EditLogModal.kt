@@ -81,10 +81,11 @@ fun EditLogModal(
                     onSave(l.id, amount, note)
                     onDismiss()
                 },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().height(48.dp),
                 enabled = isValid,
+                shape = RoundedCornerShape(24.dp),
             ) {
-                Text("Save")
+                Text("Save", fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
             }
 
             Spacer(Modifier.height(16.dp))

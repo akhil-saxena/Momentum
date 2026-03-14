@@ -186,9 +186,10 @@ fun QuickTaskSheet(
                         onDismiss()
                     }
                 },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().height(48.dp),
+                shape = RoundedCornerShape(24.dp),
             ) {
-                Text("Add Task")
+                Text("Add Task", fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
             }
 
             Spacer(Modifier.height(16.dp))

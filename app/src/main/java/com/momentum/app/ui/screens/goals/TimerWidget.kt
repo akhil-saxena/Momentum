@@ -1,6 +1,7 @@
 package com.momentum.app.ui.screens.goals
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Stop
@@ -9,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.momentum.app.data.model.TimerMode
 import com.momentum.app.data.model.TimerState
@@ -33,11 +35,13 @@ fun TimerWidget(
         if (!state.isRunning) {
             OutlinedButton(
                 onClick = { onStart(TimerMode.STOPWATCH) },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().height(48.dp),
+                shape = RoundedCornerShape(12.dp),
+                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
             ) {
                 Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(4.dp))
-                Text("Start Timer")
+                Text("Start Timer", fontWeight = FontWeight.SemiBold)
             }
         } else {
             // Running timer
@@ -67,11 +71,12 @@ fun TimerWidget(
 
                 Button(
                     onClick = onStop,
+                    shape = RoundedCornerShape(24.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
                 ) {
                     Icon(Icons.Default.Stop, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("Stop & Log")
+                    Text("Stop & Log", fontWeight = FontWeight.SemiBold)
                 }
             }
         }

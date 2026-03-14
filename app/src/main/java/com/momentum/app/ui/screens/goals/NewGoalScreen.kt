@@ -217,7 +217,11 @@ fun NewGoalScreen(
             // 5. Date range picker
             Spacer(Modifier.height(8.dp))
             Text("Date Range", style = MaterialTheme.typography.labelMedium)
-            OutlinedButton(onClick = { showDateRangePicker = true }) {
+            OutlinedButton(
+                onClick = { showDateRangePicker = true },
+                shape = RoundedCornerShape(12.dp),
+                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            ) {
                 Text(
                     if (startDate.isNotBlank() || deadline.isNotBlank())
                         "${DateUtils.formatDisplay(startDate)} — ${if (deadline.isNotBlank()) DateUtils.formatDisplay(deadline) else "No end"}"
@@ -374,11 +378,12 @@ fun NewGoalScreen(
                     )
                     onNavigateBack()
                 },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().height(48.dp),
                 enabled = createEnabled,
+                shape = RoundedCornerShape(24.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = selectedColor),
             ) {
-                Text("Create Goal")
+                Text("Create Goal", fontWeight = FontWeight.SemiBold)
             }
         }
     }

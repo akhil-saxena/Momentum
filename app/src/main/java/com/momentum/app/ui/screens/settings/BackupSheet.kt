@@ -1,11 +1,14 @@
 package com.momentum.app.ui.screens.settings
 
 import android.widget.Toast
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.momentum.app.data.db.MomentumDatabase
 import com.momentum.app.ui.components.MomentumBottomSheet
@@ -43,9 +46,11 @@ fun BackupSheet(
                         }
                     }
                 },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().height(48.dp),
+                shape = RoundedCornerShape(12.dp),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
             ) {
-                Text("Export JSON")
+                Text("Export JSON", fontWeight = FontWeight.SemiBold)
             }
 
             OutlinedButton(
@@ -62,9 +67,11 @@ fun BackupSheet(
                         }
                     }
                 },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().height(48.dp),
+                shape = RoundedCornerShape(12.dp),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
             ) {
-                Text("Export CSV")
+                Text("Export CSV", fontWeight = FontWeight.SemiBold)
             }
 
             Spacer(Modifier.height(16.dp))

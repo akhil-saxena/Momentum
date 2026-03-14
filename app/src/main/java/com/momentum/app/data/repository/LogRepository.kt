@@ -42,6 +42,10 @@ class LogRepository @Inject constructor(
 
     suspend fun deleteLog(id: String) = logDao.delete(id)
 
+    suspend fun reInsertLog(log: LogEntity) {
+        logDao.upsert(log)
+    }
+
     suspend fun getLogsPaginated(
         projectId: String,
         page: Int,

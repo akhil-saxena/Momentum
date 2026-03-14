@@ -4,9 +4,11 @@ import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -58,126 +60,160 @@ fun SettingsScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .verticalScroll(rememberScrollState()),
+                .verticalScroll(rememberScrollState())
+                .padding(vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             // ── Appearance ──────────────────────────────────────────────
             SectionHeader("Appearance")
-            Column(modifier = Modifier.padding(horizontal = 16.dp)) {
-                Text("Theme", style = MaterialTheme.typography.bodyLarge)
-                Spacer(Modifier.height(8.dp))
-                SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                    listOf("system" to "System", "light" to "Light", "dark" to "Dark").forEachIndexed { index, (value, label) ->
-                        SegmentedButton(
-                            selected = themeMode == value,
-                            onClick = { viewModel.setThemeMode(value) },
-                            shape = SegmentedButtonDefaults.itemShape(index, 3),
-                        ) { Text(label) }
+            SettingsCard {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Text("Theme", style = MaterialTheme.typography.bodyLarge)
+                    Spacer(Modifier.height(8.dp))
+                    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                        listOf("system" to "System", "light" to "Light", "dark" to "Dark").forEachIndexed { index, (value, label) ->
+                            SegmentedButton(
+                                selected = themeMode == value,
+                                onClick = { viewModel.setThemeMode(value) },
+                                shape = SegmentedButtonDefaults.itemShape(index, 3),
+                            ) { Text(label) }
+                        }
                     }
                 }
             }
-            Spacer(Modifier.height(8.dp))
-
-            HorizontalDivider()
 
             // ── Notifications ───────────────────────────────────────────
             SectionHeader("Notifications")
-            SettingsRow(
-                title = "Daily Reminder",
-                subtitle = if (notificationsEnabled) {
-                    "Daily Reminder \u00b7 %d:%02d %s".format(
-                        if (reminderHour % 12 == 0) 12 else reminderHour % 12,
-                        reminderMinute,
-                        if (reminderHour < 12) "AM" else "PM",
-                    )
-                } else null,
-                trailing = {
-                    Switch(
-                        checked = notificationsEnabled,
-                        onCheckedChange = { viewModel.setNotificationsEnabled(it) },
-                    )
-                },
-            )
-            if (notificationsEnabled) {
+            SettingsCard {
                 SettingsRow(
-                    title = "Reminder Time",
-                    subtitle = "%d:%02d %s".format(
-                        if (reminderHour % 12 == 0) 12 else reminderHour % 12,
-                        reminderMinute,
-                        if (reminderHour < 12) "AM" else "PM",
-                    ),
-                    onClick = { showTimePicker = true },
+                    title = "Daily Reminder",
+                    subtitle = if (notificationsEnabled) {
+                        "Daily Reminder \u00b7 %d:%02d %s".format(
+                            if (reminderHour % 12 == 0) 12 else reminderHour % 12,
+                            reminderMinute,
+                            if (reminderHour < 12) "AM" else "PM",
+                        )
+                    } else null,
+                    trailing = {
+                        Switch(
+                            checked = notificationsEnabled,
+                            onCheckedChange = { viewModel.setNotificationsEnabled(it) },
+                        )
+                    },
                 )
+                if (notificationsEnabled) {
+                    HorizontalDivider(
+                        color = MaterialTheme.colorScheme.outlineVariant,
+                        thickness = 0.5.dp,
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                    )
+                    SettingsRow(
+                        title = "Reminder Time",
+                        subtitle = "%d:%02d %s".format(
+                            if (reminderHour % 12 == 0) 12 else reminderHour % 12,
+                            reminderMinute,
+                            if (reminderHour < 12) "AM" else "PM",
+                        ),
+                        onClick = { showTimePicker = true },
+                        showChevron = true,
+                    )
+                }
             }
-
-            HorizontalDivider()
 
             // ── Backup ──────────────────────────────────────────────────
             SectionHeader("Backup")
-            SettingsRow(
-                title = "Google Drive",
-                subtitle = driveEmail ?: "Not connected",
-                onClick = { showDriveSheet = true },
-            )
-            SettingsRow(
-                title = "Export JSON",
-                subtitle = "Export all data as JSON",
-                onClick = {
-                    scope.launch {
-                        try {
-                            val db = androidx.room.Room.databaseBuilder(
-                                context, MomentumDatabase::class.java, "momentum.db",
-                            ).build()
-                            val json = ExportUtils.exportJson(db)
-                            ExportUtils.shareFile(context, json, "momentum-backup.json")
-                        } catch (e: Exception) {
-                            Toast.makeText(context, "Export failed: ${e.message}", Toast.LENGTH_SHORT).show()
+            SettingsCard {
+                SettingsRow(
+                    title = "Google Drive",
+                    subtitle = driveEmail ?: "Not connected",
+                    onClick = { showDriveSheet = true },
+                    showChevron = true,
+                )
+                HorizontalDivider(
+                    color = MaterialTheme.colorScheme.outlineVariant,
+                    thickness = 0.5.dp,
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                )
+                SettingsRow(
+                    title = "Export JSON",
+                    subtitle = "Export all data as JSON",
+                    onClick = {
+                        scope.launch {
+                            try {
+                                val db = androidx.room.Room.databaseBuilder(
+                                    context, MomentumDatabase::class.java, "momentum.db",
+                                ).build()
+                                val json = ExportUtils.exportJson(db)
+                                ExportUtils.shareFile(context, json, "momentum-backup.json")
+                            } catch (e: Exception) {
+                                Toast.makeText(context, "Export failed: ${e.message}", Toast.LENGTH_SHORT).show()
+                            }
                         }
-                    }
-                },
-            )
-            SettingsRow(
-                title = "Export CSV",
-                subtitle = "Export logs as CSV",
-                onClick = {
-                    scope.launch {
-                        try {
-                            val db = androidx.room.Room.databaseBuilder(
-                                context, MomentumDatabase::class.java, "momentum.db",
-                            ).build()
-                            val csv = ExportUtils.exportCsv(db)
-                            ExportUtils.shareFile(context, csv, "momentum-export.csv")
-                        } catch (e: Exception) {
-                            Toast.makeText(context, "Export failed: ${e.message}", Toast.LENGTH_SHORT).show()
+                    },
+                    showChevron = true,
+                )
+                HorizontalDivider(
+                    color = MaterialTheme.colorScheme.outlineVariant,
+                    thickness = 0.5.dp,
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                )
+                SettingsRow(
+                    title = "Export CSV",
+                    subtitle = "Export logs as CSV",
+                    onClick = {
+                        scope.launch {
+                            try {
+                                val db = androidx.room.Room.databaseBuilder(
+                                    context, MomentumDatabase::class.java, "momentum.db",
+                                ).build()
+                                val csv = ExportUtils.exportCsv(db)
+                                ExportUtils.shareFile(context, csv, "momentum-export.csv")
+                            } catch (e: Exception) {
+                                Toast.makeText(context, "Export failed: ${e.message}", Toast.LENGTH_SHORT).show()
+                            }
                         }
-                    }
-                },
-            )
-
-            HorizontalDivider()
+                    },
+                    showChevron = true,
+                )
+            }
 
             // ── Data ────────────────────────────────────────────────────
             SectionHeader("Data")
-            SettingsRow(
-                title = "Delete All Data",
-                titleColor = MaterialTheme.colorScheme.error,
-                onClick = { viewModel.requestDeleteAll() },
-            )
-
-            HorizontalDivider()
+            SettingsCard {
+                SettingsRow(
+                    title = "Delete All Data",
+                    titleColor = MaterialTheme.colorScheme.error,
+                    onClick = { viewModel.requestDeleteAll() },
+                )
+            }
 
             // ── About ───────────────────────────────────────────────────
             SectionHeader("About")
-            SettingsRow(title = "Version", subtitle = "1.0.0")
-            SettingsRow(
-                title = "Terms of Service",
-                onClick = onNavigateToTerms,
-            )
-            SettingsRow(
-                title = "Privacy Policy",
-                onClick = onNavigateToPrivacy,
-            )
+            SettingsCard {
+                SettingsRow(title = "Version", subtitle = "1.0.0")
+                HorizontalDivider(
+                    color = MaterialTheme.colorScheme.outlineVariant,
+                    thickness = 0.5.dp,
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                )
+                SettingsRow(
+                    title = "Terms of Service",
+                    onClick = onNavigateToTerms,
+                    showChevron = true,
+                )
+                HorizontalDivider(
+                    color = MaterialTheme.colorScheme.outlineVariant,
+                    thickness = 0.5.dp,
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                )
+                SettingsRow(
+                    title = "Privacy Policy",
+                    onClick = onNavigateToPrivacy,
+                    showChevron = true,
+                )
+            }
 
-            Spacer(Modifier.height(32.dp))
+            Spacer(Modifier.height(16.dp))
         }
     }
 
@@ -265,10 +301,26 @@ fun SettingsScreen(
 private fun SectionHeader(title: String) {
     Text(
         text = title,
-        style = MaterialTheme.typography.titleSmall,
+        style = MaterialTheme.typography.labelLarge,
         color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+        modifier = Modifier.padding(start = 32.dp, end = 16.dp, bottom = 4.dp),
     )
+}
+
+@Composable
+private fun SettingsCard(
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp),
+        shape = RoundedCornerShape(16.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+    ) {
+        Column(content = content)
+    }
 }
 
 @Composable
@@ -278,12 +330,13 @@ private fun SettingsRow(
     titleColor: androidx.compose.ui.graphics.Color = MaterialTheme.colorScheme.onSurface,
     onClick: (() -> Unit)? = null,
     trailing: @Composable (() -> Unit)? = null,
+    showChevron: Boolean = false,
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = 16.dp, vertical = 14.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -293,6 +346,15 @@ private fun SettingsRow(
                 Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
-        trailing?.invoke()
+        if (trailing != null) {
+            trailing()
+        } else if (showChevron) {
+            Icon(
+                Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(20.dp),
+            )
+        }
     }
 }

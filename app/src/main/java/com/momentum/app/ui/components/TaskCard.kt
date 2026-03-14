@@ -1,5 +1,9 @@
 package com.momentum.app.ui.components
 
+import android.os.Build
+import android.view.HapticFeedbackConstants
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -7,11 +11,15 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.momentum.app.ui.theme.FeatherIcon
@@ -35,7 +43,17 @@ fun TaskCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val view = LocalView.current
     val cardAlpha = if (task.isCompleted) 0.6f else 1f
+    val strikethroughProgress = remember { Animatable(if (task.isCompleted) 1f else 0f) }
+    val onSurfaceVariantColor = MaterialTheme.colorScheme.onSurfaceVariant
+
+    LaunchedEffect(task.isCompleted) {
+        strikethroughProgress.animateTo(
+            targetValue = if (task.isCompleted) 1f else 0f,
+            animationSpec = tween(durationMillis = 300),
+        )
+    }
 
     Card(
         modifier = modifier
@@ -53,7 +71,17 @@ fun TaskCard(
                 .padding(horizontal = Spacing.lg, vertical = Spacing.md),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            IconButton(onClick = onToggle, modifier = Modifier.size(32.dp)) {
+            IconButton(
+                onClick = {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                        view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
+                    } else {
+                        view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+                    }
+                    onToggle()
+                },
+                modifier = Modifier.size(32.dp),
+            ) {
                 Icon(
                     imageVector = if (task.isCompleted) FeatherIcon.resolve("check-circle")
                                   else FeatherIcon.resolve("circle"),
@@ -67,8 +95,19 @@ fun TaskCard(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = task.title,
+                    modifier = Modifier.drawWithContent {
+                        drawContent()
+                        if (strikethroughProgress.value > 0f) {
+                            val y = size.height / 2
+                            drawLine(
+                                color = onSurfaceVariantColor,
+                                start = Offset(0f, y),
+                                end = Offset(size.width * strikethroughProgress.value, y),
+                                strokeWidth = 1.5f.dp.toPx(),
+                            )
+                        }
+                    },
                     style = MaterialTheme.typography.bodyMedium,
-                    textDecoration = if (task.isCompleted) TextDecoration.LineThrough else TextDecoration.None,
                     color = if (task.isCompleted) MaterialTheme.colorScheme.onSurfaceVariant
                             else MaterialTheme.colorScheme.onSurface,
                     maxLines = 2,

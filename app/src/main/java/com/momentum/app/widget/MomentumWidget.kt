@@ -23,6 +23,7 @@ import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import androidx.room.Room
 import com.momentum.app.MainActivity
+import com.momentum.app.ui.QuickLogActivity
 import com.momentum.app.data.db.MomentumDatabase
 import com.momentum.app.engine.DailyTargetEngine
 import com.momentum.app.util.DateUtils
@@ -140,49 +141,78 @@ private fun WidgetContent(goals: List<WidgetGoal>, updatedAt: String) {
 
 @Composable
 private fun WidgetGoalRow(goal: WidgetGoal) {
-    Column(
-        modifier = GlanceModifier
-            .fillMaxWidth()
-            .clickable(
-                actionStartActivity<MainActivity>(
-                    actionParametersOf(GOAL_ID_KEY to goal.id)
-                )
-            ),
+    Row(
+        modifier = GlanceModifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Row(
-            modifier = GlanceModifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = goal.name,
-                style = TextStyle(
-                    fontWeight = FontWeight.Medium,
-                    fontSize = 13.sp,
-                    color = GlanceTheme.colors.onSurface,
+        Column(
+            modifier = GlanceModifier
+                .defaultWeight()
+                .clickable(
+                    actionStartActivity<MainActivity>(
+                        actionParametersOf(GOAL_ID_KEY to goal.id)
+                    )
                 ),
-                modifier = GlanceModifier.defaultWeight(),
+        ) {
+            Row(
+                modifier = GlanceModifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = goal.name,
+                    style = TextStyle(
+                        fontWeight = FontWeight.Medium,
+                        fontSize = 13.sp,
+                        color = GlanceTheme.colors.onSurface,
+                    ),
+                    modifier = GlanceModifier.defaultWeight(),
+                )
+                Text(
+                    text = "${(goal.progress * 100).toInt()}%",
+                    style = TextStyle(fontSize = 11.sp, color = GlanceTheme.colors.onSurfaceVariant),
+                )
+            }
+
+            Spacer(GlanceModifier.height(2.dp))
+
+            LinearProgressIndicator(
+                progress = goal.progress,
+                modifier = GlanceModifier.fillMaxWidth(),
+                color = ColorProvider(android.graphics.Color.parseColor(goal.color)),
+                backgroundColor = GlanceTheme.colors.surfaceVariant,
             )
+
+            Spacer(GlanceModifier.height(2.dp))
+
             Text(
-                text = "${(goal.progress * 100).toInt()}%",
+                text = goal.message,
                 style = TextStyle(fontSize = 11.sp, color = GlanceTheme.colors.onSurfaceVariant),
             )
         }
 
-        Spacer(GlanceModifier.height(2.dp))
+        Spacer(GlanceModifier.width(8.dp))
 
-        LinearProgressIndicator(
-            progress = goal.progress,
-            modifier = GlanceModifier.fillMaxWidth(),
-            color = ColorProvider(android.graphics.Color.parseColor(goal.color)),
-            backgroundColor = GlanceTheme.colors.surfaceVariant,
-        )
-
-        Spacer(GlanceModifier.height(2.dp))
-
-        Text(
-            text = goal.message,
-            style = TextStyle(fontSize = 11.sp, color = GlanceTheme.colors.onSurfaceVariant),
-        )
+        // Quick log "+" button
+        Box(
+            modifier = GlanceModifier
+                .size(28.dp)
+                .background(GlanceTheme.colors.primary)
+                .clickable(
+                    actionStartActivity<QuickLogActivity>(
+                        actionParametersOf(GOAL_ID_KEY to goal.id)
+                    )
+                ),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = "+",
+                style = TextStyle(
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 16.sp,
+                    color = GlanceTheme.colors.onPrimary,
+                ),
+            )
+        }
     }
 }
 

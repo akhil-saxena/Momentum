@@ -22,6 +22,11 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".ui.QuickLogActivity"
+            android:theme="@style/Theme.Momentum.Transparent"
+            android:exported="false" />
+
         <!-- Disable default WorkManager initializer (using custom Configuration.Provider) -->
         <provider
             android:name="androidx.startup.InitializationProvider"

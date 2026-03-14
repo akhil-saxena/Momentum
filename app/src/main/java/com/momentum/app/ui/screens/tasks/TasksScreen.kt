@@ -177,8 +177,8 @@ fun TasksScreen(
     QuickTaskSheet(
         visible = showQuickTask,
         onDismiss = { showQuickTask = false },
-        onSubmit = { title, dueDate, dueTime, goalId, notes ->
-            viewModel.createTask(title, dueDate, dueTime, goalId, notes)
+        onSubmit = { title, dueDate, dueTime, goalId, notes, recurring ->
+            viewModel.createTask(title, dueDate, dueTime, goalId, notes, recurring)
         },
         goals = goals,
     )

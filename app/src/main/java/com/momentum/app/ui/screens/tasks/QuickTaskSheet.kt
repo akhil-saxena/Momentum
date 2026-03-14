@@ -9,21 +9,26 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.momentum.app.data.model.ProjectEntity
 import com.momentum.app.ui.components.MomentumBottomSheet
+import com.momentum.app.ui.theme.FeatherIcon
+import com.momentum.app.ui.theme.Spacing
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun QuickTaskSheet(
     visible: Boolean,
     onDismiss: () -> Unit,
-    onSubmit: (title: String, dueDate: String?, dueTime: String?, goalId: String?, notes: String?) -> Unit,
+    onSubmit: (title: String, dueDate: String?, dueTime: String?, goalId: String?, notes: String?, recurring: String?) -> Unit,
     goals: List<ProjectEntity>,
 ) {
     MomentumBottomSheet(visible = visible, onDismiss = onDismiss) {
         var title by remember { mutableStateOf("") }
         var dueDate by remember { mutableStateOf<String?>(null) }
+        var dueTime by remember { mutableStateOf("") }
         var selectedGoalId by remember { mutableStateOf<String?>(null) }
         var notes by remember { mutableStateOf("") }
+        var recurring by remember { mutableStateOf("none") }
         var showDatePicker by remember { mutableStateOf(false) }
+        var showTimePicker by remember { mutableStateOf(false) }
 
         Column(
             modifier = Modifier
@@ -60,18 +65,48 @@ fun QuickTaskSheet(
                 }
             }
 
-            // Date chip
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            // Date and time chips
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                 FilterChip(
                     selected = dueDate != null,
                     onClick = { showDatePicker = true },
                     label = { Text(dueDate ?: "Set due date") },
+                    leadingIcon = {
+                        Icon(FeatherIcon.resolve("calendar"), null, Modifier.size(16.dp))
+                    },
                 )
                 if (dueDate != null) {
                     FilterChip(
                         selected = false,
                         onClick = { dueDate = null },
                         label = { Text("Clear") },
+                    )
+                }
+                FilterChip(
+                    selected = dueTime.isNotBlank(),
+                    onClick = { showTimePicker = true },
+                    label = { Text(if (dueTime.isNotBlank()) dueTime else "Time") },
+                    leadingIcon = {
+                        Icon(FeatherIcon.resolve("clock"), null, Modifier.size(16.dp))
+                    },
+                )
+            }
+
+            // Recurrence chips
+            Row(
+                modifier = Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+            ) {
+                listOf(
+                    "none" to "None",
+                    "daily" to "Daily",
+                    "weekly" to "Weekly",
+                    "monthly" to "Monthly",
+                ).forEach { (value, label) ->
+                    FilterChip(
+                        selected = recurring == value,
+                        onClick = { recurring = value },
+                        label = { Text(label) },
                     )
                 }
             }
@@ -88,7 +123,14 @@ fun QuickTaskSheet(
             Button(
                 onClick = {
                     if (title.isNotBlank()) {
-                        onSubmit(title, dueDate, null, selectedGoalId, notes.ifBlank { null })
+                        onSubmit(
+                            title,
+                            dueDate,
+                            dueTime.ifBlank { null },
+                            selectedGoalId,
+                            notes.ifBlank { null },
+                            if (recurring == "none") null else recurring,
+                        )
                         onDismiss()
                     }
                 },
@@ -122,6 +164,27 @@ fun QuickTaskSheet(
             ) {
                 DatePicker(state = state)
             }
+        }
+
+        // Time picker dialog
+        if (showTimePicker) {
+            val timeState = rememberTimePickerState()
+            AlertDialog(
+                onDismissRequest = { showTimePicker = false },
+                title = { Text("Select time") },
+                text = { TimePicker(state = timeState) },
+                confirmButton = {
+                    TextButton(onClick = {
+                        val h = timeState.hour
+                        val m = timeState.minute
+                        dueTime = "%02d:%02d".format(h, m)
+                        showTimePicker = false
+                    }) { Text("OK") }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showTimePicker = false }) { Text("Cancel") }
+                },
+            )
         }
     }
 }

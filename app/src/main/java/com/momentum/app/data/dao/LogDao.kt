@@ -46,4 +46,7 @@ interface LogDao {
 
     @Query("UPDATE logs SET amount = :amount, note = :note, updatedAt = :updatedAt WHERE id = :id")
     suspend fun updateLog(id: String, amount: Double, note: String, updatedAt: String)
+
+    @Query("SELECT * FROM logs")
+    suspend fun getAll(): List<LogEntity>
 }

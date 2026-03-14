@@ -3,88 +3,80 @@ package com.momentum.app.util
 import android.content.Context
 import android.content.Intent
 import androidx.core.content.FileProvider
+import com.google.gson.Gson
 import com.momentum.app.data.db.MomentumDatabase
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.encodeToString
-import kotlinx.serialization.json.Json
+import com.momentum.app.data.model.*
 import java.io.File
+
+data class BackupData(
+    val version: Int = 1,
+    val timestamp: String = DateUtils.today(),
+    val projects: List<ProjectEntity> = emptyList(),
+    val tasks: List<TaskEntity> = emptyList(),
+    val logs: List<LogEntity> = emptyList(),
+    val milestones: List<MilestoneEntity> = emptyList(),
+    val tags: List<TagEntity> = emptyList(),
+    val tagMappings: List<ProjectTagMap> = emptyList(),
+    val timerSessions: List<TimerSessionEntity> = emptyList(),
+    val settings: List<SettingsEntity> = emptyList(),
+)
 
 object ExportUtils {
 
-    private val json = Json { prettyPrint = true; ignoreUnknownKeys = true }
+    private val gson = Gson()
 
-    @Serializable
-    data class ExportData(
-        val projects: List<ProjectExport>,
-        val logs: List<LogExport>,
-        val tasks: List<TaskExport>,
-        val milestones: List<MilestoneExport>,
-        val tags: List<TagExport>,
-    )
+    fun exportToJson(data: BackupData): String {
+        return gson.toJson(data)
+    }
 
-    @Serializable
-    data class ProjectExport(
-        val id: String, val name: String, val icon: String, val color: String,
-        val totalTarget: Double?, val startDate: String?, val deadline: String?,
-        val planningMode: String, val unit: String, val dailyTarget: Double,
-        val restDays: String, val archived: Int, val createdAt: String,
-    )
+    fun importFromJson(json: String): BackupData {
+        return gson.fromJson(json, BackupData::class.java)
+    }
 
-    @Serializable
-    data class LogExport(
-        val id: String, val projectId: String, val date: String,
-        val amount: Double, val note: String, val metric: String, val createdAt: String,
-    )
+    suspend fun buildBackupData(db: MomentumDatabase): BackupData {
+        return BackupData(
+            projects = db.projectDao().getAllProjects(),
+            tasks = db.taskDao().getAll(),
+            logs = db.logDao().getAll(),
+            milestones = db.milestoneDao().getAll(),
+            tags = db.tagDao().getAll(),
+            tagMappings = db.tagDao().getAllMappings(),
+            timerSessions = db.timerDao().getAll(),
+            settings = db.settingsDao().getAll(),
+        )
+    }
 
-    @Serializable
-    data class TaskExport(
-        val id: String, val title: String, val dueDate: String?, val dueTime: String?,
-        val goalId: String?, val completedAt: String?, val notes: String?, val createdAt: String,
-    )
-
-    @Serializable
-    data class MilestoneExport(
-        val id: String, val projectId: String, val name: String, val date: String,
-        val targetPercent: Double?, val targetUnits: Double?, val status: String,
-    )
-
-    @Serializable
-    data class TagExport(val id: String, val name: String, val color: String, val createdAt: String)
+    suspend fun restoreBackupData(db: MomentumDatabase, data: BackupData) {
+        data.projects.forEach { db.projectDao().upsert(it) }
+        data.tasks.forEach { db.taskDao().upsert(it) }
+        data.logs.forEach { db.logDao().upsert(it) }
+        data.milestones.forEach { db.milestoneDao().upsert(it) }
+        data.tags.forEach { db.tagDao().upsert(it) }
+        data.tagMappings.forEach { db.tagDao().addTagMapping(it) }
+        data.timerSessions.forEach { db.timerDao().insert(it) }
+        data.settings.forEach { db.settingsDao().set(it) }
+    }
 
     suspend fun exportJson(db: MomentumDatabase): String {
-        val projects = db.projectDao().getAllProjects().map {
-            ProjectExport(it.id, it.name, it.icon, it.color, it.totalTarget, it.startDate,
-                it.deadline, it.planningMode, it.unit, it.dailyTarget, it.restDays, it.archived, it.createdAt)
-        }
-        val data = ExportData(
-            projects = projects,
-            logs = emptyList(), // TODO: add bulk query
-            tasks = emptyList(),
-            milestones = emptyList(),
-            tags = emptyList(),
-        )
-        return json.encodeToString(data)
+        return exportToJson(buildBackupData(db))
+    }
+
+    suspend fun importJson(db: MomentumDatabase, jsonStr: String) {
+        val data = importFromJson(jsonStr)
+        restoreBackupData(db, data)
     }
 
     suspend fun exportCsv(db: MomentumDatabase): String {
         val sb = StringBuilder()
         sb.appendLine("project_id,project_name,date,amount,note,metric")
-        // TODO: add bulk log query for CSV export
-        return sb.toString()
-    }
-
-    suspend fun importJson(db: MomentumDatabase, jsonStr: String) {
-        val data = json.decodeFromString<ExportData>(jsonStr)
-        data.projects.forEach { p ->
-            db.projectDao().upsert(
-                com.momentum.app.data.model.ProjectEntity(
-                    id = p.id, name = p.name, icon = p.icon, color = p.color,
-                    totalTarget = p.totalTarget, startDate = p.startDate, deadline = p.deadline,
-                    planningMode = p.planningMode, unit = p.unit, dailyTarget = p.dailyTarget,
-                    restDays = p.restDays, archived = p.archived, createdAt = p.createdAt,
-                )
-            )
+        val projects = db.projectDao().getAllProjects()
+        val logs = db.logDao().getAll()
+        val projectMap = projects.associateBy { it.id }
+        logs.forEach { log ->
+            val projectName = projectMap[log.projectId]?.name ?: "Unknown"
+            sb.appendLine("${log.projectId},${projectName},${log.date},${log.amount},\"${log.note}\",${log.metric}")
         }
+        return sb.toString()
     }
 
     fun shareFile(context: Context, content: String, filename: String) {

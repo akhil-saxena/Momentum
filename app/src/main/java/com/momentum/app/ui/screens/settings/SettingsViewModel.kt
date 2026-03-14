@@ -6,6 +6,8 @@ import androidx.lifecycle.viewModelScope
 import com.momentum.app.data.dao.SettingsDao
 import com.momentum.app.data.db.MomentumDatabase
 import com.momentum.app.data.model.SettingsEntity
+import com.momentum.app.data.repository.BackupRepository
+import com.momentum.app.data.repository.GoogleDriveRepository
 import com.momentum.app.util.NotificationUtils
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -19,6 +21,8 @@ import javax.inject.Inject
 class SettingsViewModel @Inject constructor(
     private val settingsDao: SettingsDao,
     private val database: MomentumDatabase,
+    private val driveRepo: GoogleDriveRepository,
+    private val backupRepo: BackupRepository,
     @ApplicationContext private val context: Context,
 ) : ViewModel() {
 
@@ -40,6 +44,16 @@ class SettingsViewModel @Inject constructor(
     private val _deleteStep = MutableStateFlow(0)
     val deleteStep: StateFlow<Int> = _deleteStep.asStateFlow()
 
+    // Drive backup state
+    private val _driveEmail = MutableStateFlow<String?>(null)
+    val driveEmail: StateFlow<String?> = _driveEmail.asStateFlow()
+
+    private val _lastBackupTime = MutableStateFlow<String?>(null)
+    val lastBackupTime: StateFlow<String?> = _lastBackupTime.asStateFlow()
+
+    private val _isBackingUp = MutableStateFlow(false)
+    val isBackingUp: StateFlow<Boolean> = _isBackingUp.asStateFlow()
+
     init {
         viewModelScope.launch {
             val savedTheme = settingsDao.get("theme_mode")
@@ -47,6 +61,14 @@ class SettingsViewModel @Inject constructor(
             _notificationsEnabled.value = settingsDao.get("notifications_enabled") == "true"
             _reminderHour.value = settingsDao.get("reminder_hour")?.toIntOrNull() ?: 20
             _reminderMinute.value = settingsDao.get("reminder_minute")?.toIntOrNull() ?: 0
+
+            // Load saved Drive email and initialize
+            val savedEmail = settingsDao.get("drive_email")
+            if (!savedEmail.isNullOrEmpty()) {
+                _driveEmail.value = savedEmail
+                driveRepo.initialize(savedEmail)
+            }
+            _lastBackupTime.value = settingsDao.get("last_backup_time")
         }
     }
 
@@ -98,6 +120,39 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch {
             database.clearAllTables()
             _deleteStep.value = 0
+        }
+    }
+
+    // ── Google Drive backup ──────────────────────────────────────────────
+
+    /** Exposed so the RestorePickerSheet can list and restore backups. */
+    fun getBackupRepository(): BackupRepository = backupRepo
+
+    fun onSignedIn(email: String) {
+        _driveEmail.value = email
+        driveRepo.initialize(email)
+        viewModelScope.launch {
+            settingsDao.set(SettingsEntity("drive_email", email))
+        }
+    }
+
+    fun signOut() {
+        _driveEmail.value = null
+        viewModelScope.launch {
+            settingsDao.set(SettingsEntity("drive_email", ""))
+        }
+    }
+
+    fun backupNow() {
+        viewModelScope.launch {
+            _isBackingUp.value = true
+            val result = backupRepo.performBackup()
+            _isBackingUp.value = false
+            if (result.isSuccess) {
+                val now = java.time.LocalDateTime.now().toString()
+                _lastBackupTime.value = now
+                settingsDao.set(SettingsEntity("last_backup_time", now))
+            }
         }
     }
 }

@@ -32,10 +32,15 @@ fun SettingsScreen(
     val reminderHour by viewModel.reminderHour.collectAsStateWithLifecycle()
     val reminderMinute by viewModel.reminderMinute.collectAsStateWithLifecycle()
     val deleteStep by viewModel.deleteStep.collectAsStateWithLifecycle()
+    val driveEmail by viewModel.driveEmail.collectAsStateWithLifecycle()
+    val lastBackupTime by viewModel.lastBackupTime.collectAsStateWithLifecycle()
+    val isBackingUp by viewModel.isBackingUp.collectAsStateWithLifecycle()
 
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var showTimePicker by remember { mutableStateOf(false) }
+    var showDriveSheet by remember { mutableStateOf(false) }
+    var showRestoreSheet by remember { mutableStateOf(false) }
 
     Scaffold(
         topBar = {
@@ -108,6 +113,11 @@ fun SettingsScreen(
 
             // ── Backup ──────────────────────────────────────────────────
             SectionHeader("Backup")
+            SettingsRow(
+                title = "Google Drive",
+                subtitle = driveEmail ?: "Not connected",
+                onClick = { showDriveSheet = true },
+            )
             SettingsRow(
                 title = "Export JSON",
                 subtitle = "Export all data as JSON",
@@ -222,6 +232,33 @@ fun SettingsScreen(
             },
         )
     }
+
+    // ── Google Drive backup sheet ────────────────────────────────────────
+    DriveBackupSheet(
+        visible = showDriveSheet,
+        onDismiss = { showDriveSheet = false },
+        driveEmail = driveEmail,
+        lastBackupTime = lastBackupTime,
+        isBackingUp = isBackingUp,
+        onSignedIn = { viewModel.onSignedIn(it) },
+        onSignOut = { viewModel.signOut() },
+        onBackupNow = { viewModel.backupNow() },
+        onOpenRestore = {
+            showDriveSheet = false
+            showRestoreSheet = true
+        },
+    )
+
+    // ── Restore picker sheet ────────────────────────────────────────────
+    RestorePickerSheet(
+        visible = showRestoreSheet,
+        onDismiss = { showRestoreSheet = false },
+        backupRepo = viewModel.getBackupRepository(),
+        onRestoreComplete = {
+            showRestoreSheet = false
+            Toast.makeText(context, "Restore complete", Toast.LENGTH_SHORT).show()
+        },
+    )
 }
 
 @Composable

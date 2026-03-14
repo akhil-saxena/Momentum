@@ -16,4 +16,7 @@ interface TimerDao {
 
     @Query("SELECT * FROM timer_sessions WHERE projectId = :projectId ORDER BY startTime DESC LIMIT :limit")
     suspend fun getRecentSessions(projectId: String, limit: Int = 10): List<TimerSessionEntity>
+
+    @Query("SELECT * FROM timer_sessions")
+    suspend fun getAll(): List<TimerSessionEntity>
 }

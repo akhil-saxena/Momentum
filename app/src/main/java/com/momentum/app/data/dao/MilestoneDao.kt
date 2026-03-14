@@ -16,4 +16,7 @@ interface MilestoneDao {
 
     @Query("UPDATE milestones SET status = :status WHERE id = :id")
     suspend fun updateStatus(id: String, status: String)
+
+    @Query("SELECT * FROM milestones")
+    suspend fun getAll(): List<MilestoneEntity>
 }

@@ -14,4 +14,7 @@ interface SettingsDao {
 
     @Query("SELECT * FROM settings WHERE `key` = :key")
     fun observeValue(key: String): Flow<SettingsEntity?>
+
+    @Query("SELECT * FROM settings")
+    suspend fun getAll(): List<SettingsEntity>
 }

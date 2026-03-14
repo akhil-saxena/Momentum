@@ -24,4 +24,7 @@ interface TagDao {
 
     @Query("SELECT * FROM project_tag_map")
     suspend fun getAllMappings(): List<ProjectTagMap>
+
+    @Query("SELECT * FROM tags")
+    suspend fun getAll(): List<TagEntity>
 }

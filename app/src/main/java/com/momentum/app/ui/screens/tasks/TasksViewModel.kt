@@ -51,33 +51,25 @@ class TasksViewModel @Inject constructor(
             taskRepo.getActiveTasks().collect { tasks ->
                 val active = mutableListOf<TaskWithGoal>()
                 val upcoming = mutableListOf<TaskWithGoal>()
-                val completed = mutableListOf<TaskWithGoal>()
 
                 tasks.forEach { task ->
                     val twg = task.toTaskWithGoal()
-                    when {
-                        task.completedAt != null -> completed.add(twg)
-                        task.dueDate != null && DateUtils.isAfter(task.dueDate, today) -> upcoming.add(twg)
-                        else -> active.add(twg)
+                    if (task.dueDate != null && DateUtils.isAfter(task.dueDate, today)) {
+                        upcoming.add(twg)
+                    } else {
+                        active.add(twg)
                     }
                 }
 
                 _activeTasks.value = active
                 _upcomingTasks.value = upcoming
+
+                // Load completed (last 7 days)
+                val weekAgo = DateUtils.addDays(today, -7)
+                val recentCompleted = taskRepo.getCompletedForDateRange(weekAgo, today)
+                _completedTasks.value = recentCompleted.map { it.toTaskWithGoal() }
             }
-
-            // Load completed separately (not in active flow)
-            val todayDate = DateUtils.today()
-            val weekAgo = DateUtils.addDays(todayDate, -7)
-            val recentCompleted = taskRepo.getCompletedTasksForDateRange(weekAgo, todayDate)
-            _completedTasks.value = recentCompleted.map { it.toTaskWithGoal() }
         }
-    }
-
-    private suspend fun TaskRepository.getCompletedTasksForDateRange(start: String, end: String): List<TaskEntity> {
-        // Use the DAO through the repo's upcoming method is not right here
-        // We'll collect from activeTasks which already includes completed
-        return emptyList() // completed tasks come from the activeTasks flow above
     }
 
     private fun TaskEntity.toTaskWithGoal(): TaskWithGoal {

@@ -50,9 +50,25 @@ fun MomentumApp() {
         }
     ) { padding ->
         NavHost(navController, startDestination = Tab.Goals.route, Modifier.padding(padding)) {
-            composable(Tab.Goals.route) { GoalsScreen() }
+            composable(Tab.Goals.route) {
+                GoalsScreen(
+                    onNavigateToGoal = { id ->
+                        navController.navigate("goal/$id")
+                    },
+                    onNavigateToNewGoal = {
+                        navController.navigate("goal/new")
+                    },
+                    onNavigateToSettings = {
+                        navController.navigate("settings")
+                    },
+                )
+            }
             composable(Tab.Tasks.route) { TasksScreen() }
             composable(Tab.Calendar.route) { CalendarScreen() }
+            // Placeholder routes for future screens
+            composable("goal/{id}") { /* GoalDetailScreen - Week 4 */ }
+            composable("goal/new") { /* NewGoalScreen - Week 7 */ }
+            composable("settings") { /* SettingsScreen - Week 9 */ }
         }
     }
 }

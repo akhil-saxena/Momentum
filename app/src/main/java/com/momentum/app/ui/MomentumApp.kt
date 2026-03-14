@@ -16,6 +16,7 @@ import androidx.navigation.compose.rememberNavController
 import com.momentum.app.ui.screens.calendar.CalendarScreen
 import com.momentum.app.ui.screens.goals.AddMilestoneScreen
 import com.momentum.app.ui.screens.logs.LogHistoryScreen
+import com.momentum.app.ui.screens.settings.SettingsScreen
 import com.momentum.app.ui.screens.goals.EditGoalScreen
 import com.momentum.app.ui.screens.goals.GoalDetailScreen
 import com.momentum.app.ui.screens.goals.GoalsScreen
@@ -92,8 +93,9 @@ fun MomentumApp() {
             composable("logs/{projectId}") {
                 LogHistoryScreen(onNavigateBack = { navController.popBackStack() })
             }
-            // Placeholder routes for future screens
-            composable("settings") { /* SettingsScreen - Week 9 */ }
+            composable("settings") {
+                SettingsScreen(onNavigateBack = { navController.popBackStack() })
+            }
         }
     }
 }

@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -19,6 +20,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.momentum.app.ui.theme.FeatherIcon
 import com.momentum.app.ui.theme.Spacing
@@ -111,14 +113,16 @@ fun EditGoalScreen(
                 .padding(Spacing.lg),
             verticalArrangement = Arrangement.spacedBy(Spacing.lg),
         ) {
-            // 1. Large centered icon/color circle
-            Box(
+            // 1. Icon circle + name field (inline row, matching RN)
+            Row(
                 modifier = Modifier.fillMaxWidth(),
-                contentAlignment = Alignment.Center,
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
+                // Icon circle - 40dp, inline
                 Box(
                     modifier = Modifier
-                        .size(56.dp)
+                        .size(40.dp)
                         .clip(CircleShape)
                         .background(selectedColor.copy(alpha = 0.15f))
                         .clickable { showIconPicker = true },
@@ -128,23 +132,20 @@ fun EditGoalScreen(
                         imageVector = FeatherIcon.resolve(icon),
                         contentDescription = "Goal icon",
                         tint = selectedColor,
-                        modifier = Modifier.size(28.dp),
+                        modifier = Modifier.size(20.dp),
                     )
                 }
+                // Name field takes remaining space
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it; nameTouched = true; hasChanges = true },
+                    label = { Text("Goal name") },
+                    modifier = Modifier.weight(1f),
+                    singleLine = true,
+                    isError = nameError,
+                    supportingText = if (nameError) { { Text("Goal name is required") } } else null,
+                )
             }
-
-            // 2. Name field with inline validation
-            OutlinedTextField(
-                value = name,
-                onValueChange = { name = it; nameTouched = true },
-                label = { Text("Goal name") },
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
-                isError = nameError,
-                supportingText = if (nameError) {
-                    { Text("Goal name is required") }
-                } else null,
-            )
 
             // 3. Target amount with inline validation
             OutlinedTextField(
@@ -230,7 +231,14 @@ fun EditGoalScreen(
                 FilterChip(
                     selected = restPreset == "every_day",
                     onClick = { restPreset = "every_day"; restDays = "[]"; selectedDays.clear() },
-                    label = { Text("Every day") },
+                    label = { Text("Every day", fontSize = 13.sp, fontWeight = FontWeight.Medium) },
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                        selectedLabelColor = MaterialTheme.colorScheme.primary,
+                        containerColor = MaterialTheme.colorScheme.outlineVariant,
+                        labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    ),
+                    shape = RoundedCornerShape(20.dp),
                 )
                 FilterChip(
                     selected = restPreset == "weekdays",
@@ -240,12 +248,26 @@ fun EditGoalScreen(
                         selectedDays.clear()
                         selectedDays.addAll(listOf(0, 6))
                     },
-                    label = { Text("Weekdays") },
+                    label = { Text("Weekdays", fontSize = 13.sp, fontWeight = FontWeight.Medium) },
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                        selectedLabelColor = MaterialTheme.colorScheme.primary,
+                        containerColor = MaterialTheme.colorScheme.outlineVariant,
+                        labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    ),
+                    shape = RoundedCornerShape(20.dp),
                 )
                 FilterChip(
                     selected = restPreset == "custom",
                     onClick = { restPreset = "custom" },
-                    label = { Text("Custom") },
+                    label = { Text("Custom", fontSize = 13.sp, fontWeight = FontWeight.Medium) },
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                        selectedLabelColor = MaterialTheme.colorScheme.primary,
+                        containerColor = MaterialTheme.colorScheme.outlineVariant,
+                        labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    ),
+                    shape = RoundedCornerShape(20.dp),
                 )
             }
 
@@ -259,7 +281,14 @@ fun EditGoalScreen(
                                 if (index in selectedDays) selectedDays.remove(index) else selectedDays.add(index)
                                 restDays = selectedDays.sorted().toString()
                             },
-                            label = { Text(dayName) },
+                            label = { Text(dayName, fontSize = 13.sp, fontWeight = FontWeight.Medium) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                selectedLabelColor = MaterialTheme.colorScheme.primary,
+                                containerColor = MaterialTheme.colorScheme.outlineVariant,
+                                labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            ),
+                            shape = RoundedCornerShape(20.dp),
                         )
                     }
                 }

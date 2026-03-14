@@ -77,7 +77,7 @@ fun GoalsScreen(
                 onClick = { onNavigateToNewGoal("goal/new") },
                 containerColor = MaterialTheme.colorScheme.primary,
             ) {
-                Icon(Icons.Default.Add, contentDescription = "New Goal")
+                Icon(FeatherIcon.resolve("plus"), contentDescription = "New Goal")
             }
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
@@ -93,7 +93,7 @@ fun GoalsScreen(
                 .padding(padding),
         ) {
             LazyColumn(
-                contentPadding = PaddingValues(vertical = 8.dp),
+                contentPadding = PaddingValues(vertical = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 // Quote
@@ -130,6 +130,12 @@ fun GoalsScreen(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
+                            Icon(
+                                imageVector = FeatherIcon.resolve("target"),
+                                contentDescription = null,
+                                modifier = Modifier.size(32.dp),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
                             Text(
                                 text = "What do you want to achieve?",
                                 style = MaterialTheme.typography.titleMedium,

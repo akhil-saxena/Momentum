@@ -15,6 +15,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.momentum.app.data.model.TaskEntity
@@ -65,7 +66,7 @@ fun TasksScreen(
                 onClick = { showQuickTask = true },
                 containerColor = MaterialTheme.colorScheme.primary,
             ) {
-                Icon(Icons.Default.Add, contentDescription = "New Task")
+                Icon(FeatherIcon.resolve("plus"), contentDescription = "New Task")
             }
         },
     ) { padding ->
@@ -78,6 +79,7 @@ fun TasksScreen(
                     subtitle = "Add your first task to stay organized",
                     ctaText = "Add Task",
                     onCta = { showQuickTask = true },
+                    icon = FeatherIcon.resolve("check-circle"),
                 )
             }
         } else {
@@ -85,7 +87,7 @@ fun TasksScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(padding),
-                contentPadding = PaddingValues(vertical = 8.dp),
+                contentPadding = PaddingValues(vertical = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(Spacing.md),
             ) {
                 // Active tasks
@@ -94,6 +96,7 @@ fun TasksScreen(
                         Text(
                             "Active",
                             style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold,
                             modifier = Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.sm),
                         )
                     }
@@ -296,6 +299,7 @@ private fun CollapsibleHeader(
         Text(
             title,
             style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.weight(1f),
         )

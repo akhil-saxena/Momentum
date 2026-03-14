@@ -20,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -143,7 +144,7 @@ fun GoalDetailScreen(
                 // 2. Today Card
                 item {
                     MomentumCard {
-                        Text("Today", style = MaterialTheme.typography.titleMedium)
+                        Text("Today", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                         Spacer(Modifier.height(8.dp))
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -175,10 +176,10 @@ fun GoalDetailScreen(
                 }
 
                 // 4. Milestones
-                if (milestones.isNotEmpty()) {
-                    item {
-                        Text("Milestones", style = MaterialTheme.typography.titleMedium)
-                        Spacer(Modifier.height(8.dp))
+                item {
+                    Text("Milestones", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Spacer(Modifier.height(8.dp))
+                    if (milestones.isNotEmpty()) {
                         LazyRow(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
@@ -192,12 +193,25 @@ fun GoalDetailScreen(
                                 )
                             }
                         }
+                    } else {
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Icon(FeatherIcon.resolve("flag"), null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(
+                                "No milestones yet",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                     }
                 }
 
                 // 5. Badges
                 item {
-                    Text("Badges", style = MaterialTheme.typography.titleMedium)
+                    Text("Badges", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(8.dp))
                     LazyRow(
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -212,19 +226,26 @@ fun GoalDetailScreen(
                         }
                     }
                     if (badges.earned.isEmpty() && badges.next == null) {
-                        Text(
-                            "Start logging to earn badges!",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Icon(FeatherIcon.resolve("award"), null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(
+                                "Start logging to earn badges!",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                     }
                 }
 
                 // 6. Recent Logs — tap to edit, "View All" link
+                item {
+                    Text("Recent Logs", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                }
                 if (recentLogs.isNotEmpty()) {
-                    item {
-                        Text("Recent Logs", style = MaterialTheme.typography.titleMedium)
-                    }
                     items(recentLogs) { log ->
                         Row(
                             modifier = Modifier
@@ -261,6 +282,21 @@ fun GoalDetailScreen(
                             Text("View All Logs")
                         }
                     }
+                } else {
+                    item {
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Icon(FeatherIcon.resolve("inbox"), null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(
+                                "No logs yet",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
                 }
 
                 // 7. Tasks — with add button and "View All" link
@@ -270,7 +306,7 @@ fun GoalDetailScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text("Tasks", style = MaterialTheme.typography.titleMedium)
+                        Text("Tasks", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                         IconButton(onClick = { showCreateTaskDialog = true }) {
                             Icon(
                                 Icons.Default.Add,
@@ -310,11 +346,18 @@ fun GoalDetailScreen(
                 }
                 if (tasks.isEmpty()) {
                     item {
-                        Text(
-                            "No tasks yet. Tap + to add one.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Icon(FeatherIcon.resolve("check-circle"), null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(
+                                "No tasks linked to this goal",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                     }
                 }
             }
@@ -429,12 +472,13 @@ private fun BadgeCircle(badge: com.momentum.app.data.model.Badge, earned: Boolea
                 .background(if (earned) bgColor else MaterialTheme.colorScheme.outlineVariant),
             contentAlignment = Alignment.Center,
         ) {
-            Text(
-                text = badge.icon.take(2).uppercase(),
-                style = MaterialTheme.typography.bodySmall,
-                color = if (earned) {
+            Icon(
+                imageVector = FeatherIcon.resolve(badge.icon),
+                contentDescription = badge.title,
+                tint = if (earned) {
                     try { Color(android.graphics.Color.parseColor(badge.iconColor)) } catch (_: Exception) { MaterialTheme.colorScheme.primary }
                 } else MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(20.dp),
             )
         }
         Text(

@@ -33,10 +33,6 @@ class EditGoalViewModel @Inject constructor(
         viewModelScope.launch { projectRepo.update(project) }
     }
 
-    fun duplicateGoal() {
-        viewModelScope.launch { projectRepo.duplicate(projectId) }
-    }
-
     fun archiveGoal() {
         viewModelScope.launch { projectRepo.archive(projectId) }
     }

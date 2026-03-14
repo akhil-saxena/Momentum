@@ -9,7 +9,6 @@ import com.momentum.app.engine.StreakEngine
 import kotlinx.coroutines.flow.Flow
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
-import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -33,19 +32,12 @@ class ProjectRepository @Inject constructor(
 
     suspend fun delete(id: String) = projectDao.delete(id)
 
-    suspend fun duplicate(id: String): String? {
-        val original = projectDao.getById(id) ?: return null
-        val newId = UUID.randomUUID().toString()
-        val now = LocalDate.now().format(dateFmt)
-        projectDao.upsert(
-            original.copy(
-                id = newId,
-                name = "${original.name} (copy)",
-                createdAt = now,
-                updatedAt = null,
-            )
-        )
-        return newId
+    suspend fun unarchive(id: String) {
+        projectDao.upsert(projectDao.getById(id)!!.copy(archived = 0))
+    }
+
+    suspend fun setConfettiShown(id: String) {
+        projectDao.setConfettiShown(id, 1)
     }
 
     suspend fun getDashboard(todayStr: String = LocalDate.now().format(dateFmt)): List<ProjectDashboardItem> {

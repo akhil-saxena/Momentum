@@ -2,6 +2,7 @@ package com.momentum.app.data.dao
 
 import androidx.room.*
 import com.momentum.app.data.model.SettingsEntity
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface SettingsDao {
@@ -10,4 +11,7 @@ interface SettingsDao {
 
     @Upsert
     suspend fun set(entity: SettingsEntity)
+
+    @Query("SELECT * FROM settings WHERE `key` = :key")
+    fun observeValue(key: String): Flow<SettingsEntity?>
 }

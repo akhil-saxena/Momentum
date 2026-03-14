@@ -19,6 +19,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import java.util.UUID
 import javax.inject.Inject
 
 @HiltViewModel
@@ -111,9 +112,34 @@ class GoalDetailViewModel @Inject constructor(
         }
     }
 
+    /** Result of a log action for UI feedback. */
+    data class LogResult(val amount: Double, val unit: String, val dailyTargetHit: Boolean)
+
+    private val _lastLogResult = MutableStateFlow<LogResult?>(null)
+    val lastLogResult: StateFlow<LogResult?> = _lastLogResult.asStateFlow()
+    fun clearLogResult() { _lastLogResult.value = null }
+
     fun logProgress(amount: Double, note: String) {
         viewModelScope.launch {
-            logRepo.addLog(projectId, DateUtils.today(), amount, note, _project.value?.unit ?: "")
+            val unit = _project.value?.unit ?: ""
+            logRepo.addLog(projectId, DateUtils.today(), amount, note, unit)
+
+            // Check if goal just reached 100% (confetti-once)
+            val project = projectRepo.getById(projectId)
+            val totalLogged = logDao.getTotalLogged(projectId)
+            if (project != null && project.totalTarget != null &&
+                totalLogged >= project.totalTarget && project.confettiShown == 0
+            ) {
+                _showConfetti.value = true
+                projectRepo.setConfettiShown(projectId)
+            }
+
+            // Check if daily target was met for snackbar feedback
+            val today = DateUtils.today()
+            val loggedToday = logDao.getLoggedForDate(projectId, today)
+            val dailyHit = project != null && project.dailyTarget > 0 && loggedToday >= project.dailyTarget
+            _lastLogResult.value = LogResult(amount, unit, dailyHit)
+
             loadAll()
         }
     }
@@ -171,5 +197,38 @@ class GoalDetailViewModel @Inject constructor(
 
     fun dismissConfetti() {
         _showConfetti.value = false
+    }
+
+    // ---- Milestone CRUD ----
+
+    fun updateMilestone(milestone: MilestoneEntity) {
+        viewModelScope.launch {
+            milestoneDao.upsert(milestone)
+            _milestones.value = milestoneDao.getForProject(projectId)
+        }
+    }
+
+    fun deleteMilestone(id: String) {
+        viewModelScope.launch {
+            milestoneDao.delete(id)
+            _milestones.value = milestoneDao.getForProject(projectId)
+        }
+    }
+
+    // ---- Task creation from goal detail ----
+
+    fun createTask(title: String, dueDate: String? = null, notes: String? = null) {
+        viewModelScope.launch {
+            val task = TaskEntity(
+                id = UUID.randomUUID().toString(),
+                title = title,
+                dueDate = dueDate,
+                goalId = projectId,
+                notes = notes,
+                createdAt = DateUtils.today(),
+            )
+            taskDao.upsert(task)
+            _tasks.value = taskDao.getTasksForGoal(projectId)
+        }
     }
 }

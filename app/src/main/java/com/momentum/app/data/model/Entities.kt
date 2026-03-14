@@ -20,6 +20,7 @@ data class ProjectEntity(
     val reminderMinute: Int = 0,
     val effortEstimate: Double? = null,
     val archived: Int = 0,
+    val confettiShown: Int = 0,
     val createdAt: String,
     val updatedAt: String? = null,
 )

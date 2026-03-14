@@ -66,6 +66,13 @@ class GoalsViewModel @Inject constructor(
         }
     }
 
+    fun unarchiveProject(id: String) {
+        viewModelScope.launch {
+            projectRepo.unarchive(id)
+            refresh()
+        }
+    }
+
     fun deleteProject(id: String) {
         viewModelScope.launch {
             projectRepo.delete(id)
@@ -73,10 +80,9 @@ class GoalsViewModel @Inject constructor(
         }
     }
 
-    fun duplicateProject(id: String) {
+    fun refreshQuote() {
         viewModelScope.launch {
-            projectRepo.duplicate(id)
-            refresh()
+            _quote.value = quoteRepo.getRandomQuote()
         }
     }
 

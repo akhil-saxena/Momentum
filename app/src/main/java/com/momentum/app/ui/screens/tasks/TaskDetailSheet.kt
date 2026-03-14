@@ -10,7 +10,11 @@ import androidx.compose.ui.unit.dp
 import com.momentum.app.data.model.ProjectEntity
 import com.momentum.app.data.model.TaskEntity
 import com.momentum.app.ui.components.MomentumBottomSheet
+import com.momentum.app.ui.theme.FeatherIcon
+import com.momentum.app.ui.theme.Spacing
+import com.momentum.app.util.DateUtils
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TaskDetailSheet(
     task: TaskEntity?,
@@ -25,6 +29,13 @@ fun TaskDetailSheet(
         var title by remember(t.id) { mutableStateOf(t.title) }
         var selectedGoalId by remember(t.id) { mutableStateOf(t.goalId) }
         var notes by remember(t.id) { mutableStateOf(t.notes ?: "") }
+        var dueDate by remember(t.id) { mutableStateOf(t.dueDate ?: "") }
+        var dueTime by remember(t.id) { mutableStateOf(t.dueTime ?: "") }
+        var recurring by remember(t.id) { mutableStateOf(t.recurring ?: "none") }
+
+        var showDatePicker by remember { mutableStateOf(false) }
+        var showTimePicker by remember { mutableStateOf(false) }
+        var showDeleteDialog by remember { mutableStateOf(false) }
 
         Column(
             modifier = Modifier
@@ -63,6 +74,74 @@ fun TaskDetailSheet(
                 }
             }
 
+            // Due date and time chips
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                FilterChip(
+                    selected = dueDate.isNotBlank(),
+                    onClick = { showDatePicker = true },
+                    label = {
+                        Text(
+                            if (dueDate.isNotBlank()) DateUtils.formatDisplay(dueDate)
+                            else "No due date"
+                        )
+                    },
+                    leadingIcon = {
+                        Icon(FeatherIcon.resolve("calendar"), null, Modifier.size(16.dp))
+                    },
+                    trailingIcon = if (dueDate.isNotBlank()) {
+                        {
+                            IconButton(
+                                onClick = { dueDate = "" },
+                                modifier = Modifier.size(16.dp),
+                            ) {
+                                Icon(FeatherIcon.resolve("x"), "Clear")
+                            }
+                        }
+                    } else null,
+                )
+
+                FilterChip(
+                    selected = dueTime.isNotBlank(),
+                    onClick = { showTimePicker = true },
+                    label = {
+                        Text(if (dueTime.isNotBlank()) dueTime else "No time")
+                    },
+                    leadingIcon = {
+                        Icon(FeatherIcon.resolve("clock"), null, Modifier.size(16.dp))
+                    },
+                    trailingIcon = if (dueTime.isNotBlank()) {
+                        {
+                            IconButton(
+                                onClick = { dueTime = "" },
+                                modifier = Modifier.size(16.dp),
+                            ) {
+                                Icon(FeatherIcon.resolve("x"), "Clear")
+                            }
+                        }
+                    } else null,
+                )
+            }
+
+            // Recurrence chips
+            Text("Repeat", style = MaterialTheme.typography.labelMedium)
+            Row(
+                modifier = Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+            ) {
+                listOf(
+                    "none" to "None",
+                    "daily" to "Daily",
+                    "weekly" to "Weekly",
+                    "monthly" to "Monthly",
+                ).forEach { (value, label) ->
+                    FilterChip(
+                        selected = recurring == value,
+                        onClick = { recurring = value },
+                        label = { Text(label) },
+                    )
+                }
+            }
+
             OutlinedTextField(
                 value = notes,
                 onValueChange = { notes = it },
@@ -76,7 +155,7 @@ fun TaskDetailSheet(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 OutlinedButton(
-                    onClick = { onDelete(t.id); onDismiss() },
+                    onClick = { showDeleteDialog = true },
                     modifier = Modifier.weight(1f),
                     colors = ButtonDefaults.outlinedButtonColors(
                         contentColor = MaterialTheme.colorScheme.error,
@@ -90,6 +169,9 @@ fun TaskDetailSheet(
                             title = title,
                             goalId = selectedGoalId,
                             notes = notes.ifBlank { null },
+                            dueDate = dueDate.ifBlank { null },
+                            dueTime = dueTime.ifBlank { null },
+                            recurring = if (recurring == "none") null else recurring,
                         ))
                         onDismiss()
                     },
@@ -100,6 +182,75 @@ fun TaskDetailSheet(
             }
 
             Spacer(Modifier.height(16.dp))
+        }
+
+        // Date picker dialog
+        if (showDatePicker) {
+            val state = rememberDatePickerState()
+            DatePickerDialog(
+                onDismissRequest = { showDatePicker = false },
+                confirmButton = {
+                    TextButton(onClick = {
+                        state.selectedDateMillis?.let { millis ->
+                            val date = java.time.Instant.ofEpochMilli(millis)
+                                .atZone(java.time.ZoneId.systemDefault())
+                                .toLocalDate()
+                            dueDate = date.toString()
+                        }
+                        showDatePicker = false
+                    }) { Text("OK") }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showDatePicker = false }) { Text("Cancel") }
+                },
+            ) {
+                DatePicker(state = state)
+            }
+        }
+
+        // Time picker dialog
+        if (showTimePicker) {
+            val timeState = rememberTimePickerState()
+            AlertDialog(
+                onDismissRequest = { showTimePicker = false },
+                title = { Text("Select time") },
+                text = { TimePicker(state = timeState) },
+                confirmButton = {
+                    TextButton(onClick = {
+                        val h = timeState.hour
+                        val m = timeState.minute
+                        dueTime = "%02d:%02d".format(h, m)
+                        showTimePicker = false
+                    }) { Text("OK") }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showTimePicker = false }) { Text("Cancel") }
+                },
+            )
+        }
+
+        // Delete confirmation dialog
+        if (showDeleteDialog) {
+            AlertDialog(
+                onDismissRequest = { showDeleteDialog = false },
+                title = { Text("Delete task?") },
+                text = { Text("This action cannot be undone.") },
+                confirmButton = {
+                    TextButton(
+                        onClick = {
+                            onDelete(t.id)
+                            showDeleteDialog = false
+                            onDismiss()
+                        },
+                        colors = ButtonDefaults.textButtonColors(
+                            contentColor = MaterialTheme.colorScheme.error,
+                        ),
+                    ) { Text("Delete") }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showDeleteDialog = false }) { Text("Cancel") }
+                },
+            )
         }
     }
 }

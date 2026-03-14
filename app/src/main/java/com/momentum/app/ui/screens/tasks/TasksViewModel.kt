@@ -87,6 +87,7 @@ class TasksViewModel @Inject constructor(
         dueTime: String?,
         goalId: String?,
         notes: String?,
+        recurring: String? = null,
     ) {
         viewModelScope.launch {
             taskRepo.create(
@@ -97,6 +98,7 @@ class TasksViewModel @Inject constructor(
                     dueTime = dueTime,
                     goalId = goalId,
                     notes = notes,
+                    recurring = recurring,
                     createdAt = DateUtils.today(),
                 )
             )
@@ -104,7 +106,7 @@ class TasksViewModel @Inject constructor(
     }
 
     fun completeTask(id: String) {
-        viewModelScope.launch { taskRepo.complete(id) }
+        viewModelScope.launch { taskRepo.completeWithRecurrence(id) }
     }
 
     fun uncompleteTask(id: String) {

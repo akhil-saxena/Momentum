@@ -23,6 +23,15 @@ fun EditLogModal(
         var amountText by remember(l.id) { mutableStateOf(l.amount.toString()) }
         var note by remember(l.id) { mutableStateOf(l.note) }
 
+        val parsedAmount = amountText.toDoubleOrNull()
+        val amountError = when {
+            amountText.isBlank() -> null
+            parsedAmount == null -> "Enter a valid number"
+            parsedAmount <= 0 -> "Amount must be greater than 0"
+            else -> null
+        }
+        val isValid = parsedAmount != null && parsedAmount > 0
+
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -38,6 +47,8 @@ fun EditLogModal(
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
+                isError = amountError != null,
+                supportingText = amountError?.let { error -> { Text(error) } },
             )
 
             OutlinedTextField(
@@ -50,13 +61,12 @@ fun EditLogModal(
 
             Button(
                 onClick = {
-                    val amount = amountText.toDoubleOrNull() ?: return@Button
-                    if (amount > 0) {
-                        onSave(l.id, amount, note)
-                        onDismiss()
-                    }
+                    val amount = parsedAmount ?: return@Button
+                    onSave(l.id, amount, note)
+                    onDismiss()
                 },
                 modifier = Modifier.fillMaxWidth(),
+                enabled = isValid,
             ) {
                 Text("Save")
             }

@@ -111,7 +111,6 @@ fun GoalsScreen(
                                 when (action) {
                                     ProjectAction.ARCHIVE -> viewModel.archiveProject(item.project.id)
                                     ProjectAction.DELETE -> viewModel.deleteProject(item.project.id)
-                                    ProjectAction.DUPLICATE -> viewModel.duplicateProject(item.project.id)
                                 }
                             },
                             modifier = Modifier.padding(horizontal = 16.dp),

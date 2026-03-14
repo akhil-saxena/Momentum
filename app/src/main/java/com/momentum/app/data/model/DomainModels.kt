@@ -86,7 +86,7 @@ data class ProjectProjection(
 
 enum class ProjectionStatus { EARLY, ON_TIME, DELAYED }
 
-enum class TimerMode { STOPWATCH, POMODORO }
+enum class TimerMode { STOPWATCH }
 
 data class TimerState(
     val isRunning: Boolean = false,

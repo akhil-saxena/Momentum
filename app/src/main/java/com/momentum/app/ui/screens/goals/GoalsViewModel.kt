@@ -73,13 +73,6 @@ class GoalsViewModel @Inject constructor(
         }
     }
 
-    fun duplicateProject(id: String) {
-        viewModelScope.launch {
-            projectRepo.duplicate(id)
-            refresh()
-        }
-    }
-
     fun refresh() {
         viewModelScope.launch {
             _isLoading.value = true

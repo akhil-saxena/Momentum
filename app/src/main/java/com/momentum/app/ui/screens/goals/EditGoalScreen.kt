@@ -139,16 +139,10 @@ fun EditGoalScreen(
             HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
             Text("Danger Zone", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.error)
 
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(
-                    onClick = { viewModel.duplicateGoal(); onNavigateBack() },
-                    modifier = Modifier.weight(1f),
-                ) { Text("Duplicate") }
-                OutlinedButton(
-                    onClick = { viewModel.archiveGoal(); onNavigateBack() },
-                    modifier = Modifier.weight(1f),
-                ) { Text("Archive") }
-            }
+            OutlinedButton(
+                onClick = { viewModel.archiveGoal(); onNavigateBack() },
+                modifier = Modifier.fillMaxWidth(),
+            ) { Text("Archive") }
             OutlinedButton(
                 onClick = { viewModel.deleteGoal(); onNavigateBack() },
                 modifier = Modifier.fillMaxWidth(),

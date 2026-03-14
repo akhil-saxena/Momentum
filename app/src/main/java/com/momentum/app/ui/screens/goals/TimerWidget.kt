@@ -31,28 +31,13 @@ fun TimerWidget(
         Spacer(Modifier.height(12.dp))
 
         if (!state.isRunning) {
-            // Mode selector + start
-            Row(
+            OutlinedButton(
+                onClick = { onStart(TimerMode.STOPWATCH) },
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
             ) {
-                OutlinedButton(
-                    onClick = { onStart(TimerMode.STOPWATCH) },
-                    modifier = Modifier.weight(1f),
-                ) {
-                    Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(4.dp))
-                    Text("Stopwatch")
-                }
-                OutlinedButton(
-                    onClick = { onStart(TimerMode.POMODORO) },
-                    modifier = Modifier.weight(1f),
-                ) {
-                    Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(4.dp))
-                    Text("Pomodoro")
-                }
+                Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(4.dp))
+                Text("Start Timer")
             }
         } else {
             // Running timer

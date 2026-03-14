@@ -7,7 +7,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -29,7 +28,22 @@ fun LogHistoryScreen(
     val hasMore by viewModel.hasMore.collectAsState()
 
     var editingLog by remember { mutableStateOf<LogEntity?>(null) }
-    var showBatchLog by remember { mutableStateOf(false) }
+
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    // Collect snackbar events
+    LaunchedEffect(Unit) {
+        viewModel.snackbarEvent.collect {
+            val result = snackbarHostState.showSnackbar(
+                message = "Log deleted",
+                actionLabel = "UNDO",
+                duration = SnackbarDuration.Short,
+            )
+            if (result == SnackbarResult.ActionPerformed) {
+                viewModel.undoDelete()
+            }
+        }
+    }
 
     val p = project
     val unit = p?.unit ?: "units"
@@ -58,13 +72,9 @@ fun LogHistoryScreen(
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back")
                     }
                 },
-                actions = {
-                    IconButton(onClick = { showBatchLog = true }) {
-                        Icon(Icons.Default.Add, "Batch log")
-                    }
-                },
             )
         },
+        snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { padding ->
         if (logs.isEmpty()) {
             Box(
@@ -94,7 +104,7 @@ fun LogHistoryScreen(
                             log = log,
                             unit = unit,
                             onClick = { editingLog = log },
-                            onDelete = { viewModel.deleteLog(log.id) },
+                            onDelete = { viewModel.deleteLog(log) },
                         )
                     }
                 }
@@ -117,17 +127,6 @@ fun LogHistoryScreen(
         onDismiss = { editingLog = null },
         onSave = { id, amount, note -> viewModel.editLog(id, amount, note) },
     )
-
-    // Batch log modal
-    if (p != null) {
-        BatchLogModal(
-            visible = showBatchLog,
-            unit = unit,
-            projectId = p.id,
-            onDismiss = { showBatchLog = false },
-            onSubmit = { entries -> viewModel.batchAddLogs(p.id, entries) },
-        )
-    }
 }
 
 @Composable

@@ -113,14 +113,16 @@ fun NewGoalScreen(
                 .padding(Spacing.lg),
             verticalArrangement = Arrangement.spacedBy(Spacing.lg),
         ) {
-            // 1. Large centered icon/color circle
-            Box(
+            // 1. Icon circle + name field (inline row, matching RN)
+            Row(
                 modifier = Modifier.fillMaxWidth(),
-                contentAlignment = Alignment.Center,
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
+                // Icon circle - 40dp, inline
                 Box(
                     modifier = Modifier
-                        .size(56.dp)
+                        .size(40.dp)
                         .clip(CircleShape)
                         .background(selectedColor.copy(alpha = 0.15f))
                         .clickable { showIconPicker = true },
@@ -130,23 +132,20 @@ fun NewGoalScreen(
                         imageVector = FeatherIcon.resolve(icon),
                         contentDescription = "Goal icon",
                         tint = selectedColor,
-                        modifier = Modifier.size(28.dp),
+                        modifier = Modifier.size(20.dp),
                     )
                 }
+                // Name field takes remaining space
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it; nameTouched = true; hasChanges = true },
+                    label = { Text("Goal name") },
+                    modifier = Modifier.weight(1f),
+                    singleLine = true,
+                    isError = nameError,
+                    supportingText = if (nameError) { { Text("Goal name is required") } } else null,
+                )
             }
-
-            // 2. Name field with inline validation
-            OutlinedTextField(
-                value = name,
-                onValueChange = { name = it; nameTouched = true },
-                label = { Text("Goal name") },
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
-                isError = nameError,
-                supportingText = if (nameError) {
-                    { Text("Goal name is required") }
-                } else null,
-            )
 
             // 3. Unit selection
             Text("Unit", style = MaterialTheme.typography.labelMedium)

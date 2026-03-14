@@ -1,9 +1,11 @@
 package com.momentum.app.ui.screens.tasks
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.KeyboardArrowDown
@@ -12,9 +14,11 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.momentum.app.data.model.TaskEntity
+import com.momentum.app.data.model.TaskWithGoal
 import com.momentum.app.ui.components.EmptyState
 import com.momentum.app.ui.components.TaskCard
 import com.momentum.app.ui.components.TaskDisplayData
@@ -37,6 +41,8 @@ fun TasksScreen(
     var selectedTask by remember { mutableStateOf<TaskEntity?>(null) }
     var showCompleted by remember { mutableStateOf(false) }
     var showUpcoming by remember { mutableStateOf(false) }
+    var showDeleteDialog by remember { mutableStateOf(false) }
+    var taskToDelete by remember { mutableStateOf<TaskEntity?>(null) }
 
     Scaffold(
         topBar = {
@@ -92,18 +98,13 @@ fun TasksScreen(
                         )
                     }
                     items(activeTasks, key = { it.task.id }) { twg ->
-                        TaskCard(
-                            task = TaskDisplayData(
-                                id = twg.task.id,
-                                title = twg.task.title,
-                                isCompleted = twg.task.completedAt != null,
-                                dueDate = twg.task.dueDate?.let { d -> DateUtils.formatDisplay(d) },
-                                dueTime = twg.task.dueTime,
-                                goalName = twg.goalName,
-                                goalColor = twg.goalColor,
-                                recurring = twg.task.recurring,
-                            ),
-                            onToggle = { viewModel.completeTask(twg.task.id) },
+                        SwipeToDismissTaskCard(
+                            twg = twg,
+                            onComplete = { viewModel.completeTask(twg.task.id) },
+                            onRequestDelete = {
+                                taskToDelete = twg.task
+                                showDeleteDialog = true
+                            },
                             onClick = { selectedTask = twg.task },
                             modifier = Modifier.padding(horizontal = Spacing.lg),
                         )
@@ -121,18 +122,13 @@ fun TasksScreen(
                     }
                     if (showCompleted) {
                         items(completedTasks, key = { it.task.id }) { twg ->
-                            TaskCard(
-                                task = TaskDisplayData(
-                                    id = twg.task.id,
-                                    title = twg.task.title,
-                                    isCompleted = twg.task.completedAt != null,
-                                    dueDate = twg.task.dueDate?.let { d -> DateUtils.formatDisplay(d) },
-                                    dueTime = twg.task.dueTime,
-                                    goalName = twg.goalName,
-                                    goalColor = twg.goalColor,
-                                    recurring = twg.task.recurring,
-                                ),
-                                onToggle = { viewModel.uncompleteTask(twg.task.id) },
+                            SwipeToDismissTaskCard(
+                                twg = twg,
+                                onComplete = { viewModel.uncompleteTask(twg.task.id) },
+                                onRequestDelete = {
+                                    taskToDelete = twg.task
+                                    showDeleteDialog = true
+                                },
                                 onClick = { selectedTask = twg.task },
                                 modifier = Modifier.padding(horizontal = Spacing.lg),
                             )
@@ -151,18 +147,13 @@ fun TasksScreen(
                     }
                     if (showUpcoming) {
                         items(upcomingTasks, key = { it.task.id }) { twg ->
-                            TaskCard(
-                                task = TaskDisplayData(
-                                    id = twg.task.id,
-                                    title = twg.task.title,
-                                    isCompleted = twg.task.completedAt != null,
-                                    dueDate = twg.task.dueDate?.let { d -> DateUtils.formatDisplay(d) },
-                                    dueTime = twg.task.dueTime,
-                                    goalName = twg.goalName,
-                                    goalColor = twg.goalColor,
-                                    recurring = twg.task.recurring,
-                                ),
-                                onToggle = { viewModel.completeTask(twg.task.id) },
+                            SwipeToDismissTaskCard(
+                                twg = twg,
+                                onComplete = { viewModel.completeTask(twg.task.id) },
+                                onRequestDelete = {
+                                    taskToDelete = twg.task
+                                    showDeleteDialog = true
+                                },
                                 onClick = { selectedTask = twg.task },
                                 modifier = Modifier.padding(horizontal = Spacing.lg),
                             )
@@ -173,12 +164,36 @@ fun TasksScreen(
         }
     }
 
+    // Delete confirmation dialog
+    if (showDeleteDialog && taskToDelete != null) {
+        AlertDialog(
+            onDismissRequest = { showDeleteDialog = false },
+            title = { Text("Delete task?") },
+            text = { Text("\"${taskToDelete!!.title}\" will be permanently deleted.") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        viewModel.deleteTask(taskToDelete!!.id)
+                        showDeleteDialog = false
+                        taskToDelete = null
+                    },
+                    colors = ButtonDefaults.textButtonColors(
+                        contentColor = MaterialTheme.colorScheme.error,
+                    ),
+                ) { Text("Delete") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDeleteDialog = false }) { Text("Cancel") }
+            },
+        )
+    }
+
     // Quick task bottom sheet
     QuickTaskSheet(
         visible = showQuickTask,
         onDismiss = { showQuickTask = false },
-        onSubmit = { title, dueDate, dueTime, goalId, notes ->
-            viewModel.createTask(title, dueDate, dueTime, goalId, notes)
+        onSubmit = { title, dueDate, dueTime, goalId, notes, recurring ->
+            viewModel.createTask(title, dueDate, dueTime, goalId, notes, recurring)
         },
         goals = goals,
     )
@@ -191,6 +206,78 @@ fun TasksScreen(
         onSave = { viewModel.updateTask(it) },
         onDelete = { viewModel.deleteTask(it) },
     )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SwipeToDismissTaskCard(
+    twg: TaskWithGoal,
+    onComplete: () -> Unit,
+    onRequestDelete: () -> Unit,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val dismissState = rememberSwipeToDismissBoxState(
+        confirmValueChange = { value ->
+            when (value) {
+                SwipeToDismissBoxValue.StartToEnd -> {
+                    onComplete()
+                    true
+                }
+                SwipeToDismissBoxValue.EndToStart -> {
+                    onRequestDelete()
+                    false
+                }
+                else -> false
+            }
+        },
+    )
+
+    SwipeToDismissBox(
+        state = dismissState,
+        backgroundContent = {
+            val direction = dismissState.dismissDirection
+            val color = when (direction) {
+                SwipeToDismissBoxValue.StartToEnd -> Color(0xFF4CAF50)
+                SwipeToDismissBoxValue.EndToStart -> MaterialTheme.colorScheme.error
+                else -> Color.Transparent
+            }
+            val icon = when (direction) {
+                SwipeToDismissBoxValue.StartToEnd -> FeatherIcon.resolve("check")
+                SwipeToDismissBoxValue.EndToStart -> FeatherIcon.resolve("trash-2")
+                else -> FeatherIcon.resolve("circle")
+            }
+            val alignment = when (direction) {
+                SwipeToDismissBoxValue.StartToEnd -> Alignment.CenterStart
+                else -> Alignment.CenterEnd
+            }
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(color, RoundedCornerShape(12.dp))
+                    .padding(horizontal = 20.dp),
+                contentAlignment = alignment,
+            ) {
+                Icon(icon, contentDescription = null, tint = Color.White)
+            }
+        },
+    ) {
+        TaskCard(
+            task = TaskDisplayData(
+                id = twg.task.id,
+                title = twg.task.title,
+                isCompleted = twg.task.completedAt != null,
+                dueDate = twg.task.dueDate?.let { d -> DateUtils.formatDisplay(d) },
+                dueTime = twg.task.dueTime,
+                goalName = twg.goalName,
+                goalColor = twg.goalColor,
+                recurring = twg.task.recurring,
+            ),
+            onToggle = onComplete,
+            onClick = onClick,
+            modifier = modifier,
+        )
+    }
 }
 
 @Composable

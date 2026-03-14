@@ -3,10 +3,13 @@ package com.momentum.app.ui.screens.tasks
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.momentum.app.data.model.ProjectEntity
 import com.momentum.app.ui.components.MomentumBottomSheet
 import com.momentum.app.ui.theme.FeatherIcon
@@ -59,7 +62,14 @@ fun QuickTaskSheet(
                             onClick = {
                                 selectedGoalId = if (selectedGoalId == goal.id) null else goal.id
                             },
-                            label = { Text(goal.name) },
+                            label = { Text(goal.name, fontSize = 13.sp, fontWeight = FontWeight.Medium) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                selectedLabelColor = MaterialTheme.colorScheme.primary,
+                                containerColor = MaterialTheme.colorScheme.outlineVariant,
+                                labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            ),
+                            shape = RoundedCornerShape(20.dp),
                         )
                     }
                 }
@@ -70,25 +80,46 @@ fun QuickTaskSheet(
                 FilterChip(
                     selected = dueDate != null,
                     onClick = { showDatePicker = true },
-                    label = { Text(dueDate ?: "Set due date") },
+                    label = { Text(dueDate ?: "Set due date", fontSize = 13.sp, fontWeight = FontWeight.Medium) },
                     leadingIcon = {
                         Icon(FeatherIcon.resolve("calendar"), null, Modifier.size(16.dp))
                     },
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                        selectedLabelColor = MaterialTheme.colorScheme.primary,
+                        containerColor = MaterialTheme.colorScheme.outlineVariant,
+                        labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    ),
+                    shape = RoundedCornerShape(20.dp),
                 )
                 if (dueDate != null) {
                     FilterChip(
                         selected = false,
                         onClick = { dueDate = null },
-                        label = { Text("Clear") },
+                        label = { Text("Clear", fontSize = 13.sp, fontWeight = FontWeight.Medium) },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                            selectedLabelColor = MaterialTheme.colorScheme.primary,
+                            containerColor = MaterialTheme.colorScheme.outlineVariant,
+                            labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        ),
+                        shape = RoundedCornerShape(20.dp),
                     )
                 }
                 FilterChip(
                     selected = dueTime.isNotBlank(),
                     onClick = { showTimePicker = true },
-                    label = { Text(if (dueTime.isNotBlank()) dueTime else "Time") },
+                    label = { Text(if (dueTime.isNotBlank()) dueTime else "Time", fontSize = 13.sp, fontWeight = FontWeight.Medium) },
                     leadingIcon = {
                         Icon(FeatherIcon.resolve("clock"), null, Modifier.size(16.dp))
                     },
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                        selectedLabelColor = MaterialTheme.colorScheme.primary,
+                        containerColor = MaterialTheme.colorScheme.outlineVariant,
+                        labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    ),
+                    shape = RoundedCornerShape(20.dp),
                 )
             }
 
@@ -106,7 +137,14 @@ fun QuickTaskSheet(
                     FilterChip(
                         selected = recurring == value,
                         onClick = { recurring = value },
-                        label = { Text(label) },
+                        label = { Text(label, fontSize = 13.sp, fontWeight = FontWeight.Medium) },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                            selectedLabelColor = MaterialTheme.colorScheme.primary,
+                            containerColor = MaterialTheme.colorScheme.outlineVariant,
+                            labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        ),
+                        shape = RoundedCornerShape(20.dp),
                     )
                 }
             }

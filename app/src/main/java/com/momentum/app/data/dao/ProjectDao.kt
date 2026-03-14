@@ -20,4 +20,10 @@ interface ProjectDao {
 
     @Query("DELETE FROM projects WHERE id = :id")
     suspend fun delete(id: String)
+
+    @Query("SELECT * FROM projects ORDER BY createdAt DESC")
+    suspend fun getAllProjects(): List<ProjectEntity>
+
+    @Query("SELECT COUNT(*) FROM projects WHERE archived = 0")
+    suspend fun getActiveProjectCount(): Int
 }

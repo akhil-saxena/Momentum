@@ -1,0 +1,175 @@
+package com.momentum.app.ui.screens.goals
+
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.momentum.app.data.dao.LogDao
+import com.momentum.app.data.dao.MilestoneDao
+import com.momentum.app.data.dao.TaskDao
+import com.momentum.app.data.model.*
+import com.momentum.app.data.repository.LogRepository
+import com.momentum.app.data.repository.ProjectRepository
+import com.momentum.app.engine.BadgeEngine
+import com.momentum.app.engine.DailyTargetEngine
+import com.momentum.app.engine.MilestoneEngine
+import com.momentum.app.engine.StreakEngine
+import com.momentum.app.util.DateUtils
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+@HiltViewModel
+class GoalDetailViewModel @Inject constructor(
+    savedStateHandle: SavedStateHandle,
+    private val projectRepo: ProjectRepository,
+    private val logRepo: LogRepository,
+    private val logDao: LogDao,
+    private val milestoneDao: MilestoneDao,
+    private val taskDao: TaskDao,
+) : ViewModel() {
+
+    private val projectId: String = savedStateHandle["id"] ?: ""
+
+    private val _project = MutableStateFlow<ProjectEntity?>(null)
+    val project: StateFlow<ProjectEntity?> = _project.asStateFlow()
+
+    private val _todayStats = MutableStateFlow(TodayStats(0.0, 0.0, 0.0))
+    val todayStats: StateFlow<TodayStats> = _todayStats.asStateFlow()
+
+    private val _totalLogged = MutableStateFlow(0.0)
+    val totalLogged: StateFlow<Double> = _totalLogged.asStateFlow()
+
+    private val _recentLogs = MutableStateFlow<List<LogEntity>>(emptyList())
+    val recentLogs: StateFlow<List<LogEntity>> = _recentLogs.asStateFlow()
+
+    private val _milestones = MutableStateFlow<List<MilestoneEntity>>(emptyList())
+    val milestones: StateFlow<List<MilestoneEntity>> = _milestones.asStateFlow()
+
+    private val _tasks = MutableStateFlow<List<TaskEntity>>(emptyList())
+    val tasks: StateFlow<List<TaskEntity>> = _tasks.asStateFlow()
+
+    private val _badges = MutableStateFlow(BadgeState())
+    val badges: StateFlow<BadgeState> = _badges.asStateFlow()
+
+    private val _timerState = MutableStateFlow(TimerState())
+    val timerState: StateFlow<TimerState> = _timerState.asStateFlow()
+
+    private val _showConfetti = MutableStateFlow(false)
+    val showConfetti: StateFlow<Boolean> = _showConfetti.asStateFlow()
+
+    private var timerJob: Job? = null
+
+    init {
+        loadAll()
+    }
+
+    private fun loadAll() {
+        viewModelScope.launch {
+            val p = projectRepo.getById(projectId) ?: return@launch
+            _project.value = p
+
+            val today = DateUtils.today()
+            val total = logDao.getTotalLogged(projectId)
+            val loggedToday = logDao.getLoggedForDate(projectId, today)
+            val milestones = milestoneDao.getForProject(projectId)
+
+            _totalLogged.value = total
+            _milestones.value = milestones
+
+            val daily = DailyTargetEngine.compute(
+                project = p, totalLogged = total, loggedToday = loggedToday,
+                milestones = milestones, todayStr = today,
+            )
+            val remaining = (daily.finalRequired - loggedToday).coerceAtLeast(0.0)
+            _todayStats.value = TodayStats(daily.finalRequired, loggedToday, remaining)
+
+            _recentLogs.value = logDao.getLogsPaginated(projectId, 5, 0)
+            _tasks.value = taskDao.getTasksForGoal(projectId)
+
+            // Badges
+            val streak = StreakEngine.computeStreak(projectId, logDao, p.restDays, today)
+            val logCount = logDao.getLogCount(projectId)
+            val projectCount = projectRepo.getActiveProjectCount()
+            val stats = BadgeStats(logCount, streak, projectCount, total)
+            _badges.value = BadgeState(
+                earned = BadgeEngine.getEarned(stats),
+                next = BadgeEngine.getNextProgress(stats),
+            )
+
+            // Evaluate milestones
+            val evalResult = MilestoneEngine.evaluate(milestones, total, p, today)
+            if (evalResult.justCompleted) {
+                _showConfetti.value = true
+                evalResult.milestones.forEach { m ->
+                    if (m.status != "pending") milestoneDao.updateStatus(m.id, m.status)
+                }
+                _milestones.value = evalResult.milestones
+            }
+        }
+    }
+
+    fun logProgress(amount: Double, note: String) {
+        viewModelScope.launch {
+            logRepo.addLog(projectId, DateUtils.today(), amount, note, _project.value?.unit ?: "")
+            loadAll()
+        }
+    }
+
+    fun startTimer(mode: TimerMode) {
+        _timerState.value = TimerState(
+            isRunning = true,
+            mode = mode,
+            startTimeMillis = System.currentTimeMillis(),
+            elapsedSeconds = 0,
+        )
+        timerJob?.cancel()
+        timerJob = viewModelScope.launch {
+            while (true) {
+                delay(1000)
+                val elapsed = (System.currentTimeMillis() - _timerState.value.startTimeMillis) / 1000
+                _timerState.value = _timerState.value.copy(elapsedSeconds = elapsed)
+            }
+        }
+    }
+
+    fun stopTimer() {
+        timerJob?.cancel()
+        val elapsed = _timerState.value.elapsedSeconds
+        val minutes = elapsed / 60.0
+        _timerState.value = TimerState()
+
+        if (minutes > 0) {
+            val unit = _project.value?.unit ?: "hours"
+            val amount = if (unit == "hours") minutes / 60.0 else minutes
+            logProgress(amount, "Timer session")
+        }
+    }
+
+    fun editLog(id: String, amount: Double, note: String) {
+        viewModelScope.launch {
+            logRepo.updateLog(id, amount, note)
+            loadAll()
+        }
+    }
+
+    fun deleteLog(id: String) {
+        viewModelScope.launch {
+            logRepo.deleteLog(id)
+            loadAll()
+        }
+    }
+
+    fun completeTask(id: String) {
+        viewModelScope.launch {
+            taskDao.setCompleted(id, DateUtils.today())
+            _tasks.value = taskDao.getTasksForGoal(projectId)
+        }
+    }
+
+    fun dismissConfetti() {
+        _showConfetti.value = false
+    }
+}

@@ -85,3 +85,17 @@ data class ProjectProjection(
 )
 
 enum class ProjectionStatus { EARLY, ON_TIME, DELAYED }
+
+enum class TimerMode { STOPWATCH, POMODORO }
+
+data class TimerState(
+    val isRunning: Boolean = false,
+    val mode: TimerMode = TimerMode.STOPWATCH,
+    val startTimeMillis: Long = 0L,
+    val elapsedSeconds: Long = 0L,
+)
+
+data class BadgeState(
+    val earned: List<Badge> = emptyList(),
+    val next: BadgeProgress? = null,
+)

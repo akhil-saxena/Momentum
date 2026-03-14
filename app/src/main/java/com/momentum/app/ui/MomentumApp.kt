@@ -14,6 +14,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.momentum.app.ui.screens.calendar.CalendarScreen
+import com.momentum.app.ui.screens.goals.GoalDetailScreen
 import com.momentum.app.ui.screens.goals.GoalsScreen
 import com.momentum.app.ui.screens.tasks.TasksScreen
 
@@ -65,9 +66,15 @@ fun MomentumApp() {
             }
             composable(Tab.Tasks.route) { TasksScreen() }
             composable(Tab.Calendar.route) { CalendarScreen() }
+            composable("goal/{id}") {
+                GoalDetailScreen(
+                    onNavigateBack = { navController.popBackStack() },
+                    onNavigateToEdit = { id -> navController.navigate("goal/edit/$id") },
+                )
+            }
             // Placeholder routes for future screens
-            composable("goal/{id}") { /* GoalDetailScreen - Week 4 */ }
             composable("goal/new") { /* NewGoalScreen - Week 7 */ }
+            composable("goal/edit/{id}") { /* EditGoalScreen - Week 7 */ }
             composable("settings") { /* SettingsScreen - Week 9 */ }
         }
     }

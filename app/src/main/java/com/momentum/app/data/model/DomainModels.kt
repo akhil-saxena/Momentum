@@ -115,6 +115,14 @@ data class DayInfo(
     val taskCount: Int = 0,
     val completedTaskCount: Int = 0,
     val hasLog: Boolean = false,
+    val goalActivityCount: Int = 0,
+)
+
+data class DayGoalSummary(
+    val goalName: String,
+    val goalColor: String,
+    val goalUnit: String,
+    val logged: Double,
 )
 
 data class DayDetail(
@@ -124,4 +132,5 @@ data class DayDetail(
     val remaining: Double,
     val logs: List<LogEntity>,
     val tasks: List<TaskEntity>,
+    val goalSummaries: List<DayGoalSummary> = emptyList(),
 )

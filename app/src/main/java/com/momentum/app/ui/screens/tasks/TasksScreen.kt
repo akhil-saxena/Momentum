@@ -22,6 +22,7 @@ import com.momentum.app.ui.components.MomentumSectionHeader
 import com.momentum.app.ui.components.TaskCard
 import com.momentum.app.ui.components.TaskDisplayData
 import com.momentum.app.ui.theme.FeatherIcon
+import com.momentum.app.ui.theme.MomentumColors
 import com.momentum.app.ui.theme.Radius
 import com.momentum.app.ui.theme.Spacing
 import com.momentum.app.util.DateUtils
@@ -233,7 +234,7 @@ private fun SwipeToDismissTaskCard(
         backgroundContent = {
             val direction = dismissState.dismissDirection
             val color = when (direction) {
-                SwipeToDismissBoxValue.StartToEnd -> Color(0xFF4CAF50)
+                SwipeToDismissBoxValue.StartToEnd -> if (MaterialTheme.colorScheme.background == MomentumColors.DarkBackground) MomentumColors.SuccessBright else MomentumColors.Success
                 SwipeToDismissBoxValue.EndToStart -> MaterialTheme.colorScheme.error
                 else -> Color.Transparent
             }

@@ -6,7 +6,7 @@ import java.time.temporal.ChronoUnit
 
 object DateUtils {
     private val formatter = DateTimeFormatter.ISO_LOCAL_DATE
-    private val displayFormatter = DateTimeFormatter.ofPattern("MMM d, yyyy")
+    private val displayFormatter = DateTimeFormatter.ofPattern("EEEE, d MMMM")
     private val shortFormatter = DateTimeFormatter.ofPattern("MMM d")
 
     fun today(): String = LocalDate.now().format(formatter)

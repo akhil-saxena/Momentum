@@ -9,6 +9,7 @@ import androidx.compose.ui.unit.dp
 
 object MomentumColors {
     val Rose = Color(0xFFE88D9B)
+    val RoseBright = Color(0xFFF2A0AD)
     val RoseLight = Color(0xFFFDE8EC)
     val RoseDark = Color(0xFFE8567A)
     val LightBackground = Color(0xFFFAFAF8)
@@ -23,6 +24,7 @@ object MomentumColors {
     val DarkOutlineVariant = Color(0xFF1F1F28)
     val Error = Color(0xFFE05252)
     val Success = Color(0xFF4CAF50)
+    val SuccessBright = Color(0xFF66BB6A)
     val TextTertiary = Color(0xFFA3A3A3)
 }
 
@@ -46,11 +48,11 @@ val LightColors = lightColorScheme(
 )
 
 val DarkColors = darkColorScheme(
-    primary = MomentumColors.Rose,
+    primary = MomentumColors.RoseBright,
     onPrimary = Color.White,
     primaryContainer = MomentumColors.RoseDark,
     onPrimaryContainer = MomentumColors.RoseLight,
-    secondary = MomentumColors.Rose,
+    secondary = MomentumColors.RoseBright,
     background = MomentumColors.DarkBackground,
     surface = MomentumColors.DarkSurface,
     onBackground = MomentumColors.DarkOnSurface,
@@ -60,7 +62,7 @@ val DarkColors = darkColorScheme(
     error = MomentumColors.Error,
     onError = Color.White,
     surfaceVariant = MomentumColors.DarkOutlineVariant,
-    onSurfaceVariant = Color(0xFF9E9E9E),
+    onSurfaceVariant = Color(0xFFB0B0B0),
     surfaceContainerHighest = Color(0xFF2C2C35),
 )
 

@@ -175,7 +175,8 @@ class SettingsViewModel @Inject constructor(
                 settingsDao.set(SettingsEntity("last_backup_time", now))
                 _backupMessage.value = "Backup saved to Google Drive → Momentum Backups"
             } else {
-                _backupMessage.value = "Backup failed: ${result.exceptionOrNull()?.message}"
+                val error = result.exceptionOrNull()
+                _backupMessage.value = "Backup failed: ${error?.javaClass?.simpleName}: ${error?.message}"
             }
         }
     }

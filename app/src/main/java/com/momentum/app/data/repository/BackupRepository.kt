@@ -11,6 +11,7 @@ class BackupRepository @Inject constructor(
     private val driveRepo: GoogleDriveRepository,
 ) {
     suspend fun performBackup(): Result<String> = runCatching {
+        require(driveRepo.isInitialized()) { "Google Drive not connected. Please sign in first." }
         val json = ExportUtils.exportJson(database)
         val folderId = driveRepo.getOrCreateFolder()
         val fileName = "momentum-backup-${java.time.LocalDate.now()}.json"

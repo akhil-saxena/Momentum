@@ -6,6 +6,7 @@ import android.content.Intent
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import android.util.Log
 import androidx.glance.*
 import androidx.glance.action.ActionParameters
 import androidx.glance.action.actionParametersOf
@@ -17,6 +18,7 @@ import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.LinearProgressIndicator
 import androidx.glance.appwidget.provideContent
 import androidx.glance.layout.*
+import androidx.glance.material3.GlanceTheme
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
@@ -52,38 +54,46 @@ class MomentumWidget : GlanceAppWidget() {
         val updatedAt = SimpleDateFormat("h:mm a", Locale.getDefault()).format(Date())
 
         provideContent {
-            WidgetContent(data, updatedAt)
+            GlanceTheme {
+                WidgetContent(data, updatedAt)
+            }
         }
     }
 
     private suspend fun loadWidgetData(context: Context): List<WidgetGoal> {
-        val db = Room.databaseBuilder(context, MomentumDatabase::class.java, "momentum.db")
-            .fallbackToDestructiveMigration()
-            .build()
+        try {
+            val db = Room.databaseBuilder(context, MomentumDatabase::class.java, "momentum.db")
+                .addMigrations(MomentumDatabase.MIGRATION_2_3)
+                .fallbackToDestructiveMigration()
+                .build()
 
-        val today = DateUtils.today()
-        val projects = db.projectDao().getAllProjects()
-            .filter { it.archived == 0 }
-            .take(3)
+            val today = DateUtils.today()
+            val projects = db.projectDao().getAllProjects()
+                .filter { it.archived == 0 }
+                .take(3)
 
-        return projects.map { project ->
-            val totalLogged = db.logDao().getTotalLogged(project.id)
-            val loggedToday = db.logDao().getLoggedForDate(project.id, today)
-            val milestones = db.milestoneDao().getForProject(project.id)
-            val daily = DailyTargetEngine.compute(
-                project, totalLogged, loggedToday, milestones, todayStr = today,
-            )
-            val progress = if ((project.totalTarget ?: 0.0) > 0) {
-                (totalLogged / project.totalTarget!!).toFloat().coerceIn(0f, 1f)
-            } else 0f
+            return projects.map { project ->
+                val totalLogged = db.logDao().getTotalLogged(project.id)
+                val loggedToday = db.logDao().getLoggedForDate(project.id, today)
+                val milestones = db.milestoneDao().getForProject(project.id)
+                val daily = DailyTargetEngine.compute(
+                    project, totalLogged, loggedToday, milestones, todayStr = today,
+                )
+                val progress = if ((project.totalTarget ?: 0.0) > 0) {
+                    (totalLogged / project.totalTarget!!).toFloat().coerceIn(0f, 1f)
+                } else 0f
 
-            WidgetGoal(
-                id = project.id,
-                name = project.name,
-                color = project.color,
-                progress = progress,
-                message = "Achieve %.1f %s today".format(daily.finalRequired, project.unit),
-            )
+                WidgetGoal(
+                    id = project.id,
+                    name = project.name,
+                    color = project.color,
+                    progress = progress,
+                    message = "Achieve %.1f %s today".format(daily.finalRequired, project.unit),
+                )
+            }
+        } catch (e: Exception) {
+            Log.e("MomentumWidget", "Failed to load widget data", e)
+            return emptyList()
         }
     }
 

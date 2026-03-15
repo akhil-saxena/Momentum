@@ -355,7 +355,8 @@ private fun ArchivedTaskCard(
             ),
             onToggle = onRestore,
             onClick = onClick,
-            modifier = modifier.graphicsLayer { alpha = 0.7f },
+            modifier = modifier,
+            dimmed = true,
         )
     }
 }

@@ -22,7 +22,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.momentum.app.ui.theme.Elevation
 import com.momentum.app.ui.theme.FeatherIcon
+import com.momentum.app.ui.theme.IconSize
+import com.momentum.app.ui.theme.Radius
 import com.momentum.app.ui.theme.Spacing
 
 data class TaskDisplayData(
@@ -59,8 +62,8 @@ fun TaskCard(
         modifier = modifier
             .fillMaxWidth()
             .clickable(onClick = onClick),
-        shape = RoundedCornerShape(16.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
+        shape = RoundedCornerShape(Radius.lg),
+        elevation = CardDefaults.cardElevation(defaultElevation = Elevation.card),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface.copy(alpha = cardAlpha),
         ),
@@ -80,7 +83,7 @@ fun TaskCard(
                     }
                     onToggle()
                 },
-                modifier = Modifier.size(28.dp),
+                modifier = Modifier.size(IconSize.xl),
             ) {
                 Icon(
                     imageVector = if (task.isCompleted) FeatherIcon.resolve("check-circle")
@@ -88,7 +91,7 @@ fun TaskCard(
                     contentDescription = if (task.isCompleted) "Completed" else "Mark complete",
                     tint = if (task.isCompleted) MaterialTheme.colorScheme.primary
                            else MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(20.dp),
+                    modifier = Modifier.size(IconSize.md),
                 )
             }
             Spacer(Modifier.width(Spacing.sm))
@@ -125,7 +128,7 @@ fun TaskCard(
                             Text(displayDate, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         task.goalName?.let { name ->
-                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
                                 val dotColor = try {
                                     task.goalColor?.let { Color(android.graphics.Color.parseColor(it)) }
                                 } catch (_: Exception) { null } ?: MaterialTheme.colorScheme.primary
@@ -134,7 +137,7 @@ fun TaskCard(
                             }
                         }
                         if (task.recurring != null && task.recurring != "none") {
-                            Icon(FeatherIcon.resolve("refresh-cw"), contentDescription = "Recurring: ${task.recurring}", modifier = Modifier.size(12.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Icon(FeatherIcon.resolve("refresh-cw"), contentDescription = "Recurring: ${task.recurring}", modifier = Modifier.size(IconSize.xs), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                 }

@@ -28,6 +28,8 @@ import com.momentum.app.ui.components.MomentumCard
 import com.momentum.app.ui.components.MomentumChip
 import com.momentum.app.ui.components.MomentumDialog
 import com.momentum.app.ui.components.MomentumIconButton
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
 import com.momentum.app.ui.theme.FeatherIcon
 import com.momentum.app.ui.theme.momentumTopAppBarColors
 import com.momentum.app.ui.theme.IconSize
@@ -62,7 +64,7 @@ private val goalTemplates = listOf(
  * @param onNavigateToNewGoal called with a route string to open the new-goal screen (may include template prefills)
  * @param onNavigateToSettings called when the settings icon is tapped
  */
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class, ExperimentalFoundationApi::class)
 @Composable
 fun GoalsScreen(
     onNavigateToGoal: (String) -> Unit = {},
@@ -149,7 +151,14 @@ fun GoalsScreen(
                             Surface(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(horizontal = Spacing.lg),
+                                    .padding(horizontal = Spacing.lg)
+                                    .combinedClickable(
+                                        onClick = {},
+                                        onLongClick = {
+                                            HapticUtils.light(context)
+                                            viewModel.refreshQuote()
+                                        },
+                                    ),
                                 shape = RoundedCornerShape(Radius.md),
                                 color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
                             ) {

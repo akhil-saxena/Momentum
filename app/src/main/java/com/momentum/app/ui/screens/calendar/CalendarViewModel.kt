@@ -75,6 +75,13 @@ class CalendarViewModel @Inject constructor(
         loadMonthData()
     }
 
+    fun goToToday() {
+        val now = LocalDate.now()
+        _year.value = now.year
+        _month.value = now.monthValue
+        loadMonthData()
+    }
+
     fun selectProject(project: ProjectEntity?) {
         _selectedProject.value = project
         _viewMode.value = if (project != null) CalendarViewMode.PROJECT else CalendarViewMode.TASKS

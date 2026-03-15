@@ -36,6 +36,7 @@ fun MomentumButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     loading: Boolean = false,
+    containerColor: Color = MaterialTheme.colorScheme.primary,
 ) {
     val view = LocalView.current
     Button(
@@ -53,7 +54,7 @@ fun MomentumButton(
         enabled = enabled && !loading,
         shape = RoundedCornerShape(Radius.xxl),
         colors = ButtonDefaults.buttonColors(
-            containerColor = MaterialTheme.colorScheme.primary,
+            containerColor = containerColor,
             contentColor = MaterialTheme.colorScheme.onPrimary,
         ),
     ) {

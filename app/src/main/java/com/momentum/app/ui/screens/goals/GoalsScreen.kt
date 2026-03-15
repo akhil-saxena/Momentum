@@ -31,6 +31,7 @@ import com.momentum.app.ui.theme.momentumTopAppBarColors
 import com.momentum.app.ui.theme.IconSize
 import com.momentum.app.ui.theme.Radius
 import com.momentum.app.ui.theme.Spacing
+import com.momentum.app.util.Analytics
 import com.momentum.app.util.DateUtils
 import kotlinx.coroutines.launch
 
@@ -66,6 +67,8 @@ fun GoalsScreen(
     onNavigateToSettings: () -> Unit = {},
     viewModel: GoalsViewModel = hiltViewModel(),
 ) {
+    LaunchedEffect(Unit) { Analytics.screenView("GoalsScreen") }
+
     val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
         val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->

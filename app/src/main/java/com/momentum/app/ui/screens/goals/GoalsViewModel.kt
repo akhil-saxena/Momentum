@@ -8,6 +8,7 @@ import com.momentum.app.data.model.Quote
 import com.momentum.app.data.model.TagEntity
 import com.momentum.app.data.repository.ProjectRepository
 import com.momentum.app.data.repository.TagRepository
+import com.momentum.app.util.Analytics
 import com.momentum.app.util.QuoteRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.*
@@ -73,6 +74,7 @@ class GoalsViewModel @Inject constructor(
     fun archiveProject(id: String) {
         viewModelScope.launch {
             projectRepo.archive(id)
+            Analytics.goalArchived()
             refresh()
         }
     }
@@ -89,6 +91,7 @@ class GoalsViewModel @Inject constructor(
     fun deleteProject(id: String) {
         viewModelScope.launch {
             projectRepo.delete(id)
+            Analytics.goalDeleted()
             refresh()
         }
     }

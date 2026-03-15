@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.momentum.app.data.dao.ProjectDao
 import com.momentum.app.data.repository.LogRepository
+import com.momentum.app.util.Analytics
 import com.momentum.app.util.DateUtils
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
@@ -63,6 +64,8 @@ class QuickLogViewModel @AssistedInject constructor(
                 note = "Quick log from widget",
                 metric = _unit.value,
             )
+            Analytics.progressLogged("widget")
+            Analytics.widgetQuickLog()
         }
     }
 }

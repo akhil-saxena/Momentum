@@ -33,6 +33,7 @@ import com.momentum.app.ui.theme.momentumSwitchColors
 import com.momentum.app.ui.theme.IconSize
 import com.momentum.app.ui.theme.Radius
 import com.momentum.app.ui.theme.Spacing
+import com.momentum.app.util.Analytics
 
 /**
  * Settings screen providing theme selection, daily reminder configuration, task alert toggles,
@@ -50,6 +51,8 @@ fun SettingsScreen(
     onNavigateToPrivacy: () -> Unit = {},
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
+    LaunchedEffect(Unit) { Analytics.screenView("SettingsScreen") }
+
     val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
     val notificationsEnabled by viewModel.notificationsEnabled.collectAsStateWithLifecycle()
     val taskAlertsEnabled by viewModel.taskAlertsEnabled.collectAsStateWithLifecycle()

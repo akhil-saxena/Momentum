@@ -21,6 +21,7 @@ import com.momentum.app.ui.theme.FeatherIcon
 import com.momentum.app.ui.theme.momentumTopAppBarColors
 import com.momentum.app.ui.theme.IconSize
 import com.momentum.app.ui.theme.Spacing
+import com.momentum.app.util.Analytics
 import com.momentum.app.util.DateUtils
 import com.momentum.app.util.formatNum
 
@@ -37,6 +38,8 @@ fun LogHistoryScreen(
     onNavigateBack: () -> Unit = {},
     viewModel: LogHistoryViewModel = hiltViewModel(),
 ) {
+    LaunchedEffect(Unit) { Analytics.screenView("LogHistoryScreen") }
+
     val project by viewModel.project.collectAsState()
     val logs by viewModel.logs.collectAsState()
     val hasMore by viewModel.hasMore.collectAsState()

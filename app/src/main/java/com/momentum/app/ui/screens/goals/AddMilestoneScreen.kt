@@ -19,6 +19,7 @@ import com.momentum.app.ui.components.MomentumOutlinedButton
 import com.momentum.app.ui.components.MomentumTextField
 import com.momentum.app.ui.theme.Spacing
 import com.momentum.app.ui.theme.momentumTopAppBarColors
+import com.momentum.app.util.Analytics
 import com.momentum.app.util.DateUtils
 import java.util.UUID
 
@@ -38,6 +39,8 @@ fun AddMilestoneScreen(
     onNavigateBack: () -> Unit = {},
     viewModel: AddMilestoneViewModel = hiltViewModel(),
 ) {
+    LaunchedEffect(Unit) { Analytics.screenView("AddMilestoneScreen") }
+
     var name by remember { mutableStateOf("") }
     var date by remember { mutableStateOf("") }
     var targetType by remember { mutableStateOf("percent") } // "percent" or "units"

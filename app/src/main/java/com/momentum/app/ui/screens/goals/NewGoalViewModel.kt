@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.momentum.app.data.model.ProjectEntity
 import com.momentum.app.data.repository.ProjectRepository
+import com.momentum.app.util.Analytics
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -21,6 +22,7 @@ class NewGoalViewModel @Inject constructor(
     fun createGoal(project: ProjectEntity) {
         viewModelScope.launch {
             projectRepo.create(project)
+            Analytics.goalCreated(project.unit, project.deadline != null, project.totalTarget != null)
         }
     }
 }

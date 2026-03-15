@@ -7,6 +7,7 @@ import com.momentum.app.data.model.TaskEntity
 import com.momentum.app.data.model.TaskWithGoal
 import com.momentum.app.data.repository.ProjectRepository
 import com.momentum.app.data.repository.TaskRepository
+import com.momentum.app.util.Analytics
 import com.momentum.app.util.DateUtils
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.*
@@ -111,6 +112,7 @@ class TasksViewModel @Inject constructor(
                     createdAt = DateUtils.today(),
                 )
             )
+            Analytics.taskCreated(goalId != null, recurring != null)
         }
     }
 
@@ -118,7 +120,10 @@ class TasksViewModel @Inject constructor(
     fun toggleTask(id: String, isCompleted: Boolean) {
         viewModelScope.launch {
             if (isCompleted) taskRepo.uncomplete(id)
-            else taskRepo.completeWithRecurrence(id)
+            else {
+                taskRepo.completeWithRecurrence(id)
+                Analytics.taskCompleted()
+            }
         }
     }
 
@@ -136,7 +141,10 @@ class TasksViewModel @Inject constructor(
     }
 
     fun deleteTask(id: String) {
-        viewModelScope.launch { taskRepo.delete(id) }
+        viewModelScope.launch {
+            taskRepo.delete(id)
+            Analytics.taskDeleted()
+        }
     }
 
     /** Updates an existing task's fields (title, due date, goal link, notes, recurrence). */

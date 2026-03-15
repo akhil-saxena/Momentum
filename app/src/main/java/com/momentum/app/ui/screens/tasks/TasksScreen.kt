@@ -9,6 +9,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -27,6 +28,7 @@ import com.momentum.app.ui.theme.Radius
 import com.momentum.app.ui.theme.Spacing
 import com.momentum.app.util.Analytics
 import com.momentum.app.util.DateUtils
+import com.momentum.app.util.HapticUtils
 
 /**
  * Main tasks tab displaying active and archived tasks with swipe-to-complete and
@@ -45,6 +47,7 @@ fun TasksScreen(
     onNewTaskConsumed: () -> Unit = {},
     viewModel: TasksViewModel = hiltViewModel(),
 ) {
+    val context = LocalContext.current
     LaunchedEffect(Unit) { Analytics.screenView("TasksScreen") }
 
     val tasks by viewModel.tasks.collectAsState()
@@ -125,7 +128,10 @@ fun TasksScreen(
                         SwipeToDismissTaskCard(
                             twg = twg,
                             isOverdue = isOverdue,
-                            onToggle = { viewModel.toggleTask(twg.task.id, twg.task.completedAt != null) },
+                            onToggle = {
+                                if (twg.task.completedAt == null) HapticUtils.success(context)
+                                viewModel.toggleTask(twg.task.id, twg.task.completedAt != null)
+                            },
                             onArchive = { viewModel.archiveTask(twg.task.id) },
                             onClick = { selectedTask = twg.task },
                             modifier = Modifier.padding(horizontal = Spacing.lg).animateItem(),
@@ -188,6 +194,7 @@ fun TasksScreen(
         visible = showQuickTask,
         onDismiss = { showQuickTask = false },
         onSubmit = { title, dueDate, dueTime, goalId, notes, recurring ->
+            HapticUtils.success(context)
             viewModel.createTask(title, dueDate, dueTime, goalId, notes, recurring)
         },
         goals = goals,
@@ -209,7 +216,7 @@ fun TasksScreen(
             goals = goals,
             onDismiss = { selectedTask = null },
             onSave = { viewModel.updateTask(it) },
-            onDelete = { viewModel.deleteTask(it) },
+            onDelete = { HapticUtils.error(context); viewModel.deleteTask(it) },
         )
     }
 }

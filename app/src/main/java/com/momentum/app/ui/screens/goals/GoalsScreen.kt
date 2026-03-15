@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -33,6 +34,7 @@ import com.momentum.app.ui.theme.Radius
 import com.momentum.app.ui.theme.Spacing
 import com.momentum.app.util.Analytics
 import com.momentum.app.util.DateUtils
+import com.momentum.app.util.HapticUtils
 import kotlinx.coroutines.launch
 
 private data class GoalTemplate(
@@ -67,6 +69,7 @@ fun GoalsScreen(
     onNavigateToSettings: () -> Unit = {},
     viewModel: GoalsViewModel = hiltViewModel(),
 ) {
+    val context = LocalContext.current
     LaunchedEffect(Unit) { Analytics.screenView("GoalsScreen") }
 
     val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
@@ -167,7 +170,7 @@ fun GoalsScreen(
                             ChipRow(
                                 chips = tags.map { ChipItem(it.id, it.name) },
                                 selectedId = selectedTagId,
-                                onSelect = { viewModel.selectTag(it) },
+                                onSelect = { HapticUtils.light(context); viewModel.selectTag(it) },
                                 modifier = Modifier.animateItem(),
                             )
                         }
@@ -237,6 +240,7 @@ fun GoalsScreen(
                                 onMenuAction = { action ->
                                     when (action) {
                                         ProjectAction.ARCHIVE -> {
+                                            HapticUtils.medium(context)
                                             viewModel.archiveProject(item.project.id)
                                             scope.launch {
                                                 val result = snackbarHostState.showSnackbar(
@@ -309,6 +313,7 @@ fun GoalsScreen(
             confirmText = "Delete",
             dismissText = "Cancel",
             onConfirm = {
+                HapticUtils.error(context)
                 viewModel.deleteProject(deleteId)
                 showDeleteDialog = false
                 projectToDelete = null

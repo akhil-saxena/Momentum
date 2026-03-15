@@ -21,6 +21,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -40,6 +41,7 @@ import com.momentum.app.ui.theme.Radius
 import com.momentum.app.ui.theme.Spacing
 import com.momentum.app.util.Analytics
 import com.momentum.app.util.DateUtils
+import com.momentum.app.util.HapticUtils
 import java.time.Instant
 import java.time.ZoneId
 
@@ -55,6 +57,7 @@ fun EditGoalScreen(
     onNavigateBack: () -> Unit = {},
     viewModel: EditGoalViewModel = hiltViewModel(),
 ) {
+    val context = LocalContext.current
     LaunchedEffect(Unit) { Analytics.screenView("EditGoalScreen") }
 
     val project by viewModel.project.collectAsState()
@@ -304,6 +307,7 @@ fun EditGoalScreen(
                             updatedAt = DateUtils.today(),
                         ),
                     )
+                    HapticUtils.success(context)
                     onNavigateBack()
                 },
                 modifier = Modifier
@@ -323,7 +327,7 @@ fun EditGoalScreen(
                 horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
             ) {
                 OutlinedButton(
-                    onClick = { viewModel.archiveGoal(); onNavigateBack() },
+                    onClick = { HapticUtils.medium(context); viewModel.archiveGoal(); onNavigateBack() },
                     modifier = Modifier
                         .weight(1f)
                         .height(ComponentSize.buttonHeight),
@@ -346,7 +350,7 @@ fun EditGoalScreen(
                         text = "Delete '${name}' and all its logs? This can't be undone.",
                         confirmText = "Delete",
                         dismissText = "Cancel",
-                        onConfirm = { viewModel.deleteGoal(); onNavigateBack() },
+                        onConfirm = { HapticUtils.error(context); viewModel.deleteGoal(); onNavigateBack() },
                         onDismiss = { showDeleteDialog = false },
                         isDanger = true,
                     )

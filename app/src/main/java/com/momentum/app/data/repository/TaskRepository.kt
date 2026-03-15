@@ -13,6 +13,7 @@ import javax.inject.Singleton
 @Singleton
 class TaskRepository @Inject constructor(
     private val taskDao: TaskDao,
+    private val projectDao: com.momentum.app.data.dao.ProjectDao,
 ) {
     private val dateFmt = DateTimeFormatter.ISO_LOCAL_DATE
 
@@ -32,7 +33,10 @@ class TaskRepository @Inject constructor(
         taskDao.setCompleted(id, now)
     }
 
-    suspend fun uncomplete(id: String) = taskDao.setCompleted(id, null)
+    suspend fun uncomplete(id: String) {
+        taskDao.setCompleted(id, null)
+        taskDao.unarchive(id) // also clear archived status if any
+    }
 
     suspend fun delete(id: String) = taskDao.delete(id)
 
@@ -65,12 +69,22 @@ class TaskRepository @Inject constructor(
         // Mark current task complete
         taskDao.setCompleted(id, today)
 
-        // If recurring, create next occurrence
+        // If recurring, create next occurrence (only if within goal deadline)
         if (task.recurring != null && task.recurring != "none") {
             val nextDueDate = calculateNextDueDate(task.dueDate, task.recurring)
+
+            // Check if next date is past the linked goal's deadline
+            if (nextDueDate != null && task.goalId != null) {
+                val project = projectDao.getById(task.goalId)
+                if (project?.deadline != null && DateUtils.isAfter(nextDueDate, project.deadline)) {
+                    return null // Past deadline, don't create next occurrence
+                }
+            }
+
             val nextTask = task.copy(
                 id = UUID.randomUUID().toString(),
                 completedAt = null,
+                archivedAt = null,
                 dueDate = nextDueDate,
                 createdAt = today,
             )

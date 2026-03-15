@@ -1,5 +1,6 @@
 package com.momentum.app.ui.screens.goals
 
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -342,6 +343,7 @@ fun NewGoalScreen(
                         ),
                     )
                     HapticUtils.success(context)
+                    Toast.makeText(context, "Goal created", Toast.LENGTH_SHORT).show()
                     onNavigateBack()
                 },
                 modifier = Modifier

@@ -281,7 +281,7 @@ fun SettingsScreen(
         onRestoreComplete = {
             showRestoreSheet = false
             HapticUtils.success(context)
-            Toast.makeText(context, "Restore complete", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, "Data restored", Toast.LENGTH_SHORT).show()
         },
     )
 }

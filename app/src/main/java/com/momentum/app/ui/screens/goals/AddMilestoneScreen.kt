@@ -1,5 +1,6 @@
 package com.momentum.app.ui.screens.goals
 
+import android.widget.Toast
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -129,6 +130,7 @@ fun AddMilestoneScreen(
                         )
                     )
                     HapticUtils.success(context)
+                    Toast.makeText(context, "Milestone added", Toast.LENGTH_SHORT).show()
                     onNavigateBack()
                 },
             )

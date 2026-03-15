@@ -1,5 +1,6 @@
 package com.momentum.app.ui.screens.tasks
 
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -129,7 +130,10 @@ fun TasksScreen(
                             twg = twg,
                             isOverdue = isOverdue,
                             onToggle = {
-                                if (twg.task.completedAt == null) HapticUtils.success(context)
+                                if (twg.task.completedAt == null) {
+                                    HapticUtils.success(context)
+                                    Toast.makeText(context, "Task completed", Toast.LENGTH_SHORT).show()
+                                }
                                 viewModel.toggleTask(twg.task.id, twg.task.completedAt != null)
                             },
                             onArchive = { viewModel.archiveTask(twg.task.id) },
@@ -196,6 +200,7 @@ fun TasksScreen(
         onSubmit = { title, dueDate, dueTime, goalId, notes, recurring ->
             HapticUtils.success(context)
             viewModel.createTask(title, dueDate, dueTime, goalId, notes, recurring)
+            Toast.makeText(context, "Task added", Toast.LENGTH_SHORT).show()
         },
         goals = goals,
     )
@@ -216,7 +221,11 @@ fun TasksScreen(
             goals = goals,
             onDismiss = { selectedTask = null },
             onSave = { viewModel.updateTask(it) },
-            onDelete = { HapticUtils.error(context); viewModel.deleteTask(it) },
+            onDelete = {
+                HapticUtils.error(context)
+                viewModel.deleteTask(it)
+                Toast.makeText(context, "Task deleted", Toast.LENGTH_SHORT).show()
+            },
         )
     }
 }

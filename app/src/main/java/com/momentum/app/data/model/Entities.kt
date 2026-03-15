@@ -36,6 +36,7 @@ data class TaskEntity(
     val effortEstimate: Double? = null,
     val recurring: String? = null,
     val completedAt: String? = null,
+    val archivedAt: String? = null,
     val notes: String? = null,
     val createdAt: String,
     val updatedAt: String? = null,

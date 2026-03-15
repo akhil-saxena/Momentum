@@ -20,6 +20,7 @@ fun EditLogModal(
     unit: String,
     onDismiss: () -> Unit,
     onSave: (id: String, amount: Double, note: String) -> Unit,
+    onDelete: ((id: String) -> Unit)? = null,
 ) {
     MomentumBottomSheet(visible = log != null, onDismiss = onDismiss) {
         val l = log ?: return@MomentumBottomSheet
@@ -74,6 +75,34 @@ fun EditLogModal(
                 },
                 enabled = isValid,
             )
+
+            if (onDelete != null) {
+                var showDeleteConfirm by remember { mutableStateOf(false) }
+                TextButton(
+                    onClick = { showDeleteConfirm = true },
+                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text("Delete Log")
+                }
+                if (showDeleteConfirm) {
+                    AlertDialog(
+                        onDismissRequest = { showDeleteConfirm = false },
+                        title = { Text("Delete log?") },
+                        text = { Text("This log entry will be permanently deleted.") },
+                        confirmButton = {
+                            TextButton(onClick = {
+                                onDelete(l.id)
+                                showDeleteConfirm = false
+                                onDismiss()
+                            }) { Text("Delete", color = MaterialTheme.colorScheme.error) }
+                        },
+                        dismissButton = {
+                            TextButton(onClick = { showDeleteConfirm = false }) { Text("Cancel") }
+                        },
+                    )
+                }
+            }
 
             Spacer(Modifier.height(Spacing.lg))
         }

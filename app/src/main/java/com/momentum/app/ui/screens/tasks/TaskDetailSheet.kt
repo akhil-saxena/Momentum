@@ -1,6 +1,8 @@
 package com.momentum.app.ui.screens.tasks
 
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Repeat
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -50,7 +52,6 @@ fun TaskDetailSheet(
         var showDeleteDialog by remember { mutableStateOf(false) }
 
         val focusRequester = remember { FocusRequester() }
-        LaunchedEffect(t.id) { focusRequester.requestFocus() }
 
         Column(
             modifier = Modifier
@@ -157,23 +158,28 @@ fun TaskDetailSheet(
                 )
             }
 
-            // Recurrence chips
-            Text("Repeat", style = MaterialTheme.typography.labelMedium)
-            Row(
-                modifier = Modifier.horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
-            ) {
-                listOf(
-                    "none" to "None",
-                    "daily" to "Daily",
-                    "weekly" to "Weekly",
-                    "monthly" to "Monthly",
-                ).forEach { (value, label) ->
+            // Recurrence — dropdown matching QuickTaskSheet
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                var showRecurrenceMenu by remember { mutableStateOf(false) }
+                val recurrenceLabel = when (recurring) {
+                    "daily" -> "Daily"
+                    "weekly" -> "Weekly"
+                    "monthly" -> "Monthly"
+                    else -> "No recurrence"
+                }
+                Box {
                     MomentumChip(
-                        selected = recurring == value,
-                        onClick = { recurring = value },
-                        label = label,
+                        selected = recurring != "none",
+                        onClick = { showRecurrenceMenu = true },
+                        label = recurrenceLabel,
+                        leadingIcon = Icons.Default.Repeat,
                     )
+                    DropdownMenu(expanded = showRecurrenceMenu, onDismissRequest = { showRecurrenceMenu = false }) {
+                        DropdownMenuItem(text = { Text("No recurrence") }, onClick = { recurring = "none"; showRecurrenceMenu = false })
+                        DropdownMenuItem(text = { Text("Daily") }, onClick = { recurring = "daily"; showRecurrenceMenu = false })
+                        DropdownMenuItem(text = { Text("Weekly") }, onClick = { recurring = "weekly"; showRecurrenceMenu = false })
+                        DropdownMenuItem(text = { Text("Monthly") }, onClick = { recurring = "monthly"; showRecurrenceMenu = false })
+                    }
                 }
             }
 

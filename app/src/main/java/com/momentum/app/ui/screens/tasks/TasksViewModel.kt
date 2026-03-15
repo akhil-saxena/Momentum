@@ -23,14 +23,11 @@ class TasksViewModel @Inject constructor(
     private val _goals = MutableStateFlow<List<ProjectEntity>>(emptyList())
     val goals: StateFlow<List<ProjectEntity>> = _goals.asStateFlow()
 
-    private val _activeTasks = MutableStateFlow<List<TaskWithGoal>>(emptyList())
-    val activeTasks: StateFlow<List<TaskWithGoal>> = _activeTasks.asStateFlow()
+    private val _tasks = MutableStateFlow<List<TaskWithGoal>>(emptyList())
+    val tasks: StateFlow<List<TaskWithGoal>> = _tasks.asStateFlow()
 
-    private val _completedTasks = MutableStateFlow<List<TaskWithGoal>>(emptyList())
-    val completedTasks: StateFlow<List<TaskWithGoal>> = _completedTasks.asStateFlow()
-
-    private val _upcomingTasks = MutableStateFlow<List<TaskWithGoal>>(emptyList())
-    val upcomingTasks: StateFlow<List<TaskWithGoal>> = _upcomingTasks.asStateFlow()
+    private val _archivedTasks = MutableStateFlow<List<TaskWithGoal>>(emptyList())
+    val archivedTasks: StateFlow<List<TaskWithGoal>> = _archivedTasks.asStateFlow()
 
     private var projectMap: Map<String, ProjectEntity> = emptyMap()
 
@@ -44,30 +41,32 @@ class TasksViewModel @Inject constructor(
         }
     }
 
+    fun refresh() { loadTasks() }
+
     private fun loadTasks() {
         viewModelScope.launch {
             val today = DateUtils.today()
-
-            taskRepo.getActiveTasks().collect { tasks ->
-                val active = mutableListOf<TaskWithGoal>()
-                val upcoming = mutableListOf<TaskWithGoal>()
-
-                tasks.forEach { task ->
-                    val twg = task.toTaskWithGoal()
-                    if (task.dueDate != null && DateUtils.isAfter(task.dueDate, today)) {
-                        upcoming.add(twg)
-                    } else {
-                        active.add(twg)
-                    }
-                }
-
-                _activeTasks.value = active
-                _upcomingTasks.value = upcoming
-
-                // Load completed (last 7 days)
-                val weekAgo = DateUtils.addDays(today, -7)
-                val recentCompleted = taskRepo.getCompletedForDateRange(weekAgo, today)
-                _completedTasks.value = recentCompleted.map { it.toTaskWithGoal() }
+            // Active + completed today (not archived)
+            taskRepo.getActiveAndCompletedToday(today).collect { tasks ->
+                _tasks.value = tasks.map { it.toTaskWithGoal() }.sortedWith(
+                    compareBy<TaskWithGoal> { it.task.completedAt != null }
+                        .thenBy {
+                            val d = it.task.dueDate
+                            when {
+                                d == null -> 2
+                                DateUtils.isBefore(d, today) -> 0
+                                d == today -> 1
+                                else -> 3
+                            }
+                        }
+                        .thenBy { it.task.dueDate ?: "" }
+                )
+            }
+        }
+        // Archived tasks
+        viewModelScope.launch {
+            taskRepo.getArchivedTasks().collect { tasks ->
+                _archivedTasks.value = tasks.map { it.toTaskWithGoal() }
             }
         }
     }
@@ -105,12 +104,23 @@ class TasksViewModel @Inject constructor(
         }
     }
 
-    fun completeTask(id: String) {
-        viewModelScope.launch { taskRepo.completeWithRecurrence(id) }
+    fun toggleTask(id: String, isCompleted: Boolean) {
+        viewModelScope.launch {
+            if (isCompleted) taskRepo.uncomplete(id)
+            else taskRepo.completeWithRecurrence(id)
+        }
     }
 
-    fun uncompleteTask(id: String) {
-        viewModelScope.launch { taskRepo.uncomplete(id) }
+    fun archiveTask(id: String) {
+        viewModelScope.launch { taskRepo.archive(id) }
+    }
+
+    fun unarchiveTask(id: String) {
+        viewModelScope.launch { taskRepo.unarchive(id) }
+    }
+
+    fun archiveCompleted() {
+        viewModelScope.launch { taskRepo.archiveAllCompleted() }
     }
 
     fun deleteTask(id: String) {

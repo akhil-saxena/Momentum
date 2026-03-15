@@ -40,6 +40,7 @@ fun MomentumApp(deepLinkGoalId: String? = null) {
     val navController = rememberNavController()
     val pagerState = rememberPagerState(pageCount = { Tab.entries.size })
     val coroutineScope = rememberCoroutineScope()
+    var pendingNewTask by remember { mutableStateOf(false) }
 
     // Handle deep link from widget
     LaunchedEffect(deepLinkGoalId) {
@@ -56,7 +57,9 @@ fun MomentumApp(deepLinkGoalId: String? = null) {
         bottomBar = {
             if (showBottomBar) {
                 Surface(shadowElevation = Elevation.sheet, tonalElevation = Elevation.none) {
-                    NavigationBar {
+                    NavigationBar(
+                        containerColor = MaterialTheme.colorScheme.background,
+                    ) {
                         Tab.entries.forEachIndexed { index, tab ->
                             NavigationBarItem(
                                 selected = pagerState.currentPage == index,
@@ -65,6 +68,9 @@ fun MomentumApp(deepLinkGoalId: String? = null) {
                                 },
                                 icon = { Icon(FeatherIcon.resolve(tab.iconName), contentDescription = tab.label) },
                                 label = { Text(tab.label) },
+                                colors = NavigationBarItemDefaults.colors(
+                                    indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                                ),
                             )
                         }
                     }
@@ -88,6 +94,8 @@ fun MomentumApp(deepLinkGoalId: String? = null) {
                         )
                         Tab.Tasks -> TasksScreen(
                             onNavigateToSettings = { navController.navigate("settings") },
+                            openNewTask = pendingNewTask,
+                            onNewTaskConsumed = { pendingNewTask = false },
                         )
                         Tab.Calendar -> CalendarScreen(
                             onNavigateToSettings = { navController.navigate("settings") },
@@ -101,6 +109,12 @@ fun MomentumApp(deepLinkGoalId: String? = null) {
                     onNavigateBack = { navController.popBackStack() },
                     onNavigateToEdit = { id -> navController.navigate("goal/edit/$id") },
                     onNavigateToLogs = { id -> navController.navigate("logs/$id") },
+                    onNavigateToTasks = {
+                        pendingNewTask = true
+                        navController.popBackStack("home", inclusive = false)
+                        coroutineScope.launch { pagerState.animateScrollToPage(1) }
+                    },
+                    onNavigateToAddMilestone = { id, unit -> navController.navigate("milestone/add/$id/$unit") },
                 )
             }
             composable(
@@ -123,10 +137,12 @@ fun MomentumApp(deepLinkGoalId: String? = null) {
             composable("goal/edit/{id}") {
                 EditGoalScreen(onNavigateBack = { navController.popBackStack() })
             }
-            composable("milestone/add/{projectId}") { entry ->
+            composable("milestone/add/{projectId}/{unit}") { entry ->
                 val projectId = entry.arguments?.getString("projectId") ?: ""
+                val unit = entry.arguments?.getString("unit") ?: "units"
                 AddMilestoneScreen(
                     projectId = projectId,
+                    unit = unit,
                     onNavigateBack = { navController.popBackStack() },
                 )
             }

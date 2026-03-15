@@ -1,10 +1,14 @@
 package com.momentum.app.ui.screens.goals
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -27,6 +31,14 @@ fun ProgressRing(
     centerSubtext: String = "",
 ) {
     val trackColor = MaterialTheme.colorScheme.outlineVariant
+    val animatedProgress = remember { Animatable(0f) }
+
+    LaunchedEffect(progress) {
+        animatedProgress.animateTo(
+            targetValue = progress.coerceIn(0f, 1f),
+            animationSpec = tween(durationMillis = 800),
+        )
+    }
 
     Box(
         modifier = modifier.size(size),
@@ -48,11 +60,11 @@ fun ProgressRing(
                 style = Stroke(width = stroke, cap = StrokeCap.Round),
             )
 
-            // Progress
+            // Progress (animated)
             drawArc(
                 color = color,
                 startAngle = -90f,
-                sweepAngle = 360f * progress.coerceIn(0f, 1f),
+                sweepAngle = 360f * animatedProgress.value,
                 useCenter = false,
                 topLeft = topLeft,
                 size = arcSize,

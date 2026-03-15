@@ -20,6 +20,9 @@ class TaskRepository @Inject constructor(
 
     fun getActiveTasks(): Flow<List<TaskEntity>> = taskDao.getActiveTasks()
 
+    fun getActiveAndCompletedToday(today: String): Flow<List<TaskEntity>> =
+        taskDao.getActiveAndCompletedToday(today)
+
     suspend fun create(task: TaskEntity) = taskDao.upsert(task)
 
     suspend fun update(task: TaskEntity) = taskDao.upsert(task)
@@ -32,6 +35,14 @@ class TaskRepository @Inject constructor(
     suspend fun uncomplete(id: String) = taskDao.setCompleted(id, null)
 
     suspend fun delete(id: String) = taskDao.delete(id)
+
+    suspend fun archive(id: String) = taskDao.setArchived(id, DateUtils.today())
+
+    suspend fun unarchive(id: String) = taskDao.unarchive(id)
+
+    suspend fun archiveAllCompleted() = taskDao.archiveAllCompleted(DateUtils.today())
+
+    fun getArchivedTasks(): Flow<List<TaskEntity>> = taskDao.getArchivedTasks()
 
     suspend fun getTasksForGoal(goalId: String): List<TaskEntity> =
         taskDao.getTasksForGoal(goalId)
@@ -47,6 +58,9 @@ class TaskRepository @Inject constructor(
     suspend fun completeWithRecurrence(id: String): TaskEntity? {
         val task = taskDao.getById(id) ?: return null
         val today = DateUtils.today()
+
+        // Guard: if already completed, don't create duplicate next task
+        if (task.completedAt != null) return null
 
         // Mark current task complete
         taskDao.setCompleted(id, today)
@@ -67,7 +81,16 @@ class TaskRepository @Inject constructor(
     }
 
     private fun calculateNextDueDate(currentDueDate: String?, recurring: String): String? {
-        if (currentDueDate == null) return null
+        if (currentDueDate == null) {
+            // No due date — use today as base so next occurrence gets a date
+            val base = LocalDate.now()
+            return when (recurring) {
+                "daily" -> base.plusDays(1).format(dateFmt)
+                "weekly" -> base.plusWeeks(1).format(dateFmt)
+                "monthly" -> base.plusMonths(1).format(dateFmt)
+                else -> null
+            }
+        }
         return try {
             val date = LocalDate.parse(currentDueDate)
             when (recurring) {

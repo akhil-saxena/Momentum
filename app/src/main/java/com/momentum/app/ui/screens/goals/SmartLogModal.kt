@@ -5,7 +5,6 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -34,7 +33,6 @@ fun SmartLogModal(
             mutableStateOf(prefilledAmount?.let { if (it > 0) it.toString() else "" } ?: "")
         }
         var note by remember { mutableStateOf("") }
-        val remaining = (required - logged).coerceAtLeast(0.0)
 
         val parsedAmount = amountText.toDoubleOrNull()
         val amountError = when {
@@ -45,34 +43,26 @@ fun SmartLogModal(
         }
         val isValid = parsedAmount != null && parsedAmount > 0
 
+        val focusRequester = remember { FocusRequester() }
+        LaunchedEffect(Unit) { focusRequester.requestFocus() }
         val noteFocusRequester = remember { FocusRequester() }
 
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = Spacing.xxl, vertical = Spacing.lg),
-            verticalArrangement = Arrangement.spacedBy(Spacing.lg),
+            verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
             Text(
-                text = "Log Progress — $projectName",
+                text = "Log Progress",
                 style = MaterialTheme.typography.titleMedium,
             )
 
-            // Quick stats
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceEvenly,
-            ) {
-                StatChip("Required", "%.1f".format(required), unit)
-                StatChip("Logged", "%.1f".format(logged), unit)
-                StatChip("Remaining", "%.1f".format(remaining), unit)
-            }
-
-            // Amount input
             MomentumTextField(
                 value = amountText,
                 onValueChange = { amountText = it },
                 label = "Amount ($unit)",
+                modifier = Modifier.focusRequester(focusRequester),
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Decimal,
                     imeAction = ImeAction.Next,
@@ -84,7 +74,6 @@ fun SmartLogModal(
                 supportingText = amountError,
             )
 
-            // Note input
             MomentumTextField(
                 value = note,
                 onValueChange = { note = it },
@@ -101,7 +90,6 @@ fun SmartLogModal(
                 ),
             )
 
-            // Submit button
             MomentumButton(
                 text = "Log Progress",
                 onClick = {
@@ -113,22 +101,7 @@ fun SmartLogModal(
                 containerColor = accentColor,
             )
 
-            Spacer(Modifier.height(Spacing.lg))
+            Spacer(Modifier.height(Spacing.sm))
         }
-    }
-}
-
-@Composable
-private fun StatChip(label: String, value: String, unit: String) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(
-            text = value,
-            style = MaterialTheme.typography.titleMedium,
-        )
-        Text(
-            text = "$label ($unit)",
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
     }
 }

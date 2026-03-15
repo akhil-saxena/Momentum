@@ -1,7 +1,9 @@
 package com.momentum.app.ui.screens.goals
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -32,6 +34,8 @@ import com.momentum.app.ui.components.MomentumIconButton
 import com.momentum.app.ui.components.MomentumOutlinedButton
 import com.momentum.app.ui.components.MomentumTextField
 import com.momentum.app.ui.theme.ComponentSize
+import com.momentum.app.ui.theme.momentumTopAppBarColors
+import com.momentum.app.ui.theme.momentumSwitchColors
 import com.momentum.app.ui.theme.FeatherIcon
 import com.momentum.app.ui.theme.IconSize
 import com.momentum.app.ui.theme.Radius
@@ -51,18 +55,18 @@ fun NewGoalScreen(
     prefillTarget: String = "",
     viewModel: NewGoalViewModel = hiltViewModel(),
 ) {
-    val standardUnits = listOf("hours", "pages", "words", "km")
+    val standardUnits = listOf("hours", "pages", "words", "km", "minutes", "sessions", "reps", "chapters")
     val resolvedUnit = when {
         prefillUnit.isBlank() -> "hours"
         prefillUnit in standardUnits -> prefillUnit
-        else -> "custom"
+        else -> prefillUnit // keep as custom value directly
     }
     var name by remember { mutableStateOf(prefillName) }
     var nameTouched by remember { mutableStateOf(false) }
     var icon by remember { mutableStateOf(prefillIcon.ifBlank { "target" }) }
     var color by remember { mutableStateOf("#E88D9B") }
     var unit by remember { mutableStateOf(resolvedUnit) }
-    var customUnit by remember { mutableStateOf(if (resolvedUnit == "custom") prefillUnit else "") }
+    var customUnit by remember { mutableStateOf(if (resolvedUnit !in standardUnits && resolvedUnit != "hours") resolvedUnit else "") }
     var targetAmount by remember { mutableStateOf(prefillTarget) }
     var targetTouched by remember { mutableStateOf(false) }
     var startDate by remember { mutableStateOf(DateUtils.today()) }
@@ -70,13 +74,14 @@ fun NewGoalScreen(
     var planningMode by remember { mutableStateOf("smart") }
     var restDays by remember { mutableStateOf("[]") }
     var showIconPicker by remember { mutableStateOf(false) }
-    var showDateRangePicker by remember { mutableStateOf(false) }
+    var showStartDatePicker by remember { mutableStateOf(false) }
+    var showDeadlinePicker by remember { mutableStateOf(false) }
 
     // Rest days preset tracking
     var restPreset by remember { mutableStateOf("every_day") }
     val selectedDays = remember { mutableStateListOf<Int>() }
 
-    val unitOptions = listOf("hours", "pages", "words", "km", "custom")
+    val isCustomUnit = unit !in standardUnits
     val selectedColor = try {
         Color(android.graphics.Color.parseColor(color))
     } catch (_: Exception) {
@@ -105,6 +110,7 @@ fun NewGoalScreen(
     Scaffold(
         topBar = {
             TopAppBar(
+                colors = momentumTopAppBarColors(),
                 title = { Text("New Goal") },
                 navigationIcon = {
                     MomentumIconButton(
@@ -166,24 +172,28 @@ fun NewGoalScreen(
                 )
             }
 
-            // 3. Unit selection
+            // 3. Unit selection — scrollable chips, custom text field when none selected
             Text("Unit", style = MaterialTheme.typography.labelMedium)
             Row(
+                modifier = Modifier.horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
             ) {
-                unitOptions.forEach { opt ->
+                standardUnits.forEach { opt ->
                     MomentumChip(
                         selected = unit == opt,
-                        onClick = { unit = opt },
+                        onClick = {
+                            if (unit == opt) { unit = ""; customUnit = "" } // deselect → show custom field
+                            else { unit = opt; customUnit = "" }
+                        },
                         label = opt.replaceFirstChar { it.uppercase() },
                     )
                 }
             }
-            if (unit == "custom") {
+            if (isCustomUnit) {
                 MomentumTextField(
                     value = customUnit,
-                    onValueChange = { customUnit = it },
-                    label = "Custom unit name",
+                    onValueChange = { customUnit = it; unit = it },
+                    label = "Custom unit",
                 )
             }
 
@@ -191,7 +201,7 @@ fun NewGoalScreen(
             MomentumTextField(
                 value = targetAmount,
                 onValueChange = { targetAmount = it; targetTouched = true },
-                label = "Total target (optional)",
+                label = "Total target",
                 modifier = Modifier.focusRequester(targetFocusRequester),
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Decimal,
@@ -201,83 +211,96 @@ fun NewGoalScreen(
                 supportingText = if (targetError) "Target must be a positive number" else null,
             )
 
-            // 5. Date range picker
-            Text("Date Range", style = MaterialTheme.typography.labelMedium)
-            MomentumOutlinedButton(
-                text = if (startDate.isNotBlank() || deadline.isNotBlank())
-                    "${DateUtils.formatDisplay(startDate)} — ${if (deadline.isNotBlank()) DateUtils.formatDisplay(deadline) else "No end"}"
-                else "Set date range",
-                onClick = { showDateRangePicker = true },
-            )
-
-            // 6. Planning mode — compact radio rows
-            Text("Planning Mode", style = MaterialTheme.typography.labelMedium)
-
-            Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(Radius.md))
-                        .background(
-                            if (planningMode == "smart") MaterialTheme.colorScheme.primaryContainer
-                            else Color.Transparent,
-                        )
-                        .clickable { planningMode = "smart" }
-                        .padding(horizontal = Spacing.md, vertical = Spacing.sm),
-                    verticalAlignment = Alignment.CenterVertically,
+            // 5. Start date + deadline as 2 separate pickers
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+            ) {
+                OutlinedButton(
+                    onClick = { showStartDatePicker = true },
+                    modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(Radius.md),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                 ) {
-                    RadioButton(selected = planningMode == "smart", onClick = { planningMode = "smart" })
-                    Spacer(Modifier.width(Spacing.sm))
-                    Column {
-                        Text("Smart", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
-                        Text("Recalculates daily target based on progress", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text("Start", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(DateUtils.formatShort(startDate), style = MaterialTheme.typography.bodySmall)
                     }
                 }
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(Radius.md))
-                        .background(
-                            if (planningMode == "fixed") MaterialTheme.colorScheme.primaryContainer
-                            else Color.Transparent,
-                        )
-                        .clickable { planningMode = "fixed" }
-                        .padding(horizontal = Spacing.md, vertical = Spacing.sm),
-                    verticalAlignment = Alignment.CenterVertically,
+                OutlinedButton(
+                    onClick = { showDeadlinePicker = true },
+                    modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(Radius.md),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                 ) {
-                    RadioButton(selected = planningMode == "fixed", onClick = { planningMode = "fixed" })
-                    Spacer(Modifier.width(Spacing.sm))
-                    Column {
-                        Text("Fixed", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
-                        Text("Same daily amount regardless of progress", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text("Deadline", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(
+                            if (deadline.isNotBlank()) DateUtils.formatShort(deadline) else "None",
+                            style = MaterialTheme.typography.bodySmall,
+                        )
                     }
                 }
             }
 
-            // 7. Rest days — tap days to mark as rest
-            Text("Rest Days", style = MaterialTheme.typography.labelMedium)
-            Text(
-                "Tap days you want off",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            val dayNames = listOf("S", "M", "T", "W", "T", "F", "S")
+            // 6. Planning mode — toggle
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceEvenly,
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                dayNames.forEachIndexed { index, dayName ->
-                    MomentumChip(
-                        selected = index in selectedDays,
-                        onClick = {
-                            if (index in selectedDays) selectedDays.remove(index) else selectedDays.add(index)
-                            restDays = selectedDays.sorted().toString()
-                            restPreset = if (selectedDays.isEmpty()) "every_day"
-                                else if (selectedDays.sorted() == listOf(0, 6)) "weekdays"
-                                else "custom"
-                        },
-                        label = dayName,
+                Column(modifier = Modifier.weight(1f)) {
+                    Text("Smart Planning", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+                    Text(
+                        if (planningMode == "smart") "Recalculates daily target based on progress"
+                        else "Fixed daily amount regardless of progress",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                }
+                Switch(
+                    colors = momentumSwitchColors(),
+                    checked = planningMode == "smart",
+                    onCheckedChange = { planningMode = if (it) "smart" else "fixed" },
+                )
+            }
+
+            // 7. Rest days — toggle to enable, then show weekday picker
+            var restDaysEnabled by remember { mutableStateOf(selectedDays.isNotEmpty()) }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text("Rest Days", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+                    Text("Take days off from your goal", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Switch(
+                    colors = momentumSwitchColors(),
+                    checked = restDaysEnabled,
+                    onCheckedChange = {
+                        restDaysEnabled = it
+                        if (!it) { selectedDays.clear(); restDays = "[]"; restPreset = "every_day" }
+                    },
+                )
+            }
+            if (restDaysEnabled) {
+                val dayNames = listOf("S", "M", "T", "W", "T", "F", "S")
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceEvenly,
+                ) {
+                    dayNames.forEachIndexed { index, dayName ->
+                        MomentumChip(
+                            selected = index in selectedDays,
+                            onClick = {
+                                if (index in selectedDays) selectedDays.remove(index) else selectedDays.add(index)
+                                restDays = selectedDays.sorted().toString()
+                            },
+                            label = dayName,
+                        )
+                    }
                 }
             }
 
@@ -285,7 +308,7 @@ fun NewGoalScreen(
             Button(
                 onClick = {
                     if (!createEnabled) return@Button
-                    val effectiveUnit = if (unit == "custom") customUnit.ifBlank { "units" } else unit
+                    val effectiveUnit = unit.ifBlank { "units" }
                     viewModel.createGoal(
                         ProjectEntity(
                             id = UUID.randomUUID().toString(),
@@ -325,30 +348,38 @@ fun NewGoalScreen(
         onColorSelected = { color = it },
     )
 
-    // Date range picker dialog
-    if (showDateRangePicker) {
-        val dateRangePickerState = rememberDateRangePickerState()
+    // Start date picker
+    if (showStartDatePicker) {
+        val state = rememberDatePickerState()
         DatePickerDialog(
-            onDismissRequest = { showDateRangePicker = false },
+            onDismissRequest = { showStartDatePicker = false },
             confirmButton = {
                 TextButton(onClick = {
-                    dateRangePickerState.selectedStartDateMillis?.let {
-                        startDate = Instant.ofEpochMilli(it)
-                            .atZone(ZoneId.systemDefault()).toLocalDate().toString()
+                    state.selectedDateMillis?.let {
+                        startDate = Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()).toLocalDate().toString()
                     }
-                    dateRangePickerState.selectedEndDateMillis?.let {
-                        deadline = Instant.ofEpochMilli(it)
-                            .atZone(ZoneId.systemDefault()).toLocalDate().toString()
-                    }
-                    showDateRangePicker = false
+                    showStartDatePicker = false
                 }) { Text("OK") }
             },
-            dismissButton = {
-                TextButton(onClick = { showDateRangePicker = false }) { Text("Cancel") }
+            dismissButton = { TextButton(onClick = { showStartDatePicker = false }) { Text("Cancel") } },
+        ) { DatePicker(state = state) }
+    }
+
+    // Deadline picker
+    if (showDeadlinePicker) {
+        val state = rememberDatePickerState()
+        DatePickerDialog(
+            onDismissRequest = { showDeadlinePicker = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    state.selectedDateMillis?.let {
+                        deadline = Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()).toLocalDate().toString()
+                    }
+                    showDeadlinePicker = false
+                }) { Text("OK") }
             },
-        ) {
-            DateRangePicker(state = dateRangePickerState, modifier = Modifier.height(500.dp))
-        }
+            dismissButton = { TextButton(onClick = { showDeadlinePicker = false }) { Text("Cancel") } },
+        ) { DatePicker(state = state) }
     }
 
     // Unsaved changes dialog

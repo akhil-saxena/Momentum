@@ -116,10 +116,16 @@ class SettingsViewModel @Inject constructor(
         _deleteStep.value = 0
     }
 
+    private val _deleteComplete = MutableStateFlow(false)
+    val deleteComplete: StateFlow<Boolean> = _deleteComplete.asStateFlow()
+
     fun executeDeleteAll() {
-        viewModelScope.launch {
+        viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
             database.clearAllTables()
-            _deleteStep.value = 0
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+                _deleteStep.value = 0
+                _deleteComplete.value = true
+            }
         }
     }
 

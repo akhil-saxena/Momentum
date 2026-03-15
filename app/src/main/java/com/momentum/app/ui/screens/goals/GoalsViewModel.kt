@@ -82,7 +82,15 @@ class GoalsViewModel @Inject constructor(
 
     fun refreshQuote() {
         viewModelScope.launch {
-            _quote.value = quoteRepo.getRandomQuote()
+            val current = _quote.value
+            var newQuote = quoteRepo.getRandomQuote()
+            // Ensure we never show the same quote
+            var retries = 0
+            while (newQuote.text == current?.text && retries < 5) {
+                newQuote = quoteRepo.getRandomQuote()
+                retries++
+            }
+            _quote.value = newQuote
         }
     }
 

@@ -97,6 +97,8 @@ class GoalDetailViewModel @Inject constructor(
         }
     }
 
+    fun refresh() { loadAll() }
+
     private fun loadAll() {
         viewModelScope.launch {
             val p = projectRepo.getById(projectId) ?: return@launch

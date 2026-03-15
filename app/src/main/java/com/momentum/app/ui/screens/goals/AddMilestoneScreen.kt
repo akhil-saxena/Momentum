@@ -1,18 +1,23 @@
 package com.momentum.app.ui.screens.goals
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.momentum.app.data.model.MilestoneEntity
+import com.momentum.app.ui.components.MomentumButton
+import com.momentum.app.ui.components.MomentumChip
+import com.momentum.app.ui.components.MomentumIconButton
+import com.momentum.app.ui.components.MomentumOutlinedButton
+import com.momentum.app.ui.components.MomentumTextField
+import com.momentum.app.ui.theme.Spacing
 import com.momentum.app.util.DateUtils
 import java.util.UUID
 
@@ -29,14 +34,19 @@ fun AddMilestoneScreen(
     var targetValue by remember { mutableStateOf("") }
     var showDatePicker by remember { mutableStateOf(false) }
 
+    val focusRequester = remember { FocusRequester() }
+    LaunchedEffect(Unit) { focusRequester.requestFocus() }
+
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text("Add Milestone") },
                 navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back")
-                    }
+                    MomentumIconButton(
+                        icon = Icons.AutoMirrored.Filled.ArrowBack,
+                        onClick = onNavigateBack,
+                        contentDescription = "Back",
+                    )
                 },
             )
         },
@@ -45,69 +55,51 @@ fun AddMilestoneScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+                .padding(Spacing.lg),
+            verticalArrangement = Arrangement.spacedBy(Spacing.lg),
         ) {
-            OutlinedTextField(
+            MomentumTextField(
                 value = name,
                 onValueChange = { name = it },
-                label = { Text("Milestone name") },
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(12.dp),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-                    focusedBorderColor = MaterialTheme.colorScheme.primary,
-                    unfocusedBorderColor = Color.Transparent,
-                ),
+                label = "Milestone name",
+                modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
                 singleLine = true,
             )
 
-            OutlinedButton(
+            MomentumOutlinedButton(
+                text = if (date.isBlank()) "Select target date" else "Date: ${DateUtils.formatDisplay(date)}",
                 onClick = { showDatePicker = true },
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(12.dp),
-                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-            ) {
-                Text(if (date.isBlank()) "Select target date" else "Date: ${DateUtils.formatDisplay(date)}")
-            }
+            )
 
             Text("Target type", style = MaterialTheme.typography.titleSmall)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                MomentumChip(
                     selected = targetType == "percent",
                     onClick = { targetType = "percent" },
-                    label = { Text("By Percentage") },
+                    label = "By Percentage",
                 )
-                FilterChip(
+                MomentumChip(
                     selected = targetType == "units",
                     onClick = { targetType = "units" },
-                    label = { Text("By Units") },
+                    label = "By Units",
                 )
             }
 
-            OutlinedTextField(
+            MomentumTextField(
                 value = targetValue,
                 onValueChange = { targetValue = it },
-                label = { Text(if (targetType == "percent") "Target %" else "Target units") },
+                label = if (targetType == "percent") "Target %" else "Target units",
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(12.dp),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-                    focusedBorderColor = MaterialTheme.colorScheme.primary,
-                    unfocusedBorderColor = Color.Transparent,
-                ),
                 singleLine = true,
             )
 
             Spacer(Modifier.weight(1f))
 
-            Button(
+            MomentumButton(
+                text = "Create Milestone",
                 onClick = {
-                    if (name.isBlank() || date.isBlank()) return@Button
-                    val value = targetValue.toDoubleOrNull() ?: return@Button
+                    if (name.isBlank() || date.isBlank()) return@MomentumButton
+                    val value = targetValue.toDoubleOrNull() ?: return@MomentumButton
                     viewModel.createMilestone(
                         MilestoneEntity(
                             id = UUID.randomUUID().toString(),
@@ -120,11 +112,7 @@ fun AddMilestoneScreen(
                     )
                     onNavigateBack()
                 },
-                modifier = Modifier.fillMaxWidth().height(48.dp),
-                shape = RoundedCornerShape(24.dp),
-            ) {
-                Text("Create Milestone", fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
-            }
+            )
         }
     }
 

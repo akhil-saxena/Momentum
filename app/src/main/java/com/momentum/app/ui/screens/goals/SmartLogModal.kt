@@ -1,16 +1,21 @@
 package com.momentum.app.ui.screens.goals
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.unit.dp
 import com.momentum.app.ui.components.MomentumBottomSheet
+import com.momentum.app.ui.components.MomentumButton
+import com.momentum.app.ui.components.MomentumTextField
+import com.momentum.app.ui.theme.Spacing
 
 @Composable
 fun SmartLogModal(
@@ -40,11 +45,13 @@ fun SmartLogModal(
         }
         val isValid = parsedAmount != null && parsedAmount > 0
 
+        val noteFocusRequester = remember { FocusRequester() }
+
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 24.dp, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+                .padding(horizontal = Spacing.xxl, vertical = Spacing.lg),
+            verticalArrangement = Arrangement.spacedBy(Spacing.lg),
         ) {
             Text(
                 text = "Log Progress — $projectName",
@@ -62,56 +69,51 @@ fun SmartLogModal(
             }
 
             // Amount input
-            OutlinedTextField(
+            MomentumTextField(
                 value = amountText,
                 onValueChange = { amountText = it },
-                label = { Text("Amount ($unit)") },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(12.dp),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-                    focusedBorderColor = MaterialTheme.colorScheme.primary,
-                    unfocusedBorderColor = Color.Transparent,
+                label = "Amount ($unit)",
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Decimal,
+                    imeAction = ImeAction.Next,
                 ),
-                singleLine = true,
+                keyboardActions = KeyboardActions(
+                    onNext = { noteFocusRequester.requestFocus() },
+                ),
                 isError = amountError != null,
-                supportingText = amountError?.let { error -> { Text(error) } },
+                supportingText = amountError,
             )
 
             // Note input
-            OutlinedTextField(
+            MomentumTextField(
                 value = note,
                 onValueChange = { note = it },
-                label = { Text("Note (optional)") },
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(12.dp),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-                    focusedBorderColor = MaterialTheme.colorScheme.primary,
-                    unfocusedBorderColor = Color.Transparent,
+                label = "Note (optional)",
+                modifier = Modifier.focusRequester(noteFocusRequester),
+                singleLine = false,
+                keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Done),
+                keyboardActions = KeyboardActions(
+                    onDone = {
+                        val amount = parsedAmount ?: return@KeyboardActions
+                        onSubmit(amount, note)
+                        onDismiss()
+                    },
                 ),
-                maxLines = 3,
             )
 
             // Submit button
-            Button(
+            MomentumButton(
+                text = "Log Progress",
                 onClick = {
-                    val amount = parsedAmount ?: return@Button
+                    val amount = parsedAmount ?: return@MomentumButton
                     onSubmit(amount, note)
                     onDismiss()
                 },
-                modifier = Modifier.fillMaxWidth().height(48.dp),
                 enabled = isValid,
-                shape = RoundedCornerShape(24.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = accentColor),
-            ) {
-                Text("Log Progress", fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
-            }
+                containerColor = accentColor,
+            )
 
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(Spacing.lg))
         }
     }
 }

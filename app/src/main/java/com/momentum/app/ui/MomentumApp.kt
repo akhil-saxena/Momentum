@@ -8,7 +8,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
+import com.momentum.app.ui.theme.Elevation
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -55,7 +55,7 @@ fun MomentumApp(deepLinkGoalId: String? = null) {
     Scaffold(
         bottomBar = {
             if (showBottomBar) {
-                Surface(shadowElevation = 8.dp, tonalElevation = 0.dp) {
+                Surface(shadowElevation = Elevation.sheet, tonalElevation = Elevation.none) {
                     NavigationBar {
                         Tab.entries.forEachIndexed { index, tab ->
                             NavigationBarItem(

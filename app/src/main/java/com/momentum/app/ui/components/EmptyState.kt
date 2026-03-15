@@ -1,15 +1,36 @@
 package com.momentum.app.ui.components
 
-import androidx.compose.foundation.layout.*
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.*
+import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
+import com.momentum.app.ui.theme.Anim
+import com.momentum.app.ui.theme.ComponentSize
+import com.momentum.app.ui.theme.IconSize
+import com.momentum.app.ui.theme.Radius
+import com.momentum.app.ui.theme.Spacing
 
 @Composable
 fun EmptyState(
@@ -20,24 +41,37 @@ fun EmptyState(
     icon: ImageVector? = null,
     modifier: Modifier = Modifier,
 ) {
+    var visible by remember { mutableStateOf(false) }
+    val alpha by animateFloatAsState(
+        targetValue = if (visible) 1f else 0f,
+        animationSpec = tween(durationMillis = Anim.normal),
+        label = "emptyStateFadeIn",
+    )
+
+    LaunchedEffect(Unit) {
+        visible = true
+    }
+
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(16.dp),
+            .padding(Spacing.lg)
+            .alpha(alpha),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(Spacing.sm),
     ) {
         if (icon != null) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                modifier = Modifier.size(32.dp),
+                modifier = Modifier.size(IconSize.xxl),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         Text(
             text = title,
             style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center,
         )
@@ -48,11 +82,11 @@ fun EmptyState(
             textAlign = TextAlign.Center,
         )
         if (ctaText != null && onCta != null) {
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(Spacing.sm))
             Button(
                 onClick = onCta,
-                modifier = Modifier.height(48.dp),
-                shape = RoundedCornerShape(24.dp),
+                modifier = Modifier.height(ComponentSize.buttonHeight),
+                shape = RoundedCornerShape(Radius.xxl),
             ) {
                 Text(ctaText, fontWeight = FontWeight.SemiBold)
             }

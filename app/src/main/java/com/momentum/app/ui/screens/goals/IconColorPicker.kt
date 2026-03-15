@@ -17,7 +17,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.momentum.app.ui.components.MomentumBottomSheet
 import com.momentum.app.ui.theme.FeatherIcon
+import com.momentum.app.ui.theme.IconSize
 import com.momentum.app.ui.theme.ProjectDefaults
+import com.momentum.app.ui.theme.Spacing
 
 @Composable
 fun IconColorPicker(
@@ -32,15 +34,15 @@ fun IconColorPicker(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 24.dp, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+                .padding(horizontal = Spacing.xxl, vertical = Spacing.lg),
+            verticalArrangement = Arrangement.spacedBy(Spacing.lg),
         ) {
             Text("Choose Color", style = MaterialTheme.typography.titleMedium)
 
             LazyVerticalGrid(
                 columns = GridCells.Fixed(6),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.md),
+                verticalArrangement = Arrangement.spacedBy(Spacing.md),
                 modifier = Modifier.wrapContentHeight(),
             ) {
                 items(ProjectDefaults.COLORS) { colorHex ->
@@ -67,8 +69,8 @@ fun IconColorPicker(
 
             LazyVerticalGrid(
                 columns = GridCells.Fixed(6),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.md),
+                verticalArrangement = Arrangement.spacedBy(Spacing.md),
                 modifier = Modifier.wrapContentHeight(),
             ) {
                 items(ProjectDefaults.ICONS) { icon ->
@@ -89,13 +91,13 @@ fun IconColorPicker(
                             contentDescription = icon,
                             tint = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer
                                    else MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(20.dp),
+                            modifier = Modifier.size(IconSize.md),
                         )
                     }
                 }
             }
 
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(Spacing.lg))
         }
     }
 }

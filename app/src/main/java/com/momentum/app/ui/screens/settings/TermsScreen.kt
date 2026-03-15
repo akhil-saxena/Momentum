@@ -8,7 +8,8 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
+import com.momentum.app.ui.components.MomentumIconButton
+import com.momentum.app.ui.theme.Spacing
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -18,9 +19,11 @@ fun TermsScreen(onBack: () -> Unit) {
             TopAppBar(
                 title = { Text("Terms of Service") },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back")
-                    }
+                    MomentumIconButton(
+                        icon = Icons.AutoMirrored.Filled.ArrowBack,
+                        onClick = onBack,
+                        contentDescription = "Back",
+                    )
                 },
             )
         },
@@ -29,11 +32,11 @@ fun TermsScreen(onBack: () -> Unit) {
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(horizontal = 16.dp)
+                .padding(horizontal = Spacing.lg)
                 .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Spacing.sm))
             Text("Terms of Service", style = MaterialTheme.typography.headlineMedium)
             Text(
                 "Last updated: March 2026",
@@ -66,7 +69,7 @@ fun TermsScreen(onBack: () -> Unit) {
                 "We may update these terms from time to time. Continued use of the app constitutes acceptance of the updated terms.",
             )
 
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(Spacing.xxl))
         }
     }
 }

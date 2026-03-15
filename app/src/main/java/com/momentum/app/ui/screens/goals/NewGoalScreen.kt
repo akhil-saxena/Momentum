@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -16,14 +17,24 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.momentum.app.data.model.ProjectEntity
+import com.momentum.app.ui.components.MomentumChip
+import com.momentum.app.ui.components.MomentumDialog
+import com.momentum.app.ui.components.MomentumIconButton
+import com.momentum.app.ui.components.MomentumOutlinedButton
+import com.momentum.app.ui.components.MomentumTextField
+import com.momentum.app.ui.theme.ComponentSize
 import com.momentum.app.ui.theme.FeatherIcon
+import com.momentum.app.ui.theme.IconSize
+import com.momentum.app.ui.theme.Radius
 import com.momentum.app.ui.theme.Spacing
 import com.momentum.app.util.DateUtils
 import java.time.Instant
@@ -96,11 +107,13 @@ fun NewGoalScreen(
             TopAppBar(
                 title = { Text("New Goal") },
                 navigationIcon = {
-                    IconButton(onClick = {
-                        if (hasChanges) showDiscardDialog = true else onNavigateBack()
-                    }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back")
-                    }
+                    MomentumIconButton(
+                        icon = Icons.AutoMirrored.Filled.ArrowBack,
+                        onClick = {
+                            if (hasChanges) showDiscardDialog = true else onNavigateBack()
+                        },
+                        contentDescription = "Back",
+                    )
                 },
             )
         },
@@ -113,17 +126,19 @@ fun NewGoalScreen(
                 .padding(Spacing.lg),
             verticalArrangement = Arrangement.spacedBy(Spacing.lg),
         ) {
+            val targetFocusRequester = remember { FocusRequester() }
+
             // 1. Icon circle + name field (inline row, matching RN)
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.Top,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.md),
             ) {
-                // Icon circle - 40dp, inline
+                // Icon circle
                 Box(
                     modifier = Modifier
-                        .padding(top = 8.dp)
-                        .size(40.dp)
+                        .padding(top = Spacing.sm)
+                        .size(ComponentSize.goalIconSize)
                         .clip(CircleShape)
                         .background(selectedColor.copy(alpha = 0.15f))
                         .clickable { showIconPicker = true },
@@ -133,104 +148,72 @@ fun NewGoalScreen(
                         imageVector = FeatherIcon.resolve(icon),
                         contentDescription = "Goal icon",
                         tint = selectedColor,
-                        modifier = Modifier.size(20.dp),
+                        modifier = Modifier.size(ComponentSize.goalIconInnerSize),
                     )
                 }
                 // Name field takes remaining space
-                OutlinedTextField(
+                MomentumTextField(
                     value = name,
                     onValueChange = { name = it; nameTouched = true; hasChanges = true },
-                    label = { Text("Goal name") },
+                    label = "Goal name",
                     modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(12.dp),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-                        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-                        focusedBorderColor = MaterialTheme.colorScheme.primary,
-                        unfocusedBorderColor = Color.Transparent,
-                    ),
-                    singleLine = true,
                     isError = nameError,
-                    supportingText = if (nameError) { { Text("Goal name is required") } } else null,
+                    supportingText = if (nameError) "Goal name is required" else null,
+                    keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Next),
+                    keyboardActions = KeyboardActions(
+                        onNext = { targetFocusRequester.requestFocus() },
+                    ),
                 )
             }
 
             // 3. Unit selection
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Spacing.sm))
             Text("Unit", style = MaterialTheme.typography.labelMedium)
             Row(
                 horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
             ) {
                 unitOptions.forEach { opt ->
-                    FilterChip(
+                    MomentumChip(
                         selected = unit == opt,
                         onClick = { unit = opt },
-                        label = { Text(opt.replaceFirstChar { it.uppercase() }, fontSize = 13.sp, fontWeight = FontWeight.Medium) },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                            selectedLabelColor = MaterialTheme.colorScheme.primary,
-                            containerColor = MaterialTheme.colorScheme.outlineVariant,
-                            labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                        ),
-                        shape = RoundedCornerShape(20.dp),
+                        label = opt.replaceFirstChar { it.uppercase() },
                     )
                 }
             }
             if (unit == "custom") {
-                OutlinedTextField(
+                MomentumTextField(
                     value = customUnit,
                     onValueChange = { customUnit = it },
-                    label = { Text("Custom unit name") },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-                        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-                        focusedBorderColor = MaterialTheme.colorScheme.primary,
-                        unfocusedBorderColor = Color.Transparent,
-                    ),
-                    singleLine = true,
+                    label = "Custom unit name",
                 )
             }
 
             // 4. Target amount with inline validation
-            OutlinedTextField(
+            MomentumTextField(
                 value = targetAmount,
                 onValueChange = { targetAmount = it; targetTouched = true },
-                label = { Text("Total target (optional)") },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(12.dp),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-                    focusedBorderColor = MaterialTheme.colorScheme.primary,
-                    unfocusedBorderColor = Color.Transparent,
+                label = "Total target (optional)",
+                modifier = Modifier.focusRequester(targetFocusRequester),
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Decimal,
+                    imeAction = ImeAction.Done,
                 ),
-                singleLine = true,
                 isError = targetError,
-                supportingText = if (targetError) {
-                    { Text("Target must be a positive number") }
-                } else null,
+                supportingText = if (targetError) "Target must be a positive number" else null,
             )
 
             // 5. Date range picker
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Spacing.sm))
             Text("Date Range", style = MaterialTheme.typography.labelMedium)
-            OutlinedButton(
+            MomentumOutlinedButton(
+                text = if (startDate.isNotBlank() || deadline.isNotBlank())
+                    "${DateUtils.formatDisplay(startDate)} — ${if (deadline.isNotBlank()) DateUtils.formatDisplay(deadline) else "No end"}"
+                else "Set date range",
                 onClick = { showDateRangePicker = true },
-                shape = RoundedCornerShape(12.dp),
-                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-            ) {
-                Text(
-                    if (startDate.isNotBlank() || deadline.isNotBlank())
-                        "${DateUtils.formatDisplay(startDate)} — ${if (deadline.isNotBlank()) DateUtils.formatDisplay(deadline) else "No end"}"
-                    else "Set date range",
-                )
-            }
+            )
 
             // 6. Planning mode — vertical radio cards
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Spacing.sm))
             Text("Planning Mode", style = MaterialTheme.typography.labelMedium)
 
             // Smart card
@@ -284,23 +267,16 @@ fun NewGoalScreen(
             }
 
             // 7. Rest days presets + custom
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Spacing.sm))
             Text("Rest Days", style = MaterialTheme.typography.labelMedium)
 
             Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                FilterChip(
+                MomentumChip(
                     selected = restPreset == "every_day",
                     onClick = { restPreset = "every_day"; restDays = "[]"; selectedDays.clear() },
-                    label = { Text("Every day", fontSize = 13.sp, fontWeight = FontWeight.Medium) },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                        selectedLabelColor = MaterialTheme.colorScheme.primary,
-                        containerColor = MaterialTheme.colorScheme.outlineVariant,
-                        labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                    ),
-                    shape = RoundedCornerShape(20.dp),
+                    label = "Every day",
                 )
-                FilterChip(
+                MomentumChip(
                     selected = restPreset == "weekdays",
                     onClick = {
                         restPreset = "weekdays"
@@ -308,26 +284,12 @@ fun NewGoalScreen(
                         selectedDays.clear()
                         selectedDays.addAll(listOf(0, 6))
                     },
-                    label = { Text("Weekdays", fontSize = 13.sp, fontWeight = FontWeight.Medium) },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                        selectedLabelColor = MaterialTheme.colorScheme.primary,
-                        containerColor = MaterialTheme.colorScheme.outlineVariant,
-                        labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                    ),
-                    shape = RoundedCornerShape(20.dp),
+                    label = "Weekdays",
                 )
-                FilterChip(
+                MomentumChip(
                     selected = restPreset == "custom",
                     onClick = { restPreset = "custom" },
-                    label = { Text("Custom", fontSize = 13.sp, fontWeight = FontWeight.Medium) },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                        selectedLabelColor = MaterialTheme.colorScheme.primary,
-                        containerColor = MaterialTheme.colorScheme.outlineVariant,
-                        labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                    ),
-                    shape = RoundedCornerShape(20.dp),
+                    label = "Custom",
                 )
             }
 
@@ -335,20 +297,13 @@ fun NewGoalScreen(
                 val dayNames = listOf("S", "M", "T", "W", "T", "F", "S")
                 Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
                     dayNames.forEachIndexed { index, dayName ->
-                        FilterChip(
+                        MomentumChip(
                             selected = index in selectedDays,
                             onClick = {
                                 if (index in selectedDays) selectedDays.remove(index) else selectedDays.add(index)
                                 restDays = selectedDays.sorted().toString()
                             },
-                            label = { Text(dayName, fontSize = 13.sp, fontWeight = FontWeight.Medium) },
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                                selectedLabelColor = MaterialTheme.colorScheme.primary,
-                                containerColor = MaterialTheme.colorScheme.outlineVariant,
-                                labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                            ),
-                            shape = RoundedCornerShape(20.dp),
+                            label = dayName,
                         )
                     }
                 }
@@ -378,9 +333,11 @@ fun NewGoalScreen(
                     )
                     onNavigateBack()
                 },
-                modifier = Modifier.fillMaxWidth().height(48.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(ComponentSize.buttonHeight),
                 enabled = createEnabled,
-                shape = RoundedCornerShape(24.dp),
+                shape = RoundedCornerShape(Radius.xxl),
                 colors = ButtonDefaults.buttonColors(containerColor = selectedColor),
             ) {
                 Text("Create Goal", fontWeight = FontWeight.SemiBold)
@@ -426,16 +383,14 @@ fun NewGoalScreen(
 
     // Unsaved changes dialog
     if (showDiscardDialog) {
-        AlertDialog(
-            onDismissRequest = { showDiscardDialog = false },
-            title = { Text("Discard changes?") },
-            text = { Text("You have unsaved changes that will be lost.") },
-            confirmButton = {
-                TextButton(onClick = { onNavigateBack() }) { Text("Discard") }
-            },
-            dismissButton = {
-                TextButton(onClick = { showDiscardDialog = false }) { Text("Keep Editing") }
-            },
+        MomentumDialog(
+            title = "Discard changes?",
+            text = "You have unsaved changes that will be lost.",
+            confirmText = "Discard",
+            dismissText = "Keep Editing",
+            onConfirm = { onNavigateBack() },
+            onDismiss = { showDiscardDialog = false },
+            isDanger = true,
         )
     }
 }

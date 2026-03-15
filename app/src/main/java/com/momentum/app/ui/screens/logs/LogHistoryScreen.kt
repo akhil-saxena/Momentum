@@ -1,11 +1,9 @@
 package com.momentum.app.ui.screens.logs
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
@@ -14,10 +12,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.momentum.app.data.model.LogEntity
+import com.momentum.app.ui.components.MomentumIconButton
+import com.momentum.app.ui.components.MomentumMiniCard
 import com.momentum.app.ui.theme.FeatherIcon
+import com.momentum.app.ui.theme.IconSize
+import com.momentum.app.ui.theme.Spacing
 import com.momentum.app.util.DateUtils
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -71,9 +72,11 @@ fun LogHistoryScreen(
             TopAppBar(
                 title = { Text("Log History${p?.let { " — ${it.name}" } ?: ""}") },
                 navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back")
-                    }
+                    MomentumIconButton(
+                        icon = Icons.AutoMirrored.Filled.ArrowBack,
+                        onClick = onNavigateBack,
+                        contentDescription = "Back",
+                    )
                 },
             )
         },
@@ -90,8 +93,8 @@ fun LogHistoryScreen(
             LazyColumn(
                 state = listState,
                 modifier = Modifier.fillMaxSize().padding(padding),
-                contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                contentPadding = PaddingValues(Spacing.lg),
+                verticalArrangement = Arrangement.spacedBy(Spacing.sm),
             ) {
                 grouped.forEach { (date, dateLogs) ->
                     item(key = "header_$date") {
@@ -99,7 +102,7 @@ fun LogHistoryScreen(
                             DateUtils.formatDisplay(date),
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                            modifier = Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.md),
                         )
                     }
                     items(dateLogs, key = { it.id }) { log ->
@@ -108,14 +111,15 @@ fun LogHistoryScreen(
                             unit = unit,
                             onClick = { editingLog = log },
                             onDelete = { viewModel.deleteLog(log) },
+                            modifier = Modifier.animateItem(),
                         )
                     }
                 }
 
                 if (hasMore) {
                     item {
-                        Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
-                            CircularProgressIndicator(modifier = Modifier.size(24.dp))
+                        Box(Modifier.fillMaxWidth().padding(Spacing.lg), contentAlignment = Alignment.Center) {
+                            CircularProgressIndicator(modifier = Modifier.size(IconSize.lg))
                         }
                     }
                 }
@@ -138,20 +142,16 @@ private fun LogRow(
     unit: String,
     onClick: () -> Unit,
     onDelete: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    Card(
-        modifier = Modifier
+    MomentumMiniCard(
+        modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp)
-            .clickable(onClick = onClick),
-        shape = RoundedCornerShape(12.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            .padding(horizontal = Spacing.lg),
+        onClick = onClick,
     ) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 10.dp),
+            modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -171,14 +171,13 @@ private fun LogRow(
                     )
                 }
             }
-            IconButton(onClick = onDelete) {
-                Icon(
-                    FeatherIcon.resolve("trash-2"),
-                    contentDescription = "Delete",
-                    modifier = Modifier.size(16.dp),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+            MomentumIconButton(
+                icon = FeatherIcon.resolve("trash-2"),
+                onClick = onDelete,
+                contentDescription = "Delete",
+                iconSize = IconSize.sm,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }

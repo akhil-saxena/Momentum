@@ -14,14 +14,15 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.momentum.app.ui.theme.ComponentSize
 
 @Composable
 fun ProgressRing(
     progress: Float,
     color: Color,
     modifier: Modifier = Modifier,
-    size: Dp = 160.dp,
-    strokeWidth: Dp = 12.dp,
+    size: Dp = ComponentSize.progressRingSize,
+    strokeWidth: Dp = ComponentSize.progressRingStroke,
     centerText: String = "",
     centerSubtext: String = "",
 ) {

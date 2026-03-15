@@ -3,15 +3,17 @@ package com.momentum.app.ui.screens.tasks
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.momentum.app.data.model.ProjectEntity
 import com.momentum.app.ui.components.MomentumBottomSheet
+import com.momentum.app.ui.components.MomentumButton
+import com.momentum.app.ui.components.MomentumChip
+import com.momentum.app.ui.components.MomentumTextField
 import com.momentum.app.ui.theme.FeatherIcon
 import com.momentum.app.ui.theme.Spacing
 
@@ -33,26 +35,22 @@ fun QuickTaskSheet(
         var showDatePicker by remember { mutableStateOf(false) }
         var showTimePicker by remember { mutableStateOf(false) }
 
+        val focusRequester = remember { FocusRequester() }
+        LaunchedEffect(Unit) { focusRequester.requestFocus() }
+
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 24.dp, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+                .padding(horizontal = Spacing.xxl, vertical = Spacing.lg),
+            verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
             Text("New Task", style = MaterialTheme.typography.titleMedium)
 
-            OutlinedTextField(
+            MomentumTextField(
                 value = title,
                 onValueChange = { title = it },
-                label = { Text("Task title") },
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(12.dp),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-                    focusedBorderColor = MaterialTheme.colorScheme.primary,
-                    unfocusedBorderColor = androidx.compose.ui.graphics.Color.Transparent,
-                ),
+                label = "Task title",
+                modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
                 singleLine = true,
             )
 
@@ -61,22 +59,15 @@ fun QuickTaskSheet(
                 Text("Goal (optional)", style = MaterialTheme.typography.labelSmall)
                 Row(
                     modifier = Modifier.horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
                 ) {
                     goals.forEach { goal ->
-                        FilterChip(
+                        MomentumChip(
                             selected = selectedGoalId == goal.id,
                             onClick = {
                                 selectedGoalId = if (selectedGoalId == goal.id) null else goal.id
                             },
-                            label = { Text(goal.name, fontSize = 13.sp, fontWeight = FontWeight.Medium) },
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                                selectedLabelColor = MaterialTheme.colorScheme.primary,
-                                containerColor = MaterialTheme.colorScheme.outlineVariant,
-                                labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                            ),
-                            shape = RoundedCornerShape(20.dp),
+                            label = goal.name,
                         )
                     }
                 }
@@ -84,49 +75,24 @@ fun QuickTaskSheet(
 
             // Date and time chips
             Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                FilterChip(
+                MomentumChip(
                     selected = dueDate != null,
                     onClick = { showDatePicker = true },
-                    label = { Text(dueDate ?: "Set due date", fontSize = 13.sp, fontWeight = FontWeight.Medium) },
-                    leadingIcon = {
-                        Icon(FeatherIcon.resolve("calendar"), null, Modifier.size(16.dp))
-                    },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                        selectedLabelColor = MaterialTheme.colorScheme.primary,
-                        containerColor = MaterialTheme.colorScheme.outlineVariant,
-                        labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                    ),
-                    shape = RoundedCornerShape(20.dp),
+                    label = dueDate ?: "Set due date",
+                    leadingIcon = FeatherIcon.resolve("calendar"),
                 )
                 if (dueDate != null) {
-                    FilterChip(
+                    MomentumChip(
                         selected = false,
                         onClick = { dueDate = null },
-                        label = { Text("Clear", fontSize = 13.sp, fontWeight = FontWeight.Medium) },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                            selectedLabelColor = MaterialTheme.colorScheme.primary,
-                            containerColor = MaterialTheme.colorScheme.outlineVariant,
-                            labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                        ),
-                        shape = RoundedCornerShape(20.dp),
+                        label = "Clear",
                     )
                 }
-                FilterChip(
+                MomentumChip(
                     selected = dueTime.isNotBlank(),
                     onClick = { showTimePicker = true },
-                    label = { Text(if (dueTime.isNotBlank()) dueTime else "Time", fontSize = 13.sp, fontWeight = FontWeight.Medium) },
-                    leadingIcon = {
-                        Icon(FeatherIcon.resolve("clock"), null, Modifier.size(16.dp))
-                    },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                        selectedLabelColor = MaterialTheme.colorScheme.primary,
-                        containerColor = MaterialTheme.colorScheme.outlineVariant,
-                        labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                    ),
-                    shape = RoundedCornerShape(20.dp),
+                    label = if (dueTime.isNotBlank()) dueTime else "Time",
+                    leadingIcon = FeatherIcon.resolve("clock"),
                 )
             }
 
@@ -141,38 +107,24 @@ fun QuickTaskSheet(
                     "weekly" to "Weekly",
                     "monthly" to "Monthly",
                 ).forEach { (value, label) ->
-                    FilterChip(
+                    MomentumChip(
                         selected = recurring == value,
                         onClick = { recurring = value },
-                        label = { Text(label, fontSize = 13.sp, fontWeight = FontWeight.Medium) },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                            selectedLabelColor = MaterialTheme.colorScheme.primary,
-                            containerColor = MaterialTheme.colorScheme.outlineVariant,
-                            labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                        ),
-                        shape = RoundedCornerShape(20.dp),
+                        label = label,
                     )
                 }
             }
 
             // Notes
-            OutlinedTextField(
+            MomentumTextField(
                 value = notes,
                 onValueChange = { notes = it },
-                label = { Text("Notes (optional)") },
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(12.dp),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-                    focusedBorderColor = MaterialTheme.colorScheme.primary,
-                    unfocusedBorderColor = androidx.compose.ui.graphics.Color.Transparent,
-                ),
-                maxLines = 2,
+                label = "Notes (optional)",
+                singleLine = false,
             )
 
-            Button(
+            MomentumButton(
+                text = "Add Task",
                 onClick = {
                     if (title.isNotBlank()) {
                         onSubmit(
@@ -186,13 +138,9 @@ fun QuickTaskSheet(
                         onDismiss()
                     }
                 },
-                modifier = Modifier.fillMaxWidth().height(48.dp),
-                shape = RoundedCornerShape(24.dp),
-            ) {
-                Text("Add Task", fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
-            }
+            )
 
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(Spacing.lg))
         }
 
         // Date picker dialog

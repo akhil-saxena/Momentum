@@ -4,8 +4,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.*
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.*
@@ -19,7 +17,12 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.momentum.app.data.model.ProjectDashboardItem
 import com.momentum.app.ui.components.ChipItem
 import com.momentum.app.ui.components.ChipRow
+import com.momentum.app.ui.components.MomentumDialog
+import com.momentum.app.ui.components.MomentumIconButton
 import com.momentum.app.ui.theme.FeatherIcon
+import com.momentum.app.ui.theme.IconSize
+import com.momentum.app.ui.theme.Radius
+import com.momentum.app.ui.theme.Spacing
 import com.momentum.app.util.DateUtils
 import kotlinx.coroutines.launch
 
@@ -68,9 +71,11 @@ fun GoalsScreen(
                     )
                 },
                 actions = {
-                    IconButton(onClick = onNavigateToSettings) {
-                        Icon(FeatherIcon.resolve("settings"), contentDescription = "Settings")
-                    }
+                    MomentumIconButton(
+                        icon = FeatherIcon.resolve("settings"),
+                        onClick = onNavigateToSettings,
+                        contentDescription = "Settings",
+                    )
                 },
             )
         },
@@ -95,8 +100,8 @@ fun GoalsScreen(
                 .padding(padding),
         ) {
             LazyColumn(
-                contentPadding = PaddingValues(vertical = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                contentPadding = PaddingValues(vertical = Spacing.lg),
+                verticalArrangement = Arrangement.spacedBy(Spacing.md),
             ) {
                 // Quote
                 item {
@@ -106,7 +111,7 @@ fun GoalsScreen(
                             style = MaterialTheme.typography.bodySmall,
                             fontStyle = FontStyle.Italic,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(horizontal = 16.dp),
+                            modifier = Modifier.padding(horizontal = Spacing.lg),
                         )
                     }
                 }
@@ -128,14 +133,14 @@ fun GoalsScreen(
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(16.dp),
+                                .padding(Spacing.lg),
                             horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(Spacing.sm),
                         ) {
                             Icon(
                                 imageVector = FeatherIcon.resolve("target"),
                                 contentDescription = null,
-                                modifier = Modifier.size(32.dp),
+                                modifier = Modifier.size(IconSize.xxl),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                             Text(
@@ -151,11 +156,11 @@ fun GoalsScreen(
                                 textAlign = TextAlign.Center,
                             )
 
-                            Spacer(modifier = Modifier.height(12.dp))
+                            Spacer(modifier = Modifier.height(Spacing.md))
 
                             FlowRow(
-                                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                                horizontalArrangement = Arrangement.spacedBy(Spacing.sm, Alignment.CenterHorizontally),
+                                verticalArrangement = Arrangement.spacedBy(Spacing.sm),
                                 modifier = Modifier.fillMaxWidth(),
                             ) {
                                 goalTemplates.forEach { template ->
@@ -169,12 +174,12 @@ fun GoalsScreen(
                                 }
                             }
 
-                            Spacer(modifier = Modifier.height(8.dp))
+                            Spacer(modifier = Modifier.height(Spacing.sm))
 
                             Button(
                                 onClick = { onNavigateToNewGoal("goal/new") },
                                 modifier = Modifier.height(48.dp),
-                                shape = RoundedCornerShape(24.dp),
+                                shape = RoundedCornerShape(Radius.xxl),
                             ) {
                                 Text("Create Your First Goal", fontWeight = FontWeight.SemiBold)
                             }
@@ -206,7 +211,9 @@ fun GoalsScreen(
                                     }
                                 }
                             },
-                            modifier = Modifier.padding(horizontal = 16.dp),
+                            modifier = Modifier
+                                .padding(horizontal = Spacing.lg)
+                                .animateItem(),
                         )
                     }
                 }
@@ -216,29 +223,21 @@ fun GoalsScreen(
 
     // Delete confirmation dialog
     if (showDeleteDialog && projectToDelete != null) {
-        AlertDialog(
-            onDismissRequest = {
+        MomentumDialog(
+            title = "Delete Goal",
+            text = "Delete '${projectToDelete!!.project.name}' and all its logs? This can't be undone.",
+            confirmText = "Delete",
+            dismissText = "Cancel",
+            onConfirm = {
+                viewModel.deleteProject(projectToDelete!!.project.id)
                 showDeleteDialog = false
                 projectToDelete = null
             },
-            title = { Text("Delete Goal") },
-            text = { Text("Delete '${projectToDelete!!.project.name}' and all its logs? This can't be undone.") },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        viewModel.deleteProject(projectToDelete!!.project.id)
-                        showDeleteDialog = false
-                        projectToDelete = null
-                    },
-                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                ) { Text("Delete") }
+            onDismiss = {
+                showDeleteDialog = false
+                projectToDelete = null
             },
-            dismissButton = {
-                TextButton(onClick = {
-                    showDeleteDialog = false
-                    projectToDelete = null
-                }) { Text("Cancel") }
-            },
+            isDanger = true,
         )
     }
 }

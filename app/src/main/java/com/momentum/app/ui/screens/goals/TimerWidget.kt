@@ -9,6 +9,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import com.momentum.app.data.model.TimerMode
 import com.momentum.app.data.model.TimerState
 import com.momentum.app.ui.components.MomentumButton
@@ -47,6 +49,7 @@ fun TimerWidget(
                 text = "Start Timer",
                 onClick = { onStart(TimerMode.STOPWATCH) },
                 leadingIcon = Icons.Default.PlayArrow,
+                modifier = Modifier.semantics { contentDescription = "Start timer" },
             )
         } else {
             // Running timer
@@ -78,6 +81,7 @@ fun TimerWidget(
                     text = "Stop & Log",
                     onClick = onStop,
                     containerColor = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.semantics { contentDescription = "Stop timer" },
                 )
             }
         }

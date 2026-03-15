@@ -114,6 +114,14 @@ interface TaskDao {
     @Query("SELECT * FROM tasks WHERE completedAt IS NOT NULL AND completedAt >= :start AND completedAt <= :end")
     suspend fun getCompletedTasksForDateRange(start: String, end: String): List<TaskEntity>
 
+    /**
+     * Returns all tasks due on a specific date.
+     *
+     * @param date ISO date string (yyyy-MM-dd).
+     */
+    @Query("SELECT * FROM tasks WHERE dueDate = :date")
+    suspend fun getTasksDueOn(date: String): List<TaskEntity>
+
     /** Returns every task in the database (used for backup/export). */
     @Query("SELECT * FROM tasks")
     suspend fun getAll(): List<TaskEntity>

@@ -1,4 +1,8 @@
 <resources>
     <string name="app_name">Momentum</string>
     <string name="widget_description">Shows your top 3 goals with daily targets</string>
+    <string name="daily_summary_widget_description">Today\'s summary: remaining work and tasks due</string>
+    <string name="streak_widget_description">Your longest active streak across all goals</string>
+    <string name="quote_widget_description">Daily motivational quote</string>
+    <string name="tasks_widget_description">Tasks due today</string>
 </resources>

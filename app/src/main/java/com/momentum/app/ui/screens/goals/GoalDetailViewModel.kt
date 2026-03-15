@@ -13,6 +13,7 @@ import com.momentum.app.engine.BadgeEngine
 import com.momentum.app.engine.DailyTargetEngine
 import com.momentum.app.engine.MilestoneEngine
 import com.momentum.app.engine.StreakEngine
+import com.momentum.app.service.TimerService
 import com.momentum.app.util.DateUtils
 import android.content.Context
 import android.content.Intent
@@ -65,10 +66,35 @@ class GoalDetailViewModel @Inject constructor(
     private val _showConfetti = MutableStateFlow(false)
     val showConfetti: StateFlow<Boolean> = _showConfetti.asStateFlow()
 
+    /** Non-null when the timer was just stopped and the log modal should open with a pre-filled amount. */
+    private val _timerLogAmount = MutableStateFlow<Double?>(null)
+    val timerLogAmount: StateFlow<Double?> = _timerLogAmount.asStateFlow()
+
+    fun clearTimerLogAmount() { _timerLogAmount.value = null }
+
     private var timerJob: Job? = null
 
     init {
+        restoreTimerFromService()
         loadAll()
+    }
+
+    /**
+     * If the foreground service is still running (user navigated away and came back),
+     * restore the local timer state from SharedPreferences.
+     */
+    private fun restoreTimerFromService() {
+        if (TimerService.isRunning(appContext) && TimerService.getProjectId(appContext) == projectId) {
+            val startTime = TimerService.getStartTime(appContext)
+            val elapsed = (System.currentTimeMillis() - startTime) / 1000
+            _timerState.value = TimerState(
+                isRunning = true,
+                mode = TimerMode.STOPWATCH,
+                startTimeMillis = startTime,
+                elapsedSeconds = elapsed,
+            )
+            startTickerJob(startTime)
+        }
     }
 
     private fun loadAll() {
@@ -152,17 +178,25 @@ class GoalDetailViewModel @Inject constructor(
     }
 
     fun startTimer(mode: TimerMode) {
+        val startTime = System.currentTimeMillis()
         _timerState.value = TimerState(
             isRunning = true,
             mode = mode,
-            startTimeMillis = System.currentTimeMillis(),
+            startTimeMillis = startTime,
             elapsedSeconds = 0,
         )
+        startTickerJob(startTime)
+
+        // Start foreground service
+        TimerService.start(appContext, projectId, startTime)
+    }
+
+    private fun startTickerJob(startTime: Long) {
         timerJob?.cancel()
         timerJob = viewModelScope.launch {
             while (true) {
                 delay(1000)
-                val elapsed = (System.currentTimeMillis() - _timerState.value.startTimeMillis) / 1000
+                val elapsed = (System.currentTimeMillis() - startTime) / 1000
                 _timerState.value = _timerState.value.copy(elapsedSeconds = elapsed)
             }
         }
@@ -171,13 +205,17 @@ class GoalDetailViewModel @Inject constructor(
     fun stopTimer() {
         timerJob?.cancel()
         val elapsed = _timerState.value.elapsedSeconds
-        val minutes = elapsed / 60.0
         _timerState.value = TimerState()
 
-        if (minutes > 0) {
+        // Stop foreground service
+        TimerService.stop(appContext)
+
+        // Convert elapsed time to the project's unit and expose it so the UI can open the log modal
+        if (elapsed > 0) {
             val unit = _project.value?.unit ?: "hours"
+            val minutes = elapsed / 60.0
             val amount = if (unit == "hours") minutes / 60.0 else minutes
-            logProgress(amount, "Timer session")
+            _timerLogAmount.value = amount
         }
     }
 

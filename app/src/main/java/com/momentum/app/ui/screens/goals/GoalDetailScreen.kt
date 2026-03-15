@@ -3,6 +3,7 @@ package com.momentum.app.ui.screens.goals
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -12,9 +13,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.outlined.RadioButtonUnchecked
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -32,6 +31,8 @@ import com.momentum.app.data.model.MilestoneEntity
 import com.momentum.app.ui.components.ConfettiOverlay
 import com.momentum.app.ui.components.MomentumCard
 import com.momentum.app.ui.components.MomentumDivider
+import com.momentum.app.ui.components.TaskCard
+import com.momentum.app.ui.components.TaskDisplayData
 import com.momentum.app.ui.components.MomentumIconButton
 import com.momentum.app.ui.components.MomentumMiniCard
 import com.momentum.app.ui.components.MomentumSectionHeader
@@ -39,6 +40,7 @@ import com.momentum.app.ui.components.MomentumTextField
 import com.momentum.app.ui.components.MomentumTextButton
 import com.momentum.app.ui.screens.logs.EditLogModal
 import com.momentum.app.ui.theme.ComponentSize
+import com.momentum.app.ui.theme.momentumTopAppBarColors
 import com.momentum.app.ui.theme.FeatherIcon
 import com.momentum.app.ui.theme.IconSize
 import com.momentum.app.ui.theme.Radius
@@ -66,13 +68,23 @@ fun GoalDetailScreen(
     val timerState by viewModel.timerState.collectAsState()
     val showConfetti by viewModel.showConfetti.collectAsState()
     val lastLogResult by viewModel.lastLogResult.collectAsState()
+    val timerLogAmount by viewModel.timerLogAmount.collectAsState()
 
     var showLogModal by remember { mutableStateOf(false) }
+    var prefilledLogAmount by remember { mutableStateOf<Double?>(null) }
     var editingLog by remember { mutableStateOf<LogEntity?>(null) }
     var editingMilestone by remember { mutableStateOf<MilestoneEntity?>(null) }
     // showCreateTaskDialog removed — navigates to Tasks tab instead
 
     val snackbarHostState = remember { SnackbarHostState() }
+
+    // When timer stops with elapsed time, auto-open log modal with pre-filled amount
+    LaunchedEffect(timerLogAmount) {
+        val amount = timerLogAmount ?: return@LaunchedEffect
+        prefilledLogAmount = amount
+        showLogModal = true
+        viewModel.clearTimerLogAmount()
+    }
 
     // Snackbar + haptic on log result
     LaunchedEffect(lastLogResult) {
@@ -103,6 +115,7 @@ fun GoalDetailScreen(
             snackbarHost = { SnackbarHost(snackbarHostState) },
             topBar = {
                 TopAppBar(
+                colors = momentumTopAppBarColors(),
                     title = {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             val iconColor = try {
@@ -166,36 +179,48 @@ fun GoalDetailScreen(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Text("Today", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                            val statsText = if (todayStats.required > 0) {
+                                "%.1f / %.1f %s".format(todayStats.logged, todayStats.required, p.unit)
+                            } else if (todayStats.logged > 0) {
+                                "%.1f %s logged".format(todayStats.logged, p.unit)
+                            } else {
+                                "No target set"
+                            }
                             Text(
-                                "%.1f / %.1f %s".format(todayStats.logged, todayStats.required, p.unit),
+                                statsText,
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
-                        Spacer(Modifier.height(Spacing.sm))
-                        val todayProgress = if (todayStats.required > 0)
-                            (todayStats.logged / todayStats.required).toFloat().coerceIn(0f, 1f)
-                        else 0f
-                        LinearProgressIndicator(
-                            progress = { todayProgress },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(8.dp)
-                                .clip(RoundedCornerShape(4.dp)),
-                            color = projectColor,
-                            trackColor = projectColor.copy(alpha = 0.15f),
-                        )
-                        if (todayStats.remaining > 0) {
-                            Spacer(Modifier.height(Spacing.xs))
-                            Text(
-                                "%.1f %s remaining".format(todayStats.remaining, p.unit),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        // Only show progress bar when there's a daily target
+                        if (todayStats.required > 0) {
+                            Spacer(Modifier.height(Spacing.sm))
+                            val todayProgress = (todayStats.logged / todayStats.required).toFloat().coerceIn(0f, 1f)
+                            LinearProgressIndicator(
+                                progress = { todayProgress },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(6.dp)
+                                    .clip(RoundedCornerShape(3.dp)),
+                                color = projectColor,
+                                trackColor = projectColor.copy(alpha = 0.15f),
+                                strokeCap = StrokeCap.Butt,
                             )
+                            if (todayStats.remaining > 0) {
+                                Spacer(Modifier.height(Spacing.xs))
+                                Text(
+                                    "%.1f %s remaining".format(todayStats.remaining, p.unit),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
                         }
                         Spacer(Modifier.height(Spacing.md))
                         Button(
-                            onClick = { showLogModal = true },
+                            onClick = {
+                                prefilledLogAmount = null
+                                showLogModal = true
+                            },
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(ComponentSize.buttonHeight),
@@ -390,7 +415,7 @@ fun GoalDetailScreen(
                         action = {
                             MomentumIconButton(
                                 icon = Icons.Default.Add,
-                                onClick = { showCreateTaskDialog = true },
+                                onClick = { onNavigateToTasks(p.id) },
                                 contentDescription = "Add Task",
                                 tint = projectColor,
                             )
@@ -399,42 +424,23 @@ fun GoalDetailScreen(
                 }
                 if (tasks.isNotEmpty()) {
                     items(tasks) { task ->
-                        MomentumMiniCard(
-                            modifier = Modifier.animateItem(),
-                            onClick = { viewModel.completeTask(task.id) },
-                        ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Icon(
-                                    imageVector = if (task.completedAt != null)
-                                        Icons.Outlined.CheckCircle else Icons.Outlined.RadioButtonUnchecked,
-                                    contentDescription = null,
-                                    tint = if (task.completedAt != null) projectColor
-                                    else MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.size(IconSize.md),
-                                )
-                                Spacer(Modifier.width(Spacing.md))
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        task.title,
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        fontWeight = FontWeight.Medium,
-                                        color = if (task.completedAt != null)
-                                            MaterialTheme.colorScheme.onSurfaceVariant
-                                        else MaterialTheme.colorScheme.onSurface,
-                                    )
-                                    if (task.dueDate != null) {
-                                        Text(
-                                            text = "Due ${DateUtils.formatShort(task.dueDate)}",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        )
-                                    }
-                                }
-                            }
-                        }
+                        TaskCard(
+                            task = TaskDisplayData(
+                                id = task.id,
+                                title = task.title,
+                                isCompleted = task.completedAt != null,
+                                dueDate = task.dueDate?.let { DateUtils.formatDisplay(it) },
+                                dueTime = task.dueTime,
+                                goalName = null,
+                                goalColor = p.color,
+                                recurring = task.recurring,
+                            ),
+                            onToggle = { viewModel.completeTask(task.id) },
+                            onClick = { onNavigateToTasks(p.id) },
+                            modifier = Modifier
+                                .padding(horizontal = Spacing.sm)
+                                .animateItem(),
+                        )
                     }
                 }
                 if (tasks.isEmpty()) {
@@ -466,13 +472,17 @@ fun GoalDetailScreen(
     // Log modal
     SmartLogModal(
         visible = showLogModal,
-        onDismiss = { showLogModal = false },
+        onDismiss = {
+            showLogModal = false
+            prefilledLogAmount = null
+        },
         onSubmit = { amount, note -> viewModel.logProgress(amount, note) },
         unit = p.unit,
         projectName = p.name,
         required = todayStats.required,
         logged = todayStats.logged,
         accentColor = projectColor,
+        prefilledAmount = prefilledLogAmount,
     )
 
     // Edit log modal
@@ -483,6 +493,7 @@ fun GoalDetailScreen(
         onSave = { id, amount, note ->
             viewModel.editLog(id, amount, note)
         },
+        onDelete = { id -> viewModel.deleteLog(id) },
     )
 
     // Edit milestone dialog
@@ -493,22 +504,7 @@ fun GoalDetailScreen(
         onDelete = { id -> viewModel.deleteMilestone(id) },
     )
 
-    // Create task dialog
-    CreateTaskDialog(
-        visible = showCreateTaskDialog,
-        onDismiss = { showCreateTaskDialog = false },
-        onCreate = { title, dueDate, notes ->
-            viewModel.createTask(title, dueDate, notes)
-        },
-    )
-}
-
-@Composable
-private fun StatColumn(label: String, value: String, unit: String) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(value, style = MaterialTheme.typography.titleLarge)
-        Text("$label ($unit)", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
+    // Task creation navigates to Tasks tab via onNavigateToTasks
 }
 
 @Composable
@@ -658,63 +654,3 @@ private fun EditMilestoneDialog(
     )
 }
 
-// ---- Create Task Dialog ----
-
-@Composable
-private fun CreateTaskDialog(
-    visible: Boolean,
-    onDismiss: () -> Unit,
-    onCreate: (title: String, dueDate: String?, notes: String?) -> Unit,
-) {
-    if (!visible) return
-
-    var title by remember { mutableStateOf("") }
-    var dueDate by remember { mutableStateOf("") }
-    var notes by remember { mutableStateOf("") }
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        shape = RoundedCornerShape(Radius.lg),
-        containerColor = MaterialTheme.colorScheme.surface,
-        title = { Text("New Task", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
-                MomentumTextField(
-                    value = title,
-                    onValueChange = { title = it },
-                    label = "Title",
-                )
-                MomentumTextField(
-                    value = dueDate,
-                    onValueChange = { dueDate = it },
-                    label = "Due date (YYYY-MM-DD, optional)",
-                )
-                MomentumTextField(
-                    value = notes,
-                    onValueChange = { notes = it },
-                    label = "Notes (optional)",
-                    singleLine = false,
-                )
-            }
-        },
-        confirmButton = {
-            TextButton(
-                onClick = {
-                    if (title.isNotBlank()) {
-                        onCreate(
-                            title.trim(),
-                            dueDate.trim().ifBlank { null },
-                            notes.trim().ifBlank { null },
-                        )
-                        onDismiss()
-                    }
-                },
-            ) {
-                Text("Create")
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
-        },
-    )
-}

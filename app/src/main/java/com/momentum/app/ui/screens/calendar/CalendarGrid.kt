@@ -23,6 +23,16 @@ import java.time.LocalDate
 
 private val WEEKDAY_HEADERS = listOf("S", "M", "T", "W", "T", "F", "S")
 
+/**
+ * Month calendar grid composable displaying weekday headers and day cells.
+ * Each cell is color-coded based on activity level (goal progress and/or tasks).
+ *
+ * @param year the year to render
+ * @param month the month (1-12) to render
+ * @param dayData map of date strings to [DayInfo] with logged/task counts
+ * @param selectedDay currently selected date string, or null
+ * @param onDayClick called with the date string when a day cell is tapped
+ */
 @Composable
 fun CalendarGrid(
     year: Int,

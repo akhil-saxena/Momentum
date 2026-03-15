@@ -12,6 +12,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 
+/** Brand and semantic color palette used to build the light and dark color schemes. */
 object MomentumColors {
     val Rose = Color(0xFFE88D9B)
     val RoseBright = Color(0xFFF2A0AD)
@@ -33,6 +34,7 @@ object MomentumColors {
     val TextTertiary = Color(0xFFA3A3A3)
 }
 
+/** Material 3 light color scheme derived from [MomentumColors]. */
 val LightColors = lightColorScheme(
     primary = MomentumColors.Rose,
     onPrimary = Color.White,
@@ -52,6 +54,7 @@ val LightColors = lightColorScheme(
     surfaceContainerHighest = Color(0xFFE8E4E0),
 )
 
+/** Material 3 dark color scheme derived from [MomentumColors]. */
 val DarkColors = darkColorScheme(
     primary = MomentumColors.RoseBright,
     onPrimary = Color.White,
@@ -71,6 +74,11 @@ val DarkColors = darkColorScheme(
     surfaceContainerHighest = Color(0xFF2C2C35),
 )
 
+/**
+ * Top-level app theme that applies the Momentum color scheme, typography, and status bar styling.
+ *
+ * @param themeMode One of "light", "dark", or "system" (follows device setting).
+ */
 @Composable
 fun MomentumTheme(
     themeMode: String = "system",
@@ -99,6 +107,7 @@ fun MomentumTheme(
     )
 }
 
+/** Returns [TopAppBarColors] that match the app background with no scroll tint change. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun momentumTopAppBarColors() = TopAppBarDefaults.topAppBarColors(
@@ -106,6 +115,7 @@ fun momentumTopAppBarColors() = TopAppBarDefaults.topAppBarColors(
     scrolledContainerColor = MaterialTheme.colorScheme.background,
 )
 
+/** Returns [SwitchColors] styled to the Momentum color palette. */
 @Composable
 fun momentumSwitchColors() = SwitchDefaults.colors(
     checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
@@ -115,6 +125,7 @@ fun momentumSwitchColors() = SwitchDefaults.colors(
     uncheckedBorderColor = MaterialTheme.colorScheme.outline,
 )
 
+/** Standardized spacing values (4dp increments) used for padding and gaps. */
 object Spacing {
     val xs = 4.dp
     val sm = 8.dp
@@ -125,6 +136,7 @@ object Spacing {
     val xxxl = 32.dp
 }
 
+/** Default color and icon options presented when creating a new goal/project. */
 object ProjectDefaults {
     val COLORS = listOf(
         "#E88D9B", "#F0A8B8", "#B8A9C9", "#89CFF0",

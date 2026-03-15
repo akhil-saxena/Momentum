@@ -18,6 +18,14 @@ import androidx.compose.ui.unit.dp
 import com.momentum.app.ui.theme.Anim
 import com.momentum.app.ui.theme.Radius
 
+/**
+ * Horizontal progress bar that smoothly animates between values using a spring animation.
+ *
+ * @param progress Current progress in the range 0f..1f (clamped internally).
+ * @param color Fill color for the active portion of the bar.
+ * @param height Bar thickness; defaults to 8.dp.
+ * @param trackColor Background track color behind the filled portion.
+ */
 @Composable
 fun AnimatedProgressBar(
     progress: Float,

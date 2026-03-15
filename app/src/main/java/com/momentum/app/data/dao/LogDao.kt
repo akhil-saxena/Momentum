@@ -4,49 +4,116 @@ import androidx.room.*
 import com.momentum.app.data.model.LogEntity
 import kotlinx.coroutines.flow.Flow
 
+/** Projection of aggregated daily totals for chart/trend display. */
 data class DailyTotal(val date: String, val total: Double)
 
+/**
+ * Data Access Object for [LogEntity].
+ *
+ * Provides queries for work-log entries including aggregation (totals, daily sums),
+ * pagination, and date-range filtering used by charts and dashboards.
+ */
 @Dao
 interface LogDao {
+    /**
+     * Observes all logs for a project, ordered by date descending.
+     *
+     * @param projectId the project to query.
+     */
     @Query("SELECT * FROM logs WHERE projectId = :projectId ORDER BY date DESC, createdAt DESC")
     fun getLogsForProject(projectId: String): Flow<List<LogEntity>>
 
+    /**
+     * Returns the cumulative total amount logged for a project.
+     *
+     * @param projectId the project to query.
+     */
     @Query("SELECT COALESCE(SUM(amount), 0) FROM logs WHERE projectId = :projectId")
     suspend fun getTotalLogged(projectId: String): Double
 
+    /**
+     * Returns the total amount logged for a project on a specific date.
+     *
+     * @param projectId the project to query.
+     * @param date ISO date string (yyyy-MM-dd).
+     */
     @Query("SELECT COALESCE(SUM(amount), 0) FROM logs WHERE projectId = :projectId AND date = :date")
     suspend fun getLoggedForDate(projectId: String, date: String): Double
 
+    /** Inserts or updates a log entry. */
     @Upsert
     suspend fun upsert(log: LogEntity)
 
+    /** Permanently deletes a log entry by ID. */
     @Query("DELETE FROM logs WHERE id = :id")
     suspend fun delete(id: String)
 
+    /**
+     * Returns a page of log entries for a project, ordered by date descending.
+     *
+     * @param projectId the project to query.
+     * @param limit number of entries per page.
+     * @param offset zero-based offset into the result set.
+     */
     @Query("SELECT * FROM logs WHERE projectId = :projectId ORDER BY date DESC, createdAt DESC LIMIT :limit OFFSET :offset")
     suspend fun getLogsPaginated(projectId: String, limit: Int, offset: Int): List<LogEntity>
 
+    /**
+     * Returns all logs for a project on a specific date.
+     *
+     * @param projectId the project to query.
+     * @param date ISO date string (yyyy-MM-dd).
+     */
     @Query("SELECT * FROM logs WHERE projectId = :projectId AND date = :date")
     suspend fun getLogsForDate(projectId: String, date: String): List<LogEntity>
 
+    /** Returns the total number of log entries for a project. */
     @Query("SELECT COUNT(*) FROM logs WHERE projectId = :projectId")
     suspend fun getLogCount(projectId: String): Int
 
+    /** Bulk-inserts multiple log entries (used during import/restore). */
     @Insert
     suspend fun insertAll(logs: List<LogEntity>)
 
+    /**
+     * Returns aggregated daily totals for a project, useful for trend charts.
+     *
+     * @param projectId the project to query.
+     * @param limit maximum number of days to return (default 60).
+     */
     @Query("SELECT date, SUM(amount) as total FROM logs WHERE projectId = :projectId GROUP BY date ORDER BY date DESC LIMIT :limit")
     suspend fun getDailyTotals(projectId: String, limit: Int = 60): List<DailyTotal>
 
+    /**
+     * Returns the total amount logged within a date range for a project.
+     *
+     * @param projectId the project to query.
+     * @param startDate range start (yyyy-MM-dd), inclusive.
+     * @param endDate range end (yyyy-MM-dd), inclusive.
+     */
     @Query("SELECT COALESCE(SUM(amount), 0) FROM logs WHERE projectId = :projectId AND date >= :startDate AND date <= :endDate")
     suspend fun getTotalLoggedForRange(projectId: String, startDate: String, endDate: String): Double
 
+    /**
+     * Retrieves a single log entry by ID.
+     *
+     * @return the matching [LogEntity], or null if not found.
+     */
     @Query("SELECT * FROM logs WHERE id = :id")
     suspend fun getById(id: String): LogEntity?
 
+    /**
+     * Updates the amount and note of an existing log entry.
+     *
+     * @param id the log entry to update.
+     * @param amount the new amount value.
+     * @param note the new note text.
+     * @param updatedAt ISO date string marking the update time.
+     */
     @Query("UPDATE logs SET amount = :amount, note = :note, updatedAt = :updatedAt WHERE id = :id")
     suspend fun updateLog(id: String, amount: Double, note: String, updatedAt: String)
 
+    /** Returns every log entry in the database (used for backup/export). */
     @Query("SELECT * FROM logs")
     suspend fun getAll(): List<LogEntity>
 }

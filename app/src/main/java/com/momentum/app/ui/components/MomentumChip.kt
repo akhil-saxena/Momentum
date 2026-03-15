@@ -15,6 +15,13 @@ import androidx.compose.ui.unit.sp
 import com.momentum.app.ui.theme.IconSize
 import com.momentum.app.ui.theme.Radius
 
+/**
+ * Rounded filter chip used for toggling categories or filters.
+ *
+ * @param selected Whether the chip is currently active.
+ * @param label Display text inside the chip.
+ * @param leadingIcon Optional icon shown before the label.
+ */
 @Composable
 fun MomentumChip(
     selected: Boolean,

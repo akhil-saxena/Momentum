@@ -21,6 +21,18 @@ object DailyTargetEngine {
 
     // ── Public result type ──────────────────────────────────────────────
 
+    /**
+     * Result of a daily target computation.
+     *
+     * @property planned Evenly distributed daily amount (total remaining / days remaining).
+     * @property totalRequired Adjusted daily amount after compensating for lag or lead.
+     * @property milestoneRequired Daily amount needed to hit the nearest pending milestone on time.
+     * @property finalRequired The effective daily target — the maximum of planned, totalRequired, and milestoneRequired.
+     * @property lag How many units the user is behind the ideal linear progress curve.
+     * @property lead How many units the user is ahead of the ideal linear progress curve.
+     * @property message A human-readable status string for display in the UI.
+     * @property activeMilestone The milestone that is currently driving the milestoneRequired value, if any.
+     */
     data class DailyResult(
         val planned: Double,
         val totalRequired: Double,
@@ -34,6 +46,24 @@ object DailyTargetEngine {
 
     // ── compute() ───────────────────────────────────────────────────────
 
+    /**
+     * Computes the adaptive daily target for a project.
+     *
+     * The algorithm works in layers:
+     * 1. **Planned** — even distribution of remaining work across remaining days.
+     * 2. **Total required** — adjusts planned up (behind schedule) or down (ahead) based on
+     *    how actual progress compares to ideal linear progress.
+     * 3. **Milestone required** — checks if any upcoming milestone demands a higher daily pace.
+     * 4. **Final required** — the maximum of the three values above.
+     *
+     * @param project The project entity containing target, deadline, start date, and unit.
+     * @param totalLogged Cumulative amount logged across all days, including today.
+     * @param loggedToday Amount logged today specifically.
+     * @param milestones All milestones for the project (pending ones are evaluated).
+     * @param plannedToday Optional pre-set planned amount for today; 0.0 triggers auto-calculation.
+     * @param todayStr ISO-8601 date string for "today" (injectable for testing).
+     * @return A [DailyResult] containing the computed targets, lag/lead, and a status message.
+     */
     fun compute(
         project: ProjectEntity,
         totalLogged: Double,
@@ -147,6 +177,18 @@ object DailyTargetEngine {
 
     // ── computeHealth() ─────────────────────────────────────────────────
 
+    /**
+     * Determines the health status of a project by comparing actual pace to required pace.
+     *
+     * Health is derived from the ratio of actual daily throughput (totalLogged / elapsed days)
+     * to the required daily throughput (totalTarget / total days). A ratio >= 0.9 is on track,
+     * >= 0.8 is at risk, and below that is behind.
+     *
+     * @param project The project entity (must have totalTarget, startDate, and deadline for a meaningful result).
+     * @param totalLogged Cumulative amount logged to date.
+     * @param todayStr ISO-8601 date string for "today".
+     * @return A [ProjectHealth] enum value: ON_TRACK, AT_RISK, or BEHIND.
+     */
     fun computeHealth(
         project: ProjectEntity,
         totalLogged: Double,
@@ -177,6 +219,19 @@ object DailyTargetEngine {
 
     // ── computeProjection() ─────────────────────────────────────────────
 
+    /**
+     * Projects the estimated completion date based on the user's recent 7-day pace.
+     *
+     * Uses `last7DaysTotal / 7` as the average daily rate, then calculates how many days
+     * are needed to cover the remaining work. Compares the projected completion date against
+     * the deadline to determine whether the project will finish early, on time, or delayed.
+     *
+     * @param project The project entity (needs totalTarget; deadline is optional).
+     * @param totalLogged Cumulative amount logged to date.
+     * @param last7DaysTotal Total amount logged in the last 7 days (drives the pace estimate).
+     * @param todayStr ISO-8601 date string for "today".
+     * @return A [ProjectProjection] with the estimated completion date, status, and delay in days.
+     */
     fun computeProjection(
         project: ProjectEntity,
         totalLogged: Double,
@@ -248,6 +303,16 @@ object DailyTargetEngine {
 
     // ── computeWeeklySummary() ──────────────────────────────────────────
 
+    /**
+     * Aggregates daily log data into a weekly summary.
+     *
+     * Computes total logged, average per day, the best single day, and the current
+     * active streak (consecutive days with logs > 0, counted from the most recent day backwards).
+     * Note: `completionPercent` is returned as 0.0 — the caller should compute it against the project target.
+     *
+     * @param dailyData A list of (ISO date string, amount logged) pairs for the week.
+     * @return A [WeeklySummary] with aggregated stats.
+     */
     fun computeWeeklySummary(dailyData: List<Pair<String, Double>>): WeeklySummary {
         if (dailyData.isEmpty()) {
             return WeeklySummary(
@@ -288,6 +353,7 @@ object DailyTargetEngine {
 
     // ── Private helpers ─────────────────────────────────────────────────
 
+    /** Builds a human-readable status message based on today's progress, lag/lead, and project state. */
     private fun buildMessage(
         project: ProjectEntity,
         T: Double?,
@@ -337,10 +403,12 @@ object DailyTargetEngine {
         return "Right on track. Keep it up!"
     }
 
+    /** Rounds [n] to one decimal place. */
     private fun roundTo1(n: Double): Double {
         return Math.round(n * 10.0) / 10.0
     }
 
+    /** Formats a number for display — drops the decimal when the value is a whole number. */
     internal fun fmtNum(n: Double): String {
         val rounded = roundTo1(n)
         return if (rounded == rounded.toLong().toDouble()) {
@@ -350,28 +418,33 @@ object DailyTargetEngine {
         }
     }
 
+    /** Returns the number of days from [start] to [end] (both ISO-8601 date strings). Can be negative. */
     internal fun daysBetween(start: String, end: String): Long {
         val s = LocalDate.parse(start, DateTimeFormatter.ISO_LOCAL_DATE)
         val e = LocalDate.parse(end, DateTimeFormatter.ISO_LOCAL_DATE)
         return ChronoUnit.DAYS.between(s, e)
     }
 
+    /** Returns true if date [a] is strictly before date [b] (both ISO-8601 strings). */
     internal fun isBefore(a: String, b: String): Boolean {
         val da = LocalDate.parse(a, DateTimeFormatter.ISO_LOCAL_DATE)
         val db = LocalDate.parse(b, DateTimeFormatter.ISO_LOCAL_DATE)
         return da.isBefore(db)
     }
 
+    /** Returns true if date [a] is strictly after date [b] (both ISO-8601 strings). */
     internal fun isAfter(a: String, b: String): Boolean {
         val da = LocalDate.parse(a, DateTimeFormatter.ISO_LOCAL_DATE)
         val db = LocalDate.parse(b, DateTimeFormatter.ISO_LOCAL_DATE)
         return da.isAfter(db)
     }
 
+    /** Returns today's date as an ISO-8601 string. */
     private fun today(): String {
         return LocalDate.now().format(DateTimeFormatter.ISO_LOCAL_DATE)
     }
 
+    /** Creates a zeroed-out [DailyResult] with the given [message] — used for boundary cases. */
     private fun zeroResult(message: String): DailyResult {
         return DailyResult(
             planned = 0.0,

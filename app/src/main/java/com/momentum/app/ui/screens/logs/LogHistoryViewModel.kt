@@ -17,6 +17,11 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+/**
+ * ViewModel for the Log History screen.
+ * Manages paginated log loading, log editing, deletion with undo support,
+ * and the associated project metadata.
+ */
 @HiltViewModel
 class LogHistoryViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
@@ -50,6 +55,7 @@ class LogHistoryViewModel @Inject constructor(
         }
     }
 
+    /** Loads the next page of logs and appends them to the current list. */
     fun loadMore() {
         viewModelScope.launch {
             val page = logRepo.getLogsPaginated(projectId, currentPage, pageSize)
@@ -59,6 +65,7 @@ class LogHistoryViewModel @Inject constructor(
         }
     }
 
+    /** Updates a log entry's amount and note, then refreshes the list. */
     fun editLog(id: String, amount: Double, note: String) {
         viewModelScope.launch {
             logRepo.updateLog(id, amount, note)
@@ -66,6 +73,7 @@ class LogHistoryViewModel @Inject constructor(
         }
     }
 
+    /** Deletes a log entry and emits a snackbar event for undo. */
     fun deleteLog(log: LogEntity) {
         _lastDeletedLog = log
         viewModelScope.launch {
@@ -75,6 +83,7 @@ class LogHistoryViewModel @Inject constructor(
         }
     }
 
+    /** Re-inserts the last deleted log entry (undo action). */
     fun undoDelete() {
         val log = _lastDeletedLog ?: return
         viewModelScope.launch {

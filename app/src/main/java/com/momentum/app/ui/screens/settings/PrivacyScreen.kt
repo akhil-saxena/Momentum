@@ -12,6 +12,11 @@ import com.momentum.app.ui.components.MomentumIconButton
 import com.momentum.app.ui.theme.Spacing
 import com.momentum.app.ui.theme.momentumTopAppBarColors
 
+/**
+ * Static screen displaying the Momentum Privacy Policy.
+ *
+ * @param onBack called to return to the Settings screen
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PrivacyScreen(onBack: () -> Unit) {

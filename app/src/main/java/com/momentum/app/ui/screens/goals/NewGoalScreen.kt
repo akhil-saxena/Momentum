@@ -45,6 +45,17 @@ import java.time.Instant
 import java.time.ZoneId
 import java.util.UUID
 
+/**
+ * Form screen for creating a new goal. Supports optional pre-filled values from
+ * goal templates on the dashboard. Includes icon/color picker, unit selection,
+ * target amount, date range, planning mode, and rest day configuration.
+ *
+ * @param onNavigateBack called when the user saves or discards and should return to the previous screen
+ * @param prefillName optional template-provided goal name
+ * @param prefillIcon optional template-provided icon name
+ * @param prefillUnit optional template-provided unit
+ * @param prefillTarget optional template-provided target amount
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NewGoalScreen(

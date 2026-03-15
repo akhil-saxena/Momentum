@@ -26,6 +26,13 @@ import com.momentum.app.ui.theme.Elevation
 import com.momentum.app.ui.theme.Radius
 import com.momentum.app.ui.theme.Spacing
 
+/**
+ * Presentation model for a task rendered by [TaskCard].
+ *
+ * @property goalColor Hex color string (e.g. "#E88D9B") for the goal indicator dot.
+ * @property recurring Recurrence label such as "daily" or "weekly"; "none" means non-recurring.
+ * @property isOverdue When true and the task is incomplete, the due date is shown in the error color.
+ */
 data class TaskDisplayData(
     val id: String,
     val title: String,
@@ -38,6 +45,16 @@ data class TaskDisplayData(
     val isOverdue: Boolean = false,
 )
 
+/**
+ * Task list item card with a circular checkbox, animated strikethrough, and metadata row
+ * (due date, goal dot, recurrence badge). The checkbox and content areas have independent
+ * click targets.
+ *
+ * @param task Data to display.
+ * @param onToggle Called when the checkbox area is tapped.
+ * @param onClick Called when the content area is tapped (opens task details).
+ * @param dimmed When true, reduces elevation and applies a translucent background.
+ */
 @Composable
 fun TaskCard(
     task: TaskDisplayData,

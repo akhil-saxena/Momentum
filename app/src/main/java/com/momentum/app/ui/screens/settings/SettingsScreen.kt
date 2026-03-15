@@ -34,6 +34,14 @@ import com.momentum.app.ui.theme.IconSize
 import com.momentum.app.ui.theme.Radius
 import com.momentum.app.ui.theme.Spacing
 
+/**
+ * Settings screen providing theme selection, daily reminder configuration, task alert toggles,
+ * Google Drive cloud sync, and data management (delete all). Also links to Terms and Privacy.
+ *
+ * @param onNavigateBack called to return to the previous screen
+ * @param onNavigateToTerms called to open the Terms of Service screen
+ * @param onNavigateToPrivacy called to open the Privacy Policy screen
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(

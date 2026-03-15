@@ -16,6 +16,16 @@ import androidx.compose.ui.text.input.ImeAction
 import com.momentum.app.ui.theme.ComponentSize
 import com.momentum.app.ui.theme.Radius
 
+/**
+ * Themed text input field with a filled background and no underline indicator.
+ *
+ * @param value Current text value.
+ * @param onValueChange Called when the user edits the text.
+ * @param label Floating label shown inside the field.
+ * @param isError When true, applies the error color scheme.
+ * @param supportingText Optional helper or error message displayed below the field.
+ * @param trailingIcon Optional composable (e.g. a clear button) placed at the trailing end.
+ */
 @Composable
 fun MomentumTextField(
     value: String,

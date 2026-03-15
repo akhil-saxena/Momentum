@@ -10,6 +10,17 @@ import java.time.LocalDate
 import javax.inject.Inject
 import javax.inject.Singleton
 
+/**
+ * Repository for providing motivational quotes to the user.
+ *
+ * Supports two modes of quote retrieval:
+ * - [getDailyQuote]: Fetches a "quote of the day" from the zenquotes.io API with a 3-second
+ *   timeout, falling back to a deterministic local quote based on the day of the year.
+ * - [getRandomQuote]: Returns a random quote from the local fallback list, avoiding
+ *   consecutive duplicates.
+ *
+ * The fallback list ensures quotes are always available even without network connectivity.
+ */
 @Singleton
 class QuoteRepository @Inject constructor() {
 
@@ -33,6 +44,11 @@ class QuoteRepository @Inject constructor() {
 
     private var lastQuote: Quote? = null
 
+    /**
+     * Returns a random quote from the local list, ensuring it differs from the last returned quote.
+     *
+     * @return a [Quote] different from the previously returned one
+     */
     fun getRandomQuote(): Quote {
         val candidates = fallbackQuotes.filter { it != lastQuote }
         val quote = candidates.random()
@@ -40,6 +56,12 @@ class QuoteRepository @Inject constructor() {
         return quote
     }
 
+    /**
+     * Fetches the "quote of the day" from the remote API, falling back to a local quote
+     * if the network request fails or times out after 3 seconds.
+     *
+     * @return a [Quote] from the remote API or a deterministic local fallback
+     */
     suspend fun getDailyQuote(): Quote {
         // Try fetching from zenquotes.io with 3s timeout
         val remote = withTimeoutOrNull(3000L) {
@@ -56,6 +78,11 @@ class QuoteRepository @Inject constructor() {
         return fallbackQuotes[dayOfYear % fallbackQuotes.size]
     }
 
+    /**
+     * Fetches a quote from the zenquotes.io API over HTTP.
+     *
+     * @return a [Quote] parsed from the API response, or null if parsing fails
+     */
     private suspend fun fetchRemoteQuote(): Quote? = withContext(Dispatchers.IO) {
         val url = URL("https://zenquotes.io/api/today")
         val conn = url.openConnection() as HttpURLConnection

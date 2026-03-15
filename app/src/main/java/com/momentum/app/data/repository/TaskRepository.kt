@@ -10,6 +10,12 @@ import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
 
+/**
+ * Repository for task lifecycle management.
+ *
+ * Handles creation, completion, archival, recurrence, and date-range queries for tasks.
+ * Recurring task logic creates the next occurrence automatically upon completion.
+ */
 @Singleton
 class TaskRepository @Inject constructor(
     private val taskDao: TaskDao,
@@ -17,48 +23,95 @@ class TaskRepository @Inject constructor(
 ) {
     private val dateFmt = DateTimeFormatter.ISO_LOCAL_DATE
 
+    /** Observes tasks for a specific date (plus undated incomplete tasks). */
     fun getTasksForDate(date: String): Flow<List<TaskEntity>> = taskDao.getTasksForDate(date)
 
+    /** Observes all incomplete, non-archived tasks. */
     fun getActiveTasks(): Flow<List<TaskEntity>> = taskDao.getActiveTasks()
 
+    /**
+     * Observes tasks that are either still active or were completed today.
+     *
+     * @param today ISO date string for the current day.
+     */
     fun getActiveAndCompletedToday(today: String): Flow<List<TaskEntity>> =
         taskDao.getActiveAndCompletedToday(today)
 
+    /** Creates a new task. */
     suspend fun create(task: TaskEntity) = taskDao.upsert(task)
 
+    /** Updates an existing task. */
     suspend fun update(task: TaskEntity) = taskDao.upsert(task)
 
+    /** Marks a task as completed with today's date. */
     suspend fun complete(id: String) {
         val now = LocalDate.now().format(dateFmt)
         taskDao.setCompleted(id, now)
     }
 
+    /**
+     * Marks a task as incomplete, also clearing any archived status.
+     *
+     * @param id the task to uncomplete.
+     */
     suspend fun uncomplete(id: String) {
         taskDao.setCompleted(id, null)
         taskDao.unarchive(id) // also clear archived status if any
     }
 
+    /** Permanently deletes a task. */
     suspend fun delete(id: String) = taskDao.delete(id)
 
+    /** Soft-archives a task with today's date. */
     suspend fun archive(id: String) = taskDao.setArchived(id, DateUtils.today())
 
+    /** Restores an archived task back to the active list. */
     suspend fun unarchive(id: String) = taskDao.unarchive(id)
 
+    /** Archives all completed (but not yet archived) tasks at once. */
     suspend fun archiveAllCompleted() = taskDao.archiveAllCompleted(DateUtils.today())
 
+    /** Observes all archived tasks. */
     fun getArchivedTasks(): Flow<List<TaskEntity>> = taskDao.getArchivedTasks()
 
+    /**
+     * Returns non-archived tasks linked to a specific goal/project.
+     *
+     * @param goalId the project ID to filter by.
+     */
     suspend fun getTasksForGoal(goalId: String): List<TaskEntity> =
         taskDao.getTasksForGoal(goalId)
 
+    /**
+     * Returns tasks due within a number of days from the given date.
+     *
+     * @param afterDate ISO date string marking the start.
+     * @param days number of days to look ahead (default 7).
+     */
     suspend fun getUpcoming(afterDate: String, days: Int = 7): List<TaskEntity> {
         val endDate = LocalDate.parse(afterDate, dateFmt).plusDays(days.toLong()).format(dateFmt)
         return taskDao.getTasksForRange(afterDate, endDate)
     }
 
+    /**
+     * Returns tasks completed within a date range.
+     *
+     * @param start range start (yyyy-MM-dd), inclusive.
+     * @param end range end (yyyy-MM-dd), inclusive.
+     */
     suspend fun getCompletedForDateRange(start: String, end: String): List<TaskEntity> =
         taskDao.getCompletedTasksForDateRange(start, end)
 
+    /**
+     * Completes a task and, if it is recurring, creates the next occurrence.
+     *
+     * The next occurrence is only created if the new due date does not exceed
+     * the linked project's deadline.
+     *
+     * @param id the task to complete.
+     * @return the newly created next occurrence, or null if the task is not
+     *         recurring or the next date would exceed the project's deadline.
+     */
     suspend fun completeWithRecurrence(id: String): TaskEntity? {
         val task = taskDao.getById(id) ?: return null
         val today = DateUtils.today()
@@ -94,9 +147,16 @@ class TaskRepository @Inject constructor(
         return null
     }
 
+    /**
+     * Calculates the next due date based on the recurrence pattern.
+     *
+     * @param currentDueDate the current due date, or null (uses today as base).
+     * @param recurring the recurrence pattern: "daily", "weekly", or "monthly".
+     * @return the next due date as an ISO date string, or null for unknown patterns.
+     */
     private fun calculateNextDueDate(currentDueDate: String?, recurring: String): String? {
         if (currentDueDate == null) {
-            // No due date — use today as base so next occurrence gets a date
+            // No due date -- use today as base so next occurrence gets a date
             val base = LocalDate.now()
             return when (recurring) {
                 "daily" -> base.plusDays(1).format(dateFmt)

@@ -28,6 +28,13 @@ private val CONFETTI_COLORS = listOf(
     Color(0xFFE06B63), Color(0xFFD4A843), Color(0xFFCB99C9),
 )
 
+/**
+ * Full-screen confetti celebration animation drawn on a [Canvas].
+ * Particles fall and fade out over ~2.5 seconds, then [onFinish] is called.
+ *
+ * @param visible When true, the animation plays; when false, nothing is rendered.
+ * @param onFinish Callback invoked after the animation completes.
+ */
 @Composable
 fun ConfettiOverlay(
     visible: Boolean,

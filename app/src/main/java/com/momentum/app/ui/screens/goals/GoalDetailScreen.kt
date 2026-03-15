@@ -48,6 +48,17 @@ import com.momentum.app.util.DateUtils
 import com.momentum.app.util.HapticUtils
 import com.momentum.app.util.formatNum
 
+/**
+ * Detail screen for a single goal showing overall progress ring, today's stats,
+ * milestones, recent logs, and linked tasks. Provides quick-log functionality
+ * via a bottom sheet and supports timer-based logging.
+ *
+ * @param onNavigateBack called to return to the goals dashboard
+ * @param onNavigateToEdit called with the project ID to open the edit-goal screen
+ * @param onNavigateToLogs called with the project ID to view full log history
+ * @param onNavigateToTasks called with the project ID to navigate to the tasks tab
+ * @param onNavigateToAddMilestone called with (projectId, unit) to open the add-milestone screen
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun GoalDetailScreen(

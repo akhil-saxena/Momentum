@@ -26,6 +26,11 @@ import kotlinx.coroutines.launch
 import java.util.UUID
 import javax.inject.Inject
 
+/**
+ * ViewModel for the Goal Detail screen.
+ * Manages progress state, daily target computation, milestone evaluation, badge tracking,
+ * timer functionality, and CRUD operations for logs, milestones, and tasks.
+ */
 @HiltViewModel
 class GoalDetailViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
@@ -151,6 +156,7 @@ class GoalDetailViewModel @Inject constructor(
     val lastLogResult: StateFlow<LogResult?> = _lastLogResult.asStateFlow()
     fun clearLogResult() { _lastLogResult.value = null }
 
+    /** Records a progress log entry and checks for goal completion and daily target achievements. */
     fun logProgress(amount: Double, note: String) {
         viewModelScope.launch {
             val unit = _project.value?.unit ?: ""
@@ -179,6 +185,7 @@ class GoalDetailViewModel @Inject constructor(
         }
     }
 
+    /** Starts a foreground timer for tracking time-based progress. */
     fun startTimer(mode: TimerMode) {
         val startTime = System.currentTimeMillis()
         _timerState.value = TimerState(
@@ -204,6 +211,7 @@ class GoalDetailViewModel @Inject constructor(
         }
     }
 
+    /** Stops the running timer and converts elapsed time to a pre-filled log amount. */
     fun stopTimer() {
         timerJob?.cancel()
         val elapsed = _timerState.value.elapsedSeconds
@@ -221,6 +229,7 @@ class GoalDetailViewModel @Inject constructor(
         }
     }
 
+    /** Updates an existing log entry's amount and note. */
     fun editLog(id: String, amount: Double, note: String) {
         viewModelScope.launch {
             logRepo.updateLog(id, amount, note)
@@ -228,6 +237,7 @@ class GoalDetailViewModel @Inject constructor(
         }
     }
 
+    /** Deletes a log entry and refreshes all computed stats. */
     fun deleteLog(id: String) {
         viewModelScope.launch {
             logRepo.deleteLog(id)
@@ -235,6 +245,7 @@ class GoalDetailViewModel @Inject constructor(
         }
     }
 
+    /** Marks a task as completed with today's date. */
     fun completeTask(id: String) {
         viewModelScope.launch {
             taskDao.setCompleted(id, DateUtils.today())
@@ -248,6 +259,7 @@ class GoalDetailViewModel @Inject constructor(
 
     // ---- Milestone CRUD ----
 
+    /** Updates a milestone's name, date, or target percentage. */
     fun updateMilestone(milestone: MilestoneEntity) {
         viewModelScope.launch {
             milestoneDao.upsert(milestone)
@@ -255,6 +267,7 @@ class GoalDetailViewModel @Inject constructor(
         }
     }
 
+    /** Permanently removes a milestone. */
     fun deleteMilestone(id: String) {
         viewModelScope.launch {
             milestoneDao.delete(id)
@@ -264,6 +277,7 @@ class GoalDetailViewModel @Inject constructor(
 
     // ---- Task creation from goal detail ----
 
+    /** Creates a new task linked to this goal. */
     fun createTask(title: String, dueDate: String? = null, notes: String? = null) {
         viewModelScope.launch {
             val task = TaskEntity(

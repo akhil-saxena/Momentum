@@ -19,6 +19,16 @@ import com.momentum.app.ui.theme.Spacing
 import com.momentum.app.util.DateUtils
 import com.momentum.app.util.formatNum
 
+/**
+ * Bottom sheet displaying detailed activity for a selected calendar day.
+ * Shows progress vs. required for the selected goal, per-goal breakdowns,
+ * and tasks due on that day.
+ *
+ * @param dayDetail the day's computed detail data; null hides the sheet
+ * @param selectedGoalUnit the currently selected goal's unit label
+ * @param selectedGoalColor the currently selected goal's accent color
+ * @param onDismiss called when the sheet should close
+ */
 @Composable
 fun DayDetailSheet(
     dayDetail: DayDetail?,

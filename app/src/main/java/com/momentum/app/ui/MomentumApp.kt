@@ -29,12 +29,23 @@ import com.momentum.app.ui.screens.tasks.TasksScreen
 import com.momentum.app.ui.theme.FeatherIcon
 import kotlinx.coroutines.launch
 
+/** Bottom navigation tabs for the main screen, each mapped to a Feather icon. */
 enum class Tab(val route: String, val label: String, val iconName: String) {
     Goals("goals", "Goals", "target"),
     Tasks("tasks", "Tasks", "check-circle"),
     Calendar("calendar", "Calendar", "calendar"),
 }
 
+/**
+ * Root composable hosting the app's navigation graph and bottom navigation bar.
+ *
+ * The three main tabs (Goals, Tasks, Calendar) are displayed in a [HorizontalPager]
+ * for swipeable navigation, while detail screens (goal detail, edit, milestones,
+ * log history, settings) are pushed onto the nav stack as separate destinations.
+ *
+ * @param deepLinkGoalId Optional goal ID from the widget deep link; navigates directly
+ *   to the goal detail screen when provided.
+ */
 @Composable
 fun MomentumApp(deepLinkGoalId: String? = null) {
     val navController = rememberNavController()

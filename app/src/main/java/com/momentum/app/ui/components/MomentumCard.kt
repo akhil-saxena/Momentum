@@ -15,6 +15,12 @@ import com.momentum.app.ui.theme.ComponentSize
 import com.momentum.app.ui.theme.Elevation
 import com.momentum.app.ui.theme.Radius
 
+/**
+ * Standard full-width card container used throughout the app for grouping related content.
+ *
+ * @param padding Inner padding applied to the content column.
+ * @param content Composable content laid out in a vertical [Column].
+ */
 @Composable
 fun MomentumCard(
     modifier: Modifier = Modifier,

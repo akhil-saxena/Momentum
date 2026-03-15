@@ -27,6 +27,15 @@ import com.momentum.app.ui.theme.Radius
 import com.momentum.app.ui.theme.Spacing
 import com.momentum.app.util.DateUtils
 
+/**
+ * Main tasks tab displaying active and archived tasks with swipe-to-complete and
+ * swipe-to-archive gestures. Provides a FAB for creating new tasks and supports
+ * deep-linking to open the new-task sheet from goal detail.
+ *
+ * @param onNavigateToSettings called when the settings icon is tapped
+ * @param openNewTask when true, auto-opens the quick-task creation sheet
+ * @param onNewTaskConsumed called after the [openNewTask] flag has been consumed
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TasksScreen(

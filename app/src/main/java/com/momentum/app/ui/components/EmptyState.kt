@@ -32,6 +32,16 @@ import com.momentum.app.ui.theme.IconSize
 import com.momentum.app.ui.theme.Radius
 import com.momentum.app.ui.theme.Spacing
 
+/**
+ * Centered placeholder shown when a list or screen has no content.
+ * Fades in on first composition and optionally includes a call-to-action button.
+ *
+ * @param title Primary empty-state message.
+ * @param subtitle Secondary descriptive text.
+ * @param ctaText Label for the optional action button.
+ * @param onCta Click handler for the action button; required when [ctaText] is non-null.
+ * @param icon Optional large icon displayed above the title.
+ */
 @Composable
 fun EmptyState(
     title: String,

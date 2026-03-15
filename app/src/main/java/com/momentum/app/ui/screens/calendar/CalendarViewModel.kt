@@ -16,6 +16,11 @@ import kotlinx.coroutines.launch
 import java.time.LocalDate
 import javax.inject.Inject
 
+/**
+ * ViewModel for the Calendar screen.
+ * Manages month navigation, mode switching (progress vs. tasks), per-day data loading,
+ * project selection for progress heatmaps, and day detail computation.
+ */
 @HiltViewModel
 class CalendarViewModel @Inject constructor(
     private val projectRepo: ProjectRepository,
@@ -62,11 +67,13 @@ class CalendarViewModel @Inject constructor(
         }
     }
 
+    /** Switches between "progress" and "tasks" calendar modes. */
     fun setMode(mode: String) {
         _calendarMode.value = mode
         loadMonthData()
     }
 
+    /** Selects a goal for the progress heatmap and reloads month data. */
     fun selectProject(project: ProjectEntity) {
         _selectedProject.value = project
         _calendarMode.value = "progress"
@@ -94,6 +101,7 @@ class CalendarViewModel @Inject constructor(
         loadMonthData()
     }
 
+    /** Selects a day and loads its detail (logs, tasks, goal summaries). */
     fun selectDay(date: String) {
         _selectedDay.value = date
         loadDayDetail(date)
@@ -104,6 +112,7 @@ class CalendarViewModel @Inject constructor(
         _dayDetail.value = null
     }
 
+    /** Logs progress for a specific date and refreshes the calendar data. */
     fun logProgress(date: String, amount: Double, note: String, projectId: String, unit: String) {
         viewModelScope.launch {
             logRepo.addLog(projectId, date, amount, note, unit)

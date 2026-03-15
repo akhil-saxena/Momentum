@@ -4,6 +4,10 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import compose.icons.FeatherIcons
 import compose.icons.feathericons.*
 
+/**
+ * Registry that maps string icon names to Feather [ImageVector] instances.
+ * Used to resolve user-chosen goal icons stored as plain strings in the database.
+ */
 object FeatherIcon {
     private val iconMap: Map<String, ImageVector> = mapOf(
         "target" to FeatherIcons.Target,
@@ -45,5 +49,6 @@ object FeatherIcon {
 
     private val fallback: ImageVector = FeatherIcons.Circle
 
+    /** Returns the [ImageVector] for [name], or a circle fallback if not found. */
     fun resolve(name: String): ImageVector = iconMap[name] ?: fallback
 }

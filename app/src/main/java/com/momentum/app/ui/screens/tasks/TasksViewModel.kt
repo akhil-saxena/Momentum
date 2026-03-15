@@ -14,6 +14,12 @@ import kotlinx.coroutines.launch
 import java.util.UUID
 import javax.inject.Inject
 
+/**
+ * ViewModel for the Tasks tab.
+ * Manages active and archived task lists, task creation with recurrence support,
+ * completion toggling, archiving, and deletion. Tasks are sorted by completion
+ * status and due-date urgency.
+ */
 @HiltViewModel
 class TasksViewModel @Inject constructor(
     private val taskRepo: TaskRepository,
@@ -83,6 +89,7 @@ class TasksViewModel @Inject constructor(
         )
     }
 
+    /** Creates a new task with optional due date, time, goal link, notes, and recurrence. */
     fun createTask(
         title: String,
         dueDate: String?,
@@ -107,6 +114,7 @@ class TasksViewModel @Inject constructor(
         }
     }
 
+    /** Toggles a task between completed and incomplete, handling recurrence on completion. */
     fun toggleTask(id: String, isCompleted: Boolean) {
         viewModelScope.launch {
             if (isCompleted) taskRepo.uncomplete(id)
@@ -122,6 +130,7 @@ class TasksViewModel @Inject constructor(
         viewModelScope.launch { taskRepo.unarchive(id) }
     }
 
+    /** Archives all completed tasks at once. */
     fun archiveCompleted() {
         viewModelScope.launch { taskRepo.archiveAllCompleted() }
     }
@@ -130,6 +139,7 @@ class TasksViewModel @Inject constructor(
         viewModelScope.launch { taskRepo.delete(id) }
     }
 
+    /** Updates an existing task's fields (title, due date, goal link, notes, recurrence). */
     fun updateTask(task: TaskEntity) {
         viewModelScope.launch { taskRepo.update(task) }
     }

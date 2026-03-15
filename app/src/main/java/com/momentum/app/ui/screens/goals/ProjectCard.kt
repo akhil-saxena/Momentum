@@ -26,6 +26,14 @@ import com.momentum.app.util.formatNum
 
 enum class ProjectAction { ARCHIVE, DELETE }
 
+/**
+ * Card composable displaying a goal's name, icon, progress bar, logged/target stats,
+ * and deadline countdown. Used on the Goals dashboard in a scrollable list.
+ *
+ * @param item dashboard data including the project entity, total logged, and daily required message
+ * @param onClick called when the card body is tapped to navigate to goal detail
+ * @param onMenuAction called with [ProjectAction.ARCHIVE] or [ProjectAction.DELETE] from the overflow menu
+ */
 @Composable
 fun ProjectCard(
     item: ProjectDashboardItem,

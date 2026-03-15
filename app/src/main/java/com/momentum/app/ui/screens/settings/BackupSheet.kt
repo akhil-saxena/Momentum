@@ -13,6 +13,12 @@ import com.momentum.app.ui.theme.Spacing
 import com.momentum.app.util.ExportUtils
 import kotlinx.coroutines.launch
 
+/**
+ * Bottom sheet for exporting app data as JSON or CSV files via the system share sheet.
+ *
+ * @param visible controls sheet visibility
+ * @param onDismiss called when the sheet should close
+ */
 @Composable
 fun BackupSheet(
     visible: Boolean,

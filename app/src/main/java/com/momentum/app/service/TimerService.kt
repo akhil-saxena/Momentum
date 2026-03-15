@@ -18,6 +18,23 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
+/**
+ * Foreground service that manages an active goal timer with a persistent notification.
+ *
+ * The service runs as a foreground service to survive Activity destruction. It displays
+ * an ongoing notification with an updating elapsed-time counter (HH:MM:SS) and a "Stop"
+ * action button. Timer state (project ID, start time, running flag) is persisted in
+ * [SharedPreferences] so the UI can query it after process recreation.
+ *
+ * Lifecycle:
+ * - Started via [start] with a project ID and start timestamp.
+ * - Ticks every second on [Dispatchers.Main], updating the notification.
+ * - Stopped via [stop] or the notification "Stop" action.
+ * - Cleans up the coroutine scope in [onDestroy].
+ *
+ * @see start convenience method to launch the service
+ * @see stop convenience method to stop the service
+ */
 class TimerService : Service() {
 
     private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
@@ -151,6 +168,13 @@ class TimerService : Service() {
         const val KEY_START_TIME = "start_time"
         const val KEY_IS_RUNNING = "is_running"
 
+        /**
+         * Starts the timer foreground service for the given project.
+         *
+         * @param context the context used to start the service
+         * @param projectId the ID of the project/goal being timed
+         * @param startTimeMillis the epoch timestamp (ms) when the timer started
+         */
         fun start(context: Context, projectId: String, startTimeMillis: Long) {
             val intent = Intent(context, TimerService::class.java).apply {
                 action = ACTION_START
@@ -160,6 +184,11 @@ class TimerService : Service() {
             context.startForegroundService(intent)
         }
 
+        /**
+         * Stops the running timer service.
+         *
+         * @param context the context used to send the stop intent
+         */
         fun stop(context: Context) {
             val intent = Intent(context, TimerService::class.java).apply {
                 action = ACTION_STOP
@@ -167,16 +196,34 @@ class TimerService : Service() {
             context.startService(intent)
         }
 
+        /**
+         * Checks whether a timer is currently running by reading persisted state.
+         *
+         * @param context the context used to access SharedPreferences
+         * @return true if a timer is actively running
+         */
         fun isRunning(context: Context): Boolean {
             val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             return prefs.getBoolean(KEY_IS_RUNNING, false)
         }
 
+        /**
+         * Retrieves the start timestamp of the running timer.
+         *
+         * @param context the context used to access SharedPreferences
+         * @return the epoch timestamp (ms) when the timer was started, or 0 if none
+         */
         fun getStartTime(context: Context): Long {
             val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             return prefs.getLong(KEY_START_TIME, 0L)
         }
 
+        /**
+         * Retrieves the project ID associated with the running timer.
+         *
+         * @param context the context used to access SharedPreferences
+         * @return the project/goal ID, or an empty string if none
+         */
         fun getProjectId(context: Context): String {
             val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             return prefs.getString(KEY_PROJECT_ID, "") ?: ""

@@ -12,6 +12,11 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+/**
+ * ViewModel for the Edit Goal screen.
+ * Loads an existing project by ID from [SavedStateHandle] and provides
+ * update, archive, and delete operations.
+ */
 @HiltViewModel
 class EditGoalViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
@@ -29,14 +34,17 @@ class EditGoalViewModel @Inject constructor(
         }
     }
 
+    /** Persists updated goal properties to the database. */
     fun updateGoal(project: ProjectEntity) {
         viewModelScope.launch { projectRepo.update(project) }
     }
 
+    /** Archives the goal, hiding it from the active dashboard. */
     fun archiveGoal() {
         viewModelScope.launch { projectRepo.archive(projectId) }
     }
 
+    /** Permanently deletes the goal and all associated data. */
     fun deleteGoal() {
         viewModelScope.launch { projectRepo.delete(projectId) }
     }

@@ -11,10 +11,21 @@ import com.google.api.services.drive.model.File as DriveFile
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
+/**
+ * Low-level wrapper around the Google Drive REST API for backup file operations.
+ *
+ * Must be [initialized][initialize] with a Google account email before use.
+ * All network calls run on [Dispatchers.IO].
+ */
 class GoogleDriveRepository(private val context: Context) {
 
     private var driveService: Drive? = null
 
+    /**
+     * Authenticates and initializes the Drive service client.
+     *
+     * @param accountEmail the Google account email to authenticate with.
+     */
     fun initialize(accountEmail: String) {
         val credential = GoogleAccountCredential.usingOAuth2(
             context, listOf(DriveScopes.DRIVE_FILE)
@@ -25,8 +36,14 @@ class GoogleDriveRepository(private val context: Context) {
         ).setApplicationName("Momentum").build()
     }
 
+    /** Returns true if [initialize] has been called and the Drive client is ready. */
     fun isInitialized(): Boolean = driveService != null
 
+    /**
+     * Finds or creates the "Momentum Backups" folder in the user's Drive.
+     *
+     * @return the folder's Drive file ID.
+     */
     suspend fun getOrCreateFolder(): String = withContext(Dispatchers.IO) {
         val drive = driveService ?: throw IllegalStateException("Drive not initialized")
         // Check if folder exists
@@ -45,6 +62,14 @@ class GoogleDriveRepository(private val context: Context) {
         }
     }
 
+    /**
+     * Uploads a JSON backup file to the specified Drive folder.
+     *
+     * @param folderId the parent folder's Drive ID.
+     * @param fileName the name for the backup file.
+     * @param jsonContent the JSON string to upload.
+     * @return the newly created file's Drive ID.
+     */
     suspend fun uploadBackup(folderId: String, fileName: String, jsonContent: String): String =
         withContext(Dispatchers.IO) {
             val drive = driveService ?: throw IllegalStateException("Drive not initialized")
@@ -56,6 +81,12 @@ class GoogleDriveRepository(private val context: Context) {
             drive.files().create(metadata, content).setFields("id").execute().id
         }
 
+    /**
+     * Lists all backup files in a Drive folder, most recent first.
+     *
+     * @param folderId the folder to list.
+     * @return metadata for each backup file (id, name, createdTime, size).
+     */
     suspend fun listBackups(folderId: String): List<DriveFile> = withContext(Dispatchers.IO) {
         val drive = driveService ?: throw IllegalStateException("Drive not initialized")
         drive.files().list()
@@ -66,6 +97,12 @@ class GoogleDriveRepository(private val context: Context) {
             .files ?: emptyList()
     }
 
+    /**
+     * Downloads a backup file's contents as a UTF-8 string.
+     *
+     * @param fileId the Drive file ID to download.
+     * @return the file contents as a string.
+     */
     suspend fun downloadBackup(fileId: String): String = withContext(Dispatchers.IO) {
         val drive = driveService ?: throw IllegalStateException("Drive not initialized")
         val outputStream = java.io.ByteArrayOutputStream()
@@ -73,10 +110,21 @@ class GoogleDriveRepository(private val context: Context) {
         outputStream.toString("UTF-8")
     }
 
+    /**
+     * Deletes a file from Google Drive.
+     *
+     * @param fileId the Drive file ID to delete.
+     */
     suspend fun deleteFile(fileId: String) = withContext(Dispatchers.IO) {
         driveService?.files()?.delete(fileId)?.execute()
     }
 
+    /**
+     * Removes old backups beyond the retention limit, keeping the most recent ones.
+     *
+     * @param folderId the backup folder to clean up.
+     * @param keepCount number of most recent backups to retain (default 7).
+     */
     suspend fun rotateBackups(folderId: String, keepCount: Int = 7) {
         val backups = listBackups(folderId)
         if (backups.size > keepCount) {

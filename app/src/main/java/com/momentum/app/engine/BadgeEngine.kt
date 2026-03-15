@@ -4,8 +4,20 @@ import com.momentum.app.data.model.Badge
 import com.momentum.app.data.model.BadgeProgress
 import com.momentum.app.data.model.BadgeStats
 
+/**
+ * Pure Kotlin engine that evaluates badge (achievement) awards and progress.
+ *
+ * Badges are defined declaratively — each has a threshold condition, a stat field
+ * to measure progress against, and display metadata. The engine checks a [BadgeStats]
+ * snapshot against these definitions to determine which badges are earned and which
+ * is next in line.
+ */
 object BadgeEngine {
 
+    /**
+     * Internal definition of a badge: its display metadata, the condition that earns it,
+     * the stat field used to measure progress, and the numeric target threshold.
+     */
     private data class BadgeDef(
         val badge: Badge,
         val condition: (BadgeStats) -> Boolean,
@@ -28,11 +40,28 @@ object BadgeEngine {
         BadgeDef(Badge("multi_project", "Multi-tasker", "layers", "#F97316", "#FFF7ED", "3+ active projects"), { it.projectsCount >= 3 }, { it.projectsCount.toDouble() }, 3.0),
     )
 
+    /** All badges the app can award, in definition order (used for displaying the full collection). */
     val ALL_BADGES: List<Badge> = BADGE_DEFS.map { it.badge }
 
+    /**
+     * Returns the list of badges the user has earned given their current [stats].
+     *
+     * @param stats A snapshot of the user's cumulative stats (streak, total logs, hours, project count).
+     * @return Badges whose threshold conditions are satisfied, preserving definition order.
+     */
     fun getEarned(stats: BadgeStats): List<Badge> =
         BADGE_DEFS.filter { it.condition(stats) }.map { it.badge }
 
+    /**
+     * Returns progress toward the next unearned badge, or null if all badges are earned.
+     *
+     * Iterates through badge definitions in order and returns the first one whose condition
+     * is not yet met, along with the user's current value and the required target.
+     * The percent is capped at 99% to indicate "not yet earned."
+     *
+     * @param stats A snapshot of the user's cumulative stats.
+     * @return A [BadgeProgress] for the next achievable badge, or null if the user has them all.
+     */
     fun getNextProgress(stats: BadgeStats): BadgeProgress? {
         for (def in BADGE_DEFS) {
             if (!def.condition(stats)) {

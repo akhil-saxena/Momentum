@@ -17,6 +17,15 @@ import com.momentum.app.ui.components.MomentumOutlinedButton
 import com.momentum.app.ui.theme.IconSize
 import com.momentum.app.ui.theme.Spacing
 
+/**
+ * Card widget displaying a stopwatch timer for time-based goal tracking.
+ * Shows a start button when idle, or an elapsed-time display with a stop button when running.
+ *
+ * @param state current timer state (running, elapsed seconds, mode)
+ * @param projectColor accent color for the elapsed time display
+ * @param onStart called with the timer mode when the user starts the timer
+ * @param onStop called when the user stops the timer to log the elapsed time
+ */
 @Composable
 fun TimerWidget(
     state: TimerState,

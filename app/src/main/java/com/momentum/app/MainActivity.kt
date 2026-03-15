@@ -15,6 +15,13 @@ import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 
+/**
+ * Single-activity entry point for the Momentum app.
+ *
+ * Handles the splash screen, reads the user's theme preference from the database,
+ * and hosts the root [MomentumApp] composable. Supports deep-linking into a specific
+ * goal via the `goal_id` intent extra (used by the home screen widget).
+ */
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
 

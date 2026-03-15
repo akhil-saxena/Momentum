@@ -25,6 +25,14 @@ import java.time.Month
 import java.time.format.TextStyle
 import java.util.Locale
 
+/**
+ * Calendar tab screen showing a month-view grid with goal progress heatmap or task indicators.
+ * Supports horizontal paging between months, goal selection for progress mode,
+ * and tapping a day to view its detail in a bottom sheet.
+ *
+ * @param onNavigateToSettings called when the settings icon is tapped
+ * @param onNavigateToLogHistory called with a project ID to view full log history
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CalendarScreen(

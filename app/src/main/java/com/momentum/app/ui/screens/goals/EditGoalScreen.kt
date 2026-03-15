@@ -42,6 +42,12 @@ import com.momentum.app.util.DateUtils
 import java.time.Instant
 import java.time.ZoneId
 
+/**
+ * Form screen for editing an existing goal's properties including name, icon, color,
+ * target, dates, planning mode, and rest days. Also provides archive and delete actions.
+ *
+ * @param onNavigateBack called when the user saves, discards, archives, or deletes
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EditGoalScreen(

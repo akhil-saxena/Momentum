@@ -23,6 +23,13 @@ import com.momentum.app.ui.theme.Spacing
 import com.momentum.app.util.DateUtils
 import com.momentum.app.util.formatNum
 
+/**
+ * Full log history screen for a single goal, showing all logs grouped by date
+ * with infinite scrolling pagination. Supports editing and deleting individual logs
+ * with undo via snackbar.
+ *
+ * @param onNavigateBack called to return to the previous screen
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LogHistoryScreen(

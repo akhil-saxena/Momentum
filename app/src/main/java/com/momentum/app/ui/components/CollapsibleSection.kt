@@ -32,6 +32,14 @@ import com.momentum.app.ui.theme.Anim
 import com.momentum.app.ui.theme.ComponentSize
 import com.momentum.app.ui.theme.IconSize
 
+/**
+ * Section with a tappable header that expands/collapses its content with animation.
+ * The header displays a title, item count, and a rotating chevron indicator.
+ *
+ * @param title Section heading.
+ * @param count Item count shown in parentheses next to the title.
+ * @param expanded Initial expanded state; the user can toggle via tap.
+ */
 @Composable
 fun CollapsibleSection(
     title: String,

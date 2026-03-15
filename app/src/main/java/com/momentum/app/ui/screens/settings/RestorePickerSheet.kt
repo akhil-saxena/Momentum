@@ -17,6 +17,16 @@ import com.momentum.app.ui.theme.IconSize
 import com.momentum.app.ui.theme.Spacing
 import kotlinx.coroutines.launch
 
+/**
+ * Bottom sheet listing available Google Drive backups for restore.
+ * Shows a loading indicator while fetching, then a selectable list of backups
+ * with a confirmation dialog before restoring.
+ *
+ * @param visible controls sheet visibility
+ * @param onDismiss called when the sheet should close
+ * @param backupRepo repository for listing and restoring backups from Google Drive
+ * @param onRestoreComplete called after a successful restore operation
+ */
 @Composable
 fun RestorePickerSheet(
     visible: Boolean,

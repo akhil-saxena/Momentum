@@ -2,9 +2,8 @@ package com.momentum.app.ui.components
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -57,9 +56,9 @@ fun TaskCard(
         )
     }
 
+    // No clickable on Card — swipe handles toggle/archive, inner areas handle tap
     Card(
-        modifier = modifier
-            .fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(Radius.lg),
         elevation = CardDefaults.cardElevation(defaultElevation = if (dimmed) 0.dp else Elevation.card),
         colors = CardDefaults.cardColors(
@@ -67,20 +66,16 @@ fun TaskCard(
                 else MaterialTheme.colorScheme.surface,
         ),
     ) {
-        @OptIn(ExperimentalFoundationApi::class)
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .combinedClickable(
-                    onClick = onToggle,
-                    onLongClick = onClick,
-                )
                 .padding(end = Spacing.lg, top = Spacing.xs, bottom = Spacing.xs),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            // Checkbox visual (tap handled by card)
+            // Checkbox — tap to toggle
             Box(
                 modifier = Modifier
+                    .clickable(onClick = onToggle)
                     .padding(Spacing.md)
                     .size(24.dp),
                 contentAlignment = Alignment.Center,
@@ -118,7 +113,12 @@ fun TaskCard(
                 }
             }
 
-            Column(modifier = Modifier.weight(1f)) {
+            // Content area — tap to open details
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .clickable(onClick = onClick),
+            ) {
                 Text(
                     text = task.title,
                     modifier = Modifier.drawWithContent {

@@ -17,6 +17,11 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+/**
+ * ViewModel for the Settings screen.
+ * Manages theme mode, notification scheduling, task alert preferences, Google Drive
+ * backup/restore integration, and the two-step data deletion flow.
+ */
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
     private val settingsDao: SettingsDao,
@@ -76,6 +81,7 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
+    /** Sets the app theme to "system", "light", or "dark" and persists the choice. */
     fun setThemeMode(mode: String) {
         _themeMode.value = mode
         viewModelScope.launch {
@@ -83,6 +89,7 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
+    /** Enables or disables the daily reminder notification and schedules/cancels it. */
     fun setNotificationsEnabled(enabled: Boolean) {
         _notificationsEnabled.value = enabled
         viewModelScope.launch {
@@ -96,6 +103,7 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
+    /** Enables or disables task due-date alert notifications. */
     fun setTaskAlertsEnabled(enabled: Boolean) {
         _taskAlertsEnabled.value = enabled
         viewModelScope.launch {
@@ -103,6 +111,7 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
+    /** Updates the daily reminder time and reschedules the notification if enabled. */
     fun setReminderTime(hour: Int, minute: Int) {
         _reminderHour.value = hour
         _reminderMinute.value = minute
@@ -115,6 +124,7 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
+    /** Initiates the two-step delete-all-data flow (step 1 confirmation). */
     fun requestDeleteAll() {
         _deleteStep.value = 1
     }
@@ -130,6 +140,7 @@ class SettingsViewModel @Inject constructor(
     private val _deleteComplete = MutableStateFlow(false)
     val deleteComplete: StateFlow<Boolean> = _deleteComplete.asStateFlow()
 
+    /** Permanently deletes all data from the database. */
     fun executeDeleteAll() {
         viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
             database.clearAllTables()
@@ -145,6 +156,7 @@ class SettingsViewModel @Inject constructor(
     /** Exposed so the RestorePickerSheet can list and restore backups. */
     fun getBackupRepository(): BackupRepository = backupRepo
 
+    /** Handles Google Sign-In success by storing the email and initializing the Drive repo. */
     fun onSignedIn(email: String) {
         _driveEmail.value = email
         driveRepo.initialize(email)
@@ -153,6 +165,7 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
+    /** Signs out from Google Drive and clears the stored email. */
     fun signOut() {
         _driveEmail.value = null
         viewModelScope.launch {
@@ -164,6 +177,7 @@ class SettingsViewModel @Inject constructor(
     val backupMessage: StateFlow<String?> = _backupMessage.asStateFlow()
     fun clearBackupMessage() { _backupMessage.value = null }
 
+    /** Triggers an immediate backup to Google Drive and updates the last-backup timestamp. */
     fun backupNow() {
         viewModelScope.launch {
             _isBackingUp.value = true

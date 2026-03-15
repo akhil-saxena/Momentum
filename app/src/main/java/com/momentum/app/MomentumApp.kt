@@ -13,6 +13,13 @@ import dagger.hilt.android.HiltAndroidApp
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
+/**
+ * Application subclass that initializes Hilt and schedules the daily cloud backup.
+ *
+ * Implements [Configuration.Provider] to supply a custom WorkManager configuration
+ * with Hilt-aware worker injection, enabling [BackupWorker] to receive dependencies
+ * via constructor injection.
+ */
 @HiltAndroidApp
 class MomentumApp : Application(), Configuration.Provider {
 
@@ -28,6 +35,11 @@ class MomentumApp : Application(), Configuration.Provider {
         scheduleDailyBackup()
     }
 
+    /**
+     * Enqueues a unique periodic backup worker that runs every 24 hours,
+     * requiring an active network connection. Uses [ExistingPeriodicWorkPolicy.KEEP]
+     * to avoid rescheduling if the work is already enqueued.
+     */
     private fun scheduleDailyBackup() {
         val request = PeriodicWorkRequestBuilder<BackupWorker>(24, TimeUnit.HOURS)
             .setConstraints(

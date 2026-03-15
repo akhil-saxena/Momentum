@@ -12,6 +12,13 @@ import java.time.format.DateTimeFormatter
 import javax.inject.Inject
 import javax.inject.Singleton
 
+/**
+ * Repository for project (goal) management and dashboard computation.
+ *
+ * Combines data from [ProjectDao], [LogDao], and [MilestoneDao] to build the
+ * aggregated [ProjectDashboardItem] list displayed on the home screen. Also
+ * exposes simple CRUD pass-throughs for project lifecycle operations.
+ */
 @Singleton
 class ProjectRepository @Inject constructor(
     private val projectDao: ProjectDao,
@@ -20,26 +27,48 @@ class ProjectRepository @Inject constructor(
 ) {
     private val dateFmt = DateTimeFormatter.ISO_LOCAL_DATE
 
+    /** Observes all active (non-archived) projects. */
     fun getActiveProjects(): Flow<List<ProjectEntity>> = projectDao.getActiveProjects()
 
+    /**
+     * Retrieves a project by ID.
+     *
+     * @param id the project's unique identifier.
+     * @return the [ProjectEntity], or null if not found.
+     */
     suspend fun getById(id: String): ProjectEntity? = projectDao.getById(id)
 
+    /** Creates a new project. */
     suspend fun create(project: ProjectEntity) = projectDao.upsert(project)
 
+    /** Updates an existing project. */
     suspend fun update(project: ProjectEntity) = projectDao.upsert(project)
 
+    /** Soft-archives a project, hiding it from the dashboard. */
     suspend fun archive(id: String) = projectDao.archive(id)
 
+    /** Permanently deletes a project. */
     suspend fun delete(id: String) = projectDao.delete(id)
 
+    /** Restores an archived project back to the active dashboard. */
     suspend fun unarchive(id: String) {
         projectDao.upsert(projectDao.getById(id)!!.copy(archived = 0))
     }
 
+    /** Marks the completion confetti as shown so it is not repeated. */
     suspend fun setConfettiShown(id: String) {
         projectDao.setConfettiShown(id, 1)
     }
 
+    /**
+     * Builds the full dashboard data for all active projects.
+     *
+     * For each project, this method computes today's logged amount, cumulative total,
+     * streak length, daily target, and health status.
+     *
+     * @param todayStr ISO date string for "today"; defaults to the system date.
+     * @return a list of [ProjectDashboardItem] entries, one per active project.
+     */
     suspend fun getDashboard(todayStr: String = LocalDate.now().format(dateFmt)): List<ProjectDashboardItem> {
         val projects = projectDao.getAllProjects().filter { it.archived == 0 }
         return projects.map { project ->
@@ -69,5 +98,6 @@ class ProjectRepository @Inject constructor(
         }
     }
 
+    /** Returns the number of currently active (non-archived) projects. */
     suspend fun getActiveProjectCount(): Int = projectDao.getActiveProjectCount()
 }

@@ -18,6 +18,17 @@ import com.momentum.app.ui.theme.IconSize
 import com.momentum.app.ui.theme.ProjectDefaults
 import com.momentum.app.ui.theme.Spacing
 
+/**
+ * Bottom sheet picker for selecting a goal's icon and accent color.
+ * Displays a grid of predefined colors and Feather icons from [ProjectDefaults].
+ *
+ * @param visible controls sheet visibility
+ * @param onDismiss called when the sheet should close
+ * @param selectedIcon currently selected icon name
+ * @param selectedColor currently selected color hex string
+ * @param onIconSelected called with the newly selected icon name
+ * @param onColorSelected called with the newly selected color hex string
+ */
 @Composable
 fun IconColorPicker(
     visible: Boolean,

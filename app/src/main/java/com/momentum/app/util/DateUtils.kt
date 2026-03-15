@@ -9,16 +9,36 @@ fun formatNum(value: Double): String =
     if (value == value.toLong().toDouble()) value.toLong().toString()
     else "%.1f".format(value)
 
+/**
+ * Date manipulation and formatting utilities for the Momentum app.
+ *
+ * All date strings use ISO-8601 local date format (yyyy-MM-dd) as the canonical
+ * representation throughout the application. This object provides parsing, formatting,
+ * comparison, and range-generation helpers built on [java.time].
+ */
 object DateUtils {
     private val formatter = DateTimeFormatter.ISO_LOCAL_DATE
     private val displayFormatter = DateTimeFormatter.ofPattern("EEEE, d MMMM")
     private val shortFormatter = DateTimeFormatter.ofPattern("MMM d")
 
+    /** @return today's date as an ISO-8601 string (yyyy-MM-dd). */
     fun today(): String = LocalDate.now().format(formatter)
 
+    /**
+     * Formats a date string for full display (e.g., "Wednesday, 15 March").
+     *
+     * @param date an ISO-8601 date string
+     * @return the formatted display string
+     */
     fun formatDisplay(date: String): String =
         LocalDate.parse(date, formatter).format(displayFormatter)
 
+    /**
+     * Formats a date string in short form (e.g., "Mar 15").
+     *
+     * @param date an ISO-8601 date string
+     * @return the short formatted string
+     */
     fun formatShort(date: String): String =
         LocalDate.parse(date, formatter).format(shortFormatter)
 
@@ -34,15 +54,42 @@ object DateUtils {
         }
     }
 
+    /**
+     * Calculates the number of days between today and the given date.
+     *
+     * @param date an ISO-8601 date string
+     * @return positive if the date is in the future, negative if in the past
+     */
     fun daysFromNow(date: String): Long =
         ChronoUnit.DAYS.between(LocalDate.now(), LocalDate.parse(date, formatter))
 
+    /**
+     * Calculates the number of days between two dates.
+     *
+     * @param a the start date (ISO-8601)
+     * @param b the end date (ISO-8601)
+     * @return the number of days from [a] to [b]
+     */
     fun daysBetween(a: String, b: String): Long =
         ChronoUnit.DAYS.between(LocalDate.parse(a, formatter), LocalDate.parse(b, formatter))
 
+    /**
+     * Adds the specified number of days to a date.
+     *
+     * @param date the base date (ISO-8601)
+     * @param days the number of days to add (can be negative)
+     * @return the resulting date as an ISO-8601 string
+     */
     fun addDays(date: String, days: Int): String =
         LocalDate.parse(date, formatter).plusDays(days.toLong()).format(formatter)
 
+    /**
+     * Returns all days in the given month as ISO-8601 date strings.
+     *
+     * @param year the year
+     * @param month the month (1-12)
+     * @return a list of all date strings in the month
+     */
     fun getDaysInMonth(year: Int, month: Int): List<String> {
         val start = LocalDate.of(year, month, 1)
         return (0 until start.lengthOfMonth()).map {
@@ -50,17 +97,44 @@ object DateUtils {
         }
     }
 
+    /**
+     * Returns the day-of-week index where 0 = Sunday, matching the TypeScript convention.
+     *
+     * @param date an ISO-8601 date string
+     * @return the day-of-week index (0 = Sunday, 6 = Saturday)
+     */
     fun getWeekDayIndex(date: String): Int {
         // 0=Sunday, matching the TypeScript convention
         return LocalDate.parse(date, formatter).dayOfWeek.value % 7
     }
 
+    /**
+     * Checks whether date [a] is strictly after date [b].
+     *
+     * @param a an ISO-8601 date string
+     * @param b an ISO-8601 date string
+     * @return true if [a] is after [b]
+     */
     fun isAfter(a: String, b: String): Boolean =
         LocalDate.parse(a, formatter).isAfter(LocalDate.parse(b, formatter))
 
+    /**
+     * Checks whether date [a] is strictly before date [b].
+     *
+     * @param a an ISO-8601 date string
+     * @param b an ISO-8601 date string
+     * @return true if [a] is before [b]
+     */
     fun isBefore(a: String, b: String): Boolean =
         LocalDate.parse(a, formatter).isBefore(LocalDate.parse(b, formatter))
 
+    /**
+     * Generates a list of all dates (inclusive) between [start] and [end].
+     *
+     * @param start the start date (ISO-8601)
+     * @param end the end date (ISO-8601)
+     * @return a list of ISO-8601 date strings from start to end
+     */
     fun getDateRange(start: String, end: String): List<String> {
         val dates = mutableListOf<String>()
         var current = LocalDate.parse(start, formatter)

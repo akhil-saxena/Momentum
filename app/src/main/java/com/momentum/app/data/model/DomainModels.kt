@@ -1,5 +1,11 @@
 package com.momentum.app.data.model
 
+/**
+ * Aggregated dashboard view for a single project.
+ *
+ * Combines the raw [ProjectEntity] with computed metrics (totals, streak, health)
+ * to power the main dashboard list.
+ */
 data class ProjectDashboardItem(
     val project: ProjectEntity,
     val totalLogged: Double,
@@ -11,6 +17,7 @@ data class ProjectDashboardItem(
     val requiredMessage: String,
 )
 
+/** Planned work allocation for a single day within a project schedule. */
 data class DailyPlan(
     val id: String,
     val projectId: String,
@@ -19,14 +26,17 @@ data class DailyPlan(
     val isSkipped: Boolean = false,
 )
 
+/** Traffic-light health indicator for a project relative to its schedule. */
 enum class ProjectHealth { ON_TRACK, AT_RISK, BEHIND }
 
+/** Snapshot of today's progress for a project: what was required, logged, and remaining. */
 data class TodayStats(
     val required: Double,
     val logged: Double,
     val remaining: Double,
 )
 
+/** Aggregated statistics for a project over the past week. */
 data class WeeklySummary(
     val totalLogged: Double,
     val avgPerDay: Double,
@@ -35,11 +45,13 @@ data class WeeklySummary(
     val bestDay: BestDay?,
 )
 
+/** The single highest-output day in a summary period. */
 data class BestDay(
     val date: String,
     val amount: Double,
 )
 
+/** Progress and pacing data for a single milestone within a project. */
 data class MilestoneHealth(
     val milestone: MilestoneEntity,
     val targetAmount: Double,
@@ -50,6 +62,7 @@ data class MilestoneHealth(
     val requiredPerDay: Double,
 )
 
+/** Raw counters used to evaluate badge eligibility. */
 data class BadgeStats(
     val totalLogs: Int,
     val streak: Int,
@@ -57,6 +70,7 @@ data class BadgeStats(
     val totalHours: Double,
 )
 
+/** A gamification badge that can be earned by meeting certain thresholds. */
 data class Badge(
     val id: String,
     val title: String,
@@ -66,6 +80,7 @@ data class Badge(
     val description: String,
 )
 
+/** Tracks a user's progress toward earning a specific [Badge]. */
 data class BadgeProgress(
     val badge: Badge,
     val current: Double,
@@ -73,21 +88,26 @@ data class BadgeProgress(
     val percent: Double,
 )
 
+/** A motivational quote displayed to the user. */
 data class Quote(
     val text: String,
     val author: String,
 )
 
+/** Forecasted completion date and status for a project based on current pace. */
 data class ProjectProjection(
     val completionDate: String?,
     val status: ProjectionStatus,
     val delayDays: Long,
 )
 
+/** Whether a project is projected to finish early, on time, or late. */
 enum class ProjectionStatus { EARLY, ON_TIME, DELAYED }
 
+/** Available timer modes. Currently only stopwatch is supported. */
 enum class TimerMode { STOPWATCH }
 
+/** In-memory state of the running or idle stopwatch timer. */
 data class TimerState(
     val isRunning: Boolean = false,
     val mode: TimerMode = TimerMode.STOPWATCH,
@@ -95,19 +115,23 @@ data class TimerState(
     val elapsedSeconds: Long = 0L,
 )
 
+/** UI state combining earned badges and progress toward the next badge. */
 data class BadgeState(
     val earned: List<Badge> = emptyList(),
     val next: BadgeProgress? = null,
 )
 
+/** A task enriched with its linked project/goal name and color for display. */
 data class TaskWithGoal(
     val task: TaskEntity,
     val goalName: String?,
     val goalColor: String?,
 )
 
+/** Toggles between task-centric and project-centric calendar views. */
 enum class CalendarViewMode { TASKS, PROJECT }
 
+/** Summary metrics for a single calendar day, used to render day cells. */
 data class DayInfo(
     val date: String,
     val logged: Double = 0.0,
@@ -118,6 +142,7 @@ data class DayInfo(
     val goalActivityCount: Int = 0,
 )
 
+/** Per-goal breakdown of logged work for a single day. */
 data class DayGoalSummary(
     val goalName: String,
     val goalColor: String,
@@ -125,6 +150,7 @@ data class DayGoalSummary(
     val logged: Double,
 )
 
+/** Full detail view for a selected calendar day, including logs, tasks, and goal breakdowns. */
 data class DayDetail(
     val date: String,
     val required: Double,

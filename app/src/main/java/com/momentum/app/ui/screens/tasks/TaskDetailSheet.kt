@@ -19,6 +19,18 @@ import com.momentum.app.ui.theme.FeatherIcon
 import com.momentum.app.ui.theme.Spacing
 import com.momentum.app.util.DateUtils
 
+/**
+ * Bottom sheet for viewing or editing an existing task's details.
+ * In edit mode, allows changing the title, goal, due date/time, recurrence, and notes.
+ * In read-only mode (for archived tasks), displays the task details without edit controls.
+ *
+ * @param task the task to display; null hides the sheet
+ * @param goals available goals for the goal-picker
+ * @param onDismiss called when the sheet should close
+ * @param onSave called with the updated [TaskEntity] when saving edits
+ * @param onDelete called with the task ID when deleting
+ * @param readOnly when true, disables editing (used for archived task viewing)
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TaskDetailSheet(

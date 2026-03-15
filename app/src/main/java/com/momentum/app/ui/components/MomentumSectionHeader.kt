@@ -12,6 +12,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import com.momentum.app.ui.theme.ComponentSize
 
+/**
+ * Section title row with an optional trailing action (e.g. "See all" button).
+ *
+ * @param title Section heading text.
+ * @param action Optional composable placed at the trailing end of the row.
+ */
 @Composable
 fun MomentumSectionHeader(
     title: String,

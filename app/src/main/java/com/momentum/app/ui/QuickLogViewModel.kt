@@ -14,6 +14,11 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
+/**
+ * ViewModel for [QuickLogActivity] that loads the goal name/unit and submits a log entry.
+ *
+ * Uses Hilt assisted injection to receive the [goalId] at runtime from the widget intent.
+ */
 @HiltViewModel(assistedFactory = QuickLogViewModel.Factory::class)
 class QuickLogViewModel @AssistedInject constructor(
     @Assisted private val goalId: String,
@@ -21,8 +26,15 @@ class QuickLogViewModel @AssistedInject constructor(
     private val logRepo: LogRepository,
 ) : ViewModel() {
 
+    /** Hilt assisted factory for creating [QuickLogViewModel] with a runtime [goalId]. */
     @AssistedFactory
     interface Factory {
+        /**
+         * Creates a [QuickLogViewModel] bound to the specified goal.
+         *
+         * @param goalId the ID of the goal to log progress for
+         * @return a new [QuickLogViewModel] instance
+         */
         fun create(goalId: String): QuickLogViewModel
     }
 

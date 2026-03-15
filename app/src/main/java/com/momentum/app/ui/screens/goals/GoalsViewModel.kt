@@ -13,6 +13,11 @@ import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+/**
+ * ViewModel for the Goals dashboard screen.
+ * Manages the list of active projects, tag-based filtering, daily motivational quotes,
+ * and project lifecycle actions (archive, unarchive, delete).
+ */
 @HiltViewModel
 class GoalsViewModel @Inject constructor(
     private val projectRepo: ProjectRepository,
@@ -55,10 +60,12 @@ class GoalsViewModel @Inject constructor(
         }
     }
 
+    /** Filters the project list by tag. Pass null to clear the filter. */
     fun selectTag(tagId: String?) {
         _selectedTagId.value = tagId
     }
 
+    /** Archives a project, hiding it from the dashboard. */
     fun archiveProject(id: String) {
         viewModelScope.launch {
             projectRepo.archive(id)
@@ -66,6 +73,7 @@ class GoalsViewModel @Inject constructor(
         }
     }
 
+    /** Restores a previously archived project back to the dashboard. */
     fun unarchiveProject(id: String) {
         viewModelScope.launch {
             projectRepo.unarchive(id)
@@ -73,6 +81,7 @@ class GoalsViewModel @Inject constructor(
         }
     }
 
+    /** Permanently deletes a project and all its associated data. */
     fun deleteProject(id: String) {
         viewModelScope.launch {
             projectRepo.delete(id)
@@ -80,6 +89,7 @@ class GoalsViewModel @Inject constructor(
         }
     }
 
+    /** Loads a new random motivational quote, avoiding the currently displayed one. */
     fun refreshQuote() {
         viewModelScope.launch {
             val current = _quote.value
@@ -94,6 +104,7 @@ class GoalsViewModel @Inject constructor(
         }
     }
 
+    /** Reloads projects, tag mappings, and optionally the daily quote. */
     fun refresh(refreshQuote: Boolean = true) {
         viewModelScope.launch {
             _isLoading.value = true

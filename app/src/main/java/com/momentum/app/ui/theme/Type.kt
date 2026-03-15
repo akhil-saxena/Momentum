@@ -5,6 +5,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
+/** App-wide Material 3 typography scale using the default system font. */
 val MomentumTypography = Typography(
     headlineLarge = TextStyle(fontSize = 28.sp, fontWeight = FontWeight.Bold),
     headlineMedium = TextStyle(fontSize = 24.sp, fontWeight = FontWeight.Bold),

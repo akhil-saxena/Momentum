@@ -23,6 +23,14 @@ import com.momentum.app.ui.theme.Radius
 import com.momentum.app.ui.theme.Spacing
 import dagger.hilt.android.AndroidEntryPoint
 
+/**
+ * Lightweight activity launched by the home screen widget's "+" button.
+ *
+ * Displays a floating dialog where the user can quickly log progress for
+ * a specific goal (identified by the `goal_id` intent extra) without
+ * navigating through the full app. After logging, it broadcasts a
+ * widget-refresh intent so the widget updates immediately.
+ */
 @AndroidEntryPoint
 class QuickLogActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -45,6 +53,17 @@ class QuickLogActivity : ComponentActivity() {
     }
 }
 
+/**
+ * Dialog composable that presents a simple numeric input for logging progress.
+ *
+ * Displays the goal name and unit, and validates that the entered amount is a
+ * positive number before calling [QuickLogViewModel.log].
+ *
+ * @param goalId the ID of the goal to log progress for
+ * @param onDismiss callback invoked when the dialog is dismissed
+ * @param onLogged callback invoked after a successful log entry
+ * @param viewModel the ViewModel that loads goal info and persists the log
+ */
 @Composable
 private fun QuickLogDialog(
     goalId: String,

@@ -15,6 +15,15 @@ import androidx.compose.ui.unit.Dp
 import com.momentum.app.ui.theme.ComponentSize
 import com.momentum.app.ui.theme.IconSize
 
+/**
+ * Icon-only button with a fixed touch target size and optional haptic feedback.
+ *
+ * @param icon Vector icon to display.
+ * @param contentDescription Accessibility label for the button.
+ * @param iconSize Size of the rendered icon; defaults to [IconSize.lg].
+ * @param tint Icon color.
+ * @param haptic When true, triggers haptic feedback on click.
+ */
 @Composable
 fun MomentumIconButton(
     icon: ImageVector,

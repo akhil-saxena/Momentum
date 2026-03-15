@@ -4,6 +4,7 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.ui.unit.dp
 
+/** Corner radius tokens for shapes throughout the app. */
 object Radius {
     val sm = 8.dp
     val md = 12.dp
@@ -13,6 +14,7 @@ object Radius {
     val full = 100.dp
 }
 
+/** Shadow elevation tokens for cards, sheets, and dialogs. */
 object Elevation {
     val none = 0.dp
     val miniCard = 1.dp
@@ -22,6 +24,7 @@ object Elevation {
     val dialog = 16.dp
 }
 
+/** Standardized icon dimension tokens from xs (12dp) to xxl (32dp). */
 object IconSize {
     val xs = 12.dp
     val sm = 16.dp
@@ -31,6 +34,7 @@ object IconSize {
     val xxl = 32.dp
 }
 
+/** Fixed dimensions and padding values for specific UI components. */
 object ComponentSize {
     val buttonHeight = 48.dp
     val chipHeight = 32.dp
@@ -46,6 +50,7 @@ object ComponentSize {
     val progressRingStroke = 10.dp
 }
 
+/** Animation duration constants (ms) and shared spring specs. */
 object Anim {
     val fast = 150
     val normal = 300

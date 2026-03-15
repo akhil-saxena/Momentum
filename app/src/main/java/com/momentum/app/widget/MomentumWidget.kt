@@ -35,6 +35,16 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
+/**
+ * Home screen widget that displays the user's top 3 active goals with progress bars.
+ *
+ * Built with Jetpack Glance. Each goal row shows the name, overall completion percentage,
+ * a progress bar, and the adaptive daily target message from [DailyTargetEngine].
+ * A "+" button on each row launches [QuickLogActivity] for instant logging.
+ *
+ * The widget opens a standalone Room database connection (not shared with the app process)
+ * because Glance widgets run in a separate process context.
+ */
 class MomentumWidget : GlanceAppWidget() {
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
@@ -78,6 +88,11 @@ class MomentumWidget : GlanceAppWidget() {
     }
 
     companion object {
+        /**
+         * Refreshes all placed instances of the Momentum widget on the home screen.
+         *
+         * @param context the context used to access [GlanceAppWidgetManager]
+         */
         suspend fun refreshAll(context: Context) {
             val manager = GlanceAppWidgetManager(context)
             val ids = manager.getGlanceIds(MomentumWidget::class.java)
@@ -88,6 +103,7 @@ class MomentumWidget : GlanceAppWidget() {
     }
 }
 
+/** Lightweight data holder for a single goal row in the widget. */
 private data class WidgetGoal(
     val id: String,
     val name: String,
@@ -216,6 +232,7 @@ private fun WidgetGoalRow(goal: WidgetGoal) {
     }
 }
 
+/** Broadcast receiver that triggers widget updates on system events and custom refresh intents. */
 class MomentumWidgetReceiver : GlanceAppWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = MomentumWidget()
 

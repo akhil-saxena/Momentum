@@ -20,6 +20,15 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.momentum.app.ui.theme.ComponentSize
 
+/**
+ * Animated circular progress indicator with center text.
+ * Draws a track arc behind an animated foreground arc representing progress.
+ *
+ * @param progress value between 0f and 1f
+ * @param color the foreground arc color
+ * @param centerText large text displayed in the center (e.g. "75%")
+ * @param centerSubtext smaller text below the center text (e.g. "75 / 100 hours")
+ */
 @Composable
 fun ProgressRing(
     progress: Float,

@@ -14,6 +14,11 @@ import com.momentum.app.ui.theme.ComponentSize
 import com.momentum.app.ui.theme.Elevation
 import com.momentum.app.ui.theme.Radius
 
+/**
+ * Compact card variant with reduced padding and elevation, used for inline list items.
+ *
+ * @param onClick Optional click handler; when provided the card becomes tappable.
+ */
 @Composable
 fun MomentumMiniCard(
     modifier: Modifier = Modifier,

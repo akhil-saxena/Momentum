@@ -29,6 +29,14 @@ import com.momentum.app.ui.theme.IconSize
 import com.momentum.app.ui.theme.Radius
 import com.momentum.app.ui.theme.Spacing
 
+/**
+ * Full-width primary action button with haptic feedback and a loading spinner.
+ *
+ * @param text Button label.
+ * @param onClick Called when the button is tapped (suppressed while [loading]).
+ * @param loading When true, replaces the label with a progress indicator and disables the button.
+ * @param containerColor Background color; defaults to the theme primary.
+ */
 @Composable
 fun MomentumButton(
     text: String,
@@ -74,6 +82,11 @@ fun MomentumButton(
     }
 }
 
+/**
+ * Full-width outlined button for secondary actions, with an optional leading icon.
+ *
+ * @param leadingIcon Optional icon displayed before the label.
+ */
 @Composable
 fun MomentumOutlinedButton(
     text: String,
@@ -111,6 +124,11 @@ fun MomentumOutlinedButton(
     }
 }
 
+/**
+ * Minimal text-only button for tertiary or inline actions.
+ *
+ * @param color Label color; defaults to the theme primary.
+ */
 @Composable
 fun MomentumTextButton(
     text: String,

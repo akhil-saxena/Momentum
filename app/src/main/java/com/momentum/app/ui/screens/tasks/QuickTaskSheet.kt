@@ -21,6 +21,15 @@ import com.momentum.app.ui.theme.FeatherIcon
 import com.momentum.app.util.DateUtils
 import com.momentum.app.ui.theme.Spacing
 
+/**
+ * Bottom sheet for quickly creating a new task with title, optional due date/time,
+ * goal association, notes, and recurrence settings. Prompts to discard unsaved changes.
+ *
+ * @param visible controls sheet visibility
+ * @param onDismiss called when the sheet should close
+ * @param onSubmit called with (title, dueDate, dueTime, goalId, notes, recurring) on task creation
+ * @param goals list of active goals for the goal-picker chips
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun QuickTaskSheet(

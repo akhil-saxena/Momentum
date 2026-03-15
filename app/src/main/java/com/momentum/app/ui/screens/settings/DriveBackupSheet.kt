@@ -21,6 +21,21 @@ import com.momentum.app.ui.components.MomentumTextButton
 import com.momentum.app.ui.theme.IconSize
 import com.momentum.app.ui.theme.Spacing
 
+/**
+ * Bottom sheet for managing Google Drive cloud backup.
+ * Shows Google Sign-In when not connected, or backup/restore actions when signed in.
+ *
+ * @param visible controls sheet visibility
+ * @param onDismiss called when the sheet should close
+ * @param driveEmail the signed-in Google account email, or null if not connected
+ * @param lastBackupTime ISO timestamp of the last successful backup, or null
+ * @param isBackingUp true while a backup is in progress
+ * @param backupMessage success or error message from the last backup attempt
+ * @param onSignedIn called with the email after successful Google Sign-In
+ * @param onSignOut called when the user signs out
+ * @param onBackupNow called to trigger an immediate backup
+ * @param onOpenRestore called to navigate to the restore-picker sheet
+ */
 @Composable
 fun DriveBackupSheet(
     visible: Boolean,

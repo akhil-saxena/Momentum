@@ -22,6 +22,14 @@ import com.momentum.app.ui.theme.momentumTopAppBarColors
 import com.momentum.app.util.DateUtils
 import java.util.UUID
 
+/**
+ * Form screen for adding a new milestone to a goal. Milestones can be defined
+ * by percentage of total target or by an absolute unit amount, with an optional target date.
+ *
+ * @param projectId the goal this milestone belongs to
+ * @param unit the goal's measurement unit, used for labeling
+ * @param onNavigateBack called after creating the milestone or pressing back
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddMilestoneScreen(

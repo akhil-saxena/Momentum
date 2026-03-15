@@ -46,6 +46,15 @@ private val goalTemplates = listOf(
     GoalTemplate("\uD83E\uDDD8 Meditate 100 Hours", "Meditate 100 Hours", "sun", "hours", "100"),
 )
 
+/**
+ * Main dashboard screen displaying all active goals with progress indicators.
+ * Shows a daily motivational quote, tag-based filtering, and goal template suggestions
+ * when no goals exist. Serves as the app's home screen.
+ *
+ * @param onNavigateToGoal called with a project ID when a goal card is tapped
+ * @param onNavigateToNewGoal called with a route string to open the new-goal screen (may include template prefills)
+ * @param onNavigateToSettings called when the settings icon is tapped
+ */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun GoalsScreen(

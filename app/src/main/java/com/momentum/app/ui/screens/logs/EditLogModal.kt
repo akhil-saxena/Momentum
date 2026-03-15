@@ -14,6 +14,16 @@ import com.momentum.app.ui.components.MomentumButton
 import com.momentum.app.ui.components.MomentumTextField
 import com.momentum.app.ui.theme.Spacing
 
+/**
+ * Bottom sheet for editing an existing log entry's amount and note.
+ * Optionally supports deletion with a confirmation dialog.
+ *
+ * @param log the log entry to edit; null hides the sheet
+ * @param unit the goal's measurement unit for labeling
+ * @param onDismiss called when the sheet should close
+ * @param onSave called with (id, amount, note) when the user saves changes
+ * @param onDelete optional callback with the log ID for deletion; omit to hide the delete button
+ */
 @Composable
 fun EditLogModal(
     log: LogEntity?,

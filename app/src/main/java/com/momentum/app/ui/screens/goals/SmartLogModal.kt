@@ -16,6 +16,17 @@ import com.momentum.app.ui.components.MomentumButton
 import com.momentum.app.ui.components.MomentumTextField
 import com.momentum.app.ui.theme.Spacing
 
+/**
+ * Bottom sheet for quickly logging progress against a goal.
+ * Accepts an amount and optional note, with validation and keyboard focus management.
+ *
+ * @param visible controls sheet visibility
+ * @param onDismiss called when the sheet should close
+ * @param onSubmit called with the validated (amount, note) when the user confirms
+ * @param unit the goal's measurement unit for labeling
+ * @param accentColor the goal's theme color used for the submit button
+ * @param prefilledAmount optional pre-filled amount (e.g. from a stopped timer)
+ */
 @Composable
 fun SmartLogModal(
     visible: Boolean,

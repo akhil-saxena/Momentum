@@ -235,12 +235,6 @@ private fun SwipeToDismissTaskCard(
 
     SwipeToDismissBox(
         state = dismissState,
-        modifier = Modifier.pointerInput(twg.task.id, twg.task.completedAt) {
-            detectTapGestures(
-                onTap = { onToggle() },
-                onLongPress = { onClick() },
-            )
-        },
         backgroundContent = {
                 val direction = dismissState.dismissDirection
                 val color = when (direction) {

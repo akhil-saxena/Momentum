@@ -2,7 +2,9 @@ package com.momentum.app.ui.components
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -65,9 +67,14 @@ fun TaskCard(
                 else MaterialTheme.colorScheme.surface,
         ),
     ) {
+        @OptIn(ExperimentalFoundationApi::class)
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .combinedClickable(
+                    onClick = onToggle,
+                    onLongClick = onClick,
+                )
                 .padding(end = Spacing.lg, top = Spacing.xs, bottom = Spacing.xs),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -140,7 +147,17 @@ fun TaskCard(
                         horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
                     ) {
                         task.dueDate?.let { date ->
-                            val displayDate = if (task.dueTime != null) "$date · ${task.dueTime}" else date
+                            val formattedTime = task.dueTime?.let { t ->
+                                val parts = t.split(":")
+                                if (parts.size == 2) {
+                                    val h = parts[0].toIntOrNull() ?: 0
+                                    val m = parts[1].toIntOrNull() ?: 0
+                                    val h12 = if (h % 12 == 0) 12 else h % 12
+                                    val amPm = if (h < 12) "AM" else "PM"
+                                    "%d:%02d %s".format(h12, m, amPm)
+                                } else t
+                            }
+                            val displayDate = if (formattedTime != null) "$date · $formattedTime" else date
                             val dateColor = if (task.isOverdue && !task.isCompleted) MaterialTheme.colorScheme.error
                                 else MaterialTheme.colorScheme.onSurfaceVariant
                             Text(displayDate, style = MaterialTheme.typography.labelSmall, color = dateColor)

@@ -42,13 +42,12 @@ fun SettingsScreen(
     val deleteStep by viewModel.deleteStep.collectAsStateWithLifecycle()
     val deleteComplete by viewModel.deleteComplete.collectAsStateWithLifecycle()
     val driveEmail by viewModel.driveEmail.collectAsStateWithLifecycle()
+    val lastBackupTime by viewModel.lastBackupTime.collectAsStateWithLifecycle()
+    val isBackingUp by viewModel.isBackingUp.collectAsStateWithLifecycle()
 
-    // Navigate back after successful delete
     LaunchedEffect(deleteComplete) {
         if (deleteComplete) onNavigateBack()
     }
-    val lastBackupTime by viewModel.lastBackupTime.collectAsStateWithLifecycle()
-    val isBackingUp by viewModel.isBackingUp.collectAsStateWithLifecycle()
 
     val context = LocalContext.current
     var showTimePicker by remember { mutableStateOf(false) }
@@ -78,64 +77,55 @@ fun SettingsScreen(
                 .padding(vertical = Spacing.sm),
             verticalArrangement = Arrangement.spacedBy(Spacing.lg),
         ) {
-            // ── Appearance ──────────────────────────────────────────────
-            SectionHeader("Appearance")
+            // ── Theme ─────────────────────────────────────────────────
+            SectionHeader("Theme")
             SettingsCard {
-                Column(modifier = Modifier.padding(Spacing.lg)) {
-                    Text("Theme", style = MaterialTheme.typography.bodyLarge)
-                    Spacer(Modifier.height(Spacing.sm))
-                    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                        listOf("system" to "System", "light" to "Light", "dark" to "Dark").forEachIndexed { index, (value, label) ->
-                            SegmentedButton(
-                                selected = themeMode == value,
-                                onClick = { viewModel.setThemeMode(value) },
-                                shape = SegmentedButtonDefaults.itemShape(index, 3),
-                            ) { Text(label) }
-                        }
-                    }
-                }
+                SettingsRow(
+                    title = "Dark Mode",
+                    subtitle = when (themeMode) {
+                        "dark" -> "On"
+                        "light" -> "Off"
+                        else -> "System default"
+                    },
+                    trailing = {
+                        Switch(
+                            colors = momentumSwitchColors(),
+                            checked = themeMode == "dark",
+                            onCheckedChange = { viewModel.setThemeMode(if (it) "dark" else "light") },
+                        )
+                    },
+                )
             }
 
-            // ── Notifications ───────────────────────────────────────────
+            // ── Notifications ─────────────────────────────────────────
             SectionHeader("Notifications")
             SettingsCard {
                 SettingsRow(
                     title = "Daily Reminder",
                     subtitle = if (notificationsEnabled) {
-                        "Daily Reminder \u00b7 %d:%02d %s".format(
-                            if (reminderHour % 12 == 0) 12 else reminderHour % 12,
-                            reminderMinute,
-                            if (reminderHour < 12) "AM" else "PM",
-                        )
-                    } else null,
+                        formatTime(reminderHour, reminderMinute)
+                    } else "Off",
                     trailing = {
                         Switch(
                             colors = momentumSwitchColors(),
-                    checked = notificationsEnabled,
+                            checked = notificationsEnabled,
                             onCheckedChange = { viewModel.setNotificationsEnabled(it) },
                         )
                     },
                 )
                 if (notificationsEnabled) {
-                    MomentumDivider(
-                        withPadding = false,
-                        modifier = Modifier.padding(horizontal = Spacing.lg),
-                    )
+                    SettingsDivider()
                     SettingsRow(
                         title = "Reminder Time",
-                        subtitle = "%d:%02d %s".format(
-                            if (reminderHour % 12 == 0) 12 else reminderHour % 12,
-                            reminderMinute,
-                            if (reminderHour < 12) "AM" else "PM",
-                        ),
+                        subtitle = formatTime(reminderHour, reminderMinute),
                         onClick = { showTimePicker = true },
                         showChevron = true,
                     )
                 }
             }
 
-            // ── Backup ──────────────────────────────────────────────────
-            SectionHeader("Backup")
+            // ── Cloud Sync ────────────────────────────────────────────
+            SectionHeader("Cloud Sync")
             SettingsCard {
                 SettingsRow(
                     title = "Google Drive",
@@ -145,33 +135,28 @@ fun SettingsScreen(
                 )
             }
 
-            // ── Data ────────────────────────────────────────────────────
+            // ── Data ──────────────────────────────────────────────────
             SectionHeader("Data")
             SettingsCard {
                 SettingsRow(
                     title = "Delete All Data",
                     titleColor = MaterialTheme.colorScheme.error,
+                    subtitle = "Permanently remove all goals, tasks, and logs",
                     onClick = { viewModel.requestDeleteAll() },
                 )
             }
 
-            // ── About ───────────────────────────────────────────────────
+            // ── About ─────────────────────────────────────────────────
             SectionHeader("About")
             SettingsCard {
-                SettingsRow(title = "Version", subtitle = "1.0.0")
-                MomentumDivider(
-                    withPadding = false,
-                    modifier = Modifier.padding(horizontal = Spacing.lg),
-                )
+                SettingsRow(title = "Version", subtitle = "v1.0.1")
+                SettingsDivider()
                 SettingsRow(
                     title = "Terms of Service",
                     onClick = onNavigateToTerms,
                     showChevron = true,
                 )
-                MomentumDivider(
-                    withPadding = false,
-                    modifier = Modifier.padding(horizontal = Spacing.lg),
-                )
+                SettingsDivider()
                 SettingsRow(
                     title = "Privacy Policy",
                     onClick = onNavigateToPrivacy,
@@ -183,7 +168,7 @@ fun SettingsScreen(
         }
     }
 
-    // ── Time picker dialog ──────────────────────────────────────────────
+    // ── Time picker ───────────────────────────────────────────────────
     if (showTimePicker) {
         val timeState = rememberTimePickerState(
             initialHour = reminderHour,
@@ -204,11 +189,11 @@ fun SettingsScreen(
         )
     }
 
-    // ── Two-step delete dialogs ─────────────────────────────────────────
+    // ── Two-step delete ───────────────────────────────────────────────
     if (deleteStep == 1) {
         MomentumDialog(
-            title = "Delete all data",
-            text = "This will permanently delete all goals, tasks, logs, milestones, and settings.",
+            title = "Delete all data?",
+            text = "This will permanently delete all goals, tasks, logs, milestones, and settings. This action cannot be undone.",
             confirmText = "Continue",
             dismissText = "Cancel",
             onConfirm = { viewModel.confirmDeleteStep1() },
@@ -217,8 +202,8 @@ fun SettingsScreen(
     }
     if (deleteStep == 2) {
         MomentumDialog(
-            title = "Are you really sure?",
-            text = "This cannot be undone.",
+            title = "Are you sure?",
+            text = "All your data will be permanently erased. This cannot be reversed.",
             confirmText = "Delete Everything",
             dismissText = "Cancel",
             onConfirm = { viewModel.executeDeleteAll() },
@@ -227,7 +212,7 @@ fun SettingsScreen(
         )
     }
 
-    // ── Google Drive backup sheet ────────────────────────────────────────
+    // ── Google Drive sheet ────────────────────────────────────────────
     DriveBackupSheet(
         visible = showDriveSheet,
         onDismiss = { showDriveSheet = false },
@@ -243,7 +228,7 @@ fun SettingsScreen(
         },
     )
 
-    // ── Restore picker sheet ────────────────────────────────────────────
+    // ── Restore picker ────────────────────────────────────────────────
     RestorePickerSheet(
         visible = showRestoreSheet,
         onDismiss = { showRestoreSheet = false },
@@ -253,6 +238,12 @@ fun SettingsScreen(
             Toast.makeText(context, "Restore complete", Toast.LENGTH_SHORT).show()
         },
     )
+}
+
+private fun formatTime(hour: Int, minute: Int): String {
+    val h = if (hour % 12 == 0) 12 else hour % 12
+    val amPm = if (hour < 12) "AM" else "PM"
+    return "%d:%02d %s".format(h, minute, amPm)
 }
 
 @Composable
@@ -266,9 +257,7 @@ private fun SectionHeader(title: String) {
 }
 
 @Composable
-private fun SettingsCard(
-    content: @Composable ColumnScope.() -> Unit,
-) {
+private fun SettingsCard(content: @Composable ColumnScope.() -> Unit) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
@@ -279,6 +268,11 @@ private fun SettingsCard(
     ) {
         Column(content = content)
     }
+}
+
+@Composable
+private fun SettingsDivider() {
+    MomentumDivider(withPadding = false, modifier = Modifier.padding(horizontal = Spacing.lg))
 }
 
 @Composable

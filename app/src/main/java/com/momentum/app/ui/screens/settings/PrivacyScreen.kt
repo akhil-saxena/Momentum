@@ -39,40 +39,51 @@ fun PrivacyScreen(onBack: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
             Spacer(Modifier.height(Spacing.sm))
-            Text("Privacy Policy", style = MaterialTheme.typography.headlineMedium)
             Text(
-                "Last updated: March 2026",
+                "Effective Date: March 15, 2026",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
-            PrivacySectionText(
-                "No Data Collection",
-                "Momentum does not collect, transmit, or store any personal data on external servers. We do not use analytics, crash reporting, or any third-party tracking services.",
+            Section(
+                "1. Overview",
+                "Momentum is designed with privacy at its core. This policy explains how your information is handled when you use the App.",
             )
-            PrivacySectionText(
-                "Local Storage",
-                "All your data — goals, tasks, logs, and settings — is stored locally on your device using an on-device database. This data never leaves your device unless you explicitly choose to export or back it up.",
+            Section(
+                "2. Data Collection",
+                "Momentum does not collect, transmit, or store any personal information on external servers. We do not use analytics, advertising frameworks, crash reporting services, or any form of third-party tracking.",
             )
-            PrivacySectionText(
-                "Google Drive Backup",
-                "If you choose to enable Google Drive backup, your data is uploaded to your own Google Drive account. We do not have access to your Google Drive or any data stored there. This feature requires your explicit consent.",
+            Section(
+                "3. Local Storage",
+                "All data you create — including goals, tasks, progress logs, milestones, and preferences — is stored exclusively on your device in an encrypted local database. This data is not accessible to us or any third party.",
             )
-            PrivacySectionText(
-                "No Third-Party Sharing",
-                "We do not share your data with any third parties. There are no ads, no partnerships, and no data brokers involved.",
+            Section(
+                "4. Cloud Sync",
+                "If you choose to enable cloud sync via Google Drive, your data is encrypted and uploaded to a folder in your personal Google Drive account. We do not have access to your Google account or the data stored within it. Cloud sync is entirely optional and requires your explicit authorization.",
             )
-            PrivacySectionText(
-                "Permissions",
-                "Momentum may request the following permissions: notifications (to send daily reminders) and internet access (for optional Google Drive backup). These permissions are used solely for the stated purposes.",
+            Section(
+                "5. Third-Party Services",
+                "The App does not integrate with advertising networks, analytics platforms, or data brokers. The only third-party service used is Google Drive, and only when you explicitly enable cloud sync.",
             )
-            PrivacySectionText(
-                "Changes to This Policy",
-                "We may update this privacy policy from time to time. Any changes will be reflected in the app. Continued use of the app constitutes acceptance of the updated policy.",
+            Section(
+                "6. Permissions",
+                "The App may request the following device permissions:\n\n• Notifications — to deliver daily goal reminders and task due date alerts.\n• Internet — required only for optional Google Drive cloud sync.\n\nThese permissions are used solely for the stated purposes and can be revoked at any time through your device settings.",
             )
-            PrivacySectionText(
-                "Contact",
-                "If you have questions about this privacy policy, please reach out via the app's support channels.",
+            Section(
+                "7. Data Retention",
+                "Your data persists on your device for as long as you use the App. You may delete all data at any time through Settings. Uninstalling the App removes all locally stored data permanently.",
+            )
+            Section(
+                "8. Children's Privacy",
+                "The App is not directed at children under 13. We do not knowingly collect information from children.",
+            )
+            Section(
+                "9. Changes to This Policy",
+                "We may update this policy periodically. Changes will be reflected within the App with an updated effective date. Continued use of the App constitutes acceptance of the revised policy.",
+            )
+            Section(
+                "10. Contact",
+                "For questions or concerns regarding this privacy policy, please contact us at saxena.akhil42@gmail.com.",
             )
 
             Spacer(Modifier.height(Spacing.xxl))
@@ -81,8 +92,8 @@ fun PrivacyScreen(onBack: () -> Unit) {
 }
 
 @Composable
-private fun PrivacySectionText(title: String, body: String) {
-    Text(title, style = MaterialTheme.typography.titleMedium)
+private fun Section(title: String, body: String) {
+    Text(title, style = MaterialTheme.typography.titleSmall)
     Text(
         body,
         style = MaterialTheme.typography.bodyMedium,

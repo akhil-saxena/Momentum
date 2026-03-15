@@ -73,8 +73,9 @@ fun TaskCard(
         )
     }
 
-    // No clickable on Card — swipe handles toggle/archive, inner areas handle tap
+    // Card is clickable for full-card ripple; checkbox has its own click target
     Card(
+        onClick = onClick,
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(Radius.lg),
         elevation = CardDefaults.cardElevation(defaultElevation = if (dimmed) 0.dp else Elevation.card),
@@ -89,11 +90,10 @@ fun TaskCard(
                 .padding(start = Spacing.lg, top = Spacing.xs, bottom = Spacing.xs),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            // Content area — tap to open details
+            // Content area
             Column(
                 modifier = Modifier
-                    .weight(1f)
-                    .clickable(onClick = onClick),
+                    .weight(1f),
             ) {
                 Text(
                     text = task.title,

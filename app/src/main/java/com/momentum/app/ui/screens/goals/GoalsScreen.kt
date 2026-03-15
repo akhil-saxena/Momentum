@@ -138,9 +138,8 @@ fun GoalsScreen(
                 .fillMaxSize()
                 .padding(padding),
         ) {
-            Column(modifier = Modifier.fillMaxSize()) {
                 LazyColumn(
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(vertical = Spacing.lg),
                     verticalArrangement = Arrangement.spacedBy(Spacing.md),
                 ) {
@@ -283,24 +282,25 @@ fun GoalsScreen(
                             )
                         }
                     }
-                }
 
-                // Sticky footer — Archived button
-                if (archivedProjects.isNotEmpty()) {
-                    TextButton(
-                        onClick = { showArchived = !showArchived },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = Spacing.lg, vertical = Spacing.xs),
-                    ) {
-                        Text(
-                            "${if (showArchived) "Hide archived" else "Archived"} (${archivedProjects.size})",
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            style = MaterialTheme.typography.bodySmall,
-                        )
+                    // Archived button (inside LazyColumn so pull-to-refresh works from anywhere)
+                    if (archivedProjects.isNotEmpty()) {
+                        item {
+                            TextButton(
+                                onClick = { showArchived = !showArchived },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = Spacing.lg, vertical = Spacing.xs),
+                            ) {
+                                Text(
+                                    "${if (showArchived) "Hide archived" else "Archived"} (${archivedProjects.size})",
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    style = MaterialTheme.typography.bodySmall,
+                                )
+                            }
+                        }
                     }
                 }
-            }
         }
     }
 

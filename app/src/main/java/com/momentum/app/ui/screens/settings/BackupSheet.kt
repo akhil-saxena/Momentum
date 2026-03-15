@@ -1,17 +1,15 @@
 package com.momentum.app.ui.screens.settings
 
 import android.widget.Toast
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import com.momentum.app.data.db.MomentumDatabase
 import com.momentum.app.ui.components.MomentumBottomSheet
+import com.momentum.app.ui.components.MomentumOutlinedButton
+import com.momentum.app.ui.theme.Spacing
 import com.momentum.app.util.ExportUtils
 import kotlinx.coroutines.launch
 
@@ -27,12 +25,13 @@ fun BackupSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 24.dp, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+                .padding(horizontal = Spacing.xxl, vertical = Spacing.lg),
+            verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
             Text("Export Data", style = MaterialTheme.typography.titleMedium)
 
-            OutlinedButton(
+            MomentumOutlinedButton(
+                text = "Export JSON",
                 onClick = {
                     scope.launch {
                         try {
@@ -46,14 +45,10 @@ fun BackupSheet(
                         }
                     }
                 },
-                modifier = Modifier.fillMaxWidth().height(48.dp),
-                shape = RoundedCornerShape(12.dp),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-            ) {
-                Text("Export JSON", fontWeight = FontWeight.SemiBold)
-            }
+            )
 
-            OutlinedButton(
+            MomentumOutlinedButton(
+                text = "Export CSV",
                 onClick = {
                     scope.launch {
                         try {
@@ -67,14 +62,9 @@ fun BackupSheet(
                         }
                     }
                 },
-                modifier = Modifier.fillMaxWidth().height(48.dp),
-                shape = RoundedCornerShape(12.dp),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-            ) {
-                Text("Export CSV", fontWeight = FontWeight.SemiBold)
-            }
+            )
 
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(Spacing.lg))
         }
     }
 }

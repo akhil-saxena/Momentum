@@ -17,7 +17,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.momentum.app.data.db.MomentumDatabase
 import com.momentum.app.ui.components.MomentumDialog
 import com.momentum.app.ui.components.MomentumDivider
 import com.momentum.app.ui.components.MomentumIconButton
@@ -25,8 +24,6 @@ import com.momentum.app.ui.theme.Elevation
 import com.momentum.app.ui.theme.IconSize
 import com.momentum.app.ui.theme.Radius
 import com.momentum.app.ui.theme.Spacing
-import com.momentum.app.util.ExportUtils
-import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -46,7 +43,6 @@ fun SettingsScreen(
     val isBackingUp by viewModel.isBackingUp.collectAsStateWithLifecycle()
 
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
     var showTimePicker by remember { mutableStateOf(false) }
     var showDriveSheet by remember { mutableStateOf(false) }
     var showRestoreSheet by remember { mutableStateOf(false) }
@@ -135,50 +131,6 @@ fun SettingsScreen(
                     title = "Google Drive",
                     subtitle = driveEmail ?: "Not connected",
                     onClick = { showDriveSheet = true },
-                    showChevron = true,
-                )
-                MomentumDivider(
-                    withPadding = false,
-                    modifier = Modifier.padding(horizontal = Spacing.lg),
-                )
-                SettingsRow(
-                    title = "Export JSON",
-                    subtitle = "Export all data as JSON",
-                    onClick = {
-                        scope.launch {
-                            try {
-                                val db = androidx.room.Room.databaseBuilder(
-                                    context, MomentumDatabase::class.java, "momentum.db",
-                                ).build()
-                                val json = ExportUtils.exportJson(db)
-                                ExportUtils.shareFile(context, json, "momentum-backup.json")
-                            } catch (e: Exception) {
-                                Toast.makeText(context, "Export failed: ${e.message}", Toast.LENGTH_SHORT).show()
-                            }
-                        }
-                    },
-                    showChevron = true,
-                )
-                MomentumDivider(
-                    withPadding = false,
-                    modifier = Modifier.padding(horizontal = Spacing.lg),
-                )
-                SettingsRow(
-                    title = "Export CSV",
-                    subtitle = "Export logs as CSV",
-                    onClick = {
-                        scope.launch {
-                            try {
-                                val db = androidx.room.Room.databaseBuilder(
-                                    context, MomentumDatabase::class.java, "momentum.db",
-                                ).build()
-                                val csv = ExportUtils.exportCsv(db)
-                                ExportUtils.shareFile(context, csv, "momentum-export.csv")
-                            } catch (e: Exception) {
-                                Toast.makeText(context, "Export failed: ${e.message}", Toast.LENGTH_SHORT).show()
-                            }
-                        }
-                    },
                     showChevron = true,
                 )
             }

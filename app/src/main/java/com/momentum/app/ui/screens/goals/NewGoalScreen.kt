@@ -124,7 +124,7 @@ fun NewGoalScreen(
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
                 .padding(Spacing.lg),
-            verticalArrangement = Arrangement.spacedBy(Spacing.lg),
+            verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
             val targetFocusRequester = remember { FocusRequester() }
 
@@ -167,7 +167,6 @@ fun NewGoalScreen(
             }
 
             // 3. Unit selection
-            Spacer(Modifier.height(Spacing.sm))
             Text("Unit", style = MaterialTheme.typography.labelMedium)
             Row(
                 horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
@@ -203,7 +202,6 @@ fun NewGoalScreen(
             )
 
             // 5. Date range picker
-            Spacer(Modifier.height(Spacing.sm))
             Text("Date Range", style = MaterialTheme.typography.labelMedium)
             MomentumOutlinedButton(
                 text = if (startDate.isNotBlank() || deadline.isNotBlank())
@@ -212,104 +210,76 @@ fun NewGoalScreen(
                 onClick = { showDateRangePicker = true },
             )
 
-            // 6. Planning mode — vertical radio cards
-            Spacer(Modifier.height(Spacing.sm))
+            // 6. Planning mode — compact radio rows
             Text("Planning Mode", style = MaterialTheme.typography.labelMedium)
 
-            // Smart card
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { planningMode = "smart" },
-                colors = CardDefaults.cardColors(
-                    containerColor = if (planningMode == "smart") MaterialTheme.colorScheme.primaryContainer
-                    else MaterialTheme.colorScheme.surface,
-                ),
-            ) {
-                Row(modifier = Modifier.padding(Spacing.lg), verticalAlignment = Alignment.Top) {
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(Radius.md))
+                        .background(
+                            if (planningMode == "smart") MaterialTheme.colorScheme.primaryContainer
+                            else Color.Transparent,
+                        )
+                        .clickable { planningMode = "smart" }
+                        .padding(horizontal = Spacing.md, vertical = Spacing.sm),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     RadioButton(selected = planningMode == "smart", onClick = { planningMode = "smart" })
-                    Spacer(Modifier.width(Spacing.md))
+                    Spacer(Modifier.width(Spacing.sm))
                     Column {
-                        Text("Smart Planning", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                        Text(
-                            "Adapts your daily target based on progress, milestones, and deadline. If you fall behind, it recalculates.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                        Text("Smart", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+                        Text("Recalculates daily target based on progress", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
-            }
-
-            Spacer(Modifier.height(Spacing.sm))
-
-            // Fixed card
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { planningMode = "fixed" },
-                colors = CardDefaults.cardColors(
-                    containerColor = if (planningMode == "fixed") MaterialTheme.colorScheme.primaryContainer
-                    else MaterialTheme.colorScheme.surface,
-                ),
-            ) {
-                Row(modifier = Modifier.padding(Spacing.lg), verticalAlignment = Alignment.Top) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(Radius.md))
+                        .background(
+                            if (planningMode == "fixed") MaterialTheme.colorScheme.primaryContainer
+                            else Color.Transparent,
+                        )
+                        .clickable { planningMode = "fixed" }
+                        .padding(horizontal = Spacing.md, vertical = Spacing.sm),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     RadioButton(selected = planningMode == "fixed", onClick = { planningMode = "fixed" })
-                    Spacer(Modifier.width(Spacing.md))
+                    Spacer(Modifier.width(Spacing.sm))
                     Column {
-                        Text("Fixed Daily Target", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                        Text(
-                            "Set a consistent daily amount. Your target stays the same regardless of progress.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                        Text("Fixed", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+                        Text("Same daily amount regardless of progress", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
 
-            // 7. Rest days presets + custom
-            Spacer(Modifier.height(Spacing.sm))
+            // 7. Rest days — tap days to mark as rest
             Text("Rest Days", style = MaterialTheme.typography.labelMedium)
-
-            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                MomentumChip(
-                    selected = restPreset == "every_day",
-                    onClick = { restPreset = "every_day"; restDays = "[]"; selectedDays.clear() },
-                    label = "Every day",
-                )
-                MomentumChip(
-                    selected = restPreset == "weekdays",
-                    onClick = {
-                        restPreset = "weekdays"
-                        restDays = "[0,6]"
-                        selectedDays.clear()
-                        selectedDays.addAll(listOf(0, 6))
-                    },
-                    label = "Weekdays",
-                )
-                MomentumChip(
-                    selected = restPreset == "custom",
-                    onClick = { restPreset = "custom" },
-                    label = "Custom",
-                )
-            }
-
-            if (restPreset == "custom") {
-                val dayNames = listOf("S", "M", "T", "W", "T", "F", "S")
-                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-                    dayNames.forEachIndexed { index, dayName ->
-                        MomentumChip(
-                            selected = index in selectedDays,
-                            onClick = {
-                                if (index in selectedDays) selectedDays.remove(index) else selectedDays.add(index)
-                                restDays = selectedDays.sorted().toString()
-                            },
-                            label = dayName,
-                        )
-                    }
+            Text(
+                "Tap days you want off",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            val dayNames = listOf("S", "M", "T", "W", "T", "F", "S")
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceEvenly,
+            ) {
+                dayNames.forEachIndexed { index, dayName ->
+                    MomentumChip(
+                        selected = index in selectedDays,
+                        onClick = {
+                            if (index in selectedDays) selectedDays.remove(index) else selectedDays.add(index)
+                            restDays = selectedDays.sorted().toString()
+                            restPreset = if (selectedDays.isEmpty()) "every_day"
+                                else if (selectedDays.sorted() == listOf(0, 6)) "weekdays"
+                                else "custom"
+                        },
+                        label = dayName,
+                    )
                 }
             }
-
-            Spacer(Modifier.height(Spacing.sm))
 
             // Create button
             Button(

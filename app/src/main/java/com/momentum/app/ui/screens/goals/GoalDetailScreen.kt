@@ -70,7 +70,7 @@ fun GoalDetailScreen(
     var showLogModal by remember { mutableStateOf(false) }
     var editingLog by remember { mutableStateOf<LogEntity?>(null) }
     var editingMilestone by remember { mutableStateOf<MilestoneEntity?>(null) }
-    var showCreateTaskDialog by remember { mutableStateOf(false) }
+    // showCreateTaskDialog removed — navigates to Tasks tab instead
 
     val snackbarHostState = remember { SnackbarHostState() }
 
@@ -157,18 +157,41 @@ fun GoalDetailScreen(
                     }
                 }
 
-                // 2. Today Card
+                // 2. Today Card — compact with progress bar
                 item {
                     MomentumCard {
-                        Text("Today", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                        Spacer(Modifier.height(Spacing.sm))
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceEvenly,
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            StatColumn("Required", "%.1f".format(todayStats.required), p.unit)
-                            StatColumn("Logged", "%.1f".format(todayStats.logged), p.unit)
-                            StatColumn("Remaining", "%.1f".format(todayStats.remaining), p.unit)
+                            Text("Today", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                            Text(
+                                "%.1f / %.1f %s".format(todayStats.logged, todayStats.required, p.unit),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        Spacer(Modifier.height(Spacing.sm))
+                        val todayProgress = if (todayStats.required > 0)
+                            (todayStats.logged / todayStats.required).toFloat().coerceIn(0f, 1f)
+                        else 0f
+                        LinearProgressIndicator(
+                            progress = { todayProgress },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(8.dp)
+                                .clip(RoundedCornerShape(4.dp)),
+                            color = projectColor,
+                            trackColor = projectColor.copy(alpha = 0.15f),
+                        )
+                        if (todayStats.remaining > 0) {
+                            Spacer(Modifier.height(Spacing.xs))
+                            Text(
+                                "%.1f %s remaining".format(todayStats.remaining, p.unit),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
                         }
                         Spacer(Modifier.height(Spacing.md))
                         Button(
@@ -327,6 +350,13 @@ fun GoalDetailScreen(
                                     text = DateUtils.formatDisplay(log.date),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                                Spacer(Modifier.width(Spacing.xs))
+                                Icon(
+                                    imageVector = FeatherIcon.resolve("edit-2"),
+                                    contentDescription = "Edit",
+                                    modifier = Modifier.size(IconSize.sm),
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
                         }
@@ -527,10 +557,13 @@ private fun BadgeCircle(badge: com.momentum.app.data.model.Badge, earned: Boolea
         MaterialTheme.colorScheme.outlineVariant
     }
 
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier.width(56.dp),
+    ) {
         Box(
             modifier = Modifier
-                .size(ComponentSize.iconButtonSize)
+                .size(36.dp)
                 .clip(CircleShape)
                 .background(if (earned) bgColor else MaterialTheme.colorScheme.outlineVariant),
             contentAlignment = Alignment.Center,
@@ -541,13 +574,17 @@ private fun BadgeCircle(badge: com.momentum.app.data.model.Badge, earned: Boolea
                 tint = if (earned) {
                     try { Color(android.graphics.Color.parseColor(badge.iconColor)) } catch (_: Exception) { MaterialTheme.colorScheme.primary }
                 } else MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(IconSize.md),
+                modifier = Modifier.size(IconSize.sm),
             )
         }
+        Spacer(Modifier.height(Spacing.xs))
         Text(
             badge.title,
             style = MaterialTheme.typography.labelSmall,
             color = if (earned) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
         )
     }
 }

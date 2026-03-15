@@ -3,6 +3,7 @@ package com.momentum.app.ui.screens.goals
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.momentum.app.data.model.ProjectDashboardItem
+import com.momentum.app.data.model.ProjectEntity
 import com.momentum.app.data.model.Quote
 import com.momentum.app.data.model.TagEntity
 import com.momentum.app.data.repository.ProjectRepository
@@ -36,6 +37,9 @@ class GoalsViewModel @Inject constructor(
 
     private val _quote = MutableStateFlow<Quote?>(null)
     val quote: StateFlow<Quote?> = _quote.asStateFlow()
+
+    private val _archivedProjects = MutableStateFlow<List<ProjectEntity>>(emptyList())
+    val archivedProjects: StateFlow<List<ProjectEntity>> = _archivedProjects.asStateFlow()
 
     private val _isLoading = MutableStateFlow(false)
     val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
@@ -109,6 +113,7 @@ class GoalsViewModel @Inject constructor(
         viewModelScope.launch {
             _isLoading.value = true
             _projects.value = projectRepo.getDashboard()
+            _archivedProjects.value = projectRepo.getArchivedProjects()
             tagMappings = tagRepo.getAllMappings()
                 .groupBy({ it.projectId }, { it.tagId })
             if (refreshQuote && _quote.value == null) {

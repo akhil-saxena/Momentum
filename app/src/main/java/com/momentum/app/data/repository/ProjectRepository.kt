@@ -98,6 +98,10 @@ class ProjectRepository @Inject constructor(
         }
     }
 
+    /** Returns all archived projects. */
+    suspend fun getArchivedProjects(): List<ProjectEntity> =
+        projectDao.getAllProjects().filter { it.archived == 1 }
+
     /** Returns the number of currently active (non-archived) projects. */
     suspend fun getActiveProjectCount(): Int = projectDao.getActiveProjectCount()
 }

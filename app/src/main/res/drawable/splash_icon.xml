@@ -1,0 +1,47 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="192dp"
+    android:height="192dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Mountain back layer (darker, adds depth) -->
+    <path
+        android:fillColor="#D4768A"
+        android:pathData="M22,74 L36,44 L50,58 L54,54 L58,58 L72,44 L86,74 Z"/>
+
+    <!-- Mountain front layer (main rose) -->
+    <path
+        android:fillColor="#E88D9B"
+        android:pathData="M24,74 L38,46 L50,60 L54,56 L58,60 L70,46 L84,74 Z"/>
+
+    <!-- Snow caps on peaks -->
+    <path
+        android:fillColor="#F5C6CE"
+        android:pathData="M38,46 L42,52 L34,52 Z"/>
+    <path
+        android:fillColor="#F5C6CE"
+        android:pathData="M70,46 L74,52 L66,52 Z"/>
+
+    <!-- Valley highlight -->
+    <path
+        android:fillColor="#F0A0AD"
+        android:pathData="M50,60 L54,56 L58,60 L54,64 Z"/>
+
+    <!-- Flag pole -->
+    <path
+        android:strokeColor="#C94B6B"
+        android:strokeWidth="2.2"
+        android:strokeLineCap="round"
+        android:pathData="M70,46 L70,28"/>
+
+    <!-- Flag pennant -->
+    <path
+        android:fillColor="#C94B6B"
+        android:pathData="M70,28 L82,33 L70,38 Z"/>
+
+    <!-- Flag highlight stripe -->
+    <path
+        android:fillColor="#E8567A"
+        android:pathData="M70,30 L78,33.5 L70,37 Z"/>
+
+</vector>

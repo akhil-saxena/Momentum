@@ -60,6 +60,8 @@ fun SettingsScreen(
     val driveEmail by viewModel.driveEmail.collectAsStateWithLifecycle()
     val lastBackupTime by viewModel.lastBackupTime.collectAsStateWithLifecycle()
     val isBackingUp by viewModel.isBackingUp.collectAsStateWithLifecycle()
+    val syncHour by viewModel.syncHour.collectAsStateWithLifecycle()
+    val syncMinute by viewModel.syncMinute.collectAsStateWithLifecycle()
 
     LaunchedEffect(deleteComplete) {
         if (deleteComplete) onNavigateBack()
@@ -160,7 +162,11 @@ fun SettingsScreen(
             SettingsCard {
                 SettingsRow(
                     title = "Cloud Sync",
-                    subtitle = driveEmail ?: "Not connected",
+                    subtitle = if (driveEmail != null) {
+                        "$driveEmail \u00B7 Syncs at ${formatTime(syncHour, syncMinute)}"
+                    } else {
+                        "Not connected"
+                    },
                     onClick = { showDriveSheet = true },
                     showChevron = true,
                 )
@@ -251,9 +257,12 @@ fun SettingsScreen(
         lastBackupTime = lastBackupTime,
         isBackingUp = isBackingUp,
         backupMessage = backupMessage,
+        syncHour = syncHour,
+        syncMinute = syncMinute,
         onSignedIn = { viewModel.onSignedIn(it) },
         onSignOut = { viewModel.signOut() },
         onBackupNow = { viewModel.backupNow() },
+        onSyncTimeChanged = { h, m -> viewModel.setSyncTime(h, m) },
         onOpenRestore = {
             showDriveSheet = false
             showRestoreSheet = true

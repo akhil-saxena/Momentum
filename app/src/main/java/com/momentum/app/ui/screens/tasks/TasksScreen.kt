@@ -215,7 +215,7 @@ private fun SwipeToDismissTaskCard(
 ) {
     val density = LocalDensity.current
     val dismissState = rememberSwipeToDismissBoxState(
-        positionalThreshold = { with(density) { 60.dp.toPx() } },
+        positionalThreshold = { with(density) { 48.dp.toPx() } },
         confirmValueChange = { value ->
             if (value == SwipeToDismissBoxValue.StartToEnd) {
                 onToggle()
@@ -225,6 +225,11 @@ private fun SwipeToDismissTaskCard(
             false // always snap back
         },
     )
+
+    // Reset swipe state when task completion changes
+    LaunchedEffect(twg.task.completedAt) {
+        dismissState.snapTo(SwipeToDismissBoxValue.Settled)
+    }
 
     // Track swipe progress for card fade
     val swipeProgress = dismissState.progress

@@ -12,6 +12,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.momentum.app.ui.components.MomentumChip
@@ -21,6 +22,7 @@ import com.momentum.app.util.Analytics
 import com.momentum.app.ui.theme.FeatherIcon
 import com.momentum.app.ui.theme.momentumTopAppBarColors
 import com.momentum.app.ui.theme.Spacing
+import com.momentum.app.util.HapticUtils
 import kotlinx.coroutines.launch
 import java.time.Month
 import java.time.format.TextStyle
@@ -41,6 +43,7 @@ fun CalendarScreen(
     onNavigateToLogHistory: (String) -> Unit = {},
     viewModel: CalendarViewModel = hiltViewModel(),
 ) {
+    val context = LocalContext.current
     LaunchedEffect(Unit) { Analytics.screenView("CalendarScreen") }
 
     val year by viewModel.year.collectAsState()
@@ -164,7 +167,7 @@ fun CalendarScreen(
                     month = month,
                     dayData = dayData,
                     selectedDay = selectedDay,
-                    onDayClick = { viewModel.selectDay(it) },
+                    onDayClick = { HapticUtils.light(context); viewModel.selectDay(it) },
                     modifier = Modifier.padding(horizontal = Spacing.sm),
                 )
             }

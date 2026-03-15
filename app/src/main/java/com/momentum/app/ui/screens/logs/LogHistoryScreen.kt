@@ -10,6 +10,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -23,6 +24,7 @@ import com.momentum.app.ui.theme.IconSize
 import com.momentum.app.ui.theme.Spacing
 import com.momentum.app.util.Analytics
 import com.momentum.app.util.DateUtils
+import com.momentum.app.util.HapticUtils
 import com.momentum.app.util.formatNum
 
 /**
@@ -38,6 +40,7 @@ fun LogHistoryScreen(
     onNavigateBack: () -> Unit = {},
     viewModel: LogHistoryViewModel = hiltViewModel(),
 ) {
+    val context = LocalContext.current
     LaunchedEffect(Unit) { Analytics.screenView("LogHistoryScreen") }
 
     val project by viewModel.project.collectAsState()
@@ -127,7 +130,7 @@ fun LogHistoryScreen(
                             log = log,
                             unit = unit,
                             onClick = { editingLog = log },
-                            onDelete = { viewModel.deleteLog(log) },
+                            onDelete = { HapticUtils.error(context); viewModel.deleteLog(log) },
                             modifier = Modifier.animateItem(),
                         )
                     }
@@ -149,7 +152,7 @@ fun LogHistoryScreen(
         log = editingLog,
         unit = unit,
         onDismiss = { editingLog = null },
-        onSave = { id, amount, note -> viewModel.editLog(id, amount, note) },
+        onSave = { id, amount, note -> HapticUtils.light(context); viewModel.editLog(id, amount, note) },
     )
 }
 

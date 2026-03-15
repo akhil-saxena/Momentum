@@ -40,8 +40,10 @@ import com.momentum.app.ui.theme.FeatherIcon
 import com.momentum.app.ui.theme.IconSize
 import com.momentum.app.ui.theme.Radius
 import com.momentum.app.ui.theme.Spacing
+import androidx.compose.ui.platform.LocalContext
 import com.momentum.app.util.Analytics
 import com.momentum.app.util.DateUtils
+import com.momentum.app.util.HapticUtils
 import java.time.Instant
 import java.time.ZoneId
 import java.util.UUID
@@ -67,6 +69,7 @@ fun NewGoalScreen(
     prefillTarget: String = "",
     viewModel: NewGoalViewModel = hiltViewModel(),
 ) {
+    val context = LocalContext.current
     LaunchedEffect(Unit) { Analytics.screenView("NewGoalScreen") }
 
     val standardUnits = listOf("hours", "pages", "words", "km", "minutes", "sessions", "reps", "chapters")
@@ -338,6 +341,7 @@ fun NewGoalScreen(
                             createdAt = DateUtils.today(),
                         ),
                     )
+                    HapticUtils.success(context)
                     onNavigateBack()
                 },
                 modifier = Modifier

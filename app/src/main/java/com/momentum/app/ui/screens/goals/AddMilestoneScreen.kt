@@ -9,6 +9,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.momentum.app.data.model.MilestoneEntity
@@ -21,6 +22,7 @@ import com.momentum.app.ui.theme.Spacing
 import com.momentum.app.ui.theme.momentumTopAppBarColors
 import com.momentum.app.util.Analytics
 import com.momentum.app.util.DateUtils
+import com.momentum.app.util.HapticUtils
 import java.util.UUID
 
 /**
@@ -39,6 +41,7 @@ fun AddMilestoneScreen(
     onNavigateBack: () -> Unit = {},
     viewModel: AddMilestoneViewModel = hiltViewModel(),
 ) {
+    val context = LocalContext.current
     LaunchedEffect(Unit) { Analytics.screenView("AddMilestoneScreen") }
 
     var name by remember { mutableStateOf("") }
@@ -125,6 +128,7 @@ fun AddMilestoneScreen(
                             targetUnits = if (targetType == "units") value else null,
                         )
                     )
+                    HapticUtils.success(context)
                     onNavigateBack()
                 },
             )

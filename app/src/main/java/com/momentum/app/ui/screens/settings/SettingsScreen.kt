@@ -34,6 +34,7 @@ import com.momentum.app.ui.theme.IconSize
 import com.momentum.app.ui.theme.Radius
 import com.momentum.app.ui.theme.Spacing
 import com.momentum.app.util.Analytics
+import com.momentum.app.util.HapticUtils
 
 /**
  * Settings screen providing theme selection, daily reminder configuration, task alert toggles,
@@ -264,7 +265,7 @@ fun SettingsScreen(
         syncMinute = syncMinute,
         onSignedIn = { viewModel.onSignedIn(it) },
         onSignOut = { viewModel.signOut() },
-        onBackupNow = { viewModel.backupNow() },
+        onBackupNow = { HapticUtils.success(context); viewModel.backupNow() },
         onSyncTimeChanged = { h, m -> viewModel.setSyncTime(h, m) },
         onOpenRestore = {
             showDriveSheet = false
@@ -279,6 +280,7 @@ fun SettingsScreen(
         backupRepo = viewModel.getBackupRepository(),
         onRestoreComplete = {
             showRestoreSheet = false
+            HapticUtils.success(context)
             Toast.makeText(context, "Restore complete", Toast.LENGTH_SHORT).show()
         },
     )

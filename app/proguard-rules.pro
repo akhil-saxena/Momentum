@@ -20,6 +20,21 @@
     kotlinx.serialization.KSerializer serializer(...);
 }
 
+# Gson serialization - keep BackupData and all fields
+-keep class com.momentum.app.util.BackupData { *; }
+-keep class com.momentum.app.util.ExportUtils { *; }
+
+# Google Drive API
+-keep class com.google.api.** { *; }
+-keep class com.google.api.services.drive.** { *; }
+-keep class com.google.api.client.** { *; }
+-keep class com.google.http.** { *; }
+-dontwarn com.google.api.client.extensions.android.**
+-dontwarn com.google.api.client.googleapis.extensions.android.**
+-dontwarn javax.naming.**
+-dontwarn org.apache.http.**
+-dontwarn org.ietf.jgss.**
+
 # Glance Widget
 -keep class com.momentum.app.widget.** { *; }
 

@@ -39,36 +39,43 @@ fun TermsScreen(onBack: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
             Spacer(Modifier.height(Spacing.sm))
-            Text("Terms of Service", style = MaterialTheme.typography.headlineMedium)
             Text(
-                "Last updated: March 2026",
+                "Effective Date: March 15, 2026",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
-            TermsSectionText(
-                "Acceptance of Terms",
-                "By using Momentum, you agree to these terms. If you do not agree, please do not use the app.",
+            Section(
+                "1. Agreement",
+                "By downloading, installing, or using Momentum (\"the App\"), you agree to be bound by these Terms of Service. If you do not agree to these terms, you must not use the App.",
             )
-            TermsSectionText(
-                "Use of the App",
-                "Momentum is a personal productivity app for tracking goals and progress. You may use it for personal, non-commercial purposes.",
+            Section(
+                "2. License",
+                "We grant you a limited, non-exclusive, non-transferable, revocable license to use the App for personal, non-commercial purposes on devices you own or control.",
             )
-            TermsSectionText(
-                "Your Data",
-                "All data you enter is stored locally on your device. If you choose to enable Google Drive backup, your data is stored in your own Google Drive account. We do not have access to your data.",
+            Section(
+                "3. User Data",
+                "All data you create within the App is stored locally on your device. If you enable cloud sync, your data is transmitted to and stored in your personal Google Drive account. We do not access, collect, or retain any of your data on our servers.",
             )
-            TermsSectionText(
-                "No Warranties",
-                "The app is provided \"as is\" without warranties of any kind. We do not guarantee uninterrupted or error-free operation.",
+            Section(
+                "4. Acceptable Use",
+                "You agree to use the App in compliance with all applicable laws. You may not reverse-engineer, decompile, or disassemble the App, or use it to develop competing products.",
             )
-            TermsSectionText(
-                "Limitation of Liability",
-                "We are not liable for any data loss, damages, or issues arising from your use of the app. You are responsible for maintaining backups of your data.",
+            Section(
+                "5. Disclaimer of Warranties",
+                "The App is provided on an \"as-is\" and \"as-available\" basis. We make no representations or warranties of any kind, express or implied, regarding the App's reliability, accuracy, availability, or fitness for a particular purpose.",
             )
-            TermsSectionText(
-                "Changes to Terms",
-                "We may update these terms from time to time. Continued use of the app constitutes acceptance of the updated terms.",
+            Section(
+                "6. Limitation of Liability",
+                "To the fullest extent permitted by law, we shall not be liable for any indirect, incidental, special, consequential, or punitive damages, including but not limited to loss of data, arising from your use of the App.",
+            )
+            Section(
+                "7. Modifications",
+                "We reserve the right to modify these terms at any time. Updated terms will be made available within the App. Your continued use of the App following any changes constitutes acceptance of the revised terms.",
+            )
+            Section(
+                "8. Termination",
+                "We may suspend or terminate your access to the App at any time, without notice, for conduct that we believe violates these terms or is harmful to other users or the App.",
             )
 
             Spacer(Modifier.height(Spacing.xxl))
@@ -77,8 +84,8 @@ fun TermsScreen(onBack: () -> Unit) {
 }
 
 @Composable
-private fun TermsSectionText(title: String, body: String) {
-    Text(title, style = MaterialTheme.typography.titleMedium)
+private fun Section(title: String, body: String) {
+    Text(title, style = MaterialTheme.typography.titleSmall)
     Text(
         body,
         style = MaterialTheme.typography.bodyMedium,

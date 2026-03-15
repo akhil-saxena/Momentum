@@ -45,7 +45,7 @@ import com.momentum.app.ui.theme.Spacing
 @Composable
 fun EmptyState(
     title: String,
-    subtitle: String,
+    subtitle: String = "",
     ctaText: String? = null,
     onCta: (() -> Unit)? = null,
     icon: ImageVector? = null,

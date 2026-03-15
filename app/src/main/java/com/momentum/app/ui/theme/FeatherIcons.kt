@@ -12,6 +12,7 @@ object FeatherIcon {
     private val iconMap: Map<String, ImageVector> = mapOf(
         "target" to FeatherIcons.Target,
         "book" to FeatherIcons.Book,
+        "book-open" to FeatherIcons.BookOpen,
         "code" to FeatherIcons.Code,
         "briefcase" to FeatherIcons.Briefcase,
         "activity" to FeatherIcons.Activity,

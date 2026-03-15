@@ -14,6 +14,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.momentum.app.data.model.LogEntity
+import com.momentum.app.ui.components.EmptyState
 import com.momentum.app.ui.components.MomentumIconButton
 import com.momentum.app.ui.components.MomentumMiniCard
 import com.momentum.app.ui.theme.FeatherIcon
@@ -97,7 +98,10 @@ fun LogHistoryScreen(
                 modifier = Modifier.fillMaxSize().padding(padding),
                 contentAlignment = Alignment.Center,
             ) {
-                Text("No logs yet", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                EmptyState(
+                    title = "No logs yet",
+                    icon = FeatherIcon.resolve("book-open"),
+                )
             }
         } else {
             LazyColumn(

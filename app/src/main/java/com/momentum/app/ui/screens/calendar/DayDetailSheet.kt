@@ -13,8 +13,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.momentum.app.data.model.DayDetail
 import com.momentum.app.ui.components.AnimatedProgressBar
+import com.momentum.app.ui.components.EmptyState
 import com.momentum.app.ui.components.MomentumBottomSheet
 import com.momentum.app.ui.components.MomentumMiniCard
+import com.momentum.app.ui.theme.FeatherIcon
 import com.momentum.app.ui.theme.Spacing
 import com.momentum.app.util.DateUtils
 import com.momentum.app.util.formatNum
@@ -135,10 +137,9 @@ fun DayDetailSheet(
 
             // Empty state
             if (detail.goalSummaries.isEmpty() && detail.tasks.isEmpty() && detail.logged == 0.0) {
-                Text(
-                    if (isFuture) "No activity scheduled" else "No activity recorded",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                EmptyState(
+                    title = "Nothing logged this day",
+                    icon = FeatherIcon.resolve("calendar"),
                 )
             }
 

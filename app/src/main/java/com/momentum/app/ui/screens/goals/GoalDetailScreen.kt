@@ -30,6 +30,7 @@ import com.momentum.app.data.model.LogEntity
 import com.momentum.app.data.model.MilestoneEntity
 import com.momentum.app.ui.components.AnimatedProgressBar
 import com.momentum.app.ui.components.ConfettiOverlay
+import com.momentum.app.ui.components.EmptyState
 import com.momentum.app.ui.components.MomentumCard
 import com.momentum.app.ui.components.MomentumDivider
 import com.momentum.app.ui.components.MomentumIconButton
@@ -44,6 +45,7 @@ import com.momentum.app.ui.theme.FeatherIcon
 import com.momentum.app.ui.theme.IconSize
 import com.momentum.app.ui.theme.Radius
 import com.momentum.app.ui.theme.Spacing
+import com.momentum.app.util.Analytics
 import com.momentum.app.util.DateUtils
 import com.momentum.app.util.HapticUtils
 import com.momentum.app.util.formatNum
@@ -70,6 +72,7 @@ fun GoalDetailScreen(
     viewModel: GoalDetailViewModel = hiltViewModel(),
 ) {
     val context = LocalContext.current
+    LaunchedEffect(Unit) { Analytics.screenView("GoalDetailScreen") }
     val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
     // Refresh data when returning from edit/add screens
     DisposableEffect(lifecycleOwner) {
@@ -277,11 +280,10 @@ fun GoalDetailScreen(
                             }
                         }
                     } else {
-                        Spacer(Modifier.height(Spacing.xs))
-                        Text(
-                            "No milestones yet",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        EmptyState(
+                            title = "No milestones",
+                            subtitle = "Set checkpoints along the way",
+                            icon = FeatherIcon.resolve("flag"),
                         )
                     }
                 }
@@ -344,10 +346,10 @@ fun GoalDetailScreen(
                     }
                 } else {
                     item {
-                        Text(
-                            "No logs yet",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        EmptyState(
+                            title = "No logs yet",
+                            subtitle = "Start logging to track progress",
+                            icon = FeatherIcon.resolve("clock"),
                         )
                     }
                 }
@@ -366,11 +368,10 @@ fun GoalDetailScreen(
                         },
                     )
                     if (tasks.isEmpty()) {
-                        Spacer(Modifier.height(Spacing.xs))
-                        Text(
-                            "No tasks yet",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        EmptyState(
+                            title = "No tasks yet",
+                            subtitle = "Add tasks to break down your goal",
+                            icon = FeatherIcon.resolve("check-circle"),
                         )
                     }
                 }

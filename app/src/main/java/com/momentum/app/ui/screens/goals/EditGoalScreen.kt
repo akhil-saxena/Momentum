@@ -320,8 +320,9 @@ fun EditGoalScreen(
                         .height(ComponentSize.buttonHeight),
                     shape = RoundedCornerShape(Radius.md),
                 ) { Text("Archive") }
+                var showDeleteDialog by remember { mutableStateOf(false) }
                 OutlinedButton(
-                    onClick = { viewModel.deleteGoal(); onNavigateBack() },
+                    onClick = { showDeleteDialog = true },
                     modifier = Modifier
                         .weight(1f)
                         .height(ComponentSize.buttonHeight),
@@ -329,6 +330,18 @@ fun EditGoalScreen(
                     border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.5f)),
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
                 ) { Text("Delete") }
+
+                if (showDeleteDialog) {
+                    MomentumDialog(
+                        title = "Delete Goal",
+                        text = "Delete '${name}' and all its logs? This can't be undone.",
+                        confirmText = "Delete",
+                        dismissText = "Cancel",
+                        onConfirm = { viewModel.deleteGoal(); onNavigateBack() },
+                        onDismiss = { showDeleteDialog = false },
+                        isDanger = true,
+                    )
+                }
             }
         }
     }

@@ -160,6 +160,10 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
+    private val _backupMessage = MutableStateFlow<String?>(null)
+    val backupMessage: StateFlow<String?> = _backupMessage.asStateFlow()
+    fun clearBackupMessage() { _backupMessage.value = null }
+
     fun backupNow() {
         viewModelScope.launch {
             _isBackingUp.value = true
@@ -169,6 +173,9 @@ class SettingsViewModel @Inject constructor(
                 val now = java.time.LocalDateTime.now().toString()
                 _lastBackupTime.value = now
                 settingsDao.set(SettingsEntity("last_backup_time", now))
+                _backupMessage.value = "Backup saved to Google Drive → Momentum Backups"
+            } else {
+                _backupMessage.value = "Backup failed: ${result.exceptionOrNull()?.message}"
             }
         }
     }

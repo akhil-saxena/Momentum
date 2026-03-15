@@ -131,7 +131,7 @@ fun RestorePickerSheet(
         } else {
             MomentumDialog(
                 title = "Restore backup?",
-                text = "This will merge \"${selectedBackup!!.name}\" into your current data. Existing entries will be updated.",
+                text = "This will replace all your current data with \"${selectedBackup!!.name}\". This cannot be undone.",
                 confirmText = "Restore",
                 dismissText = "Cancel",
                 onConfirm = {

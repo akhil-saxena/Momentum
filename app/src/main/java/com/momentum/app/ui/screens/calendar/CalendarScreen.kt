@@ -19,6 +19,7 @@ import com.momentum.app.ui.components.ChipRow
 import com.momentum.app.ui.components.MomentumIconButton
 import com.momentum.app.ui.screens.goals.SmartLogModal
 import com.momentum.app.ui.theme.FeatherIcon
+import com.momentum.app.ui.theme.momentumTopAppBarColors
 import com.momentum.app.ui.theme.Spacing
 import com.momentum.app.util.DateUtils
 import java.time.Month
@@ -52,10 +53,11 @@ fun CalendarScreen(
     Scaffold(
         topBar = {
             TopAppBar(
+                colors = momentumTopAppBarColors(),
                 title = {
                     Text(
                         text = DateUtils.formatDisplay(DateUtils.today()),
-                        style = MaterialTheme.typography.headlineLarge,
+                        style = MaterialTheme.typography.headlineSmall,
                     )
                 },
                 actions = {

@@ -22,6 +22,7 @@ import com.momentum.app.ui.theme.FeatherIcon
 import com.momentum.app.ui.theme.IconSize
 import com.momentum.app.ui.theme.Spacing
 import com.momentum.app.util.DateUtils
+import com.momentum.app.util.formatNum
 
 enum class ProjectAction { ARCHIVE, DELETE }
 
@@ -43,13 +44,20 @@ fun ProjectCard(
         (item.totalLogged / project.totalTarget!!).toFloat().coerceIn(0f, 1f)
     } else 0f
 
-    val percentText = "${(progress * 100).toInt()}% complete"
+    val percentText = "${(progress * 100).toInt()}%"
+    val loggedText = if ((project.totalTarget ?: 0.0) > 0) {
+        "${formatNum(item.totalLogged)} / ${formatNum(project.totalTarget!!)} ${project.unit}"
+    } else if (item.totalLogged > 0) {
+        "${formatNum(item.totalLogged)} ${project.unit}"
+    } else null
 
     val daysText = if (project.deadline != null) {
         val days = DateUtils.daysFromNow(project.deadline)
         when {
-            days > 0 -> "$days days left"
+            days == 1L -> "1 day left"
+            days > 1 -> "$days days left"
             days == 0L -> "Due today"
+            days == -1L -> "1 day overdue"
             else -> "${-days} days overdue"
         }
     } else null
@@ -62,7 +70,7 @@ fun ProjectCard(
         ) {
             Box(
                 modifier = Modifier
-                    .size(ComponentSize.goalIconSize)
+                    .size(36.dp)
                     .clip(CircleShape)
                     .background(projectColor.copy(alpha = 0.15f)),
                 contentAlignment = Alignment.Center,
@@ -71,7 +79,7 @@ fun ProjectCard(
                     imageVector = FeatherIcon.resolve(project.icon),
                     contentDescription = null,
                     tint = projectColor,
-                    modifier = Modifier.size(ComponentSize.goalIconInnerSize),
+                    modifier = Modifier.size(IconSize.md),
                 )
             }
             Spacer(Modifier.width(Spacing.sm))
@@ -85,28 +93,20 @@ fun ProjectCard(
 
         Spacer(Modifier.height(Spacing.md))
 
-        // Progress bar
-        AnimatedProgressBar(
-            progress = progress,
-            color = projectColor,
-        )
-
-        Spacer(Modifier.height(Spacing.sm))
-
-        // Stats row
+        // Info row above progress bar
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Text(
-                text = percentText,
-                style = MaterialTheme.typography.bodySmall,
+                text = loggedText ?: "",
+                style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             if (daysText != null) {
                 Text(
                     text = daysText,
-                    style = MaterialTheme.typography.bodySmall,
+                    style = MaterialTheme.typography.labelSmall,
                     color = if (daysText.contains("overdue"))
                         MaterialTheme.colorScheme.error
                     else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -114,8 +114,16 @@ fun ProjectCard(
             }
         }
 
-        // Nudge text
-        if (item.requiredMessage.isNotBlank()) {
+        Spacer(Modifier.height(Spacing.sm))
+
+        // Progress bar
+        AnimatedProgressBar(
+            progress = progress,
+            color = projectColor,
+        )
+
+        // Today nudge — hide "not started" if there's actual progress
+        if (item.requiredMessage.isNotBlank() && !(progress > 0f && item.requiredMessage.contains("not started", ignoreCase = true))) {
             Spacer(Modifier.height(Spacing.xs))
             Text(
                 text = item.requiredMessage,

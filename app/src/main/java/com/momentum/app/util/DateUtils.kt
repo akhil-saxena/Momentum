@@ -4,6 +4,11 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 
+/** Format a number: integer if whole, one decimal if fractional (e.g. 2, 2.5, 10) */
+fun formatNum(value: Double): String =
+    if (value == value.toLong().toDouble()) value.toLong().toString()
+    else "%.1f".format(value)
+
 object DateUtils {
     private val formatter = DateTimeFormatter.ISO_LOCAL_DATE
     private val displayFormatter = DateTimeFormatter.ofPattern("EEEE, d MMMM")
@@ -16,6 +21,18 @@ object DateUtils {
 
     fun formatShort(date: String): String =
         LocalDate.parse(date, formatter).format(shortFormatter)
+
+    /** Friendly label: "Today", "Tomorrow", "Yesterday", or short date */
+    fun formatFriendly(date: String): String {
+        val today = LocalDate.now()
+        val d = LocalDate.parse(date, formatter)
+        return when (ChronoUnit.DAYS.between(today, d)) {
+            0L -> "Today"
+            1L -> "Tomorrow"
+            -1L -> "Yesterday"
+            else -> d.format(shortFormatter)
+        }
+    }
 
     fun daysFromNow(date: String): Long =
         ChronoUnit.DAYS.between(LocalDate.now(), LocalDate.parse(date, formatter))

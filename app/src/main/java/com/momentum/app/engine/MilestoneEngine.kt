@@ -38,7 +38,7 @@ object MilestoneEngine {
                     justCompleted = true
                     m.copy(status = "completed")
                 }
-                ChronoUnit.DAYS.between(
+                m.date.isNotBlank() && ChronoUnit.DAYS.between(
                     LocalDate.parse(m.date, dateFmt),
                     LocalDate.parse(todayStr, dateFmt),
                 ) > 0 -> {
@@ -64,12 +64,12 @@ object MilestoneEngine {
         }
 
         val currentPercent = if (targetAmount > 0) (totalLogged / targetAmount) * 100.0 else 0.0
-        val daysLeft = max(
+        val daysLeft = if (milestone.date.isNotBlank()) max(
             ChronoUnit.DAYS.between(
                 LocalDate.parse(todayStr, dateFmt),
                 LocalDate.parse(milestone.date, dateFmt),
             ), 0
-        )
+        ) else 0L
         val remaining = max(targetAmount - totalLogged, 0.0)
         val requiredPerDay = if (daysLeft > 0) remaining / daysLeft else remaining
 

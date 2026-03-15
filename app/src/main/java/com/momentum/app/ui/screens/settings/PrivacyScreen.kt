@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.momentum.app.ui.components.MomentumIconButton
 import com.momentum.app.ui.theme.Spacing
+import com.momentum.app.ui.theme.momentumTopAppBarColors
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -17,6 +18,7 @@ fun PrivacyScreen(onBack: () -> Unit) {
     Scaffold(
         topBar = {
             TopAppBar(
+                colors = momentumTopAppBarColors(),
                 title = { Text("Privacy Policy") },
                 navigationIcon = {
                     MomentumIconButton(

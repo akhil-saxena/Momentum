@@ -21,6 +21,8 @@ import com.momentum.app.ui.components.MomentumDialog
 import com.momentum.app.ui.components.MomentumDivider
 import com.momentum.app.ui.components.MomentumIconButton
 import com.momentum.app.ui.theme.Elevation
+import com.momentum.app.ui.theme.momentumTopAppBarColors
+import com.momentum.app.ui.theme.momentumSwitchColors
 import com.momentum.app.ui.theme.IconSize
 import com.momentum.app.ui.theme.Radius
 import com.momentum.app.ui.theme.Spacing
@@ -38,7 +40,13 @@ fun SettingsScreen(
     val reminderHour by viewModel.reminderHour.collectAsStateWithLifecycle()
     val reminderMinute by viewModel.reminderMinute.collectAsStateWithLifecycle()
     val deleteStep by viewModel.deleteStep.collectAsStateWithLifecycle()
+    val deleteComplete by viewModel.deleteComplete.collectAsStateWithLifecycle()
     val driveEmail by viewModel.driveEmail.collectAsStateWithLifecycle()
+
+    // Navigate back after successful delete
+    LaunchedEffect(deleteComplete) {
+        if (deleteComplete) onNavigateBack()
+    }
     val lastBackupTime by viewModel.lastBackupTime.collectAsStateWithLifecycle()
     val isBackingUp by viewModel.isBackingUp.collectAsStateWithLifecycle()
 
@@ -50,6 +58,7 @@ fun SettingsScreen(
     Scaffold(
         topBar = {
             TopAppBar(
+                colors = momentumTopAppBarColors(),
                 title = { Text("Settings") },
                 navigationIcon = {
                     MomentumIconButton(
@@ -101,7 +110,8 @@ fun SettingsScreen(
                     } else null,
                     trailing = {
                         Switch(
-                            checked = notificationsEnabled,
+                            colors = momentumSwitchColors(),
+                    checked = notificationsEnabled,
                             onCheckedChange = { viewModel.setNotificationsEnabled(it) },
                         )
                     },

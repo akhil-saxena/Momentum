@@ -93,7 +93,7 @@ object DailyTargetEngine {
 
         if (T != null && T > 0.0) {
             val pending = milestones
-                .filter { it.status == "pending" && !isBefore(it.date, todayStr) }
+                .filter { it.status == "pending" && it.date.isNotBlank() && !isBefore(it.date, todayStr) }
                 .sortedBy { it.date }
 
             for (ms in pending) {
@@ -306,8 +306,8 @@ object DailyTargetEngine {
             return "Great work! You've logged ${fmtNum(loggedToday)} of ${fmtNum(finalRequired)} $unit."
         }
 
-        // New project (<=2 days elapsed, no logs today)
-        if (S != null && loggedToday == 0.0 && totalLogged == 0.0) {
+        // New project (<=2 days elapsed, no logs at all)
+        if (S != null && totalLogged == 0.0 && loggedToday == 0.0) {
             val elapsed = daysBetween(S, todayStr)
             if (elapsed <= 2) {
                 return "Start logging to build momentum!"
@@ -316,10 +316,10 @@ object DailyTargetEngine {
 
         // No target or no deadline — simple message
         if (T == null || T <= 0.0 || D == null) {
-            return if (finalRequired > 0.0) {
-                "Target: ${fmtNum(finalRequired)} $unit today."
-            } else {
-                "Start logging to build momentum!"
+            return when {
+                finalRequired > 0.0 -> "Target: ${fmtNum(finalRequired)} $unit today."
+                totalLogged > 0.0 -> "Keep going! ${fmtNum(totalLogged)} $unit logged so far."
+                else -> "Start logging to build momentum!"
             }
         }
 

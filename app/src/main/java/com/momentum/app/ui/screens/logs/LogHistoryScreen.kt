@@ -17,9 +17,11 @@ import com.momentum.app.data.model.LogEntity
 import com.momentum.app.ui.components.MomentumIconButton
 import com.momentum.app.ui.components.MomentumMiniCard
 import com.momentum.app.ui.theme.FeatherIcon
+import com.momentum.app.ui.theme.momentumTopAppBarColors
 import com.momentum.app.ui.theme.IconSize
 import com.momentum.app.ui.theme.Spacing
 import com.momentum.app.util.DateUtils
+import com.momentum.app.util.formatNum
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -70,6 +72,7 @@ fun LogHistoryScreen(
     Scaffold(
         topBar = {
             TopAppBar(
+                colors = momentumTopAppBarColors(),
                 title = { Text("Log History${p?.let { " — ${it.name}" } ?: ""}") },
                 navigationIcon = {
                     MomentumIconButton(
@@ -157,7 +160,7 @@ private fun LogRow(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    "%.1f %s".format(log.amount, unit),
+                    "${formatNum(log.amount)} $unit",
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.Medium,
                 )

@@ -18,6 +18,7 @@ import com.momentum.app.ui.components.MomentumIconButton
 import com.momentum.app.ui.components.MomentumOutlinedButton
 import com.momentum.app.ui.components.MomentumTextField
 import com.momentum.app.ui.theme.Spacing
+import com.momentum.app.ui.theme.momentumTopAppBarColors
 import com.momentum.app.util.DateUtils
 import java.util.UUID
 
@@ -25,6 +26,7 @@ import java.util.UUID
 @Composable
 fun AddMilestoneScreen(
     projectId: String,
+    unit: String = "units",
     onNavigateBack: () -> Unit = {},
     viewModel: AddMilestoneViewModel = hiltViewModel(),
 ) {
@@ -40,6 +42,7 @@ fun AddMilestoneScreen(
     Scaffold(
         topBar = {
             TopAppBar(
+                colors = momentumTopAppBarColors(),
                 title = { Text("Add Milestone") },
                 navigationIcon = {
                     MomentumIconButton(
@@ -67,7 +70,7 @@ fun AddMilestoneScreen(
             )
 
             MomentumOutlinedButton(
-                text = if (date.isBlank()) "Select target date" else "Date: ${DateUtils.formatDisplay(date)}",
+                text = if (date.isBlank()) "Set target date (optional)" else "Date: ${DateUtils.formatShort(date)}",
                 onClick = { showDatePicker = true },
             )
 
@@ -81,14 +84,14 @@ fun AddMilestoneScreen(
                 MomentumChip(
                     selected = targetType == "units",
                     onClick = { targetType = "units" },
-                    label = "By Units",
+                    label = "By ${unit.replaceFirstChar { it.uppercase() }}",
                 )
             }
 
             MomentumTextField(
                 value = targetValue,
                 onValueChange = { targetValue = it },
-                label = if (targetType == "percent") "Target %" else "Target units",
+                label = if (targetType == "percent") "Target %" else "Target $unit",
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 singleLine = true,
             )
@@ -97,9 +100,10 @@ fun AddMilestoneScreen(
 
             MomentumButton(
                 text = "Create Milestone",
+                enabled = name.isNotBlank(),
                 onClick = {
-                    if (name.isBlank() || date.isBlank()) return@MomentumButton
-                    val value = targetValue.toDoubleOrNull() ?: return@MomentumButton
+                    if (name.isBlank()) return@MomentumButton
+                    val value = targetValue.toDoubleOrNull()
                     viewModel.createMilestone(
                         MilestoneEntity(
                             id = UUID.randomUUID().toString(),

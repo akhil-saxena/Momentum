@@ -99,7 +99,6 @@ private fun DayCell(
 ) {
     val bgColor = when {
         isSelected -> MaterialTheme.colorScheme.primaryContainer
-        isToday -> MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)
         else -> Color.Transparent
     }
 
@@ -115,8 +114,7 @@ private fun DayCell(
         Text(
             text = dayNum.toString(),
             style = MaterialTheme.typography.bodySmall,
-            color = if (isToday) MaterialTheme.colorScheme.primary
-            else MaterialTheme.colorScheme.onSurface,
+            color = MaterialTheme.colorScheme.onSurface,
         )
 
         // Indicator

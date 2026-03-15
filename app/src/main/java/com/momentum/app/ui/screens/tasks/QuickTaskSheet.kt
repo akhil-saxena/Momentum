@@ -1,5 +1,8 @@
 package com.momentum.app.ui.screens.tasks
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Repeat
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -8,13 +11,14 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.unit.dp
 import com.momentum.app.data.model.ProjectEntity
 import com.momentum.app.ui.components.MomentumBottomSheet
 import com.momentum.app.ui.components.MomentumButton
 import com.momentum.app.ui.components.MomentumChip
+import com.momentum.app.ui.components.MomentumDialog
 import com.momentum.app.ui.components.MomentumTextField
 import com.momentum.app.ui.theme.FeatherIcon
+import com.momentum.app.util.DateUtils
 import com.momentum.app.ui.theme.Spacing
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -25,18 +29,32 @@ fun QuickTaskSheet(
     onSubmit: (title: String, dueDate: String?, dueTime: String?, goalId: String?, notes: String?, recurring: String?) -> Unit,
     goals: List<ProjectEntity>,
 ) {
-    MomentumBottomSheet(visible = visible, onDismiss = onDismiss) {
-        var title by remember { mutableStateOf("") }
-        var dueDate by remember { mutableStateOf<String?>(null) }
-        var dueTime by remember { mutableStateOf("") }
-        var selectedGoalId by remember { mutableStateOf<String?>(null) }
-        var notes by remember { mutableStateOf("") }
-        var recurring by remember { mutableStateOf("none") }
-        var showDatePicker by remember { mutableStateOf(false) }
-        var showTimePicker by remember { mutableStateOf(false) }
+    var title by remember { mutableStateOf("") }
+    var dueDate by remember { mutableStateOf<String?>(null) }
+    var dueTime by remember { mutableStateOf("") }
+    var selectedGoalId by remember { mutableStateOf<String?>(null) }
+    var notes by remember { mutableStateOf("") }
+    var recurring by remember { mutableStateOf("none") }
+    var showDatePicker by remember { mutableStateOf(false) }
+    var showTimePicker by remember { mutableStateOf(false) }
+    var showDiscardDialog by remember { mutableStateOf(false) }
 
+    val hasChanges = title.isNotBlank() || dueDate != null || dueTime.isNotBlank() ||
+        selectedGoalId != null || notes.isNotBlank() || recurring != "none"
+
+    fun resetFields() {
+        title = ""; dueDate = null; dueTime = ""; selectedGoalId = null; notes = ""; recurring = "none"
+    }
+
+    fun handleDismiss() {
+        if (hasChanges) showDiscardDialog = true else { resetFields(); onDismiss() }
+    }
+
+    MomentumBottomSheet(visible = visible, onDismiss = { handleDismiss() }) {
         val focusRequester = remember { FocusRequester() }
         LaunchedEffect(Unit) { focusRequester.requestFocus() }
+
+        BackHandler(enabled = hasChanges) { showDiscardDialog = true }
 
         Column(
             modifier = Modifier
@@ -54,9 +72,8 @@ fun QuickTaskSheet(
                 singleLine = true,
             )
 
-            // Goal picker chips
+            // Goal picker (scrollable)
             if (goals.isNotEmpty()) {
-                Text("Goal (optional)", style = MaterialTheme.typography.labelSmall)
                 Row(
                     modifier = Modifier.horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
@@ -64,64 +81,72 @@ fun QuickTaskSheet(
                     goals.forEach { goal ->
                         MomentumChip(
                             selected = selectedGoalId == goal.id,
-                            onClick = {
-                                selectedGoalId = if (selectedGoalId == goal.id) null else goal.id
-                            },
+                            onClick = { selectedGoalId = if (selectedGoalId == goal.id) null else goal.id },
                             label = goal.name,
                         )
                     }
                 }
             }
 
-            // Date and time chips
-            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                MomentumChip(
-                    selected = dueDate != null,
-                    onClick = { showDatePicker = true },
-                    label = dueDate ?: "Set due date",
-                    leadingIcon = FeatherIcon.resolve("calendar"),
-                )
-                if (dueDate != null) {
-                    MomentumChip(
-                        selected = false,
-                        onClick = { dueDate = null },
-                        label = "Clear",
-                    )
-                }
-                MomentumChip(
-                    selected = dueTime.isNotBlank(),
-                    onClick = { showTimePicker = true },
-                    label = if (dueTime.isNotBlank()) dueTime else "Time",
-                    leadingIcon = FeatherIcon.resolve("clock"),
-                )
-            }
-
-            // Recurrence chips
+            // Date, time, recurrence in one row
             Row(
                 modifier = Modifier.horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
             ) {
-                listOf(
-                    "none" to "None",
-                    "daily" to "Daily",
-                    "weekly" to "Weekly",
-                    "monthly" to "Monthly",
-                ).forEach { (value, label) ->
+                MomentumChip(
+                    selected = dueDate != null,
+                    onClick = { showDatePicker = true },
+                    label = dueDate?.let { DateUtils.formatFriendly(it) } ?: "Date",
+                    leadingIcon = FeatherIcon.resolve("calendar"),
+                )
+                MomentumChip(
+                    selected = dueTime.isNotBlank(),
+                    onClick = {
+                        // Auto-set date to today if not set
+                        if (dueDate == null) dueDate = DateUtils.today()
+                        showTimePicker = true
+                    },
+                    label = if (dueTime.isNotBlank()) dueTime else "Time",
+                    leadingIcon = FeatherIcon.resolve("clock"),
+                )
+                // Recurrence — chip with dropdown menu
+                var showRecurrenceMenu by remember { mutableStateOf(false) }
+                val recurrenceLabel = when (recurring) {
+                    "daily" -> "Daily"
+                    "weekly" -> "Weekly"
+                    "monthly" -> "Monthly"
+                    else -> "Repeat"
+                }
+                Box {
                     MomentumChip(
-                        selected = recurring == value,
-                        onClick = { recurring = value },
-                        label = label,
+                        selected = recurring != "none",
+                        onClick = { showRecurrenceMenu = true },
+                        label = recurrenceLabel,
+                        leadingIcon = Icons.Default.Repeat,
                     )
+                    DropdownMenu(
+                        expanded = showRecurrenceMenu,
+                        onDismissRequest = { showRecurrenceMenu = false },
+                    ) {
+                        DropdownMenuItem(
+                            text = { Text("No repeat") },
+                            onClick = { recurring = "none"; showRecurrenceMenu = false },
+                        )
+                        DropdownMenuItem(
+                            text = { Text("Daily") },
+                            onClick = { recurring = "daily"; showRecurrenceMenu = false },
+                        )
+                        DropdownMenuItem(
+                            text = { Text("Weekly") },
+                            onClick = { recurring = "weekly"; showRecurrenceMenu = false },
+                        )
+                        DropdownMenuItem(
+                            text = { Text("Monthly") },
+                            onClick = { recurring = "monthly"; showRecurrenceMenu = false },
+                        )
+                    }
                 }
             }
-
-            // Notes
-            MomentumTextField(
-                value = notes,
-                onValueChange = { notes = it },
-                label = "Notes (optional)",
-                singleLine = false,
-            )
 
             MomentumButton(
                 text = "Add Task",
@@ -135,12 +160,13 @@ fun QuickTaskSheet(
                             notes.ifBlank { null },
                             if (recurring == "none") null else recurring,
                         )
+                        resetFields()
                         onDismiss()
                     }
                 },
             )
 
-            Spacer(Modifier.height(Spacing.lg))
+            Spacer(Modifier.height(Spacing.sm))
         }
 
         // Date picker dialog
@@ -176,15 +202,26 @@ fun QuickTaskSheet(
                 text = { TimePicker(state = timeState) },
                 confirmButton = {
                     TextButton(onClick = {
-                        val h = timeState.hour
-                        val m = timeState.minute
-                        dueTime = "%02d:%02d".format(h, m)
+                        dueTime = "%02d:%02d".format(timeState.hour, timeState.minute)
                         showTimePicker = false
                     }) { Text("OK") }
                 },
                 dismissButton = {
                     TextButton(onClick = { showTimePicker = false }) { Text("Cancel") }
                 },
+            )
+        }
+
+        // Discard changes dialog
+        if (showDiscardDialog) {
+            MomentumDialog(
+                title = "Discard changes?",
+                text = "You have unsaved task details that will be lost.",
+                confirmText = "Discard",
+                dismissText = "Keep Editing",
+                onConfirm = { resetFields(); showDiscardDialog = false; onDismiss() },
+                onDismiss = { showDiscardDialog = false },
+                isDanger = true,
             )
         }
     }

@@ -3,7 +3,6 @@ package com.momentum.app.ui.screens.goals
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -16,6 +15,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -28,11 +28,10 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.momentum.app.data.model.LogEntity
 import com.momentum.app.data.model.MilestoneEntity
+import com.momentum.app.ui.components.AnimatedProgressBar
 import com.momentum.app.ui.components.ConfettiOverlay
 import com.momentum.app.ui.components.MomentumCard
 import com.momentum.app.ui.components.MomentumDivider
-import com.momentum.app.ui.components.TaskCard
-import com.momentum.app.ui.components.TaskDisplayData
 import com.momentum.app.ui.components.MomentumIconButton
 import com.momentum.app.ui.components.MomentumMiniCard
 import com.momentum.app.ui.components.MomentumSectionHeader
@@ -47,6 +46,7 @@ import com.momentum.app.ui.theme.Radius
 import com.momentum.app.ui.theme.Spacing
 import com.momentum.app.util.DateUtils
 import com.momentum.app.util.HapticUtils
+import com.momentum.app.util.formatNum
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -55,16 +55,27 @@ fun GoalDetailScreen(
     onNavigateToEdit: (String) -> Unit = {},
     onNavigateToLogs: (String) -> Unit = {},
     onNavigateToTasks: (String) -> Unit = {},
+    onNavigateToAddMilestone: (String, String) -> Unit = { _, _ -> },
     viewModel: GoalDetailViewModel = hiltViewModel(),
 ) {
     val context = LocalContext.current
+    val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    // Refresh data when returning from edit/add screens
+    DisposableEffect(lifecycleOwner) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
+                viewModel.refresh()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
     val project by viewModel.project.collectAsState()
     val todayStats by viewModel.todayStats.collectAsState()
     val totalLogged by viewModel.totalLogged.collectAsState()
     val recentLogs by viewModel.recentLogs.collectAsState()
     val milestones by viewModel.milestones.collectAsState()
     val tasks by viewModel.tasks.collectAsState()
-    val badges by viewModel.badges.collectAsState()
     val timerState by viewModel.timerState.collectAsState()
     val showConfetti by viewModel.showConfetti.collectAsState()
     val lastLogResult by viewModel.lastLogResult.collectAsState()
@@ -91,9 +102,9 @@ fun GoalDetailScreen(
         val result = lastLogResult ?: return@LaunchedEffect
         HapticUtils.success(context)
         val msg = if (result.dailyTargetHit) {
-            "Daily target hit! Logged %.1f %s".format(result.amount, result.unit)
+            "Daily target hit! Logged ${formatNum(result.amount)} ${result.unit}"
         } else {
-            "Logged %.1f %s".format(result.amount, result.unit)
+            "Logged ${formatNum(result.amount)} ${result.unit}"
         }
         snackbarHostState.showSnackbar(msg, duration = SnackbarDuration.Short)
         viewModel.clearLogResult()
@@ -116,7 +127,7 @@ fun GoalDetailScreen(
             topBar = {
                 TopAppBar(
                 colors = momentumTopAppBarColors(),
-                    title = {
+                title = {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             val iconColor = try {
                                 Color(android.graphics.Color.parseColor(p.color))
@@ -153,7 +164,7 @@ fun GoalDetailScreen(
                     .fillMaxSize()
                     .padding(padding),
                 contentPadding = PaddingValues(Spacing.lg),
-                verticalArrangement = Arrangement.spacedBy(Spacing.sm),
+                verticalArrangement = Arrangement.spacedBy(Spacing.lg),
             ) {
                 // 1. Progress Ring
                 item {
@@ -164,8 +175,8 @@ fun GoalDetailScreen(
                         ProgressRing(
                             progress = progress,
                             color = projectColor,
-                            centerText = "${(progress * 100).toInt()}%",
-                            centerSubtext = "%.1f / %.1f %s".format(totalLogged, p.totalTarget ?: 0.0, p.unit),
+                            centerText = if ((p.totalTarget ?: 0.0) > 0) "${(progress * 100).toInt()}%" else formatNum(totalLogged),
+                            centerSubtext = if ((p.totalTarget ?: 0.0) > 0) "${formatNum(totalLogged)} / ${formatNum(p.totalTarget!!)} ${p.unit}" else "${p.unit} logged",
                         )
                     }
                 }
@@ -180,9 +191,9 @@ fun GoalDetailScreen(
                         ) {
                             Text("Today", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                             val statsText = if (todayStats.required > 0) {
-                                "%.1f / %.1f %s".format(todayStats.logged, todayStats.required, p.unit)
+                                "${formatNum(todayStats.logged)} / ${formatNum(todayStats.required)} ${p.unit}"
                             } else if (todayStats.logged > 0) {
-                                "%.1f %s logged".format(todayStats.logged, p.unit)
+                                "${formatNum(todayStats.logged)} ${p.unit} logged"
                             } else {
                                 "No target set"
                             }
@@ -196,20 +207,14 @@ fun GoalDetailScreen(
                         if (todayStats.required > 0) {
                             Spacer(Modifier.height(Spacing.sm))
                             val todayProgress = (todayStats.logged / todayStats.required).toFloat().coerceIn(0f, 1f)
-                            LinearProgressIndicator(
-                                progress = { todayProgress },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(6.dp)
-                                    .clip(RoundedCornerShape(3.dp)),
+                            AnimatedProgressBar(
+                                progress = todayProgress,
                                 color = projectColor,
-                                trackColor = projectColor.copy(alpha = 0.15f),
-                                strokeCap = StrokeCap.Butt,
                             )
                             if (todayStats.remaining > 0) {
                                 Spacer(Modifier.height(Spacing.xs))
                                 Text(
-                                    "%.1f %s remaining".format(todayStats.remaining, p.unit),
+                                    "${formatNum(todayStats.remaining)} ${p.unit} remaining",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -232,34 +237,23 @@ fun GoalDetailScreen(
                     }
                 }
 
-                // Divider: after Progress Ring + Today card
+                // 3. Milestones
                 item {
-                    MomentumDivider()
-                }
-
-                // 3. Timer
-                item {
-                    TimerWidget(
-                        state = timerState,
-                        projectColor = projectColor,
-                        onStart = { viewModel.startTimer(it) },
-                        onStop = { viewModel.stopTimer() },
+                    MomentumSectionHeader(
+                        title = "Milestones",
+                        action = {
+                            MomentumIconButton(
+                                icon = Icons.Default.Add,
+                                onClick = { onNavigateToAddMilestone(p.id, p.unit) },
+                                contentDescription = "Add Milestone",
+                                tint = projectColor,
+                            )
+                        },
                     )
-                }
-
-                // Divider: after Timer
-                item {
-                    MomentumDivider()
-                }
-
-                // 4. Milestones
-                item {
-                    MomentumSectionHeader(title = "Milestones")
                     Spacer(Modifier.height(Spacing.sm))
                     if (milestones.isNotEmpty()) {
                         LazyRow(
                             horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
-                            contentPadding = PaddingValues(horizontal = Spacing.lg),
                         ) {
                             items(milestones) { m ->
                                 MilestoneChip(
@@ -272,65 +266,16 @@ fun GoalDetailScreen(
                             }
                         }
                     } else {
-                        Column(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(Spacing.sm),
-                        ) {
-                            Icon(FeatherIcon.resolve("flag"), null, Modifier.size(IconSize.md), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text(
-                                "No milestones yet",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
+                        Spacer(Modifier.height(Spacing.xs))
+                        Text(
+                            "No milestones yet",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
                 }
 
-                // Divider: after Milestones
-                item {
-                    MomentumDivider()
-                }
-
-                // 5. Badges
-                item {
-                    MomentumSectionHeader(title = "Badges")
-                    Spacer(Modifier.height(Spacing.sm))
-                    LazyRow(
-                        horizontalArrangement = Arrangement.spacedBy(Spacing.md),
-                        contentPadding = PaddingValues(horizontal = Spacing.lg),
-                    ) {
-                        items(badges.earned) { badge ->
-                            BadgeCircle(badge = badge, earned = true)
-                        }
-                        badges.next?.let { next ->
-                            item {
-                                BadgeCircle(badge = next.badge, earned = false)
-                            }
-                        }
-                    }
-                    if (badges.earned.isEmpty() && badges.next == null) {
-                        Column(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(Spacing.sm),
-                        ) {
-                            Icon(FeatherIcon.resolve("award"), null, Modifier.size(IconSize.md), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text(
-                                "Start logging to earn badges!",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    }
-                }
-
-                // Divider: after Badges
-                item {
-                    MomentumDivider()
-                }
-
-                // 6. Recent Logs — mini cards, tap to edit, "View All" link
+                // 5. Recent Logs — mini cards, tap to edit, "View All" link
                 item {
                     MomentumSectionHeader(
                         title = "Recent Logs",
@@ -357,7 +302,7 @@ fun GoalDetailScreen(
                             ) {
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
-                                        text = "${String.format("%.1f", log.amount)} ${p.unit}",
+                                        text = "${formatNum(log.amount)} ${p.unit}",
                                         style = MaterialTheme.typography.bodyMedium,
                                         fontWeight = FontWeight.Medium,
                                     )
@@ -372,13 +317,13 @@ fun GoalDetailScreen(
                                     }
                                 }
                                 Text(
-                                    text = DateUtils.formatDisplay(log.date),
+                                    text = DateUtils.formatShort(log.date),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
-                                Spacer(Modifier.width(Spacing.xs))
+                                Spacer(Modifier.width(Spacing.sm))
                                 Icon(
-                                    imageVector = FeatherIcon.resolve("edit-2"),
+                                    imageVector = Icons.Outlined.Edit,
                                     contentDescription = "Edit",
                                     modifier = Modifier.size(IconSize.sm),
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -388,27 +333,15 @@ fun GoalDetailScreen(
                     }
                 } else {
                     item {
-                        Column(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(Spacing.sm),
-                        ) {
-                            Icon(FeatherIcon.resolve("inbox"), null, Modifier.size(IconSize.md), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text(
-                                "No logs yet",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
+                        Text(
+                            "No logs yet",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
                 }
 
-                // Divider: before Tasks
-                item {
-                    MomentumDivider()
-                }
-
-                // 7. Tasks — mini cards, with add button
+                // 7. Tasks
                 item {
                     MomentumSectionHeader(
                         title = "Tasks",
@@ -421,41 +354,50 @@ fun GoalDetailScreen(
                             )
                         },
                     )
-                }
-                if (tasks.isNotEmpty()) {
-                    items(tasks) { task ->
-                        TaskCard(
-                            task = TaskDisplayData(
-                                id = task.id,
-                                title = task.title,
-                                isCompleted = task.completedAt != null,
-                                dueDate = task.dueDate?.let { DateUtils.formatDisplay(it) },
-                                dueTime = task.dueTime,
-                                goalName = null,
-                                goalColor = p.color,
-                                recurring = task.recurring,
-                            ),
-                            onToggle = { viewModel.completeTask(task.id) },
-                            onClick = { onNavigateToTasks(p.id) },
-                            modifier = Modifier
-                                .padding(horizontal = Spacing.sm)
-                                .animateItem(),
+                    if (tasks.isEmpty()) {
+                        Spacer(Modifier.height(Spacing.xs))
+                        Text(
+                            "No tasks yet",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 }
-                if (tasks.isEmpty()) {
-                    item {
-                        Column(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(Spacing.sm),
+                if (tasks.isNotEmpty()) {
+                    items(tasks) { task ->
+                        MomentumMiniCard(
+                            modifier = Modifier.animateItem(),
+                            onClick = { viewModel.completeTask(task.id) },
                         ) {
-                            Icon(FeatherIcon.resolve("check-circle"), null, Modifier.size(IconSize.md), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text(
-                                "No tasks linked to this goal",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Icon(
+                                    imageVector = if (task.completedAt != null) FeatherIcon.resolve("check-circle")
+                                    else FeatherIcon.resolve("circle"),
+                                    contentDescription = null,
+                                    tint = if (task.completedAt != null) projectColor
+                                    else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(IconSize.md),
+                                )
+                                Spacer(Modifier.width(Spacing.sm))
+                                Text(
+                                    task.title,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = if (task.completedAt != null)
+                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                    else MaterialTheme.colorScheme.onSurface,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                if (task.dueDate != null) {
+                                    Text(
+                                        DateUtils.formatShort(task.dueDate),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                            }
                         }
                     }
                 }
@@ -515,78 +457,31 @@ private fun MilestoneChip(
     color: Color,
     onClick: () -> Unit = {},
 ) {
-    val bgColor = when (status) {
-        "completed" -> color.copy(alpha = 0.15f)
-        "missed" -> MaterialTheme.colorScheme.error.copy(alpha = 0.1f)
-        else -> MaterialTheme.colorScheme.outlineVariant
+    val statusColor = when (status) {
+        "completed" -> color
+        "missed" -> MaterialTheme.colorScheme.error
+        else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
     Surface(
         onClick = onClick,
-        shape = MaterialTheme.shapes.small,
-        color = bgColor,
+        shape = RoundedCornerShape(Radius.md),
+        color = MaterialTheme.colorScheme.surface,
+        shadowElevation = 1.dp,
     ) {
-        Column(modifier = Modifier.padding(Spacing.md)) {
-            Text(name, style = MaterialTheme.typography.bodyMedium)
-            Text(
-                DateUtils.formatShort(date),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Text(
-                status.replaceFirstChar { it.uppercase() },
-                style = MaterialTheme.typography.labelSmall,
-                color = when (status) {
-                    "completed" -> color
-                    "missed" -> MaterialTheme.colorScheme.error
-                    else -> MaterialTheme.colorScheme.onSurfaceVariant
-                },
-            )
+        Column(modifier = Modifier.padding(horizontal = Spacing.md, vertical = Spacing.sm)) {
+            Text(name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+            val subtitle = buildList {
+                if (date.isNotBlank()) add(DateUtils.formatShort(date))
+                add(status.replaceFirstChar { it.uppercase() })
+            }.joinToString(" · ")
+            Text(subtitle, style = MaterialTheme.typography.labelSmall, color = statusColor)
         }
-    }
-}
-
-@Composable
-private fun BadgeCircle(badge: com.momentum.app.data.model.Badge, earned: Boolean) {
-    val bgColor = try {
-        Color(android.graphics.Color.parseColor(badge.iconBg))
-    } catch (_: Exception) {
-        MaterialTheme.colorScheme.outlineVariant
-    }
-
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier.width(56.dp),
-    ) {
-        Box(
-            modifier = Modifier
-                .size(36.dp)
-                .clip(CircleShape)
-                .background(if (earned) bgColor else MaterialTheme.colorScheme.outlineVariant),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                imageVector = FeatherIcon.resolve(badge.icon),
-                contentDescription = badge.title,
-                tint = if (earned) {
-                    try { Color(android.graphics.Color.parseColor(badge.iconColor)) } catch (_: Exception) { MaterialTheme.colorScheme.primary }
-                } else MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(IconSize.sm),
-            )
-        }
-        Spacer(Modifier.height(Spacing.xs))
-        Text(
-            badge.title,
-            style = MaterialTheme.typography.labelSmall,
-            color = if (earned) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-        )
     }
 }
 
 // ---- Edit Milestone Dialog ----
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun EditMilestoneDialog(
     milestone: MilestoneEntity?,
@@ -602,6 +497,8 @@ private fun EditMilestoneDialog(
         mutableStateOf(milestone.targetPercent?.toString() ?: "")
     }
 
+    var showMilestoneDatePicker by remember { mutableStateOf(false) }
+
     AlertDialog(
         onDismissRequest = onDismiss,
         shape = RoundedCornerShape(Radius.lg),
@@ -614,43 +511,61 @@ private fun EditMilestoneDialog(
                     onValueChange = { name = it },
                     label = "Name",
                 )
-                MomentumTextField(
-                    value = date,
-                    onValueChange = { date = it },
-                    label = "Date (YYYY-MM-DD)",
-                )
+                OutlinedButton(
+                    onClick = { showMilestoneDatePicker = true },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(Radius.md),
+                ) {
+                    Text(if (date.isNotBlank()) "Date: ${DateUtils.formatShort(date)}" else "Set date (optional)")
+                }
                 MomentumTextField(
                     value = targetPercent,
                     onValueChange = { targetPercent = it },
                     label = "Target %",
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 )
-                MomentumTextButton(
-                    text = "Delete Milestone",
-                    onClick = {
-                        onDelete(milestone.id)
-                        onDismiss()
-                    },
-                    color = MaterialTheme.colorScheme.error,
-                )
             }
         },
         confirmButton = {
-            TextButton(onClick = {
-                val updated = milestone.copy(
-                    name = name.trim(),
-                    date = date.trim(),
-                    targetPercent = targetPercent.toDoubleOrNull(),
-                )
-                onSave(updated)
-                onDismiss()
-            }) {
-                Text("Save")
+            Row {
+                TextButton(onClick = onDismiss) { Text("Cancel") }
+                Spacer(Modifier.width(Spacing.sm))
+                TextButton(onClick = {
+                    val updated = milestone.copy(
+                        name = name.trim(),
+                        date = date.trim(),
+                        targetPercent = targetPercent.toDoubleOrNull(),
+                    )
+                    onSave(updated)
+                    onDismiss()
+                }) { Text("Save") }
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(
+                onClick = { onDelete(milestone.id); onDismiss() },
+                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+            ) { Text("Delete") }
         },
     )
+
+    if (showMilestoneDatePicker) {
+        val dpState = rememberDatePickerState()
+        DatePickerDialog(
+            onDismissRequest = { showMilestoneDatePicker = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    dpState.selectedDateMillis?.let {
+                        date = java.time.Instant.ofEpochMilli(it)
+                            .atZone(java.time.ZoneId.systemDefault()).toLocalDate().toString()
+                    }
+                    showMilestoneDatePicker = false
+                }) { Text("OK") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showMilestoneDatePicker = false }) { Text("Cancel") }
+            },
+        ) { DatePicker(state = dpState) }
+    }
 }
 

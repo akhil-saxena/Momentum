@@ -7,19 +7,24 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.*
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.momentum.app.data.model.ProjectDashboardItem
 import com.momentum.app.ui.components.ChipItem
 import com.momentum.app.ui.components.ChipRow
+import com.momentum.app.ui.components.MomentumButton
+import com.momentum.app.ui.components.MomentumChip
 import com.momentum.app.ui.components.MomentumDialog
 import com.momentum.app.ui.components.MomentumIconButton
 import com.momentum.app.ui.theme.FeatherIcon
+import com.momentum.app.ui.theme.momentumTopAppBarColors
 import com.momentum.app.ui.theme.IconSize
 import com.momentum.app.ui.theme.Radius
 import com.momentum.app.ui.theme.Spacing
@@ -49,6 +54,17 @@ fun GoalsScreen(
     onNavigateToSettings: () -> Unit = {},
     viewModel: GoalsViewModel = hiltViewModel(),
 ) {
+    val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
+                viewModel.refresh(refreshQuote = false)
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
     val projects by viewModel.filteredProjects.collectAsState()
     val tags by viewModel.tags.collectAsState()
     val selectedTagId by viewModel.selectedTagId.collectAsState()
@@ -64,10 +80,11 @@ fun GoalsScreen(
     Scaffold(
         topBar = {
             TopAppBar(
+                colors = momentumTopAppBarColors(),
                 title = {
                     Text(
                         text = DateUtils.formatDisplay(DateUtils.today()),
-                        style = MaterialTheme.typography.headlineLarge,
+                        style = MaterialTheme.typography.headlineSmall,
                     )
                 },
                 actions = {
@@ -103,16 +120,24 @@ fun GoalsScreen(
                 contentPadding = PaddingValues(vertical = Spacing.lg),
                 verticalArrangement = Arrangement.spacedBy(Spacing.md),
             ) {
-                // Quote
-                item {
-                    quote?.let { q ->
-                        Text(
-                            text = "\u201C${q.text}\u201D \u2014 ${q.author}",
-                            style = MaterialTheme.typography.bodySmall,
-                            fontStyle = FontStyle.Italic,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(horizontal = Spacing.lg),
-                        )
+                // Quote card
+                if (quote != null) {
+                    item {
+                        Surface(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = Spacing.lg),
+                            shape = RoundedCornerShape(Radius.md),
+                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                        ) {
+                            Text(
+                                text = "\u201C${quote!!.text}\u201D \u2014 ${quote!!.author}",
+                                style = MaterialTheme.typography.bodySmall,
+                                fontStyle = FontStyle.Italic,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.md),
+                            )
+                        }
                     }
                 }
 
@@ -123,6 +148,7 @@ fun GoalsScreen(
                             chips = tags.map { ChipItem(it.id, it.name) },
                             selectedId = selectedTagId,
                             onSelect = { viewModel.selectTag(it) },
+                            modifier = Modifier.animateItem(),
                         )
                     }
                 }
@@ -164,25 +190,23 @@ fun GoalsScreen(
                                 modifier = Modifier.fillMaxWidth(),
                             ) {
                                 goalTemplates.forEach { template ->
-                                    SuggestionChip(
+                                    MomentumChip(
+                                        selected = false,
                                         onClick = {
                                             val route = "goal/new?name=${template.name}&icon=${template.icon}&unit=${template.unit}&target=${template.target}"
                                             onNavigateToNewGoal(route)
                                         },
-                                        label = { Text(template.label) },
+                                        label = template.label,
                                     )
                                 }
                             }
 
                             Spacer(modifier = Modifier.height(Spacing.sm))
 
-                            Button(
+                            MomentumButton(
+                                text = "Create Your First Goal",
                                 onClick = { onNavigateToNewGoal("goal/new") },
-                                modifier = Modifier.height(48.dp),
-                                shape = RoundedCornerShape(Radius.xxl),
-                            ) {
-                                Text("Create Your First Goal", fontWeight = FontWeight.SemiBold)
-                            }
+                            )
                         }
                     }
                 } else {

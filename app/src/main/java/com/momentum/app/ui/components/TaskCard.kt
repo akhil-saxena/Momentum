@@ -1,12 +1,13 @@
 package com.momentum.app.ui.components
 
-import android.os.Build
-import android.view.HapticFeedbackConstants
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Repeat
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -19,11 +20,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.momentum.app.ui.theme.Elevation
-import com.momentum.app.ui.theme.FeatherIcon
 import com.momentum.app.ui.theme.IconSize
 import com.momentum.app.ui.theme.Radius
 import com.momentum.app.ui.theme.Spacing
@@ -37,8 +36,10 @@ data class TaskDisplayData(
     val goalName: String?,
     val goalColor: String?,
     val recurring: String?,
+    val isOverdue: Boolean = false,
 )
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun TaskCard(
     task: TaskDisplayData,
@@ -46,8 +47,6 @@ fun TaskCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val view = LocalView.current
-    val cardAlpha = if (task.isCompleted) 0.6f else 1f
     val strikethroughProgress = remember { Animatable(if (task.isCompleted) 1f else 0f) }
     val onSurfaceVariantColor = MaterialTheme.colorScheme.onSurfaceVariant
 
@@ -61,38 +60,63 @@ fun TaskCard(
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick),
+            .combinedClickable(
+                onClick = onToggle,
+                onLongClick = onClick,
+            ),
         shape = RoundedCornerShape(Radius.lg),
         elevation = CardDefaults.cardElevation(defaultElevation = Elevation.card),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface.copy(alpha = cardAlpha),
+            containerColor = MaterialTheme.colorScheme.surface,
         ),
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = Spacing.lg, vertical = Spacing.md),
+                .padding(start = Spacing.sm, end = Spacing.lg, top = Spacing.sm, bottom = Spacing.sm),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            IconButton(
-                onClick = {
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                        view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
-                    } else {
-                        view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
-                    }
-                    onToggle()
-                },
-                modifier = Modifier.size(IconSize.xl),
+            // Custom round checkbox
+            val checkColor = if (task.isCompleted) MaterialTheme.colorScheme.primary
+                else MaterialTheme.colorScheme.outlineVariant
+            Box(
+                modifier = Modifier
+                    .padding(Spacing.sm)
+                    .size(22.dp)
+                    .clip(CircleShape)
+                    .background(if (task.isCompleted) checkColor else Color.Transparent)
+                    .then(
+                        if (!task.isCompleted) Modifier.background(Color.Transparent)
+                            .clip(CircleShape)
+                        else Modifier
+                    )
+                    .let { mod ->
+                        if (!task.isCompleted) mod.background(Color.Transparent)
+                        else mod
+                    },
+                contentAlignment = Alignment.Center,
             ) {
-                Icon(
-                    imageVector = if (task.isCompleted) FeatherIcon.resolve("check-circle")
-                                  else FeatherIcon.resolve("circle"),
-                    contentDescription = if (task.isCompleted) "Completed" else "Mark complete",
-                    tint = if (task.isCompleted) MaterialTheme.colorScheme.primary
-                           else MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(IconSize.md),
-                )
+                if (task.isCompleted) {
+                    Text("✓", color = Color.White, style = MaterialTheme.typography.labelSmall)
+                } else {
+                    Box(
+                        modifier = Modifier
+                            .size(22.dp)
+                            .clip(CircleShape)
+                            .background(Color.Transparent)
+                            .padding(1.5.dp)
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.outlineVariant),
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(1.5.dp)
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.surface),
+                        )
+                    }
+                }
             }
             Spacer(Modifier.width(Spacing.sm))
             Column(modifier = Modifier.weight(1f)) {
@@ -106,7 +130,7 @@ fun TaskCard(
                                 color = onSurfaceVariantColor,
                                 start = Offset(0f, y),
                                 end = Offset(size.width * strikethroughProgress.value, y),
-                                strokeWidth = 1.5f.dp.toPx(),
+                                strokeWidth = 1.dp.toPx(),
                             )
                         }
                     },
@@ -118,14 +142,16 @@ fun TaskCard(
                 )
                 val hasSubtitle = task.dueDate != null || task.goalName != null
                 if (hasSubtitle) {
-                    Spacer(Modifier.height(Spacing.xs))
+                    Spacer(Modifier.height(2.dp))
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
                     ) {
                         task.dueDate?.let { date ->
-                            val displayDate = if (task.dueTime != null) "$date at ${task.dueTime}" else date
-                            Text(displayDate, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            val displayDate = if (task.dueTime != null) "$date · ${task.dueTime}" else date
+                            val dateColor = if (task.isOverdue && !task.isCompleted) MaterialTheme.colorScheme.error
+                                else MaterialTheme.colorScheme.onSurfaceVariant
+                            Text(displayDate, style = MaterialTheme.typography.labelSmall, color = dateColor)
                         }
                         task.goalName?.let { name ->
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
@@ -137,7 +163,10 @@ fun TaskCard(
                             }
                         }
                         if (task.recurring != null && task.recurring != "none") {
-                            Icon(FeatherIcon.resolve("refresh-cw"), contentDescription = "Recurring: ${task.recurring}", modifier = Modifier.size(IconSize.xs), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Icon(Icons.Default.Repeat, contentDescription = null, modifier = Modifier.size(12.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(task.recurring.replaceFirstChar { it.uppercase() }, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
                         }
                     }
                 }

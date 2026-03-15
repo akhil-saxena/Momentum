@@ -2,27 +2,28 @@ package com.momentum.app.ui.screens.tasks
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.momentum.app.data.model.TaskEntity
 import com.momentum.app.data.model.TaskWithGoal
-import com.momentum.app.ui.components.CollapsibleSection
 import com.momentum.app.ui.components.EmptyState
-import com.momentum.app.ui.components.MomentumDialog
 import com.momentum.app.ui.components.MomentumIconButton
-import com.momentum.app.ui.components.MomentumSectionHeader
 import com.momentum.app.ui.components.TaskCard
 import com.momentum.app.ui.components.TaskDisplayData
 import com.momentum.app.ui.theme.FeatherIcon
 import com.momentum.app.ui.theme.MomentumColors
+import com.momentum.app.ui.theme.momentumTopAppBarColors
 import com.momentum.app.ui.theme.Radius
 import com.momentum.app.ui.theme.Spacing
 import com.momentum.app.util.DateUtils
@@ -31,26 +32,39 @@ import com.momentum.app.util.DateUtils
 @Composable
 fun TasksScreen(
     onNavigateToSettings: () -> Unit = {},
+    openNewTask: Boolean = false,
+    onNewTaskConsumed: () -> Unit = {},
     viewModel: TasksViewModel = hiltViewModel(),
 ) {
-    val activeTasks by viewModel.activeTasks.collectAsState()
-    val completedTasks by viewModel.completedTasks.collectAsState()
-    val upcomingTasks by viewModel.upcomingTasks.collectAsState()
+    val tasks by viewModel.tasks.collectAsState()
+    val archivedTasks by viewModel.archivedTasks.collectAsState()
     val goals by viewModel.goals.collectAsState()
 
+    // Refresh on resume
+    val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) viewModel.refresh()
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
     var showQuickTask by remember { mutableStateOf(false) }
+    LaunchedEffect(openNewTask) {
+        if (openNewTask) { showQuickTask = true; onNewTaskConsumed() }
+    }
+
     var selectedTask by remember { mutableStateOf<TaskEntity?>(null) }
-    var showDeleteDialog by remember { mutableStateOf(false) }
-    var taskToDelete by remember { mutableStateOf<TaskEntity?>(null) }
+    var showArchived by remember { mutableStateOf(false) }
+    val hasCompleted = tasks.any { it.task.completedAt != null }
 
     Scaffold(
         topBar = {
             TopAppBar(
+                colors = momentumTopAppBarColors(),
                 title = {
-                    Text(
-                        text = DateUtils.formatDisplay(DateUtils.today()),
-                        style = MaterialTheme.typography.headlineLarge,
-                    )
+                    Text("Tasks", style = MaterialTheme.typography.headlineSmall)
                 },
                 actions = {
                     MomentumIconButton(
@@ -70,9 +84,7 @@ fun TasksScreen(
             }
         },
     ) { padding ->
-        val isEmpty = activeTasks.isEmpty() && completedTasks.isEmpty() && upcomingTasks.isEmpty()
-
-        if (isEmpty) {
+        if (tasks.isEmpty()) {
             Box(modifier = Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
                 EmptyState(
                     title = "No tasks yet",
@@ -87,101 +99,71 @@ fun TasksScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(padding),
-                contentPadding = PaddingValues(vertical = Spacing.lg),
-                verticalArrangement = Arrangement.spacedBy(Spacing.md),
+                contentPadding = PaddingValues(vertical = Spacing.sm),
+                verticalArrangement = Arrangement.spacedBy(Spacing.sm),
             ) {
-                // Active tasks
-                if (activeTasks.isNotEmpty()) {
-                    item {
-                        MomentumSectionHeader(
-                            title = "Active",
-                            modifier = Modifier.padding(horizontal = Spacing.lg),
-                        )
-                    }
-                    items(activeTasks, key = { it.task.id }) { twg ->
-                        SwipeToDismissTaskCard(
-                            twg = twg,
-                            onComplete = { viewModel.completeTask(twg.task.id) },
-                            onRequestDelete = {
-                                taskToDelete = twg.task
-                                showDeleteDialog = true
-                            },
-                            onClick = { selectedTask = twg.task },
-                            modifier = Modifier
-                                .padding(horizontal = Spacing.lg)
-                                .animateItem(),
-                        )
-                    }
+                items(tasks, key = { it.task.id }) { twg ->
+                    val today = DateUtils.today()
+                    val isOverdue = twg.task.dueDate != null && twg.task.completedAt == null &&
+                        DateUtils.isBefore(twg.task.dueDate, today)
+
+                    SwipeToDismissTaskCard(
+                        twg = twg,
+                        isOverdue = isOverdue,
+                        onToggle = { viewModel.toggleTask(twg.task.id, twg.task.completedAt != null) },
+                        onArchive = { viewModel.archiveTask(twg.task.id) },
+                        onClick = { selectedTask = twg.task },
+                        modifier = Modifier.padding(horizontal = Spacing.lg).animateItem(),
+                    )
                 }
 
-                // Completed (collapsible)
-                if (completedTasks.isNotEmpty()) {
+                // Archive completed button
+                if (hasCompleted) {
                     item {
-                        CollapsibleSection(
-                            title = "Completed",
-                            count = completedTasks.size,
-                            modifier = Modifier.padding(horizontal = Spacing.lg),
+                        TextButton(
+                            onClick = { viewModel.archiveCompleted() },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = Spacing.lg, vertical = Spacing.sm),
                         ) {
-                            Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
-                                completedTasks.forEach { twg ->
-                                    SwipeToDismissTaskCard(
-                                        twg = twg,
-                                        onComplete = { viewModel.uncompleteTask(twg.task.id) },
-                                        onRequestDelete = {
-                                            taskToDelete = twg.task
-                                            showDeleteDialog = true
-                                        },
-                                        onClick = { selectedTask = twg.task },
-                                    )
-                                }
-                            }
+                            Text(
+                                "Archive completed tasks",
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.bodySmall,
+                            )
                         }
                     }
                 }
 
-                // Upcoming (collapsible)
-                if (upcomingTasks.isNotEmpty()) {
+                // Archived section
+                if (archivedTasks.isNotEmpty()) {
                     item {
-                        CollapsibleSection(
-                            title = "Upcoming",
-                            count = upcomingTasks.size,
-                            modifier = Modifier.padding(horizontal = Spacing.lg),
+                        TextButton(
+                            onClick = { showArchived = !showArchived },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = Spacing.lg),
                         ) {
-                            Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
-                                upcomingTasks.forEach { twg ->
-                                    SwipeToDismissTaskCard(
-                                        twg = twg,
-                                        onComplete = { viewModel.completeTask(twg.task.id) },
-                                        onRequestDelete = {
-                                            taskToDelete = twg.task
-                                            showDeleteDialog = true
-                                        },
-                                        onClick = { selectedTask = twg.task },
-                                    )
-                                }
-                            }
+                            Text(
+                                "${if (showArchived) "Hide archived" else "Archived"} (${archivedTasks.size})",
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.bodySmall,
+                            )
+                        }
+                    }
+                    if (showArchived) {
+                        items(archivedTasks, key = { "archived_${it.task.id}" }) { twg ->
+                            ArchivedTaskCard(
+                                twg = twg,
+                                onRestore = { viewModel.unarchiveTask(twg.task.id) },
+                                onDelete = { viewModel.deleteTask(twg.task.id) },
+                                modifier = Modifier.padding(horizontal = Spacing.lg).animateItem(),
+                            )
                         }
                     }
                 }
             }
         }
-    }
-
-    // Delete confirmation dialog
-    if (showDeleteDialog && taskToDelete != null) {
-        MomentumDialog(
-            title = "Delete task?",
-            text = "\"${taskToDelete!!.title}\" will be permanently deleted.",
-            confirmText = "Delete",
-            dismissText = "Cancel",
-            onConfirm = {
-                viewModel.deleteTask(taskToDelete!!.id)
-                showDeleteDialog = false
-                taskToDelete = null
-            },
-            onDismiss = { showDeleteDialog = false },
-            isDanger = true,
-        )
     }
 
     // Quick task bottom sheet
@@ -208,22 +190,109 @@ fun TasksScreen(
 @Composable
 private fun SwipeToDismissTaskCard(
     twg: TaskWithGoal,
-    onComplete: () -> Unit,
-    onRequestDelete: () -> Unit,
+    isOverdue: Boolean,
+    onToggle: () -> Unit,
+    onArchive: () -> Unit,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val density = LocalDensity.current
     val dismissState = rememberSwipeToDismissBoxState(
+        positionalThreshold = { with(density) { 80.dp.toPx() } },
         confirmValueChange = { value ->
             when (value) {
-                SwipeToDismissBoxValue.StartToEnd -> {
-                    onComplete()
-                    true
+                SwipeToDismissBoxValue.StartToEnd -> { onToggle(); false }
+                SwipeToDismissBoxValue.EndToStart -> { onArchive(); false }
+                else -> false
+            }
+        },
+    )
+
+    // Track swipe progress for card fade
+    val swipeProgress = dismissState.progress
+    val isSwiping = dismissState.dismissDirection != SwipeToDismissBoxValue.Settled
+    val cardAlpha = if (isSwiping) (1f - swipeProgress * 0.4f).coerceIn(0.5f, 1f) else 1f
+
+    SwipeToDismissBox(
+        state = dismissState,
+        backgroundContent = {
+            val direction = dismissState.dismissDirection
+            val color = when (direction) {
+                SwipeToDismissBoxValue.StartToEnd -> MomentumColors.Success
+                SwipeToDismissBoxValue.EndToStart -> MaterialTheme.colorScheme.onSurfaceVariant
+                else -> Color.Transparent
+            }
+            val label = when (direction) {
+                SwipeToDismissBoxValue.StartToEnd -> if (twg.task.completedAt != null) "Undo" else "Done"
+                SwipeToDismissBoxValue.EndToStart -> "Archive"
+                else -> ""
+            }
+            val icon = when (direction) {
+                SwipeToDismissBoxValue.StartToEnd -> FeatherIcon.resolve("check")
+                SwipeToDismissBoxValue.EndToStart -> FeatherIcon.resolve("archive")
+                else -> FeatherIcon.resolve("circle")
+            }
+            val alignment = when (direction) {
+                SwipeToDismissBoxValue.StartToEnd -> Alignment.CenterStart
+                else -> Alignment.CenterEnd
+            }
+            Box(
+                modifier = modifier
+                    .fillMaxHeight()
+                    .fillMaxWidth()
+                    .background(color, RoundedCornerShape(Radius.lg))
+                    .padding(horizontal = Spacing.xl),
+                contentAlignment = alignment,
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                ) {
+                    if (direction == SwipeToDismissBoxValue.EndToStart) {
+                        Text(label, color = Color.White, style = MaterialTheme.typography.labelMedium)
+                    }
+                    Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
+                    if (direction == SwipeToDismissBoxValue.StartToEnd) {
+                        Text(label, color = Color.White, style = MaterialTheme.typography.labelMedium)
+                    }
                 }
-                SwipeToDismissBoxValue.EndToStart -> {
-                    onRequestDelete()
-                    false
-                }
+            }
+        },
+    ) {
+        TaskCard(
+            task = TaskDisplayData(
+                id = twg.task.id,
+                title = twg.task.title,
+                isCompleted = twg.task.completedAt != null,
+                dueDate = twg.task.dueDate?.let { DateUtils.formatFriendly(it) },
+                dueTime = twg.task.dueTime,
+                goalName = twg.goalName,
+                goalColor = twg.goalColor,
+                recurring = twg.task.recurring,
+                isOverdue = isOverdue,
+            ),
+            onToggle = onToggle,
+            onClick = onClick,
+            modifier = modifier.graphicsLayer { alpha = cardAlpha },
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ArchivedTaskCard(
+    twg: TaskWithGoal,
+    onRestore: () -> Unit,
+    onDelete: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val density = LocalDensity.current
+    val dismissState = rememberSwipeToDismissBoxState(
+        positionalThreshold = { with(density) { 80.dp.toPx() } },
+        confirmValueChange = { value ->
+            when (value) {
+                SwipeToDismissBoxValue.StartToEnd -> { onRestore(); false }
+                SwipeToDismissBoxValue.EndToStart -> { onDelete(); false }
                 else -> false
             }
         },
@@ -234,27 +303,28 @@ private fun SwipeToDismissTaskCard(
         backgroundContent = {
             val direction = dismissState.dismissDirection
             val color = when (direction) {
-                SwipeToDismissBoxValue.StartToEnd -> if (MaterialTheme.colorScheme.background == MomentumColors.DarkBackground) MomentumColors.SuccessBright else MomentumColors.Success
+                SwipeToDismissBoxValue.StartToEnd -> MaterialTheme.colorScheme.primary
                 SwipeToDismissBoxValue.EndToStart -> MaterialTheme.colorScheme.error
                 else -> Color.Transparent
             }
-            val icon = when (direction) {
-                SwipeToDismissBoxValue.StartToEnd -> FeatherIcon.resolve("check")
-                SwipeToDismissBoxValue.EndToStart -> FeatherIcon.resolve("trash-2")
-                else -> FeatherIcon.resolve("circle")
+            val label = when (direction) {
+                SwipeToDismissBoxValue.StartToEnd -> "Restore"
+                SwipeToDismissBoxValue.EndToStart -> "Delete"
+                else -> ""
             }
             val alignment = when (direction) {
                 SwipeToDismissBoxValue.StartToEnd -> Alignment.CenterStart
                 else -> Alignment.CenterEnd
             }
             Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(color, RoundedCornerShape(Radius.md))
+                modifier = modifier
+                    .fillMaxHeight()
+                    .fillMaxWidth()
+                    .background(color, RoundedCornerShape(Radius.lg))
                     .padding(horizontal = Spacing.xl),
                 contentAlignment = alignment,
             ) {
-                Icon(icon, contentDescription = null, tint = Color.White)
+                Text(label, color = Color.White, style = MaterialTheme.typography.labelMedium)
             }
         },
     ) {
@@ -262,17 +332,16 @@ private fun SwipeToDismissTaskCard(
             task = TaskDisplayData(
                 id = twg.task.id,
                 title = twg.task.title,
-                isCompleted = twg.task.completedAt != null,
-                dueDate = twg.task.dueDate?.let { d -> DateUtils.formatDisplay(d) },
+                isCompleted = true,
+                dueDate = twg.task.dueDate?.let { DateUtils.formatFriendly(it) },
                 dueTime = twg.task.dueTime,
                 goalName = twg.goalName,
                 goalColor = twg.goalColor,
                 recurring = twg.task.recurring,
             ),
-            onToggle = onComplete,
-            onClick = onClick,
-            modifier = modifier,
+            onToggle = onRestore,
+            onClick = {},
+            modifier = modifier.graphicsLayer { alpha = 0.7f },
         )
     }
 }
-

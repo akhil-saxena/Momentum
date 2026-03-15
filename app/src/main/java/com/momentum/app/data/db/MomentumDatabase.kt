@@ -17,7 +17,7 @@ import com.momentum.app.data.model.*
         TimerSessionEntity::class,
         SettingsEntity::class,
     ],
-    version = 3,
+    version = 4,
     exportSchema = false,
 )
 abstract class MomentumDatabase : RoomDatabase() {

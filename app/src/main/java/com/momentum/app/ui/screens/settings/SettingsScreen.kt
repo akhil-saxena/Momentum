@@ -18,6 +18,13 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.momentum.app.data.db.MomentumDatabase
+import com.momentum.app.ui.components.MomentumDialog
+import com.momentum.app.ui.components.MomentumDivider
+import com.momentum.app.ui.components.MomentumIconButton
+import com.momentum.app.ui.theme.Elevation
+import com.momentum.app.ui.theme.IconSize
+import com.momentum.app.ui.theme.Radius
+import com.momentum.app.ui.theme.Spacing
 import com.momentum.app.util.ExportUtils
 import kotlinx.coroutines.launch
 
@@ -49,9 +56,11 @@ fun SettingsScreen(
             TopAppBar(
                 title = { Text("Settings") },
                 navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back")
-                    }
+                    MomentumIconButton(
+                        icon = Icons.AutoMirrored.Filled.ArrowBack,
+                        onClick = onNavigateBack,
+                        contentDescription = "Back",
+                    )
                 },
             )
         },
@@ -61,15 +70,15 @@ fun SettingsScreen(
                 .fillMaxSize()
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
-                .padding(vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+                .padding(vertical = Spacing.sm),
+            verticalArrangement = Arrangement.spacedBy(Spacing.lg),
         ) {
             // ── Appearance ──────────────────────────────────────────────
             SectionHeader("Appearance")
             SettingsCard {
-                Column(modifier = Modifier.padding(16.dp)) {
+                Column(modifier = Modifier.padding(Spacing.lg)) {
                     Text("Theme", style = MaterialTheme.typography.bodyLarge)
-                    Spacer(Modifier.height(8.dp))
+                    Spacer(Modifier.height(Spacing.sm))
                     SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
                         listOf("system" to "System", "light" to "Light", "dark" to "Dark").forEachIndexed { index, (value, label) ->
                             SegmentedButton(
@@ -102,10 +111,9 @@ fun SettingsScreen(
                     },
                 )
                 if (notificationsEnabled) {
-                    HorizontalDivider(
-                        color = MaterialTheme.colorScheme.outlineVariant,
-                        thickness = 0.5.dp,
-                        modifier = Modifier.padding(horizontal = 16.dp),
+                    MomentumDivider(
+                        withPadding = false,
+                        modifier = Modifier.padding(horizontal = Spacing.lg),
                     )
                     SettingsRow(
                         title = "Reminder Time",
@@ -129,10 +137,9 @@ fun SettingsScreen(
                     onClick = { showDriveSheet = true },
                     showChevron = true,
                 )
-                HorizontalDivider(
-                    color = MaterialTheme.colorScheme.outlineVariant,
-                    thickness = 0.5.dp,
-                    modifier = Modifier.padding(horizontal = 16.dp),
+                MomentumDivider(
+                    withPadding = false,
+                    modifier = Modifier.padding(horizontal = Spacing.lg),
                 )
                 SettingsRow(
                     title = "Export JSON",
@@ -152,10 +159,9 @@ fun SettingsScreen(
                     },
                     showChevron = true,
                 )
-                HorizontalDivider(
-                    color = MaterialTheme.colorScheme.outlineVariant,
-                    thickness = 0.5.dp,
-                    modifier = Modifier.padding(horizontal = 16.dp),
+                MomentumDivider(
+                    withPadding = false,
+                    modifier = Modifier.padding(horizontal = Spacing.lg),
                 )
                 SettingsRow(
                     title = "Export CSV",
@@ -191,20 +197,18 @@ fun SettingsScreen(
             SectionHeader("About")
             SettingsCard {
                 SettingsRow(title = "Version", subtitle = "1.0.0")
-                HorizontalDivider(
-                    color = MaterialTheme.colorScheme.outlineVariant,
-                    thickness = 0.5.dp,
-                    modifier = Modifier.padding(horizontal = 16.dp),
+                MomentumDivider(
+                    withPadding = false,
+                    modifier = Modifier.padding(horizontal = Spacing.lg),
                 )
                 SettingsRow(
                     title = "Terms of Service",
                     onClick = onNavigateToTerms,
                     showChevron = true,
                 )
-                HorizontalDivider(
-                    color = MaterialTheme.colorScheme.outlineVariant,
-                    thickness = 0.5.dp,
-                    modifier = Modifier.padding(horizontal = 16.dp),
+                MomentumDivider(
+                    withPadding = false,
+                    modifier = Modifier.padding(horizontal = Spacing.lg),
                 )
                 SettingsRow(
                     title = "Privacy Policy",
@@ -213,7 +217,7 @@ fun SettingsScreen(
                 )
             }
 
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(Spacing.lg))
         }
     }
 
@@ -240,32 +244,24 @@ fun SettingsScreen(
 
     // ── Two-step delete dialogs ─────────────────────────────────────────
     if (deleteStep == 1) {
-        AlertDialog(
-            onDismissRequest = { viewModel.cancelDelete() },
-            title = { Text("Delete all data") },
-            text = { Text("This will permanently delete all goals, tasks, logs, milestones, and settings.") },
-            confirmButton = {
-                TextButton(onClick = { viewModel.confirmDeleteStep1() }) { Text("Continue") }
-            },
-            dismissButton = {
-                TextButton(onClick = { viewModel.cancelDelete() }) { Text("Cancel") }
-            },
+        MomentumDialog(
+            title = "Delete all data",
+            text = "This will permanently delete all goals, tasks, logs, milestones, and settings.",
+            confirmText = "Continue",
+            dismissText = "Cancel",
+            onConfirm = { viewModel.confirmDeleteStep1() },
+            onDismiss = { viewModel.cancelDelete() },
         )
     }
     if (deleteStep == 2) {
-        AlertDialog(
-            onDismissRequest = { viewModel.cancelDelete() },
-            title = { Text("Are you really sure?") },
-            text = { Text("This cannot be undone.") },
-            confirmButton = {
-                TextButton(
-                    onClick = { viewModel.executeDeleteAll() },
-                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                ) { Text("Delete Everything") }
-            },
-            dismissButton = {
-                TextButton(onClick = { viewModel.cancelDelete() }) { Text("Cancel") }
-            },
+        MomentumDialog(
+            title = "Are you really sure?",
+            text = "This cannot be undone.",
+            confirmText = "Delete Everything",
+            dismissText = "Cancel",
+            onConfirm = { viewModel.executeDeleteAll() },
+            onDismiss = { viewModel.cancelDelete() },
+            isDanger = true,
         )
     }
 
@@ -303,7 +299,7 @@ private fun SectionHeader(title: String) {
         text = title,
         style = MaterialTheme.typography.labelLarge,
         color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(start = 32.dp, end = 16.dp, bottom = 4.dp),
+        modifier = Modifier.padding(start = Spacing.xxxl, end = Spacing.lg, bottom = Spacing.xs),
     )
 }
 
@@ -314,9 +310,9 @@ private fun SettingsCard(
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp),
-        shape = RoundedCornerShape(16.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+            .padding(horizontal = Spacing.lg),
+        shape = RoundedCornerShape(Radius.lg),
+        elevation = CardDefaults.cardElevation(defaultElevation = Elevation.miniCard),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
     ) {
         Column(content = content)
@@ -336,7 +332,7 @@ private fun SettingsRow(
         modifier = Modifier
             .fillMaxWidth()
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+            .padding(horizontal = Spacing.lg, vertical = 14.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -353,7 +349,7 @@ private fun SettingsRow(
                 Icons.AutoMirrored.Filled.KeyboardArrowRight,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(20.dp),
+                modifier = Modifier.size(IconSize.md),
             )
         }
     }

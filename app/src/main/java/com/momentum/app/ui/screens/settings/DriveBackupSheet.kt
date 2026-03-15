@@ -3,21 +3,23 @@ package com.momentum.app.ui.screens.settings
 import android.app.Activity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.google.android.gms.auth.api.signin.GoogleSignIn
 import com.google.android.gms.auth.api.signin.GoogleSignInOptions
 import com.google.android.gms.common.api.Scope
 import com.google.api.services.drive.DriveScopes
 import com.momentum.app.ui.components.MomentumBottomSheet
+import com.momentum.app.ui.components.MomentumButton
+import com.momentum.app.ui.components.MomentumOutlinedButton
+import com.momentum.app.ui.components.MomentumTextButton
+import com.momentum.app.ui.theme.IconSize
+import com.momentum.app.ui.theme.Spacing
 
 @Composable
 fun DriveBackupSheet(
@@ -56,8 +58,8 @@ fun DriveBackupSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 24.dp, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+                .padding(horizontal = Spacing.xxl, vertical = Spacing.lg),
+            verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
             Text("Google Drive Backup", style = MaterialTheme.typography.titleMedium)
 
@@ -68,13 +70,10 @@ fun DriveBackupSheet(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                Button(
+                MomentumButton(
+                    text = "Connect Google Drive",
                     onClick = { launcher.launch(signInClient.signInIntent) },
-                    modifier = Modifier.fillMaxWidth().height(48.dp),
-                    shape = RoundedCornerShape(24.dp),
-                ) {
-                    Text("Connect Google Drive", fontWeight = FontWeight.SemiBold)
-                }
+                )
             } else {
                 // Signed in
                 Text(
@@ -91,46 +90,29 @@ fun DriveBackupSheet(
                     )
                 }
 
-                Button(
+                MomentumButton(
+                    text = if (isBackingUp) "Backing up\u2026" else "Backup Now",
                     onClick = onBackupNow,
-                    modifier = Modifier.fillMaxWidth().height(48.dp),
-                    shape = RoundedCornerShape(24.dp),
                     enabled = !isBackingUp,
-                ) {
-                    if (isBackingUp) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(18.dp),
-                            strokeWidth = 2.dp,
-                            color = MaterialTheme.colorScheme.onPrimary,
-                        )
-                        Spacer(Modifier.width(8.dp))
-                        Text("Backing up\u2026")
-                    } else {
-                        Text("Backup Now", fontWeight = FontWeight.SemiBold)
-                    }
-                }
+                    loading = isBackingUp,
+                )
 
-                OutlinedButton(
+                MomentumOutlinedButton(
+                    text = "Restore from Backup",
                     onClick = onOpenRestore,
-                    modifier = Modifier.fillMaxWidth().height(48.dp),
-                    shape = RoundedCornerShape(12.dp),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                ) {
-                    Text("Restore from Backup", fontWeight = FontWeight.SemiBold)
-                }
+                )
 
-                TextButton(
+                MomentumTextButton(
+                    text = "Sign Out",
                     onClick = {
                         signInClient.signOut()
                         onSignOut()
                     },
                     modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Text("Sign Out")
-                }
+                )
             }
 
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(Spacing.lg))
         }
     }
 }

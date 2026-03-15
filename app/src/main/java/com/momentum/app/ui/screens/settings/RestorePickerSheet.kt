@@ -12,6 +12,9 @@ import androidx.compose.ui.unit.dp
 import com.google.api.services.drive.model.File as DriveFile
 import com.momentum.app.data.repository.BackupRepository
 import com.momentum.app.ui.components.MomentumBottomSheet
+import com.momentum.app.ui.components.MomentumDialog
+import com.momentum.app.ui.theme.IconSize
+import com.momentum.app.ui.theme.Spacing
 import kotlinx.coroutines.launch
 
 @Composable
@@ -47,10 +50,10 @@ fun RestorePickerSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 24.dp, vertical = 16.dp),
+                .padding(horizontal = Spacing.xxl, vertical = Spacing.lg),
         ) {
             Text("Restore from Backup", style = MaterialTheme.typography.titleMedium)
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(Spacing.md))
 
             when {
                 isLoading -> {
@@ -86,10 +89,10 @@ fun RestorePickerSheet(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    Spacer(Modifier.height(8.dp))
+                    Spacer(Modifier.height(Spacing.sm))
                     LazyColumn(
                         modifier = Modifier.heightIn(max = 300.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                        verticalArrangement = Arrangement.spacedBy(Spacing.xs),
                     ) {
                         items(backups, key = { it.id }) { backup ->
                             BackupItem(
@@ -104,66 +107,57 @@ fun RestorePickerSheet(
                 }
             }
 
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(Spacing.lg))
         }
     }
 
     // Confirmation dialog
     if (showConfirm && selectedBackup != null) {
-        AlertDialog(
-            onDismissRequest = {
-                if (!isRestoring) {
-                    showConfirm = false
-                    selectedBackup = null
-                }
-            },
-            title = { Text("Restore backup?") },
-            text = {
-                if (isRestoring) {
+        if (isRestoring) {
+            // Show a non-dismissable restoring state via AlertDialog since MomentumDialog is text-only
+            AlertDialog(
+                onDismissRequest = {},
+                confirmButton = {},
+                text = {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.md),
                     ) {
-                        CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
+                        CircularProgressIndicator(modifier = Modifier.size(IconSize.lg), strokeWidth = 2.dp)
                         Text("Restoring\u2026")
                     }
-                } else {
-                    Text("This will merge \"${selectedBackup!!.name}\" into your current data. Existing entries will be updated.")
-                }
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        scope.launch {
-                            isRestoring = true
-                            backupRepo.restoreFromBackup(selectedBackup!!.id)
-                                .onSuccess {
-                                    isRestoring = false
-                                    showConfirm = false
-                                    selectedBackup = null
-                                    onRestoreComplete()
-                                }
-                                .onFailure {
-                                    isRestoring = false
-                                    showConfirm = false
-                                    selectedBackup = null
-                                    errorMessage = "Restore failed: ${it.message}"
-                                }
-                        }
-                    },
-                    enabled = !isRestoring,
-                ) { Text("Restore") }
-            },
-            dismissButton = {
-                TextButton(
-                    onClick = {
-                        showConfirm = false
-                        selectedBackup = null
-                    },
-                    enabled = !isRestoring,
-                ) { Text("Cancel") }
-            },
-        )
+                },
+            )
+        } else {
+            MomentumDialog(
+                title = "Restore backup?",
+                text = "This will merge \"${selectedBackup!!.name}\" into your current data. Existing entries will be updated.",
+                confirmText = "Restore",
+                dismissText = "Cancel",
+                onConfirm = {
+                    scope.launch {
+                        isRestoring = true
+                        backupRepo.restoreFromBackup(selectedBackup!!.id)
+                            .onSuccess {
+                                isRestoring = false
+                                showConfirm = false
+                                selectedBackup = null
+                                onRestoreComplete()
+                            }
+                            .onFailure {
+                                isRestoring = false
+                                showConfirm = false
+                                selectedBackup = null
+                                errorMessage = "Restore failed: ${it.message}"
+                            }
+                    }
+                },
+                onDismiss = {
+                    showConfirm = false
+                    selectedBackup = null
+                },
+            )
+        }
     }
 }
 
@@ -178,7 +172,7 @@ private fun BackupItem(
             .clickable(onClick = onClick),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
     ) {
-        Column(modifier = Modifier.padding(12.dp)) {
+        Column(modifier = Modifier.padding(Spacing.md)) {
             Text(
                 text = backup.name ?: "Unknown",
                 style = MaterialTheme.typography.bodyMedium,

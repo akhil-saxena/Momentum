@@ -38,6 +38,7 @@ import com.momentum.app.ui.theme.FeatherIcon
 import com.momentum.app.ui.theme.IconSize
 import com.momentum.app.ui.theme.Radius
 import com.momentum.app.ui.theme.Spacing
+import com.momentum.app.util.Analytics
 import com.momentum.app.util.DateUtils
 import java.time.Instant
 import java.time.ZoneId
@@ -54,6 +55,8 @@ fun EditGoalScreen(
     onNavigateBack: () -> Unit = {},
     viewModel: EditGoalViewModel = hiltViewModel(),
 ) {
+    LaunchedEffect(Unit) { Analytics.screenView("EditGoalScreen") }
+
     val project by viewModel.project.collectAsState()
     val p = project ?: return
 

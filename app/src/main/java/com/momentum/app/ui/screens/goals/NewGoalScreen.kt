@@ -40,6 +40,7 @@ import com.momentum.app.ui.theme.FeatherIcon
 import com.momentum.app.ui.theme.IconSize
 import com.momentum.app.ui.theme.Radius
 import com.momentum.app.ui.theme.Spacing
+import com.momentum.app.util.Analytics
 import com.momentum.app.util.DateUtils
 import java.time.Instant
 import java.time.ZoneId
@@ -66,6 +67,8 @@ fun NewGoalScreen(
     prefillTarget: String = "",
     viewModel: NewGoalViewModel = hiltViewModel(),
 ) {
+    LaunchedEffect(Unit) { Analytics.screenView("NewGoalScreen") }
+
     val standardUnits = listOf("hours", "pages", "words", "km", "minutes", "sessions", "reps", "chapters")
     val resolvedUnit = when {
         prefillUnit.isBlank() -> "hours"

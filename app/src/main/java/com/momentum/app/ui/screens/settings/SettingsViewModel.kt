@@ -8,6 +8,7 @@ import com.momentum.app.data.db.MomentumDatabase
 import com.momentum.app.data.model.SettingsEntity
 import com.momentum.app.data.repository.BackupRepository
 import com.momentum.app.data.repository.GoogleDriveRepository
+import com.momentum.app.util.Analytics
 import com.momentum.app.util.NotificationUtils
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -94,6 +95,7 @@ class SettingsViewModel @Inject constructor(
     /** Sets the app theme to "system", "light", or "dark" and persists the choice. */
     fun setThemeMode(mode: String) {
         _themeMode.value = mode
+        Analytics.themeChanged(mode)
         viewModelScope.launch {
             settingsDao.set(SettingsEntity("theme_mode", mode))
         }
@@ -231,6 +233,7 @@ class SettingsViewModel @Inject constructor(
                 val now = java.time.LocalDateTime.now().toString()
                 _lastBackupTime.value = now
                 settingsDao.set(SettingsEntity("last_backup_time", now))
+                Analytics.backupExported("drive")
                 _backupMessage.value = "Backup saved to Google Drive → Momentum Backups"
             } else {
                 val error = result.exceptionOrNull()

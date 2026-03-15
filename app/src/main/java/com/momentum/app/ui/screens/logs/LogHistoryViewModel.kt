@@ -7,6 +7,7 @@ import com.momentum.app.data.model.LogEntity
 import com.momentum.app.data.model.ProjectEntity
 import com.momentum.app.data.repository.LogRepository
 import com.momentum.app.data.repository.ProjectRepository
+import com.momentum.app.util.Analytics
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -69,6 +70,7 @@ class LogHistoryViewModel @Inject constructor(
     fun editLog(id: String, amount: Double, note: String) {
         viewModelScope.launch {
             logRepo.updateLog(id, amount, note)
+            Analytics.logEdited()
             refresh()
         }
     }
@@ -78,6 +80,7 @@ class LogHistoryViewModel @Inject constructor(
         _lastDeletedLog = log
         viewModelScope.launch {
             logRepo.deleteLog(log.id)
+            Analytics.logDeleted()
             refresh()
             _snackbarEvent.emit("deleted")
         }

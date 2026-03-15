@@ -25,6 +25,7 @@ import com.momentum.app.ui.theme.MomentumColors
 import com.momentum.app.ui.theme.momentumTopAppBarColors
 import com.momentum.app.ui.theme.Radius
 import com.momentum.app.ui.theme.Spacing
+import com.momentum.app.util.Analytics
 import com.momentum.app.util.DateUtils
 
 /**
@@ -44,6 +45,8 @@ fun TasksScreen(
     onNewTaskConsumed: () -> Unit = {},
     viewModel: TasksViewModel = hiltViewModel(),
 ) {
+    LaunchedEffect(Unit) { Analytics.screenView("TasksScreen") }
+
     val tasks by viewModel.tasks.collectAsState()
     val archivedTasks by viewModel.archivedTasks.collectAsState()
     val goals by viewModel.goals.collectAsState()

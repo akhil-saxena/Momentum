@@ -17,6 +17,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.momentum.app.ui.components.MomentumChip
 import com.momentum.app.ui.components.MomentumIconButton
 import com.momentum.app.ui.components.MomentumTextButton
+import com.momentum.app.util.Analytics
 import com.momentum.app.ui.theme.FeatherIcon
 import com.momentum.app.ui.theme.momentumTopAppBarColors
 import com.momentum.app.ui.theme.Spacing
@@ -40,6 +41,8 @@ fun CalendarScreen(
     onNavigateToLogHistory: (String) -> Unit = {},
     viewModel: CalendarViewModel = hiltViewModel(),
 ) {
+    LaunchedEffect(Unit) { Analytics.screenView("CalendarScreen") }
+
     val year by viewModel.year.collectAsState()
     val month by viewModel.month.collectAsState()
     val dayData by viewModel.dayData.collectAsState()

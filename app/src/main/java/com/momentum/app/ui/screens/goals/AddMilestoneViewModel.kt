@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.momentum.app.data.dao.MilestoneDao
 import com.momentum.app.data.model.MilestoneEntity
+import com.momentum.app.util.Analytics
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -21,6 +22,7 @@ class AddMilestoneViewModel @Inject constructor(
     fun createMilestone(milestone: MilestoneEntity) {
         viewModelScope.launch {
             milestoneDao.upsert(milestone)
+            Analytics.milestoneCreated()
         }
     }
 }

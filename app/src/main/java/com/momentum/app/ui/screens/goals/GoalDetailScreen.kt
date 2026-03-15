@@ -124,7 +124,13 @@ fun GoalDetailScreen(
         viewModel.clearLogResult()
     }
 
-    val p = project ?: return
+    val p = project
+    if (p == null) {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            CircularProgressIndicator()
+        }
+        return
+    }
     val projectColor = try {
         Color(android.graphics.Color.parseColor(p.color))
     } catch (_: Exception) {

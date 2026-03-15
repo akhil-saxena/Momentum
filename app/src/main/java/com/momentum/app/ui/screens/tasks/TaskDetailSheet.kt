@@ -51,85 +51,106 @@ fun TaskDetailSheet(
         ) {
             Text(if (readOnly) "Task Details" else "Edit Task", style = MaterialTheme.typography.titleMedium)
 
-            MomentumTextField(
-                value = title,
-                onValueChange = { if (!readOnly) title = it },
-                label = "Task title",
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
-            )
+            // Title
+            if (readOnly) {
+                Text(title, style = MaterialTheme.typography.bodyLarge)
+            } else {
+                MomentumTextField(
+                    value = title,
+                    onValueChange = { title = it },
+                    label = "Task title",
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                )
+            }
 
-            // Goal picker (scrollable)
+            // Goal
             if (goals.isNotEmpty()) {
+                val goalName = selectedGoalId?.let { id -> goals.find { it.id == id }?.name }
+                if (readOnly) {
+                    if (goalName != null) {
+                        Text("Goal: $goalName", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                } else {
+                    Row(
+                        modifier = Modifier.horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                    ) {
+                        MomentumChip(selected = selectedGoalId == null, onClick = { selectedGoalId = null }, label = "None")
+                        goals.forEach { goal ->
+                            MomentumChip(selected = selectedGoalId == goal.id, onClick = { selectedGoalId = goal.id }, label = goal.name)
+                        }
+                    }
+                }
+            }
+
+            // Date, time, recurrence
+            if (readOnly) {
+                val details = buildList {
+                    dueDate?.let { add(DateUtils.formatFriendly(it)) }
+                    if (dueTime.isNotBlank()) add(dueTime)
+                    if (recurring != "none") add("Repeats ${recurring}")
+                }
+                if (details.isNotEmpty()) {
+                    Text(details.joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            } else {
                 Row(
                     modifier = Modifier.horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
                 ) {
                     MomentumChip(
-                        selected = selectedGoalId == null,
-                        onClick = { selectedGoalId = null },
-                        label = "None",
+                        selected = dueDate != null,
+                        onClick = { showDatePicker = true },
+                        label = dueDate?.let { DateUtils.formatFriendly(it) } ?: "Date",
+                        leadingIcon = FeatherIcon.resolve("calendar"),
                     )
-                    goals.forEach { goal ->
-                        MomentumChip(
-                            selected = selectedGoalId == goal.id,
-                            onClick = { selectedGoalId = goal.id },
-                            label = goal.name,
-                        )
-                    }
-                }
-            }
-
-            // Date, time, recurrence in one row
-            Row(
-                modifier = Modifier.horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
-            ) {
-                MomentumChip(
-                    selected = dueDate != null,
-                    onClick = { showDatePicker = true },
-                    label = dueDate?.let { DateUtils.formatFriendly(it) } ?: "Date",
-                    leadingIcon = FeatherIcon.resolve("calendar"),
-                )
-                MomentumChip(
-                    selected = dueTime.isNotBlank(),
-                    onClick = {
-                        if (dueDate == null) dueDate = DateUtils.today()
-                        showTimePicker = true
-                    },
-                    label = if (dueTime.isNotBlank()) dueTime else "Time",
-                    leadingIcon = FeatherIcon.resolve("clock"),
-                )
-                // Recurrence dropdown
-                var showRecurrenceMenu by remember { mutableStateOf(false) }
-                val recurrenceLabel = when (recurring) {
-                    "daily" -> "Daily"
-                    "weekly" -> "Weekly"
-                    "monthly" -> "Monthly"
-                    else -> "Repeat"
-                }
-                Box {
                     MomentumChip(
-                        selected = recurring != "none",
-                        onClick = { showRecurrenceMenu = true },
-                        label = recurrenceLabel,
-                        leadingIcon = Icons.Default.Repeat,
+                        selected = dueTime.isNotBlank(),
+                        onClick = {
+                            if (dueDate == null) dueDate = DateUtils.today()
+                            showTimePicker = true
+                        },
+                        label = if (dueTime.isNotBlank()) dueTime else "Time",
+                        leadingIcon = FeatherIcon.resolve("clock"),
                     )
-                    DropdownMenu(expanded = showRecurrenceMenu, onDismissRequest = { showRecurrenceMenu = false }) {
-                        DropdownMenuItem(text = { Text("No repeat") }, onClick = { recurring = "none"; showRecurrenceMenu = false })
-                        DropdownMenuItem(text = { Text("Daily") }, onClick = { recurring = "daily"; showRecurrenceMenu = false })
-                        DropdownMenuItem(text = { Text("Weekly") }, onClick = { recurring = "weekly"; showRecurrenceMenu = false })
-                        DropdownMenuItem(text = { Text("Monthly") }, onClick = { recurring = "monthly"; showRecurrenceMenu = false })
+                    var showRecurrenceMenu by remember { mutableStateOf(false) }
+                    val recurrenceLabel = when (recurring) {
+                        "daily" -> "Daily"
+                        "weekly" -> "Weekly"
+                        "monthly" -> "Monthly"
+                        else -> "Repeat"
+                    }
+                    Box {
+                        MomentumChip(
+                            selected = recurring != "none",
+                            onClick = { showRecurrenceMenu = true },
+                            label = recurrenceLabel,
+                            leadingIcon = Icons.Default.Repeat,
+                        )
+                        DropdownMenu(expanded = showRecurrenceMenu, onDismissRequest = { showRecurrenceMenu = false }) {
+                            DropdownMenuItem(text = { Text("No repeat") }, onClick = { recurring = "none"; showRecurrenceMenu = false })
+                            DropdownMenuItem(text = { Text("Daily") }, onClick = { recurring = "daily"; showRecurrenceMenu = false })
+                            DropdownMenuItem(text = { Text("Weekly") }, onClick = { recurring = "weekly"; showRecurrenceMenu = false })
+                            DropdownMenuItem(text = { Text("Monthly") }, onClick = { recurring = "monthly"; showRecurrenceMenu = false })
+                        }
                     }
                 }
             }
 
-            MomentumTextField(
-                value = notes,
-                onValueChange = { notes = it },
-                label = "Notes (optional)",
-                singleLine = false,
-            )
+            // Notes
+            if (readOnly) {
+                if (notes.isNotBlank()) {
+                    Text(notes, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            } else {
+                MomentumTextField(
+                    value = notes,
+                    onValueChange = { notes = it },
+                    label = "Notes (optional)",
+                    singleLine = false,
+                )
+            }
 
             if (!readOnly) {
                 MomentumButton(

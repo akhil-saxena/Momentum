@@ -43,6 +43,7 @@ fun TaskCard(
     onToggle: () -> Unit,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    dimmed: Boolean = false,
 ) {
     val strikethroughProgress = remember { Animatable(if (task.isCompleted) 1f else 0f) }
     val onSurfaceVariantColor = MaterialTheme.colorScheme.onSurfaceVariant
@@ -58,9 +59,10 @@ fun TaskCard(
         modifier = modifier
             .fillMaxWidth(),
         shape = RoundedCornerShape(Radius.lg),
-        elevation = CardDefaults.cardElevation(defaultElevation = Elevation.card),
+        elevation = CardDefaults.cardElevation(defaultElevation = if (dimmed) 0.dp else Elevation.card),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface,
+            containerColor = if (dimmed) MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+                else MaterialTheme.colorScheme.surface,
         ),
     ) {
         Row(

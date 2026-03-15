@@ -5,6 +5,7 @@ plugins {
     id("com.google.devtools.ksp")
     id("com.google.dagger.hilt.android")
     id("org.jetbrains.kotlin.plugin.serialization")
+    id("com.google.gms.google-services")
 }
 
 android {
@@ -108,6 +109,10 @@ dependencies {
     implementation("com.google.http-client:google-http-client-gson:1.43.3")
     // Gson for JSON serialization
     implementation("com.google.code.gson:gson:2.10.1")
+
+    // Firebase Analytics
+    implementation(platform("com.google.firebase:firebase-bom:33.7.0"))
+    implementation("com.google.firebase:firebase-analytics")
 
     // Testing
     testImplementation("junit:junit:4.13.2")

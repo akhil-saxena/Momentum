@@ -14,6 +14,7 @@ import com.momentum.app.engine.DailyTargetEngine
 import com.momentum.app.engine.MilestoneEngine
 import com.momentum.app.engine.StreakEngine
 import com.momentum.app.service.TimerService
+import com.momentum.app.util.Analytics
 import com.momentum.app.util.DateUtils
 import android.content.Context
 import android.content.Intent
@@ -43,6 +44,9 @@ class GoalDetailViewModel @Inject constructor(
 ) : ViewModel() {
 
     private val projectId: String = savedStateHandle["id"] ?: ""
+
+    private val _isLoading = MutableStateFlow(true)
+    val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
 
     private val _project = MutableStateFlow<ProjectEntity?>(null)
     val project: StateFlow<ProjectEntity?> = _project.asStateFlow()
@@ -106,7 +110,11 @@ class GoalDetailViewModel @Inject constructor(
 
     private fun loadAll() {
         viewModelScope.launch {
-            val p = projectRepo.getById(projectId) ?: return@launch
+            _isLoading.value = true
+            val p = projectRepo.getById(projectId) ?: run {
+                _isLoading.value = false
+                return@launch
+            }
             _project.value = p
 
             val today = DateUtils.today()
@@ -146,6 +154,8 @@ class GoalDetailViewModel @Inject constructor(
                 }
                 _milestones.value = evalResult.milestones
             }
+
+            _isLoading.value = false
         }
     }
 
@@ -177,6 +187,7 @@ class GoalDetailViewModel @Inject constructor(
             val loggedToday = logDao.getLoggedForDate(projectId, today)
             val dailyHit = project != null && project.dailyTarget > 0 && loggedToday >= project.dailyTarget
             _lastLogResult.value = LogResult(amount, unit, dailyHit)
+            Analytics.progressLogged("manual")
 
             // Refresh home screen widget
             appContext.sendBroadcast(Intent("com.momentum.app.WIDGET_REFRESH"))
@@ -195,6 +206,7 @@ class GoalDetailViewModel @Inject constructor(
             elapsedSeconds = 0,
         )
         startTickerJob(startTime)
+        Analytics.timerStarted()
 
         // Start foreground service
         TimerService.start(appContext, projectId, startTime)
@@ -216,6 +228,7 @@ class GoalDetailViewModel @Inject constructor(
         timerJob?.cancel()
         val elapsed = _timerState.value.elapsedSeconds
         _timerState.value = TimerState()
+        Analytics.timerStopped(elapsed)
 
         // Stop foreground service
         TimerService.stop(appContext)
@@ -233,6 +246,7 @@ class GoalDetailViewModel @Inject constructor(
     fun editLog(id: String, amount: Double, note: String) {
         viewModelScope.launch {
             logRepo.updateLog(id, amount, note)
+            Analytics.logEdited()
             loadAll()
         }
     }
@@ -241,6 +255,7 @@ class GoalDetailViewModel @Inject constructor(
     fun deleteLog(id: String) {
         viewModelScope.launch {
             logRepo.deleteLog(id)
+            Analytics.logDeleted()
             loadAll()
         }
     }
@@ -249,6 +264,7 @@ class GoalDetailViewModel @Inject constructor(
     fun completeTask(id: String) {
         viewModelScope.launch {
             taskDao.setCompleted(id, DateUtils.today())
+            Analytics.taskCompleted()
             _tasks.value = taskDao.getTasksForGoal(projectId)
         }
     }

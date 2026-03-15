@@ -8,7 +8,8 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
+import com.momentum.app.ui.components.MomentumIconButton
+import com.momentum.app.ui.theme.Spacing
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -18,9 +19,11 @@ fun PrivacyScreen(onBack: () -> Unit) {
             TopAppBar(
                 title = { Text("Privacy Policy") },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back")
-                    }
+                    MomentumIconButton(
+                        icon = Icons.AutoMirrored.Filled.ArrowBack,
+                        onClick = onBack,
+                        contentDescription = "Back",
+                    )
                 },
             )
         },
@@ -29,11 +32,11 @@ fun PrivacyScreen(onBack: () -> Unit) {
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(horizontal = 16.dp)
+                .padding(horizontal = Spacing.lg)
                 .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Spacing.sm))
             Text("Privacy Policy", style = MaterialTheme.typography.headlineMedium)
             Text(
                 "Last updated: March 2026",
@@ -70,7 +73,7 @@ fun PrivacyScreen(onBack: () -> Unit) {
                 "If you have questions about this privacy policy, please reach out via the app's support channels.",
             )
 
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(Spacing.xxl))
         }
     }
 }

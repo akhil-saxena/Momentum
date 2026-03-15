@@ -13,10 +13,14 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.momentum.app.ui.components.MomentumButton
+import com.momentum.app.ui.components.MomentumTextField
+import com.momentum.app.ui.components.MomentumTextButton
 import com.momentum.app.ui.theme.MomentumTheme
+import com.momentum.app.ui.theme.Radius
+import com.momentum.app.ui.theme.Spacing
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -58,13 +62,13 @@ private fun QuickLogDialog(
 
     Dialog(onDismissRequest = onDismiss) {
         Card(
-            shape = RoundedCornerShape(16.dp),
+            shape = RoundedCornerShape(Radius.lg),
             colors = CardDefaults.cardColors(
                 containerColor = MaterialTheme.colorScheme.surface,
             ),
         ) {
             Column(
-                modifier = Modifier.padding(24.dp),
+                modifier = Modifier.padding(Spacing.xxl),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text(
@@ -73,7 +77,7 @@ private fun QuickLogDialog(
                 )
 
                 if (goalName.isNotEmpty()) {
-                    Spacer(Modifier.height(4.dp))
+                    Spacer(Modifier.height(Spacing.xs))
                     Text(
                         text = goalName,
                         style = MaterialTheme.typography.bodySmall,
@@ -81,35 +85,30 @@ private fun QuickLogDialog(
                     )
                 }
 
-                Spacer(Modifier.height(16.dp))
+                Spacer(Modifier.height(Spacing.lg))
 
-                OutlinedTextField(
+                MomentumTextField(
                     value = amount,
                     onValueChange = { amount = it },
-                    label = { Text("Amount ($unit)") },
+                    label = "Amount ($unit)",
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-                        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-                        focusedBorderColor = MaterialTheme.colorScheme.primary,
-                        unfocusedBorderColor = androidx.compose.ui.graphics.Color.Transparent,
-                    ),
                 )
 
-                Spacer(Modifier.height(16.dp))
+                Spacer(Modifier.height(Spacing.lg))
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.End,
                 ) {
-                    TextButton(onClick = onDismiss) {
-                        Text("Cancel")
-                    }
-                    Spacer(Modifier.width(8.dp))
-                    Button(
+                    MomentumTextButton(
+                        text = "Cancel",
+                        onClick = onDismiss,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Spacer(Modifier.width(Spacing.sm))
+                    MomentumButton(
+                        text = "Log",
                         onClick = {
                             val value = amount.toDoubleOrNull()
                             if (value != null && value > 0) {
@@ -117,10 +116,8 @@ private fun QuickLogDialog(
                                 onLogged()
                             }
                         },
-                        shape = RoundedCornerShape(24.dp),
-                    ) {
-                        Text("Log", fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
-                    }
+                        modifier = Modifier.weight(1f),
+                    )
                 }
             }
         }

@@ -2,7 +2,6 @@ package com.momentum.app.ui.screens.tasks
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -213,28 +212,24 @@ private fun SwipeToDismissTaskCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // key() forces full recreation of swipe state when completion changes
+    var swipeKey by remember { mutableIntStateOf(0) }
+
+    key(swipeKey) {
     val density = LocalDensity.current
     val dismissState = rememberSwipeToDismissBoxState(
         positionalThreshold = { with(density) { 48.dp.toPx() } },
         confirmValueChange = { value ->
             if (value == SwipeToDismissBoxValue.StartToEnd) {
                 onToggle()
+                swipeKey++ // force recreate
             } else if (value == SwipeToDismissBoxValue.EndToStart) {
                 onArchive()
+                swipeKey++
             }
-            false // always snap back
+            false
         },
     )
-
-    // Reset swipe state when task completion changes
-    LaunchedEffect(twg.task.completedAt) {
-        dismissState.snapTo(SwipeToDismissBoxValue.Settled)
-    }
-
-    // Track swipe progress for card fade
-    val swipeProgress = dismissState.progress
-    val isSwiping = dismissState.dismissDirection != SwipeToDismissBoxValue.Settled
-    val cardAlpha = if (isSwiping) (1f - swipeProgress * 0.4f).coerceIn(0.5f, 1f) else 1f
 
     SwipeToDismissBox(
         state = dismissState,
@@ -280,9 +275,10 @@ private fun SwipeToDismissTaskCard(
                 ),
                 onToggle = onToggle,
                 onClick = onClick,
-                modifier = modifier.graphicsLayer { alpha = cardAlpha },
+                modifier = modifier,
             )
         }
+    } // end key(swipeKey)
     }
 
 @OptIn(ExperimentalMaterial3Api::class)

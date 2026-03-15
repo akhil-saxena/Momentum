@@ -15,7 +15,6 @@ import com.momentum.app.data.model.DayDetail
 import com.momentum.app.ui.components.AnimatedProgressBar
 import com.momentum.app.ui.components.MomentumBottomSheet
 import com.momentum.app.ui.components.MomentumMiniCard
-import com.momentum.app.ui.components.MomentumTextButton
 import com.momentum.app.ui.theme.Spacing
 import com.momentum.app.util.DateUtils
 import com.momentum.app.util.formatNum
@@ -23,13 +22,14 @@ import com.momentum.app.util.formatNum
 @Composable
 fun DayDetailSheet(
     dayDetail: DayDetail?,
+    selectedGoalUnit: String?,
+    selectedGoalColor: Color,
     onDismiss: () -> Unit,
-    onLogProgress: (projectId: String, date: String, amount: Double, note: String, unit: String) -> Unit,
-    onNavigateToLogHistory: (String) -> Unit = {},
 ) {
     MomentumBottomSheet(visible = dayDetail != null, onDismiss = onDismiss) {
         val detail = dayDetail ?: return@MomentumBottomSheet
         val isFuture = DateUtils.isAfter(detail.date, DateUtils.today())
+        val unit = selectedGoalUnit ?: "units"
 
         Column(
             modifier = Modifier
@@ -43,30 +43,30 @@ fun DayDetailSheet(
                 fontWeight = FontWeight.SemiBold,
             )
 
-            // Progress info for selected goal
+            // Progress for selected goal
             if (detail.required > 0) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
                     Text(
-                        "${formatNum(detail.logged)} / ${formatNum(detail.required)}",
+                        "${formatNum(detail.logged)} / ${formatNum(detail.required)} $unit",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     if (detail.remaining > 0) {
                         Text(
-                            "${formatNum(detail.remaining)} remaining",
+                            "${formatNum(detail.remaining)} $unit remaining",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 }
                 val progress = (detail.logged / detail.required).toFloat().coerceIn(0f, 1f)
-                AnimatedProgressBar(progress = progress, color = MaterialTheme.colorScheme.primary)
+                AnimatedProgressBar(progress = progress, color = selectedGoalColor)
             } else if (detail.logged > 0 && detail.goalSummaries.isEmpty()) {
                 Text(
-                    "${formatNum(detail.logged)} logged",
+                    "${formatNum(detail.logged)} $unit logged",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -79,43 +79,34 @@ fun DayDetailSheet(
                         Color(android.graphics.Color.parseColor(summary.goalColor))
                     } catch (_: Exception) { MaterialTheme.colorScheme.primary }
 
-                    MomentumMiniCard {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(8.dp)
-                                    .clip(CircleShape)
-                                    .background(goalColor),
-                            )
-                            Spacer(Modifier.width(Spacing.sm))
-                            Text(
-                                summary.goalName,
-                                style = MaterialTheme.typography.bodyMedium,
-                                modifier = Modifier.weight(1f),
-                            )
-                            Text(
-                                "${formatNum(summary.logged)} ${summary.goalUnit}",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(8.dp)
+                                .clip(CircleShape)
+                                .background(goalColor),
+                        )
+                        Spacer(Modifier.width(Spacing.sm))
+                        Text(
+                            summary.goalName,
+                            style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Text(
+                            "${formatNum(summary.logged)} ${summary.goalUnit}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
                 }
             }
 
-            // Log entries
-            if (detail.logs.isNotEmpty()) {
-                MomentumTextButton(
-                    text = "View in Log History",
-                    onClick = { onDismiss(); detail.logs.firstOrNull()?.projectId?.let { onNavigateToLogHistory(it) } },
-                )
-            }
-
             // Tasks
             if (detail.tasks.isNotEmpty()) {
+                Spacer(Modifier.height(Spacing.xs))
                 Text("Tasks", style = MaterialTheme.typography.labelMedium)
                 detail.tasks.forEach { task ->
                     MomentumMiniCard {
@@ -133,7 +124,7 @@ fun DayDetailSheet(
             }
 
             // Empty state
-            if (detail.goalSummaries.isEmpty() && detail.tasks.isEmpty() && detail.logs.isEmpty()) {
+            if (detail.goalSummaries.isEmpty() && detail.tasks.isEmpty() && detail.logged == 0.0) {
                 Text(
                     if (isFuture) "No activity scheduled" else "No activity recorded",
                     style = MaterialTheme.typography.bodySmall,

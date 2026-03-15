@@ -176,12 +176,14 @@ fun CalendarScreen(
     }
 
     // Day detail sheet
+    val projectColor = selectedProject?.color?.let {
+        try { androidx.compose.ui.graphics.Color(android.graphics.Color.parseColor(it)) } catch (_: Exception) { null }
+    } ?: MaterialTheme.colorScheme.primary
+
     DayDetailSheet(
         dayDetail = dayDetail,
+        selectedGoalUnit = selectedProject?.unit,
+        selectedGoalColor = projectColor,
         onDismiss = { viewModel.dismissDayDetail() },
-        onLogProgress = { projectId, date, amount, note, unit ->
-            viewModel.logProgress(date, amount, note, projectId, unit)
-        },
-        onNavigateToLogHistory = onNavigateToLogHistory,
     )
 }

@@ -3,12 +3,10 @@ package com.momentum.app.ui.screens.calendar
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.momentum.app.data.dao.LogDao
-import com.momentum.app.data.dao.MilestoneDao
 import com.momentum.app.data.dao.TaskDao
 import com.momentum.app.data.model.*
 import com.momentum.app.data.repository.LogRepository
 import com.momentum.app.data.repository.ProjectRepository
-import com.momentum.app.engine.DailyTargetEngine
 import com.momentum.app.util.DateUtils
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.*
@@ -22,7 +20,6 @@ class CalendarViewModel @Inject constructor(
     private val logDao: LogDao,
     private val logRepo: LogRepository,
     private val taskDao: TaskDao,
-    private val milestoneDao: MilestoneDao,
 ) : ViewModel() {
 
     private val _year = MutableStateFlow(LocalDate.now().year)
@@ -31,14 +28,7 @@ class CalendarViewModel @Inject constructor(
     private val _month = MutableStateFlow(LocalDate.now().monthValue)
     val month: StateFlow<Int> = _month.asStateFlow()
 
-    private val _viewMode = MutableStateFlow(CalendarViewMode.PROJECT)
-    val viewMode: StateFlow<CalendarViewMode> = _viewMode.asStateFlow()
-
     private val _projects = MutableStateFlow<List<ProjectEntity>>(emptyList())
-    val projects: StateFlow<List<ProjectEntity>> = _projects.asStateFlow()
-
-    private val _selectedProject = MutableStateFlow<ProjectEntity?>(null)
-    val selectedProject: StateFlow<ProjectEntity?> = _selectedProject.asStateFlow()
 
     private val _dayData = MutableStateFlow<Map<String, DayInfo>>(emptyMap())
     val dayData: StateFlow<Map<String, DayInfo>> = _dayData.asStateFlow()
@@ -53,9 +43,6 @@ class CalendarViewModel @Inject constructor(
         viewModelScope.launch {
             projectRepo.getActiveProjects().collect { projects ->
                 _projects.value = projects
-                if (_selectedProject.value == null && projects.isNotEmpty()) {
-                    _selectedProject.value = projects.first()
-                }
                 loadMonthData()
             }
         }
@@ -82,18 +69,6 @@ class CalendarViewModel @Inject constructor(
         loadMonthData()
     }
 
-    fun selectProject(project: ProjectEntity?) {
-        _selectedProject.value = project
-        _viewMode.value = if (project != null) CalendarViewMode.PROJECT else CalendarViewMode.TASKS
-        loadMonthData()
-    }
-
-    fun switchToTasksMode() {
-        _selectedProject.value = null
-        _viewMode.value = CalendarViewMode.TASKS
-        loadMonthData()
-    }
-
     fun selectDay(date: String) {
         _selectedDay.value = date
         loadDayDetail(date)
@@ -104,10 +79,9 @@ class CalendarViewModel @Inject constructor(
         _dayDetail.value = null
     }
 
-    fun logProgress(date: String, amount: Double, note: String) {
-        val project = _selectedProject.value ?: return
+    fun logProgress(date: String, amount: Double, note: String, projectId: String, unit: String) {
         viewModelScope.launch {
-            logRepo.addLog(project.id, date, amount, note, project.unit)
+            logRepo.addLog(projectId, date, amount, note, unit)
             loadMonthData()
             loadDayDetail(date)
         }
@@ -120,37 +94,34 @@ class CalendarViewModel @Inject constructor(
             val endDate = days.last()
             val map = mutableMapOf<String, DayInfo>()
 
-            when (_viewMode.value) {
-                CalendarViewMode.PROJECT -> {
-                    val project = _selectedProject.value ?: return@launch
-                    val milestones = milestoneDao.getForProject(project.id)
+            // Combine all goals' logs + all tasks
+            val projects = _projects.value
+            val tasks = taskDao.getTasksForRange(startDate, endDate)
+            val tasksByDate = tasks.groupBy { it.dueDate }
 
-                    days.forEach { date ->
-                        val logged = logDao.getLoggedForDate(project.id, date)
-                        val totalLogged = logDao.getTotalLogged(project.id)
-                        val daily = DailyTargetEngine.compute(
-                            project, totalLogged, logged, milestones, todayStr = date,
-                        )
-                        map[date] = DayInfo(
-                            date = date,
-                            logged = logged,
-                            required = daily.finalRequired,
-                            hasLog = logged > 0,
-                        )
+            days.forEach { date ->
+                var totalLogged = 0.0
+                var goalCount = 0
+
+                // Sum logs across all goals for this date
+                projects.forEach { project ->
+                    val logged = logDao.getLoggedForDate(project.id, date)
+                    if (logged > 0) {
+                        totalLogged += logged
+                        goalCount++
                     }
                 }
-                CalendarViewMode.TASKS -> {
-                    val tasks = taskDao.getTasksForRange(startDate, endDate)
-                    val tasksByDate = tasks.groupBy { it.dueDate }
-                    days.forEach { date ->
-                        val dayTasks = tasksByDate[date] ?: emptyList()
-                        map[date] = DayInfo(
-                            date = date,
-                            taskCount = dayTasks.size,
-                            completedTaskCount = dayTasks.count { it.completedAt != null },
-                        )
-                    }
-                }
+
+                val dayTasks = tasksByDate[date] ?: emptyList()
+
+                map[date] = DayInfo(
+                    date = date,
+                    logged = totalLogged,
+                    hasLog = goalCount > 0,
+                    goalActivityCount = goalCount,
+                    taskCount = dayTasks.size,
+                    completedTaskCount = dayTasks.count { it.completedAt != null },
+                )
             }
 
             _dayData.value = map
@@ -159,23 +130,36 @@ class CalendarViewModel @Inject constructor(
 
     private fun loadDayDetail(date: String) {
         viewModelScope.launch {
-            val project = _selectedProject.value
-            val logs = if (project != null) logDao.getLogsForDate(project.id, date) else emptyList()
+            val projects = _projects.value
+
+            // Gather logs per goal
+            val allLogs = mutableListOf<LogEntity>()
+            val goalSummaries = mutableListOf<DayGoalSummary>()
+
+            projects.forEach { project ->
+                val logs = logDao.getLogsForDate(project.id, date)
+                allLogs.addAll(logs)
+                val logged = logs.sumOf { it.amount }
+                if (logged > 0) {
+                    goalSummaries.add(DayGoalSummary(
+                        goalName = project.name,
+                        goalColor = project.color,
+                        goalUnit = project.unit,
+                        logged = logged,
+                    ))
+                }
+            }
+
             val tasks = taskDao.getTasksForRange(date, date)
-            val logged = logs.sumOf { it.amount }
-            val required = if (project != null) {
-                val total = logDao.getTotalLogged(project.id)
-                val milestones = milestoneDao.getForProject(project.id)
-                DailyTargetEngine.compute(project, total, logged, milestones, todayStr = date).finalRequired
-            } else 0.0
 
             _dayDetail.value = DayDetail(
                 date = date,
-                required = required,
-                logged = logged,
-                remaining = (required - logged).coerceAtLeast(0.0),
-                logs = logs,
+                required = 0.0,
+                logged = allLogs.sumOf { it.amount },
+                remaining = 0.0,
+                logs = allLogs,
                 tasks = tasks,
+                goalSummaries = goalSummaries,
             )
         }
     }

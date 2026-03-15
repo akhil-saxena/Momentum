@@ -367,27 +367,21 @@ fun GoalDetailScreen(
                     items(tasks) { task ->
                         MomentumMiniCard(
                             modifier = Modifier.animateItem(),
-                            onClick = { viewModel.completeTask(task.id) },
                         ) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                Icon(
-                                    imageVector = if (task.completedAt != null) FeatherIcon.resolve("check-circle")
-                                    else FeatherIcon.resolve("circle"),
-                                    contentDescription = null,
-                                    tint = if (task.completedAt != null) projectColor
-                                    else MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.size(IconSize.md),
-                                )
-                                Spacer(Modifier.width(Spacing.sm))
                                 Text(
                                     task.title,
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = if (task.completedAt != null)
                                         MaterialTheme.colorScheme.onSurfaceVariant
                                     else MaterialTheme.colorScheme.onSurface,
+                                    textDecoration = if (task.completedAt != null)
+                                        androidx.compose.ui.text.style.TextDecoration.LineThrough
+                                    else null,
                                     modifier = Modifier.weight(1f),
                                 )
                                 if (task.dueDate != null) {

@@ -1,29 +1,28 @@
 package com.momentum.app.ui.screens.tasks
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.momentum.app.data.model.TaskEntity
 import com.momentum.app.data.model.TaskWithGoal
+import com.momentum.app.ui.components.CollapsibleSection
 import com.momentum.app.ui.components.EmptyState
+import com.momentum.app.ui.components.MomentumDialog
+import com.momentum.app.ui.components.MomentumIconButton
+import com.momentum.app.ui.components.MomentumSectionHeader
 import com.momentum.app.ui.components.TaskCard
 import com.momentum.app.ui.components.TaskDisplayData
 import com.momentum.app.ui.theme.FeatherIcon
+import com.momentum.app.ui.theme.Radius
 import com.momentum.app.ui.theme.Spacing
 import com.momentum.app.util.DateUtils
 
@@ -40,8 +39,6 @@ fun TasksScreen(
 
     var showQuickTask by remember { mutableStateOf(false) }
     var selectedTask by remember { mutableStateOf<TaskEntity?>(null) }
-    var showCompleted by remember { mutableStateOf(false) }
-    var showUpcoming by remember { mutableStateOf(false) }
     var showDeleteDialog by remember { mutableStateOf(false) }
     var taskToDelete by remember { mutableStateOf<TaskEntity?>(null) }
 
@@ -55,9 +52,11 @@ fun TasksScreen(
                     )
                 },
                 actions = {
-                    IconButton(onClick = onNavigateToSettings) {
-                        Icon(FeatherIcon.resolve("settings"), contentDescription = "Settings")
-                    }
+                    MomentumIconButton(
+                        icon = FeatherIcon.resolve("settings"),
+                        onClick = onNavigateToSettings,
+                        contentDescription = "Settings",
+                    )
                 },
             )
         },
@@ -87,17 +86,15 @@ fun TasksScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(padding),
-                contentPadding = PaddingValues(vertical = 16.dp),
+                contentPadding = PaddingValues(vertical = Spacing.lg),
                 verticalArrangement = Arrangement.spacedBy(Spacing.md),
             ) {
                 // Active tasks
                 if (activeTasks.isNotEmpty()) {
                     item {
-                        Text(
-                            "Active",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.sm),
+                        MomentumSectionHeader(
+                            title = "Active",
+                            modifier = Modifier.padding(horizontal = Spacing.lg),
                         )
                     }
                     items(activeTasks, key = { it.task.id }) { twg ->
@@ -109,7 +106,9 @@ fun TasksScreen(
                                 showDeleteDialog = true
                             },
                             onClick = { selectedTask = twg.task },
-                            modifier = Modifier.padding(horizontal = Spacing.lg),
+                            modifier = Modifier
+                                .padding(horizontal = Spacing.lg)
+                                .animateItem(),
                         )
                     }
                 }
@@ -117,24 +116,24 @@ fun TasksScreen(
                 // Completed (collapsible)
                 if (completedTasks.isNotEmpty()) {
                     item {
-                        CollapsibleHeader(
-                            title = "Completed (${completedTasks.size})",
-                            expanded = showCompleted,
-                            onToggle = { showCompleted = !showCompleted },
-                        )
-                    }
-                    if (showCompleted) {
-                        items(completedTasks, key = { it.task.id }) { twg ->
-                            SwipeToDismissTaskCard(
-                                twg = twg,
-                                onComplete = { viewModel.uncompleteTask(twg.task.id) },
-                                onRequestDelete = {
-                                    taskToDelete = twg.task
-                                    showDeleteDialog = true
-                                },
-                                onClick = { selectedTask = twg.task },
-                                modifier = Modifier.padding(horizontal = Spacing.lg),
-                            )
+                        CollapsibleSection(
+                            title = "Completed",
+                            count = completedTasks.size,
+                            modifier = Modifier.padding(horizontal = Spacing.lg),
+                        ) {
+                            Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
+                                completedTasks.forEach { twg ->
+                                    SwipeToDismissTaskCard(
+                                        twg = twg,
+                                        onComplete = { viewModel.uncompleteTask(twg.task.id) },
+                                        onRequestDelete = {
+                                            taskToDelete = twg.task
+                                            showDeleteDialog = true
+                                        },
+                                        onClick = { selectedTask = twg.task },
+                                    )
+                                }
+                            }
                         }
                     }
                 }
@@ -142,24 +141,24 @@ fun TasksScreen(
                 // Upcoming (collapsible)
                 if (upcomingTasks.isNotEmpty()) {
                     item {
-                        CollapsibleHeader(
-                            title = "Upcoming (${upcomingTasks.size})",
-                            expanded = showUpcoming,
-                            onToggle = { showUpcoming = !showUpcoming },
-                        )
-                    }
-                    if (showUpcoming) {
-                        items(upcomingTasks, key = { it.task.id }) { twg ->
-                            SwipeToDismissTaskCard(
-                                twg = twg,
-                                onComplete = { viewModel.completeTask(twg.task.id) },
-                                onRequestDelete = {
-                                    taskToDelete = twg.task
-                                    showDeleteDialog = true
-                                },
-                                onClick = { selectedTask = twg.task },
-                                modifier = Modifier.padding(horizontal = Spacing.lg),
-                            )
+                        CollapsibleSection(
+                            title = "Upcoming",
+                            count = upcomingTasks.size,
+                            modifier = Modifier.padding(horizontal = Spacing.lg),
+                        ) {
+                            Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
+                                upcomingTasks.forEach { twg ->
+                                    SwipeToDismissTaskCard(
+                                        twg = twg,
+                                        onComplete = { viewModel.completeTask(twg.task.id) },
+                                        onRequestDelete = {
+                                            taskToDelete = twg.task
+                                            showDeleteDialog = true
+                                        },
+                                        onClick = { selectedTask = twg.task },
+                                    )
+                                }
+                            }
                         }
                     }
                 }
@@ -169,25 +168,18 @@ fun TasksScreen(
 
     // Delete confirmation dialog
     if (showDeleteDialog && taskToDelete != null) {
-        AlertDialog(
-            onDismissRequest = { showDeleteDialog = false },
-            title = { Text("Delete task?") },
-            text = { Text("\"${taskToDelete!!.title}\" will be permanently deleted.") },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        viewModel.deleteTask(taskToDelete!!.id)
-                        showDeleteDialog = false
-                        taskToDelete = null
-                    },
-                    colors = ButtonDefaults.textButtonColors(
-                        contentColor = MaterialTheme.colorScheme.error,
-                    ),
-                ) { Text("Delete") }
+        MomentumDialog(
+            title = "Delete task?",
+            text = "\"${taskToDelete!!.title}\" will be permanently deleted.",
+            confirmText = "Delete",
+            dismissText = "Cancel",
+            onConfirm = {
+                viewModel.deleteTask(taskToDelete!!.id)
+                showDeleteDialog = false
+                taskToDelete = null
             },
-            dismissButton = {
-                TextButton(onClick = { showDeleteDialog = false }) { Text("Cancel") }
-            },
+            onDismiss = { showDeleteDialog = false },
+            isDanger = true,
         )
     }
 
@@ -257,8 +249,8 @@ private fun SwipeToDismissTaskCard(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(color, RoundedCornerShape(12.dp))
-                    .padding(horizontal = 20.dp),
+                    .background(color, RoundedCornerShape(Radius.md))
+                    .padding(horizontal = Spacing.xl),
                 contentAlignment = alignment,
             ) {
                 Icon(icon, contentDescription = null, tint = Color.White)
@@ -283,31 +275,3 @@ private fun SwipeToDismissTaskCard(
     }
 }
 
-@Composable
-private fun CollapsibleHeader(
-    title: String,
-    expanded: Boolean,
-    onToggle: () -> Unit,
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onToggle)
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            title,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.weight(1f),
-        )
-        Icon(
-            imageVector = if (expanded) Icons.Default.KeyboardArrowUp
-            else Icons.Default.KeyboardArrowDown,
-            contentDescription = if (expanded) "Collapse" else "Expand",
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
-}

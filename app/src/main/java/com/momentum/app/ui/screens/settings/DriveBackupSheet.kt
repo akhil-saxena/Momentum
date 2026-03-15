@@ -31,11 +31,15 @@ import com.momentum.app.ui.theme.Spacing
  * @param lastBackupTime ISO timestamp of the last successful backup, or null
  * @param isBackingUp true while a backup is in progress
  * @param backupMessage success or error message from the last backup attempt
+ * @param syncHour the hour (0-23) for the daily auto-sync
+ * @param syncMinute the minute (0-59) for the daily auto-sync
  * @param onSignedIn called with the email after successful Google Sign-In
  * @param onSignOut called when the user signs out
  * @param onBackupNow called to trigger an immediate backup
+ * @param onSyncTimeChanged called with (hour, minute) when the user picks a new sync time
  * @param onOpenRestore called to navigate to the restore-picker sheet
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DriveBackupSheet(
     visible: Boolean,
@@ -44,9 +48,12 @@ fun DriveBackupSheet(
     lastBackupTime: String?,
     isBackingUp: Boolean,
     backupMessage: String?,
+    syncHour: Int,
+    syncMinute: Int,
     onSignedIn: (String) -> Unit,
     onSignOut: () -> Unit,
     onBackupNow: () -> Unit,
+    onSyncTimeChanged: (Int, Int) -> Unit,
     onOpenRestore: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -144,6 +151,41 @@ fun DriveBackupSheet(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+
+                // Auto-sync time picker
+                var showTimePicker by remember { mutableStateOf(false) }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text("Auto-sync time", style = MaterialTheme.typography.bodyMedium)
+                    TextButton(onClick = { showTimePicker = true }) {
+                        val h12 = if (syncHour % 12 == 0) 12 else syncHour % 12
+                        val amPm = if (syncHour < 12) "AM" else "PM"
+                        Text("%d:%02d %s".format(h12, syncMinute, amPm))
+                    }
+                }
+
+                if (showTimePicker) {
+                    val timePickerState = rememberTimePickerState(
+                        initialHour = syncHour,
+                        initialMinute = syncMinute,
+                    )
+                    AlertDialog(
+                        onDismissRequest = { showTimePicker = false },
+                        confirmButton = {
+                            TextButton(onClick = {
+                                onSyncTimeChanged(timePickerState.hour, timePickerState.minute)
+                                showTimePicker = false
+                            }) { Text("OK") }
+                        },
+                        dismissButton = {
+                            TextButton(onClick = { showTimePicker = false }) { Text("Cancel") }
+                        },
+                        text = { TimePicker(state = timePickerState) },
+                    )
+                }
 
                 MomentumOutlinedButton(
                     text = "Restore from Backup",

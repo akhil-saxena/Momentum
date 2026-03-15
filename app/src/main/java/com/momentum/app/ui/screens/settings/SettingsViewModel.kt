@@ -52,6 +52,12 @@ class SettingsViewModel @Inject constructor(
     private val _deleteStep = MutableStateFlow(0)
     val deleteStep: StateFlow<Int> = _deleteStep.asStateFlow()
 
+    // Cloud sync time state (default 2:00 AM)
+    private val _syncHour = MutableStateFlow(2)
+    val syncHour: StateFlow<Int> = _syncHour.asStateFlow()
+    private val _syncMinute = MutableStateFlow(0)
+    val syncMinute: StateFlow<Int> = _syncMinute.asStateFlow()
+
     // Drive backup state
     private val _driveEmail = MutableStateFlow<String?>(null)
     val driveEmail: StateFlow<String?> = _driveEmail.asStateFlow()
@@ -70,6 +76,10 @@ class SettingsViewModel @Inject constructor(
             _taskAlertsEnabled.value = settingsDao.get("task_alerts_enabled") == "true"
             _reminderHour.value = settingsDao.get("reminder_hour")?.toIntOrNull() ?: 20
             _reminderMinute.value = settingsDao.get("reminder_minute")?.toIntOrNull() ?: 0
+
+            // Load saved sync time
+            _syncHour.value = settingsDao.get("sync_hour")?.toIntOrNull() ?: 2
+            _syncMinute.value = settingsDao.get("sync_minute")?.toIntOrNull() ?: 0
 
             // Load saved Drive email and initialize
             val savedEmail = settingsDao.get("drive_email")
@@ -149,6 +159,40 @@ class SettingsViewModel @Inject constructor(
                 _deleteComplete.value = true
             }
         }
+    }
+
+    /** Updates the daily cloud-sync time and reschedules the backup worker. */
+    fun setSyncTime(hour: Int, minute: Int) {
+        _syncHour.value = hour
+        _syncMinute.value = minute
+        viewModelScope.launch {
+            settingsDao.set(SettingsEntity("sync_hour", hour.toString()))
+            settingsDao.set(SettingsEntity("sync_minute", minute.toString()))
+            rescheduleBackupWorker(hour, minute)
+        }
+    }
+
+    private fun rescheduleBackupWorker(hour: Int, minute: Int) {
+        val now = java.time.LocalDateTime.now()
+        var target = now.toLocalDate().atTime(hour, minute)
+        if (target.isBefore(now)) target = target.plusDays(1)
+        val delayMinutes = java.time.Duration.between(now, target).toMinutes()
+
+        val request = androidx.work.PeriodicWorkRequestBuilder<com.momentum.app.util.BackupWorker>(
+            24, java.util.concurrent.TimeUnit.HOURS,
+        )
+            .setInitialDelay(delayMinutes, java.util.concurrent.TimeUnit.MINUTES)
+            .setConstraints(
+                androidx.work.Constraints.Builder()
+                    .setRequiredNetworkType(androidx.work.NetworkType.CONNECTED)
+                    .build()
+            )
+            .build()
+        androidx.work.WorkManager.getInstance(context).enqueueUniquePeriodicWork(
+            "daily_backup",
+            androidx.work.ExistingPeriodicWorkPolicy.UPDATE,
+            request,
+        )
     }
 
     // ── Google Drive backup ──────────────────────────────────────────────

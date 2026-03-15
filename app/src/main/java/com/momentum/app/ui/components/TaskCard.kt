@@ -2,9 +2,7 @@ package com.momentum.app.ui.components
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -56,14 +54,9 @@ fun TaskCard(
         )
     }
 
-    @OptIn(ExperimentalFoundationApi::class)
     Card(
         modifier = modifier
-            .fillMaxWidth()
-            .combinedClickable(
-                onClick = onToggle,
-                onLongClick = onClick,
-            ),
+            .fillMaxWidth(),
         shape = RoundedCornerShape(Radius.lg),
         elevation = CardDefaults.cardElevation(defaultElevation = Elevation.card),
         colors = CardDefaults.cardColors(

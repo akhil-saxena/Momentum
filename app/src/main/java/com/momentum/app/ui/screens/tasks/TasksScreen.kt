@@ -1,8 +1,8 @@
 package com.momentum.app.ui.screens.tasks
 
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.layout.*
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.lazy.LazyColumn
@@ -58,6 +58,7 @@ fun TasksScreen(
     }
 
     var selectedTask by remember { mutableStateOf<TaskEntity?>(null) }
+    var viewArchivedTask by remember { mutableStateOf(false) }
     var showArchived by remember { mutableStateOf(false) }
     val hasCompleted = tasks.any { it.task.completedAt != null }
 
@@ -147,6 +148,7 @@ fun TasksScreen(
                                 twg = twg,
                                 onRestore = { viewModel.unarchiveTask(twg.task.id) },
                                 onDelete = { viewModel.deleteTask(twg.task.id) },
+                                onClick = { selectedTask = twg.task; viewArchivedTask = true },
                                 modifier = Modifier.padding(horizontal = Spacing.lg).animateItem(),
                             )
                         }
@@ -182,17 +184,28 @@ fun TasksScreen(
         goals = goals,
     )
 
-    // Task detail bottom sheet
-    TaskDetailSheet(
-        task = selectedTask,
-        goals = goals,
-        onDismiss = { selectedTask = null },
-        onSave = { viewModel.updateTask(it) },
-        onDelete = { viewModel.deleteTask(it) },
-    )
+    // Task detail bottom sheet (edit or read-only)
+    if (viewArchivedTask) {
+        TaskDetailSheet(
+            task = selectedTask,
+            goals = goals,
+            onDismiss = { selectedTask = null; viewArchivedTask = false },
+            onSave = {},
+            onDelete = {},
+            readOnly = true,
+        )
+    } else {
+        TaskDetailSheet(
+            task = selectedTask,
+            goals = goals,
+            onDismiss = { selectedTask = null },
+            onSave = { viewModel.updateTask(it) },
+            onDelete = { viewModel.deleteTask(it) },
+        )
+    }
 }
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SwipeToDismissTaskCard(
     twg: TaskWithGoal,
@@ -222,6 +235,12 @@ private fun SwipeToDismissTaskCard(
 
     SwipeToDismissBox(
         state = dismissState,
+        modifier = Modifier.pointerInput(twg.task.id, twg.task.completedAt) {
+            detectTapGestures(
+                onTap = { onToggle() },
+                onLongPress = { onClick() },
+            )
+        },
         backgroundContent = {
                 val direction = dismissState.dismissDirection
                 val color = when (direction) {
@@ -275,6 +294,7 @@ private fun ArchivedTaskCard(
     twg: TaskWithGoal,
     onRestore: () -> Unit,
     onDelete: () -> Unit,
+    onClick: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val density = LocalDensity.current
@@ -291,6 +311,9 @@ private fun ArchivedTaskCard(
 
     SwipeToDismissBox(
         state = dismissState,
+        modifier = Modifier.pointerInput(twg.task.id) {
+            detectTapGestures(onTap = { onClick() })
+        },
         backgroundContent = {
             val direction = dismissState.dismissDirection
             val color = when (direction) {
@@ -331,7 +354,7 @@ private fun ArchivedTaskCard(
                 recurring = twg.task.recurring,
             ),
             onToggle = onRestore,
-            onClick = {},
+            onClick = onClick,
             modifier = modifier.graphicsLayer { alpha = 0.7f },
         )
     }

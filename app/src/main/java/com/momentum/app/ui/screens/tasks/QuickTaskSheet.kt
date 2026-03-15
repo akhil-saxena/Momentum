@@ -148,6 +148,13 @@ fun QuickTaskSheet(
                 }
             }
 
+            MomentumTextField(
+                value = notes,
+                onValueChange = { notes = it },
+                label = "Notes (optional)",
+                singleLine = false,
+            )
+
             MomentumButton(
                 text = "Add Task",
                 onClick = {

@@ -30,6 +30,8 @@ class TasksViewModel @Inject constructor(
     val archivedTasks: StateFlow<List<TaskWithGoal>> = _archivedTasks.asStateFlow()
 
     private var projectMap: Map<String, ProjectEntity> = emptyMap()
+    private var tasksJob: kotlinx.coroutines.Job? = null
+    private var archivedJob: kotlinx.coroutines.Job? = null
 
     init {
         viewModelScope.launch {
@@ -44,9 +46,11 @@ class TasksViewModel @Inject constructor(
     fun refresh() { loadTasks() }
 
     private fun loadTasks() {
-        viewModelScope.launch {
-            val today = DateUtils.today()
-            // Active + completed today (not archived)
+        tasksJob?.cancel()
+        archivedJob?.cancel()
+
+        val today = DateUtils.today()
+        tasksJob = viewModelScope.launch {
             taskRepo.getActiveAndCompletedToday(today).collect { tasks ->
                 _tasks.value = tasks.map { it.toTaskWithGoal() }.sortedWith(
                     compareBy<TaskWithGoal> { it.task.completedAt != null }
@@ -63,8 +67,7 @@ class TasksViewModel @Inject constructor(
                 )
             }
         }
-        // Archived tasks
-        viewModelScope.launch {
+        archivedJob = viewModelScope.launch {
             taskRepo.getArchivedTasks().collect { tasks ->
                 _archivedTasks.value = tasks.map { it.toTaskWithGoal() }
             }

@@ -6,10 +6,11 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Repeat
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Repeat
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -23,7 +24,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.momentum.app.ui.theme.Elevation
-import com.momentum.app.ui.theme.IconSize
 import com.momentum.app.ui.theme.Radius
 import com.momentum.app.ui.theme.Spacing
 
@@ -39,7 +39,6 @@ data class TaskDisplayData(
     val isOverdue: Boolean = false,
 )
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun TaskCard(
     task: TaskDisplayData,
@@ -57,6 +56,7 @@ fun TaskCard(
         )
     }
 
+    @OptIn(ExperimentalFoundationApi::class)
     Card(
         modifier = modifier
             .fillMaxWidth()
@@ -73,52 +73,49 @@ fun TaskCard(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = Spacing.sm, end = Spacing.lg, top = Spacing.sm, bottom = Spacing.sm),
+                .padding(end = Spacing.lg, top = Spacing.xs, bottom = Spacing.xs),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            // Custom round checkbox
-            val checkColor = if (task.isCompleted) MaterialTheme.colorScheme.primary
-                else MaterialTheme.colorScheme.outlineVariant
+            // Checkbox visual (tap handled by card)
             Box(
                 modifier = Modifier
-                    .padding(Spacing.sm)
-                    .size(22.dp)
-                    .clip(CircleShape)
-                    .background(if (task.isCompleted) checkColor else Color.Transparent)
-                    .then(
-                        if (!task.isCompleted) Modifier.background(Color.Transparent)
-                            .clip(CircleShape)
-                        else Modifier
-                    )
-                    .let { mod ->
-                        if (!task.isCompleted) mod.background(Color.Transparent)
-                        else mod
-                    },
+                    .padding(Spacing.md)
+                    .size(24.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 if (task.isCompleted) {
-                    Text("✓", color = Color.White, style = MaterialTheme.typography.labelSmall)
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.primary),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            Icons.Default.Check,
+                            contentDescription = null,
+                            tint = Color.White,
+                            modifier = Modifier.size(16.dp),
+                        )
+                    }
                 } else {
                     Box(
                         modifier = Modifier
-                            .size(22.dp)
-                            .clip(CircleShape)
-                            .background(Color.Transparent)
-                            .padding(1.5.dp)
+                            .fillMaxSize()
                             .clip(CircleShape)
                             .background(MaterialTheme.colorScheme.outlineVariant),
                     ) {
                         Box(
                             modifier = Modifier
                                 .fillMaxSize()
-                                .padding(1.5.dp)
+                                .padding(2.dp)
                                 .clip(CircleShape)
                                 .background(MaterialTheme.colorScheme.surface),
                         )
                     }
                 }
             }
-            Spacer(Modifier.width(Spacing.sm))
+
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = task.title,

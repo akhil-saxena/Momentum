@@ -12,6 +12,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -130,6 +132,13 @@ private fun DayCell(
 
     val shape = RoundedCornerShape(Radius.sm)
 
+    val dayLabel = buildString {
+        append("Day $dayNum")
+        if (isToday) append(", today")
+        if (hasActivity) append(", has activity")
+        if (isSelected) append(", selected")
+    }
+
     Box(
         modifier = modifier
             .aspectRatio(1f)
@@ -139,7 +148,8 @@ private fun DayCell(
                 if (isToday && !isSelected) Modifier.border(1.5.dp, accentColor, shape)
                 else Modifier
             )
-            .clickable(onClick = onClick),
+            .clickable(onClick = onClick)
+            .semantics { contentDescription = dayLabel },
         contentAlignment = Alignment.Center,
     ) {
         Text(

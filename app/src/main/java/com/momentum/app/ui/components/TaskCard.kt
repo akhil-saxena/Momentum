@@ -175,7 +175,7 @@ fun TaskCard(
                     ) {
                         Icon(
                             Icons.Default.Check,
-                            contentDescription = null,
+                            contentDescription = if (task.isCompleted) "Task completed" else "Mark task complete",
                             tint = Color.White,
                             modifier = Modifier.size(16.dp),
                         )

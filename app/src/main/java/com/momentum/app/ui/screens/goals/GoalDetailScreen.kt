@@ -166,14 +166,14 @@ fun GoalDetailScreen(
                         MomentumIconButton(
                             icon = Icons.AutoMirrored.Filled.ArrowBack,
                             onClick = onNavigateBack,
-                            contentDescription = "Back",
+                            contentDescription = "Navigate back",
                         )
                     },
                     actions = {
                         MomentumIconButton(
                             icon = Icons.Outlined.Edit,
                             onClick = { onNavigateToEdit(p.id) },
-                            contentDescription = "Edit",
+                            contentDescription = "Edit goal",
                         )
                     },
                 )

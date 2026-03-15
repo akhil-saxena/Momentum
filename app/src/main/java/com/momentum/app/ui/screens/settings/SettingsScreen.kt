@@ -234,12 +234,15 @@ fun SettingsScreen(
     }
 
     // ── Google Drive sheet ────────────────────────────────────────────
+    val backupMessage by viewModel.backupMessage.collectAsStateWithLifecycle()
+
     DriveBackupSheet(
         visible = showDriveSheet,
-        onDismiss = { showDriveSheet = false },
+        onDismiss = { showDriveSheet = false; viewModel.clearBackupMessage() },
         driveEmail = driveEmail,
         lastBackupTime = lastBackupTime,
         isBackingUp = isBackingUp,
+        backupMessage = backupMessage,
         onSignedIn = { viewModel.onSignedIn(it) },
         onSignOut = { viewModel.signOut() },
         onBackupNow = { viewModel.backupNow() },

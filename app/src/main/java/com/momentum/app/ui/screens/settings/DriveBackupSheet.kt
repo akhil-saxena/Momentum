@@ -28,6 +28,7 @@ fun DriveBackupSheet(
     driveEmail: String?,
     lastBackupTime: String?,
     isBackingUp: Boolean,
+    backupMessage: String?,
     onSignedIn: (String) -> Unit,
     onSignOut: () -> Unit,
     onBackupNow: () -> Unit,
@@ -45,12 +46,21 @@ fun DriveBackupSheet(
         )
     }
 
+    var signInError by remember { mutableStateOf<String?>(null) }
+
     val launcher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.StartActivityForResult()
     ) { result ->
         if (result.resultCode == Activity.RESULT_OK) {
-            val account = GoogleSignIn.getSignedInAccountFromIntent(result.data).result
-            account?.email?.let { onSignedIn(it) }
+            try {
+                val account = GoogleSignIn.getSignedInAccountFromIntent(result.data).result
+                account?.email?.let { onSignedIn(it) }
+                signInError = null
+            } catch (e: Exception) {
+                signInError = "Sign-in failed: ${e.message}"
+            }
+        } else {
+            signInError = "Sign-in cancelled (code: ${result.resultCode})"
         }
     }
 
@@ -70,9 +80,16 @@ fun DriveBackupSheet(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                if (signInError != null) {
+                    Text(
+                        signInError!!,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
                 MomentumButton(
                     text = "Connect Google Drive",
-                    onClick = { launcher.launch(signInClient.signInIntent) },
+                    onClick = { signInError = null; launcher.launch(signInClient.signInIntent) },
                 )
             } else {
                 // Signed in
@@ -95,6 +112,22 @@ fun DriveBackupSheet(
                     onClick = onBackupNow,
                     enabled = !isBackingUp,
                     loading = isBackingUp,
+                )
+
+                if (backupMessage != null) {
+                    Text(
+                        backupMessage,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (backupMessage.startsWith("Backup saved"))
+                            MaterialTheme.colorScheme.primary
+                        else MaterialTheme.colorScheme.error,
+                    )
+                }
+
+                Text(
+                    "Backups are saved to your Google Drive in the \"Momentum Backups\" folder.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
 
                 MomentumOutlinedButton(

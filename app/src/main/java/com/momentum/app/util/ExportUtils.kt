@@ -47,6 +47,9 @@ object ExportUtils {
     }
 
     suspend fun restoreBackupData(db: MomentumDatabase, data: BackupData) {
+        // Clear all tables first to avoid conflicts
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { db.clearAllTables() }
+        // Restore data
         data.projects.forEach { db.projectDao().upsert(it) }
         data.tasks.forEach { db.taskDao().upsert(it) }
         data.logs.forEach { db.logDao().upsert(it) }

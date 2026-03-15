@@ -1,7 +1,6 @@
 package com.momentum.app.ui.screens.goals
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
@@ -13,11 +12,9 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.unit.dp
 import com.momentum.app.ui.components.MomentumBottomSheet
+import com.momentum.app.ui.components.MomentumButton
 import com.momentum.app.ui.components.MomentumTextField
-import com.momentum.app.ui.theme.ComponentSize
-import com.momentum.app.ui.theme.Radius
 import com.momentum.app.ui.theme.Spacing
 
 @Composable
@@ -105,21 +102,16 @@ fun SmartLogModal(
             )
 
             // Submit button
-            Button(
+            MomentumButton(
+                text = "Log Progress",
                 onClick = {
-                    val amount = parsedAmount ?: return@Button
+                    val amount = parsedAmount ?: return@MomentumButton
                     onSubmit(amount, note)
                     onDismiss()
                 },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(ComponentSize.buttonHeight),
                 enabled = isValid,
-                shape = RoundedCornerShape(Radius.xxl),
-                colors = ButtonDefaults.buttonColors(containerColor = accentColor),
-            ) {
-                Text("Log Progress", fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
-            }
+                containerColor = accentColor,
+            )
 
             Spacer(Modifier.height(Spacing.lg))
         }

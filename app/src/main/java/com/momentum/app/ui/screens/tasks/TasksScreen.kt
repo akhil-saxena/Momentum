@@ -1,8 +1,6 @@
 package com.momentum.app.ui.screens.tasks
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.layout.*
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.lazy.LazyColumn
@@ -305,9 +303,6 @@ private fun ArchivedTaskCard(
 
     SwipeToDismissBox(
         state = dismissState,
-        modifier = Modifier.pointerInput(twg.task.id) {
-            detectTapGestures(onTap = { onClick() })
-        },
         backgroundContent = {
             val direction = dismissState.dismissDirection
             val color = when (direction) {

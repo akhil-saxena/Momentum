@@ -1,6 +1,8 @@
 package com.momentum.app.ui.screens.calendar
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
@@ -12,6 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.momentum.app.ui.components.MomentumChip
 import com.momentum.app.ui.components.MomentumIconButton
 import com.momentum.app.ui.components.MomentumTextButton
 import com.momentum.app.ui.theme.FeatherIcon
@@ -34,6 +37,9 @@ fun CalendarScreen(
     val dayData by viewModel.dayData.collectAsState()
     val selectedDay by viewModel.selectedDay.collectAsState()
     val dayDetail by viewModel.dayDetail.collectAsState()
+    val calendarMode by viewModel.calendarMode.collectAsState()
+    val projects by viewModel.projects.collectAsState()
+    val selectedProject by viewModel.selectedProject.collectAsState()
 
     val scope = rememberCoroutineScope()
     val monthName = Month.of(month).getDisplayName(TextStyle.FULL, Locale.getDefault())
@@ -69,6 +75,41 @@ fun CalendarScreen(
                 .fillMaxSize()
                 .padding(padding),
         ) {
+            // Progress / Tasks toggle
+            Row(
+                modifier = Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.xs),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+            ) {
+                MomentumChip(
+                    selected = calendarMode == "progress",
+                    onClick = { viewModel.setMode("progress") },
+                    label = "Progress",
+                )
+                MomentumChip(
+                    selected = calendarMode == "tasks",
+                    onClick = { viewModel.setMode("tasks") },
+                    label = "Tasks",
+                )
+            }
+
+            // Goal picker — only in progress mode
+            if (calendarMode == "progress" && projects.isNotEmpty()) {
+                Row(
+                    modifier = Modifier
+                        .padding(horizontal = Spacing.lg)
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                ) {
+                    projects.forEach { project ->
+                        MomentumChip(
+                            selected = selectedProject?.id == project.id,
+                            onClick = { viewModel.selectProject(project) },
+                            label = project.name,
+                        )
+                    }
+                }
+            }
+
             // Month navigation
             Row(
                 modifier = Modifier
@@ -102,12 +143,10 @@ fun CalendarScreen(
 
             Spacer(Modifier.height(Spacing.sm))
 
-            // Swipeable calendar grid
+            // Calendar grid
             HorizontalPager(
                 state = pagerState,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f),
+                modifier = Modifier.fillMaxWidth(),
             ) {
                 CalendarGrid(
                     year = year,
@@ -118,6 +157,8 @@ fun CalendarScreen(
                     modifier = Modifier.padding(horizontal = Spacing.sm),
                 )
             }
+
+            Spacer(Modifier.weight(1f))
 
             // Today button at bottom
             MomentumTextButton(

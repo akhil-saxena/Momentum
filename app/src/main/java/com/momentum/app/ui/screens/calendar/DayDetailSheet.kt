@@ -1,16 +1,16 @@
 package com.momentum.app.ui.screens.calendar
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import com.momentum.app.data.model.DayDetail
 import com.momentum.app.ui.components.MomentumBottomSheet
+import com.momentum.app.ui.components.MomentumButton
+import com.momentum.app.ui.components.MomentumTextButton
+import com.momentum.app.ui.theme.Spacing
 import com.momentum.app.util.DateUtils
 
 @Composable
@@ -28,8 +28,8 @@ fun DayDetailSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 24.dp, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+                .padding(horizontal = Spacing.xxl, vertical = Spacing.lg),
+            verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
             Text(
                 text = DateUtils.formatDisplay(detail.date),
@@ -64,15 +64,13 @@ fun DayDetailSheet(
                         }
                     }
                 }
-                TextButton(onClick = {
-                    onDismiss()
-                    onNavigateToLogHistory()
-                }) {
-                    Text(
-                        "Edit in Log History \u2192",
-                        style = MaterialTheme.typography.labelSmall,
-                    )
-                }
+                MomentumTextButton(
+                    text = "Edit in Log History \u2192",
+                    onClick = {
+                        onDismiss()
+                        onNavigateToLogHistory()
+                    },
+                )
             }
 
             // Tasks
@@ -80,7 +78,7 @@ fun DayDetailSheet(
                 Text("Tasks", style = MaterialTheme.typography.titleSmall)
                 detail.tasks.forEach { task ->
                     Text(
-                        text = "${if (task.completedAt != null) "✓ " else "○ "}${task.title}",
+                        text = "${if (task.completedAt != null) "\u2713 " else "\u25CB "}${task.title}",
                         style = MaterialTheme.typography.bodyMedium,
                         color = if (task.completedAt != null) MaterialTheme.colorScheme.onSurfaceVariant
                         else MaterialTheme.colorScheme.onSurface,
@@ -88,16 +86,13 @@ fun DayDetailSheet(
                 }
             }
 
-            Button(
+            MomentumButton(
+                text = "Log Progress",
                 onClick = onLogProgress,
-                modifier = Modifier.fillMaxWidth().height(48.dp),
-                shape = RoundedCornerShape(24.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = projectColor),
-            ) {
-                Text("Log Progress", fontWeight = FontWeight.SemiBold)
-            }
+                containerColor = projectColor,
+            )
 
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(Spacing.lg))
         }
     }
 }

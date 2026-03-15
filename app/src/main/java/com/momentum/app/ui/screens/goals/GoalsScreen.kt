@@ -10,6 +10,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -17,9 +18,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.momentum.app.data.model.ProjectDashboardItem
+import com.momentum.app.data.model.ProjectEntity
 import com.momentum.app.ui.components.ChipItem
 import com.momentum.app.ui.components.ChipRow
 import com.momentum.app.ui.components.MomentumButton
+import com.momentum.app.ui.components.MomentumCard
 import com.momentum.app.ui.components.MomentumChip
 import com.momentum.app.ui.components.MomentumDialog
 import com.momentum.app.ui.components.MomentumIconButton
@@ -75,13 +78,16 @@ fun GoalsScreen(
     }
 
     val projects by viewModel.filteredProjects.collectAsState()
+    val archivedProjects by viewModel.archivedProjects.collectAsState()
     val tags by viewModel.tags.collectAsState()
     val selectedTagId by viewModel.selectedTagId.collectAsState()
     val quote by viewModel.quote.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
 
+    var showArchived by remember { mutableStateOf(false) }
     var showDeleteDialog by remember { mutableStateOf(false) }
     var projectToDelete by remember { mutableStateOf<ProjectDashboardItem?>(null) }
+    var archivedProjectToDelete by remember { mutableStateOf<ProjectEntity?>(null) }
 
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -125,128 +131,164 @@ fun GoalsScreen(
                 .fillMaxSize()
                 .padding(padding),
         ) {
-            LazyColumn(
-                contentPadding = PaddingValues(vertical = Spacing.lg),
-                verticalArrangement = Arrangement.spacedBy(Spacing.md),
-            ) {
-                // Quote card
-                if (quote != null) {
-                    item {
-                        Surface(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = Spacing.lg),
-                            shape = RoundedCornerShape(Radius.md),
-                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                        ) {
-                            Text(
-                                text = "\u201C${quote!!.text}\u201D \u2014 ${quote!!.author}",
-                                style = MaterialTheme.typography.bodySmall,
-                                fontStyle = FontStyle.Italic,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.md),
-                            )
-                        }
-                    }
-                }
-
-                // Tag filter
-                if (tags.isNotEmpty()) {
-                    item {
-                        ChipRow(
-                            chips = tags.map { ChipItem(it.id, it.name) },
-                            selectedId = selectedTagId,
-                            onSelect = { viewModel.selectTag(it) },
-                            modifier = Modifier.animateItem(),
-                        )
-                    }
-                }
-
-                // Project cards
-                if (projects.isEmpty() && !isLoading) {
-                    item {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(Spacing.lg),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(Spacing.sm),
-                        ) {
-                            Icon(
-                                imageVector = FeatherIcon.resolve("target"),
-                                contentDescription = null,
-                                modifier = Modifier.size(IconSize.xxl),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                            Text(
-                                text = "What do you want to achieve?",
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.onSurface,
-                                textAlign = TextAlign.Center,
-                            )
-                            Text(
-                                text = "Track reading, fitness, learning \u2014 anything with measurable progress",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                textAlign = TextAlign.Center,
-                            )
-
-                            Spacer(modifier = Modifier.height(Spacing.md))
-
-                            FlowRow(
-                                horizontalArrangement = Arrangement.spacedBy(Spacing.sm, Alignment.CenterHorizontally),
-                                verticalArrangement = Arrangement.spacedBy(Spacing.sm),
-                                modifier = Modifier.fillMaxWidth(),
+            Column(modifier = Modifier.fillMaxSize()) {
+                LazyColumn(
+                    modifier = Modifier.weight(1f),
+                    contentPadding = PaddingValues(vertical = Spacing.lg),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.md),
+                ) {
+                    // Quote card
+                    if (quote != null) {
+                        item {
+                            Surface(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = Spacing.lg),
+                                shape = RoundedCornerShape(Radius.md),
+                                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
                             ) {
-                                goalTemplates.forEach { template ->
-                                    MomentumChip(
-                                        selected = false,
-                                        onClick = {
-                                            val route = "goal/new?name=${template.name}&icon=${template.icon}&unit=${template.unit}&target=${template.target}"
-                                            onNavigateToNewGoal(route)
-                                        },
-                                        label = template.label,
-                                    )
-                                }
+                                Text(
+                                    text = "\u201C${quote!!.text}\u201D \u2014 ${quote!!.author}",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    fontStyle = FontStyle.Italic,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.md),
+                                )
                             }
+                        }
+                    }
 
-                            Spacer(modifier = Modifier.height(Spacing.sm))
-
-                            MomentumButton(
-                                text = "Create Your First Goal",
-                                onClick = { onNavigateToNewGoal("goal/new") },
+                    // Tag filter
+                    if (tags.isNotEmpty()) {
+                        item {
+                            ChipRow(
+                                chips = tags.map { ChipItem(it.id, it.name) },
+                                selectedId = selectedTagId,
+                                onSelect = { viewModel.selectTag(it) },
+                                modifier = Modifier.animateItem(),
                             )
                         }
                     }
-                } else {
-                    items(projects, key = { it.project.id }) { item ->
-                        ProjectCard(
-                            item = item,
-                            onClick = { onNavigateToGoal(item.project.id) },
-                            onMenuAction = { action ->
-                                when (action) {
-                                    ProjectAction.ARCHIVE -> {
-                                        viewModel.archiveProject(item.project.id)
-                                        scope.launch {
-                                            val result = snackbarHostState.showSnackbar(
-                                                message = "Goal archived",
-                                                actionLabel = "UNDO",
-                                                duration = SnackbarDuration.Short,
-                                            )
-                                            if (result == SnackbarResult.ActionPerformed) {
-                                                viewModel.unarchiveProject(item.project.id)
+
+                    // Project cards
+                    if (projects.isEmpty() && !isLoading) {
+                        item {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(Spacing.lg),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(Spacing.sm),
+                            ) {
+                                Icon(
+                                    imageVector = FeatherIcon.resolve("target"),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(IconSize.xxl),
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                                Text(
+                                    text = "What do you want to achieve?",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    textAlign = TextAlign.Center,
+                                )
+                                Text(
+                                    text = "Track reading, fitness, learning \u2014 anything with measurable progress",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    textAlign = TextAlign.Center,
+                                )
+
+                                Spacer(modifier = Modifier.height(Spacing.md))
+
+                                FlowRow(
+                                    horizontalArrangement = Arrangement.spacedBy(Spacing.sm, Alignment.CenterHorizontally),
+                                    verticalArrangement = Arrangement.spacedBy(Spacing.sm),
+                                    modifier = Modifier.fillMaxWidth(),
+                                ) {
+                                    goalTemplates.forEach { template ->
+                                        MomentumChip(
+                                            selected = false,
+                                            onClick = {
+                                                val route = "goal/new?name=${template.name}&icon=${template.icon}&unit=${template.unit}&target=${template.target}"
+                                                onNavigateToNewGoal(route)
+                                            },
+                                            label = template.label,
+                                        )
+                                    }
+                                }
+
+                                Spacer(modifier = Modifier.height(Spacing.sm))
+
+                                MomentumButton(
+                                    text = "Create Your First Goal",
+                                    onClick = { onNavigateToNewGoal("goal/new") },
+                                )
+                            }
+                        }
+                    } else {
+                        items(projects, key = { it.project.id }) { item ->
+                            ProjectCard(
+                                item = item,
+                                onClick = { onNavigateToGoal(item.project.id) },
+                                onMenuAction = { action ->
+                                    when (action) {
+                                        ProjectAction.ARCHIVE -> {
+                                            viewModel.archiveProject(item.project.id)
+                                            scope.launch {
+                                                val result = snackbarHostState.showSnackbar(
+                                                    message = "Goal archived",
+                                                    actionLabel = "UNDO",
+                                                    duration = SnackbarDuration.Short,
+                                                )
+                                                if (result == SnackbarResult.ActionPerformed) {
+                                                    viewModel.unarchiveProject(item.project.id)
+                                                }
                                             }
                                         }
+                                        ProjectAction.DELETE -> {
+                                            projectToDelete = item
+                                            showDeleteDialog = true
+                                        }
                                     }
-                                    ProjectAction.DELETE -> {
-                                        projectToDelete = item
-                                        showDeleteDialog = true
-                                    }
-                                }
-                            },
-                            modifier = Modifier
-                                .padding(horizontal = Spacing.lg)
-                                .animateItem(),
+                                },
+                                modifier = Modifier
+                                    .padding(horizontal = Spacing.lg)
+                                    .animateItem(),
+                            )
+                        }
+                    }
+
+                    // Archived goals expanded list (inside scroll)
+                    if (showArchived && archivedProjects.isNotEmpty()) {
+                        items(archivedProjects, key = { "archived_${it.id}" }) { project ->
+                            ArchivedGoalCard(
+                                project = project,
+                                onRestore = { viewModel.unarchiveProject(project.id) },
+                                onDelete = {
+                                    archivedProjectToDelete = project
+                                    showDeleteDialog = true
+                                },
+                                modifier = Modifier
+                                    .padding(horizontal = Spacing.lg)
+                                    .animateItem(),
+                            )
+                        }
+                    }
+                }
+
+                // Sticky footer — Archived button
+                if (archivedProjects.isNotEmpty()) {
+                    TextButton(
+                        onClick = { showArchived = !showArchived },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = Spacing.lg, vertical = Spacing.xs),
+                    ) {
+                        Text(
+                            "${if (showArchived) "Hide archived" else "Archived"} (${archivedProjects.size})",
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.bodySmall,
                         )
                     }
                 }
@@ -255,22 +297,77 @@ fun GoalsScreen(
     }
 
     // Delete confirmation dialog
-    if (showDeleteDialog && projectToDelete != null) {
+    if (showDeleteDialog && (projectToDelete != null || archivedProjectToDelete != null)) {
+        val deleteName = projectToDelete?.project?.name ?: archivedProjectToDelete?.name ?: ""
+        val deleteId = projectToDelete?.project?.id ?: archivedProjectToDelete?.id ?: ""
         MomentumDialog(
             title = "Delete Goal",
-            text = "Delete '${projectToDelete!!.project.name}' and all its logs? This can't be undone.",
+            text = "Delete '$deleteName' and all its logs? This can't be undone.",
             confirmText = "Delete",
             dismissText = "Cancel",
             onConfirm = {
-                viewModel.deleteProject(projectToDelete!!.project.id)
+                viewModel.deleteProject(deleteId)
                 showDeleteDialog = false
                 projectToDelete = null
+                archivedProjectToDelete = null
             },
             onDismiss = {
                 showDeleteDialog = false
                 projectToDelete = null
+                archivedProjectToDelete = null
             },
             isDanger = true,
         )
+    }
+}
+
+@Composable
+private fun ArchivedGoalCard(
+    project: ProjectEntity,
+    onRestore: () -> Unit,
+    onDelete: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val projectColor = try {
+        Color(android.graphics.Color.parseColor(project.color))
+    } catch (_: Exception) {
+        MaterialTheme.colorScheme.primary
+    }
+
+    MomentumCard(modifier = modifier) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Icon(
+                imageVector = FeatherIcon.resolve(project.icon),
+                contentDescription = null,
+                tint = projectColor.copy(alpha = 0.5f),
+                modifier = Modifier.size(IconSize.md),
+            )
+            Spacer(Modifier.width(Spacing.sm))
+            Text(
+                text = project.name,
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
+                modifier = Modifier.weight(1f),
+            )
+        }
+        Spacer(Modifier.height(Spacing.sm))
+        Row(
+            horizontalArrangement = Arrangement.End,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            TextButton(onClick = onRestore) {
+                Text("Restore", style = MaterialTheme.typography.labelSmall)
+            }
+            TextButton(onClick = onDelete) {
+                Text(
+                    "Delete",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
+        }
     }
 }

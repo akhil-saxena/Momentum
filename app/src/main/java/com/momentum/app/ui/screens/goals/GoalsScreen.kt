@@ -1,5 +1,6 @@
 package com.momentum.app.ui.screens.goals
 
+import android.widget.Toast
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -315,6 +316,7 @@ fun GoalsScreen(
             onConfirm = {
                 HapticUtils.error(context)
                 viewModel.deleteProject(deleteId)
+                Toast.makeText(context, "Goal deleted", Toast.LENGTH_SHORT).show()
                 showDeleteDialog = false
                 projectToDelete = null
                 archivedProjectToDelete = null

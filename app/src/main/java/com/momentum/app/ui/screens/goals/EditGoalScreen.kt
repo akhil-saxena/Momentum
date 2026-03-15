@@ -1,5 +1,6 @@
 package com.momentum.app.ui.screens.goals
 
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -308,6 +309,7 @@ fun EditGoalScreen(
                         ),
                     )
                     HapticUtils.success(context)
+                    Toast.makeText(context, "Changes saved", Toast.LENGTH_SHORT).show()
                     onNavigateBack()
                 },
                 modifier = Modifier
@@ -350,7 +352,12 @@ fun EditGoalScreen(
                         text = "Delete '${name}' and all its logs? This can't be undone.",
                         confirmText = "Delete",
                         dismissText = "Cancel",
-                        onConfirm = { HapticUtils.error(context); viewModel.deleteGoal(); onNavigateBack() },
+                        onConfirm = {
+                            HapticUtils.error(context)
+                            Toast.makeText(context, "Goal deleted", Toast.LENGTH_SHORT).show()
+                            viewModel.deleteGoal()
+                            onNavigateBack()
+                        },
                         onDismiss = { showDeleteDialog = false },
                         isDanger = true,
                     )

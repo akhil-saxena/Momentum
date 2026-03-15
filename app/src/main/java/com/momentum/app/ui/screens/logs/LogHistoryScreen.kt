@@ -1,5 +1,6 @@
 package com.momentum.app.ui.screens.logs
 
+import android.widget.Toast
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -152,7 +153,11 @@ fun LogHistoryScreen(
         log = editingLog,
         unit = unit,
         onDismiss = { editingLog = null },
-        onSave = { id, amount, note -> HapticUtils.light(context); viewModel.editLog(id, amount, note) },
+        onSave = { id, amount, note ->
+            HapticUtils.light(context)
+            viewModel.editLog(id, amount, note)
+            Toast.makeText(context, "Log updated", Toast.LENGTH_SHORT).show()
+        },
     )
 }
 

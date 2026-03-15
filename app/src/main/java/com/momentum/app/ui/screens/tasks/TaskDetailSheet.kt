@@ -27,6 +27,7 @@ fun TaskDetailSheet(
     onDismiss: () -> Unit,
     onSave: (TaskEntity) -> Unit,
     onDelete: (String) -> Unit,
+    readOnly: Boolean = false,
 ) {
     MomentumBottomSheet(visible = task != null, onDismiss = onDismiss) {
         val t = task ?: return@MomentumBottomSheet
@@ -48,11 +49,11 @@ fun TaskDetailSheet(
                 .padding(horizontal = Spacing.xxl, vertical = Spacing.lg),
             verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
-            Text("Edit Task", style = MaterialTheme.typography.titleMedium)
+            Text(if (readOnly) "Task Details" else "Edit Task", style = MaterialTheme.typography.titleMedium)
 
             MomentumTextField(
                 value = title,
-                onValueChange = { title = it },
+                onValueChange = { if (!readOnly) title = it },
                 label = "Task title",
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
@@ -130,27 +131,29 @@ fun TaskDetailSheet(
                 singleLine = false,
             )
 
-            MomentumButton(
-                text = "Save",
-                onClick = {
-                    onSave(t.copy(
-                        title = title,
-                        goalId = selectedGoalId,
-                        notes = notes.ifBlank { null },
-                        dueDate = dueDate,
-                        dueTime = dueTime.ifBlank { null },
-                        recurring = if (recurring == "none") null else recurring,
-                    ))
-                    onDismiss()
-                },
-            )
+            if (!readOnly) {
+                MomentumButton(
+                    text = "Save",
+                    onClick = {
+                        onSave(t.copy(
+                            title = title,
+                            goalId = selectedGoalId,
+                            notes = notes.ifBlank { null },
+                            dueDate = dueDate,
+                            dueTime = dueTime.ifBlank { null },
+                            recurring = if (recurring == "none") null else recurring,
+                        ))
+                        onDismiss()
+                    },
+                )
 
-            TextButton(
-                onClick = { showDeleteDialog = true },
-                modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
-            ) {
-                Text("Delete Task")
+                TextButton(
+                    onClick = { showDeleteDialog = true },
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                ) {
+                    Text("Delete Task")
+                }
             }
 
             Spacer(Modifier.height(Spacing.sm))

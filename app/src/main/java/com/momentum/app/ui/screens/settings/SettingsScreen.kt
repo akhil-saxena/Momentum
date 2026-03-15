@@ -20,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -43,6 +44,7 @@ fun SettingsScreen(
 ) {
     val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
     val notificationsEnabled by viewModel.notificationsEnabled.collectAsStateWithLifecycle()
+    val taskAlertsEnabled by viewModel.taskAlertsEnabled.collectAsStateWithLifecycle()
     val reminderHour by viewModel.reminderHour.collectAsStateWithLifecycle()
     val reminderMinute by viewModel.reminderMinute.collectAsStateWithLifecycle()
     val deleteStep by viewModel.deleteStep.collectAsStateWithLifecycle()
@@ -81,49 +83,39 @@ fun SettingsScreen(
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
                 .padding(Spacing.lg),
-            verticalArrangement = Arrangement.spacedBy(Spacing.lg),
+            verticalArrangement = Arrangement.spacedBy(Spacing.xl),
         ) {
-            // ══════════════════════════════════════════════════════════
-            // Preferences card
-            // ══════════════════════════════════════════════════════════
-            SectionLabel("Preferences")
+            // ── Theme ─────────────────────────────────────────────
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceEvenly,
+            ) {
+                ThemeOption(
+                    icon = Icons.Default.LightMode,
+                    label = "Light",
+                    selected = themeMode == "light",
+                    onClick = { viewModel.setThemeMode("light") },
+                )
+                ThemeOption(
+                    icon = Icons.Default.PhoneAndroid,
+                    label = "System",
+                    selected = themeMode == "system",
+                    onClick = { viewModel.setThemeMode("system") },
+                )
+                ThemeOption(
+                    icon = Icons.Default.DarkMode,
+                    label = "Dark",
+                    selected = themeMode == "dark",
+                    onClick = { viewModel.setThemeMode("dark") },
+                )
+            }
+
+            // ── Reminders ─────────────────────────────────────────
+            SectionLabel("Reminders")
             SettingsCard {
-                // Theme — icon row
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = Spacing.lg, vertical = Spacing.md),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text("Theme", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-                    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                        ThemeIcon(
-                            icon = Icons.Default.LightMode,
-                            label = "Light",
-                            selected = themeMode == "light",
-                            onClick = { viewModel.setThemeMode("light") },
-                        )
-                        ThemeIcon(
-                            icon = Icons.Default.PhoneAndroid,
-                            label = "Auto",
-                            selected = themeMode == "system",
-                            onClick = { viewModel.setThemeMode("system") },
-                        )
-                        ThemeIcon(
-                            icon = Icons.Default.DarkMode,
-                            label = "Dark",
-                            selected = themeMode == "dark",
-                            onClick = { viewModel.setThemeMode("dark") },
-                        )
-                    }
-                }
-
-                Div()
-
-                // Daily goal reminder
                 SettingsRow(
                     title = "Daily Reminder",
-                    subtitle = if (notificationsEnabled) formatTime(reminderHour, reminderMinute) else null,
+                    subtitle = if (notificationsEnabled) formatTime(reminderHour, reminderMinute) else "Off",
                     trailing = {
                         Switch(
                             colors = momentumSwitchColors(),
@@ -141,70 +133,59 @@ fun SettingsScreen(
                         showChevron = true,
                     )
                 }
-
                 Div()
-
-                // Task due alerts
                 SettingsRow(
                     title = "Task Due Alerts",
-                    subtitle = "Notify at task due time",
+                    subtitle = if (taskAlertsEnabled) "Notifies when tasks are due" else "Off",
                     trailing = {
                         Switch(
                             colors = momentumSwitchColors(),
-                            checked = notificationsEnabled, // TODO: separate state
-                            onCheckedChange = { viewModel.setNotificationsEnabled(it) },
+                            checked = taskAlertsEnabled,
+                            onCheckedChange = { viewModel.setTaskAlertsEnabled(it) },
                         )
                     },
                 )
             }
 
-            // ══════════════════════════════════════════════════════════
-            // Account card
-            // ══════════════════════════════════════════════════════════
-            SectionLabel("Account")
+            // ── Sync ──────────────────────────────────────────────
+            SectionLabel("Sync")
             SettingsCard {
-                // Cloud sync
                 SettingsRow(
                     title = "Cloud Sync",
                     subtitle = driveEmail ?: "Not connected",
                     onClick = { showDriveSheet = true },
                     showChevron = true,
                 )
+            }
 
-                Div()
-
-                // Version
+            // ── About ─────────────────────────────────────────────
+            SectionLabel("About")
+            SettingsCard {
                 SettingsRow(title = "Version", subtitle = "v1.0.1")
-
                 Div()
-
-                // Terms
                 SettingsRow(
                     title = "Terms of Service",
                     onClick = onNavigateToTerms,
                     showChevron = true,
                 )
-
                 Div()
-
-                // Privacy
                 SettingsRow(
                     title = "Privacy Policy",
                     onClick = onNavigateToPrivacy,
                     showChevron = true,
                 )
-
-                Div()
-
-                // Delete all
-                SettingsRow(
-                    title = "Delete All Data",
-                    titleColor = MaterialTheme.colorScheme.error,
-                    onClick = { viewModel.requestDeleteAll() },
-                )
             }
 
-            Spacer(Modifier.height(Spacing.lg))
+            // ── Delete ────────────────────────────────────────────
+            TextButton(
+                onClick = { viewModel.requestDeleteAll() },
+                modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+            ) {
+                Text("Delete All Data")
+            }
+
+            Spacer(Modifier.height(Spacing.sm))
         }
     }
 
@@ -280,10 +261,10 @@ fun SettingsScreen(
     )
 }
 
-// ── Reusable components ──────────────────────────────────────────────
+// ── Components ────────────────────────────────────────────────────────
 
 @Composable
-private fun ThemeIcon(
+private fun ThemeOption(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     label: String,
     selected: Boolean,
@@ -291,11 +272,14 @@ private fun ThemeIcon(
 ) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier.clickable(onClick = onClick),
+        modifier = Modifier
+            .clip(RoundedCornerShape(Radius.md))
+            .clickable(onClick = onClick)
+            .padding(horizontal = Spacing.lg, vertical = Spacing.sm),
     ) {
         Box(
             modifier = Modifier
-                .size(36.dp)
+                .size(44.dp)
                 .clip(CircleShape)
                 .background(
                     if (selected) MaterialTheme.colorScheme.primaryContainer
@@ -306,15 +290,16 @@ private fun ThemeIcon(
             Icon(
                 icon,
                 contentDescription = label,
-                modifier = Modifier.size(20.dp),
+                modifier = Modifier.size(22.dp),
                 tint = if (selected) MaterialTheme.colorScheme.primary
                 else MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Spacer(Modifier.height(2.dp))
+        Spacer(Modifier.height(Spacing.xs))
         Text(
             label,
-            style = MaterialTheme.typography.labelSmall,
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
             color = if (selected) MaterialTheme.colorScheme.primary
             else MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -332,7 +317,7 @@ private fun SectionLabel(title: String) {
     Text(
         text = title,
         style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.primary,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
 }
 

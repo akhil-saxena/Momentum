@@ -34,6 +34,9 @@ class SettingsViewModel @Inject constructor(
     private val _notificationsEnabled = MutableStateFlow(false)
     val notificationsEnabled: StateFlow<Boolean> = _notificationsEnabled.asStateFlow()
 
+    private val _taskAlertsEnabled = MutableStateFlow(false)
+    val taskAlertsEnabled: StateFlow<Boolean> = _taskAlertsEnabled.asStateFlow()
+
     private val _reminderHour = MutableStateFlow(20)
     val reminderHour: StateFlow<Int> = _reminderHour.asStateFlow()
 
@@ -59,6 +62,7 @@ class SettingsViewModel @Inject constructor(
             val savedTheme = settingsDao.get("theme_mode")
             _themeMode.value = savedTheme ?: "system"
             _notificationsEnabled.value = settingsDao.get("notifications_enabled") == "true"
+            _taskAlertsEnabled.value = settingsDao.get("task_alerts_enabled") == "true"
             _reminderHour.value = settingsDao.get("reminder_hour")?.toIntOrNull() ?: 20
             _reminderMinute.value = settingsDao.get("reminder_minute")?.toIntOrNull() ?: 0
 
@@ -89,6 +93,13 @@ class SettingsViewModel @Inject constructor(
             } else {
                 NotificationUtils.cancelAll(context)
             }
+        }
+    }
+
+    fun setTaskAlertsEnabled(enabled: Boolean) {
+        _taskAlertsEnabled.value = enabled
+        viewModelScope.launch {
+            settingsDao.set(SettingsEntity("task_alerts_enabled", enabled.toString()))
         }
     }
 

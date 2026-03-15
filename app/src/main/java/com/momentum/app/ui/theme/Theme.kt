@@ -22,6 +22,8 @@ object MomentumColors {
     val DarkOutline = Color(0xFF2C2C35)
     val DarkOutlineVariant = Color(0xFF1F1F28)
     val Error = Color(0xFFE05252)
+    val Success = Color(0xFF4CAF50)
+    val TextTertiary = Color(0xFFA3A3A3)
 }
 
 val LightColors = lightColorScheme(
@@ -40,6 +42,7 @@ val LightColors = lightColorScheme(
     onError = Color.White,
     surfaceVariant = MomentumColors.LightOutlineVariant,
     onSurfaceVariant = Color(0xFF6B6B6B),
+    surfaceContainerHighest = Color(0xFFE8E4E0),
 )
 
 val DarkColors = darkColorScheme(
@@ -58,6 +61,7 @@ val DarkColors = darkColorScheme(
     onError = Color.White,
     surfaceVariant = MomentumColors.DarkOutlineVariant,
     onSurfaceVariant = Color(0xFF9E9E9E),
+    surfaceContainerHighest = Color(0xFF2C2C35),
 )
 
 @Composable

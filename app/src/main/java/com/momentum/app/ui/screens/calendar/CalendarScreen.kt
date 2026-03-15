@@ -12,13 +12,14 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.momentum.app.data.model.CalendarViewMode
 import com.momentum.app.ui.components.ChipItem
 import com.momentum.app.ui.components.ChipRow
+import com.momentum.app.ui.components.MomentumIconButton
 import com.momentum.app.ui.screens.goals.SmartLogModal
 import com.momentum.app.ui.theme.FeatherIcon
+import com.momentum.app.ui.theme.Spacing
 import com.momentum.app.util.DateUtils
 import java.time.Month
 import java.time.format.TextStyle
@@ -58,9 +59,11 @@ fun CalendarScreen(
                     )
                 },
                 actions = {
-                    IconButton(onClick = onNavigateToSettings) {
-                        Icon(FeatherIcon.resolve("settings"), contentDescription = "Settings")
-                    }
+                    MomentumIconButton(
+                        icon = FeatherIcon.resolve("settings"),
+                        onClick = onNavigateToSettings,
+                        contentDescription = "Settings",
+                    )
                 },
             )
         },
@@ -70,7 +73,7 @@ fun CalendarScreen(
                 .fillMaxSize()
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
-                .padding(vertical = 8.dp),
+                .padding(vertical = Spacing.sm),
         ) {
             // Project / Tasks chip row
             val chips = buildList {
@@ -91,26 +94,30 @@ fun CalendarScreen(
                 },
             )
 
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(Spacing.lg))
 
             // Month navigation
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp),
+                    .padding(horizontal = Spacing.lg),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                IconButton(onClick = { viewModel.prevMonth() }) {
-                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, "Previous month")
-                }
+                MomentumIconButton(
+                    icon = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                    onClick = { viewModel.prevMonth() },
+                    contentDescription = "Previous month",
+                )
                 Text("$monthName $year", style = MaterialTheme.typography.titleMedium)
-                IconButton(onClick = { viewModel.nextMonth() }) {
-                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, "Next month")
-                }
+                MomentumIconButton(
+                    icon = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                    onClick = { viewModel.nextMonth() },
+                    contentDescription = "Next month",
+                )
             }
 
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Spacing.sm))
 
             // Calendar grid
             CalendarGrid(
@@ -121,17 +128,17 @@ fun CalendarScreen(
                 viewMode = viewMode,
                 projectColor = projectColor,
                 onDayClick = { viewModel.selectDay(it) },
-                modifier = Modifier.padding(horizontal = 8.dp),
+                modifier = Modifier.padding(horizontal = Spacing.sm),
             )
 
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(Spacing.lg))
 
             // Legend
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    .padding(horizontal = Spacing.lg),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.lg),
             ) {
                 when (viewMode) {
                     CalendarViewMode.PROJECT -> {
@@ -177,8 +184,8 @@ fun CalendarScreen(
 @Composable
 private fun LegendItem(color: Color, label: String) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Canvas(Modifier.size(8.dp)) { drawCircle(color) }
-        Spacer(Modifier.width(4.dp))
+        Canvas(Modifier.size(Spacing.sm)) { drawCircle(color) }
+        Spacer(Modifier.width(Spacing.xs))
         Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

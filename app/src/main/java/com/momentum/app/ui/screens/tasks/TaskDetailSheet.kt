@@ -7,15 +7,24 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.momentum.app.data.model.ProjectEntity
 import com.momentum.app.data.model.TaskEntity
 import com.momentum.app.ui.components.MomentumBottomSheet
+import com.momentum.app.ui.components.MomentumButton
+import com.momentum.app.ui.components.MomentumChip
+import com.momentum.app.ui.components.MomentumDialog
+import com.momentum.app.ui.components.MomentumOutlinedButton
+import com.momentum.app.ui.components.MomentumTextField
 import com.momentum.app.ui.theme.FeatherIcon
+import com.momentum.app.ui.theme.IconSize
+import com.momentum.app.ui.theme.Radius
 import com.momentum.app.ui.theme.Spacing
 import com.momentum.app.util.DateUtils
+import java.text.SimpleDateFormat
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -40,26 +49,22 @@ fun TaskDetailSheet(
         var showTimePicker by remember { mutableStateOf(false) }
         var showDeleteDialog by remember { mutableStateOf(false) }
 
+        val focusRequester = remember { FocusRequester() }
+        LaunchedEffect(t.id) { focusRequester.requestFocus() }
+
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 24.dp, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+                .padding(horizontal = Spacing.xxl, vertical = Spacing.lg),
+            verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
             Text("Edit Task", style = MaterialTheme.typography.titleMedium)
 
-            OutlinedTextField(
+            MomentumTextField(
                 value = title,
                 onValueChange = { title = it },
-                label = { Text("Title") },
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(12.dp),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-                    focusedBorderColor = MaterialTheme.colorScheme.primary,
-                    unfocusedBorderColor = androidx.compose.ui.graphics.Color.Transparent,
-                ),
+                label = "Title",
+                modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
                 singleLine = true,
             )
 
@@ -67,32 +72,18 @@ fun TaskDetailSheet(
                 Text("Goal", style = MaterialTheme.typography.labelSmall)
                 Row(
                     modifier = Modifier.horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
                 ) {
-                    FilterChip(
+                    MomentumChip(
                         selected = selectedGoalId == null,
                         onClick = { selectedGoalId = null },
-                        label = { Text("None", fontSize = 13.sp, fontWeight = FontWeight.Medium) },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                            selectedLabelColor = MaterialTheme.colorScheme.primary,
-                            containerColor = MaterialTheme.colorScheme.outlineVariant,
-                            labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                        ),
-                        shape = RoundedCornerShape(20.dp),
+                        label = "None",
                     )
                     goals.forEach { goal ->
-                        FilterChip(
+                        MomentumChip(
                             selected = selectedGoalId == goal.id,
                             onClick = { selectedGoalId = goal.id },
-                            label = { Text(goal.name, fontSize = 13.sp, fontWeight = FontWeight.Medium) },
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                                selectedLabelColor = MaterialTheme.colorScheme.primary,
-                                containerColor = MaterialTheme.colorScheme.outlineVariant,
-                                labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                            ),
-                            shape = RoundedCornerShape(20.dp),
+                            label = goal.name,
                         )
                     }
                 }
@@ -108,17 +99,17 @@ fun TaskDetailSheet(
                             if (dueDate.isNotBlank()) DateUtils.formatDisplay(dueDate)
                             else "No due date",
                             fontSize = 13.sp,
-                            fontWeight = FontWeight.Medium,
+                            fontWeight = androidx.compose.ui.text.font.FontWeight.Medium,
                         )
                     },
                     leadingIcon = {
-                        Icon(FeatherIcon.resolve("calendar"), null, Modifier.size(16.dp))
+                        Icon(FeatherIcon.resolve("calendar"), null, Modifier.size(IconSize.sm))
                     },
                     trailingIcon = if (dueDate.isNotBlank()) {
                         {
                             IconButton(
                                 onClick = { dueDate = "" },
-                                modifier = Modifier.size(16.dp),
+                                modifier = Modifier.size(IconSize.sm),
                             ) {
                                 Icon(FeatherIcon.resolve("x"), "Clear")
                             }
@@ -130,7 +121,7 @@ fun TaskDetailSheet(
                         containerColor = MaterialTheme.colorScheme.outlineVariant,
                         labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
                     ),
-                    shape = RoundedCornerShape(20.dp),
+                    shape = RoundedCornerShape(Radius.xl),
                 )
 
                 FilterChip(
@@ -140,17 +131,17 @@ fun TaskDetailSheet(
                         Text(
                             if (dueTime.isNotBlank()) dueTime else "No time",
                             fontSize = 13.sp,
-                            fontWeight = FontWeight.Medium,
+                            fontWeight = androidx.compose.ui.text.font.FontWeight.Medium,
                         )
                     },
                     leadingIcon = {
-                        Icon(FeatherIcon.resolve("clock"), null, Modifier.size(16.dp))
+                        Icon(FeatherIcon.resolve("clock"), null, Modifier.size(IconSize.sm))
                     },
                     trailingIcon = if (dueTime.isNotBlank()) {
                         {
                             IconButton(
                                 onClick = { dueTime = "" },
-                                modifier = Modifier.size(16.dp),
+                                modifier = Modifier.size(IconSize.sm),
                             ) {
                                 Icon(FeatherIcon.resolve("x"), "Clear")
                             }
@@ -162,7 +153,7 @@ fun TaskDetailSheet(
                         containerColor = MaterialTheme.colorScheme.outlineVariant,
                         labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
                     ),
-                    shape = RoundedCornerShape(20.dp),
+                    shape = RoundedCornerShape(Radius.xl),
                 )
             }
 
@@ -178,52 +169,32 @@ fun TaskDetailSheet(
                     "weekly" to "Weekly",
                     "monthly" to "Monthly",
                 ).forEach { (value, label) ->
-                    FilterChip(
+                    MomentumChip(
                         selected = recurring == value,
                         onClick = { recurring = value },
-                        label = { Text(label, fontSize = 13.sp, fontWeight = FontWeight.Medium) },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                            selectedLabelColor = MaterialTheme.colorScheme.primary,
-                            containerColor = MaterialTheme.colorScheme.outlineVariant,
-                            labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                        ),
-                        shape = RoundedCornerShape(20.dp),
+                        label = label,
                     )
                 }
             }
 
-            OutlinedTextField(
+            MomentumTextField(
                 value = notes,
                 onValueChange = { notes = it },
-                label = { Text("Notes") },
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(12.dp),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-                    focusedBorderColor = MaterialTheme.colorScheme.primary,
-                    unfocusedBorderColor = androidx.compose.ui.graphics.Color.Transparent,
-                ),
-                maxLines = 3,
+                label = "Notes",
+                singleLine = false,
             )
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
             ) {
-                OutlinedButton(
+                MomentumOutlinedButton(
+                    text = "Delete",
                     onClick = { showDeleteDialog = true },
-                    modifier = Modifier.weight(1f).height(48.dp),
-                    shape = RoundedCornerShape(12.dp),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.5f)),
-                    colors = ButtonDefaults.outlinedButtonColors(
-                        contentColor = MaterialTheme.colorScheme.error,
-                    ),
-                ) {
-                    Text("Delete", fontWeight = FontWeight.SemiBold)
-                }
-                Button(
+                    modifier = Modifier.weight(1f),
+                )
+                MomentumButton(
+                    text = "Save",
                     onClick = {
                         onSave(t.copy(
                             title = title,
@@ -235,14 +206,11 @@ fun TaskDetailSheet(
                         ))
                         onDismiss()
                     },
-                    modifier = Modifier.weight(1f).height(48.dp),
-                    shape = RoundedCornerShape(24.dp),
-                ) {
-                    Text("Save", fontWeight = FontWeight.SemiBold)
-                }
+                    modifier = Modifier.weight(1f),
+                )
             }
 
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(Spacing.lg))
         }
 
         // Date picker dialog
@@ -292,25 +260,18 @@ fun TaskDetailSheet(
 
         // Delete confirmation dialog
         if (showDeleteDialog) {
-            AlertDialog(
-                onDismissRequest = { showDeleteDialog = false },
-                title = { Text("Delete task?") },
-                text = { Text("This action cannot be undone.") },
-                confirmButton = {
-                    TextButton(
-                        onClick = {
-                            onDelete(t.id)
-                            showDeleteDialog = false
-                            onDismiss()
-                        },
-                        colors = ButtonDefaults.textButtonColors(
-                            contentColor = MaterialTheme.colorScheme.error,
-                        ),
-                    ) { Text("Delete") }
+            MomentumDialog(
+                title = "Delete task?",
+                text = "This action cannot be undone.",
+                confirmText = "Delete",
+                dismissText = "Cancel",
+                onConfirm = {
+                    onDelete(t.id)
+                    showDeleteDialog = false
+                    onDismiss()
                 },
-                dismissButton = {
-                    TextButton(onClick = { showDeleteDialog = false }) { Text("Cancel") }
-                },
+                onDismiss = { showDeleteDialog = false },
+                isDanger = true,
             )
         }
     }

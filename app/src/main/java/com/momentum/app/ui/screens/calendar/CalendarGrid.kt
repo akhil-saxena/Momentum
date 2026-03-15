@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.momentum.app.data.model.CalendarViewMode
+import com.momentum.app.ui.theme.Spacing
 import com.momentum.app.data.model.DayInfo
 import com.momentum.app.util.DateUtils
 import java.time.LocalDate
@@ -49,7 +50,7 @@ fun CalendarGrid(
             }
         }
 
-        Spacer(Modifier.height(4.dp))
+        Spacer(Modifier.height(Spacing.xs))
 
         // Calendar rows
         val totalCells = firstDayOffset + days.size

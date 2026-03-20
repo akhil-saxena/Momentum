@@ -18,6 +18,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.momentum.app.data.model.DayInfo
+import com.momentum.app.ui.animation.pulseOnChange
 import com.momentum.app.ui.theme.Radius
 import com.momentum.app.ui.theme.Spacing
 import com.momentum.app.util.DateUtils
@@ -41,13 +42,14 @@ fun CalendarGrid(
     month: Int,
     dayData: Map<String, DayInfo>,
     selectedDay: String?,
+    accentColor: androidx.compose.ui.graphics.Color = MaterialTheme.colorScheme.primary,
     onDayClick: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val days = DateUtils.getDaysInMonth(year, month)
     val firstDayOffset = DateUtils.getWeekDayIndex(days.first())
     val today = DateUtils.today()
-    val primaryColor = MaterialTheme.colorScheme.primary
+    val primaryColor = accentColor
 
     Column(modifier = modifier.fillMaxWidth()) {
         // Weekday headers
@@ -71,7 +73,7 @@ fun CalendarGrid(
         for (row in 0 until rows) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(2.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 for (col in 0..6) {
                     val index = row * 7 + col - firstDayOffset
@@ -142,6 +144,8 @@ private fun DayCell(
     Box(
         modifier = modifier
             .aspectRatio(1f)
+            .padding(2.dp)
+            .then(if (isToday) Modifier.pulseOnChange(info?.logged) else Modifier)
             .clip(shape)
             .background(if (isSelected) MaterialTheme.colorScheme.primaryContainer else activityBg)
             .then(

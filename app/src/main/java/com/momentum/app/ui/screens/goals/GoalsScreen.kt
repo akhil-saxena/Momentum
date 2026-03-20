@@ -144,18 +144,13 @@ fun GoalsScreen(
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { padding ->
         if (!insightsMode) {
-            PullToRefreshBox(
-                isRefreshing = isLoading,
-                onRefresh = { viewModel.fullRefresh() },
+            LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(padding),
+                contentPadding = PaddingValues(vertical = Spacing.sm),
+                verticalArrangement = Arrangement.spacedBy(Spacing.md),
             ) {
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(vertical = Spacing.sm),
-                    verticalArrangement = Arrangement.spacedBy(Spacing.md),
-                ) {
                     // Goals / Insights toggle
                     item {
                         SingleChoiceSegmentedButtonRow(
@@ -341,7 +336,6 @@ fun GoalsScreen(
                             }
                         }
                     }
-                }
         } else {
             // Insights mode
             Column(

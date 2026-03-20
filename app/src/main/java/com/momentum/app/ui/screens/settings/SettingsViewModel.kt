@@ -11,6 +11,7 @@ import com.momentum.app.data.repository.GoogleDriveRepository
 import com.momentum.app.ui.sound.SoundManager
 import com.momentum.app.ui.sound.SoundPack
 import com.momentum.app.util.Analytics
+import com.momentum.app.util.CsvExporter
 import com.momentum.app.util.NotificationUtils
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -32,6 +33,7 @@ class SettingsViewModel @Inject constructor(
     private val driveRepo: GoogleDriveRepository,
     private val backupRepo: BackupRepository,
     val soundManager: SoundManager,
+    private val csvExporter: CsvExporter,
     @ApplicationContext private val context: Context,
 ) : ViewModel() {
 
@@ -272,6 +274,41 @@ class SettingsViewModel @Inject constructor(
                 val error = result.exceptionOrNull()
                 _backupMessage.value = "Backup failed: ${error?.javaClass?.simpleName}: ${error?.message}"
             }
+        }
+    }
+
+    // ── Export & Share ───────────────────────────────────────────────────
+
+    /** Exports all progress data as CSV and returns a share intent. */
+    fun exportCsv(context: Context, onIntent: (android.content.Intent) -> Unit) {
+        viewModelScope.launch {
+            val intent = csvExporter.exportToCsv(context)
+            Analytics.backupExported("csv")
+            onIntent(intent)
+        }
+    }
+
+    /** Builds a weekly summary share text from the last 7 days of data. */
+    fun shareWeeklySummary(context: Context) {
+        viewModelScope.launch {
+            val today = java.time.LocalDate.now()
+            val weekAgo = today.minusDays(6).toString()
+            val todayStr = today.toString()
+
+            val logDao = database.logDao()
+            val projectDao = database.projectDao()
+
+            val dailyTotals = logDao.getAllDailyTotals(weekAgo, todayStr)
+            val totalLogged = dailyTotals.sumOf { it.total }
+            val goalCount = projectDao.getActiveProjectCount()
+
+            com.momentum.app.util.ShareUtils.shareWeeklySummary(
+                context = context,
+                totalLogged = totalLogged,
+                unit = "units",
+                streakMax = dailyTotals.size,
+                goalCount = goalCount,
+            )
         }
     }
 }

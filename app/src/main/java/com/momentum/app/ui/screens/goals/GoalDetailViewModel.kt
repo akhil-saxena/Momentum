@@ -9,6 +9,10 @@ import com.momentum.app.data.dao.TaskDao
 import com.momentum.app.data.model.*
 import com.momentum.app.data.repository.LogRepository
 import com.momentum.app.data.repository.ProjectRepository
+import com.momentum.app.data.dao.DailyTotal
+import com.momentum.app.data.model.DailyTrendPoint
+import com.momentum.app.data.model.GoalStats
+import com.momentum.app.engine.AnalyticsEngine
 import com.momentum.app.engine.BadgeEngine
 import com.momentum.app.engine.DailyTargetEngine
 import com.momentum.app.engine.MilestoneEngine
@@ -73,6 +77,15 @@ class GoalDetailViewModel @Inject constructor(
 
     private val _timerState = MutableStateFlow(TimerState())
     val timerState: StateFlow<TimerState> = _timerState.asStateFlow()
+
+    private val _trendData = MutableStateFlow<List<DailyTrendPoint>>(emptyList())
+    val trendData: StateFlow<List<DailyTrendPoint>> = _trendData.asStateFlow()
+
+    private val _heatmapData = MutableStateFlow<List<DailyTotal>>(emptyList())
+    val heatmapData: StateFlow<List<DailyTotal>> = _heatmapData.asStateFlow()
+
+    private val _goalStats = MutableStateFlow<GoalStats?>(null)
+    val goalStats: StateFlow<GoalStats?> = _goalStats.asStateFlow()
 
     private val _showConfetti = MutableStateFlow(false)
     val showConfetti: StateFlow<Boolean> = _showConfetti.asStateFlow()
@@ -158,6 +171,31 @@ class GoalDetailViewModel @Inject constructor(
             }
 
             _isLoading.value = false
+            loadAnalytics()
+        }
+    }
+
+    private fun loadAnalytics() {
+        viewModelScope.launch {
+            val projectEntity = _project.value ?: return@launch
+            val today = DateUtils.today()
+            val startDate = java.time.LocalDate.parse(today).minusDays(90).toString()
+            val dailyTotals = projectRepo.getGoalDailyTotals(projectEntity.id, startDate, today)
+
+            _trendData.value = AnalyticsEngine.computeDailyTrend(
+                dailyTotals = dailyTotals,
+                dailyTarget = if ((projectEntity.totalTarget ?: 0.0) > 0) {
+                    val daysLeft = DateUtils.daysFromNow(projectEntity.deadline ?: today)
+                    if (daysLeft > 0) (projectEntity.totalTarget!! - _totalLogged.value) / daysLeft else null
+                } else null,
+                todayStr = today,
+            )
+            _heatmapData.value = dailyTotals
+            _goalStats.value = AnalyticsEngine.computeGoalStats(
+                dailyTotals = dailyTotals,
+                todayStr = today,
+                startDate = projectEntity.startDate,
+            )
         }
     }
 

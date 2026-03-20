@@ -20,6 +20,7 @@ import com.momentum.app.MainActivity
 import com.momentum.app.data.db.MomentumDatabase
 import com.momentum.app.engine.DailyTargetEngine
 import com.momentum.app.util.DateUtils
+import com.momentum.app.util.TimeOfDay
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -92,12 +93,23 @@ private fun Content(data: DailySummaryData) {
             .clickable(actionStartActivity<MainActivity>()),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        val timeOfDay = TimeOfDay.current()
         Text(
-            text = "Today",
+            text = "${timeOfDay.emoji} ${timeOfDay.greeting}",
             style = TextStyle(
                 fontWeight = FontWeight.Bold,
                 fontSize = 14.sp,
                 color = GlanceTheme.colors.onSurface,
+            ),
+        )
+
+        Spacer(GlanceModifier.height(2.dp))
+
+        Text(
+            text = timeOfDay.motivationalHint,
+            style = TextStyle(
+                fontSize = 11.sp,
+                color = GlanceTheme.colors.onSurfaceVariant,
             ),
         )
 

@@ -94,21 +94,22 @@ fun CalendarScreen(
                 .fillMaxSize()
                 .padding(padding),
         ) {
-            // Progress / Tasks toggle
-            Row(
-                modifier = Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.xs),
-                horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+            // Progress / Tasks toggle — segmented button style matching GoalsScreen
+            SingleChoiceSegmentedButtonRow(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = Spacing.lg, vertical = Spacing.xs),
             ) {
-                MomentumChip(
+                SegmentedButton(
                     selected = calendarMode == "progress",
                     onClick = { viewModel.setMode("progress") },
-                    label = "Progress",
-                )
-                MomentumChip(
+                    shape = SegmentedButtonDefaults.itemShape(0, 2),
+                ) { Text("Progress") }
+                SegmentedButton(
                     selected = calendarMode == "tasks",
                     onClick = { viewModel.setMode("tasks") },
-                    label = "Tasks",
-                )
+                    shape = SegmentedButtonDefaults.itemShape(1, 2),
+                ) { Text("Tasks") }
             }
 
             // Goal picker — only in progress mode
@@ -120,10 +121,15 @@ fun CalendarScreen(
                     horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
                 ) {
                     projects.forEach { project ->
+                        val chipColor = try {
+                            androidx.compose.ui.graphics.Color(android.graphics.Color.parseColor(project.color))
+                        } catch (_: Exception) { null }
                         MomentumChip(
                             selected = selectedProject?.id == project.id,
                             onClick = { viewModel.selectProject(project) },
                             label = project.name,
+                            leadingIcon = FeatherIcon.resolve(project.icon),
+                            accentColor = chipColor,
                         )
                     }
                 }

@@ -46,6 +46,7 @@ import com.momentum.app.ui.theme.Spacing
 import com.momentum.app.util.Analytics
 import com.momentum.app.util.DateUtils
 import com.momentum.app.util.HapticUtils
+import com.momentum.app.util.TimeOfDay
 import kotlinx.coroutines.launch
 
 private data class GoalTemplate(
@@ -123,10 +124,19 @@ fun GoalsScreen(
             TopAppBar(
                 colors = momentumTopAppBarColors(),
                 title = {
-                    Text(
-                        text = DateUtils.formatDisplay(DateUtils.today()),
-                        style = MaterialTheme.typography.headlineSmall,
-                    )
+                    val timeOfDay = remember { TimeOfDay.current() }
+                    Column {
+                        Text(
+                            text = "${timeOfDay.emoji} ${timeOfDay.greeting}",
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                        Text(
+                            text = DateUtils.formatDisplay(DateUtils.today()),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 },
                 actions = {
                     MomentumIconButton(
@@ -187,6 +197,18 @@ fun GoalsScreen(
                             ) { Text("Insights") }
                         }
                     }
+
+                    // Time-of-day motivational hint
+                    item {
+                        val timeOfDay = remember { TimeOfDay.current() }
+                        Text(
+                            text = timeOfDay.motivationalHint,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = Spacing.lg),
+                        )
+                    }
+
                         // Quote card
                         if (quote != null) {
                             item {

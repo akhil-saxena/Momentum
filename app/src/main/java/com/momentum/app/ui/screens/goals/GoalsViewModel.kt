@@ -133,21 +133,24 @@ class GoalsViewModel @Inject constructor(
     fun fullRefresh() {
         viewModelScope.launch {
             _isLoading.value = true
-            // Refresh quote
-            val current = _quote.value
-            var newQuote = quoteRepo.getRandomQuote()
-            var retries = 0
-            while (newQuote.text == current?.text && retries < 5) {
-                newQuote = quoteRepo.getRandomQuote()
-                retries++
+            try {
+                // Refresh quote
+                val current = _quote.value
+                var newQuote = quoteRepo.getRandomQuote()
+                var retries = 0
+                while (newQuote.text == current?.text && retries < 5) {
+                    newQuote = quoteRepo.getRandomQuote()
+                    retries++
+                }
+                _quote.value = newQuote
+                // Refresh data
+                _projects.value = projectRepo.getDashboard()
+                _archivedProjects.value = projectRepo.getArchivedProjects()
+                tagMappings = tagRepo.getAllMappings()
+                    .groupBy({ it.projectId }, { it.tagId })
+            } finally {
+                _isLoading.value = false
             }
-            _quote.value = newQuote
-            // Refresh data
-            _projects.value = projectRepo.getDashboard()
-            _archivedProjects.value = projectRepo.getArchivedProjects()
-            tagMappings = tagRepo.getAllMappings()
-                .groupBy({ it.projectId }, { it.tagId })
-            _isLoading.value = false
         }
     }
 
@@ -179,14 +182,17 @@ class GoalsViewModel @Inject constructor(
     fun refresh(refreshQuote: Boolean = true) {
         viewModelScope.launch {
             _isLoading.value = true
-            _projects.value = projectRepo.getDashboard()
-            _archivedProjects.value = projectRepo.getArchivedProjects()
-            tagMappings = tagRepo.getAllMappings()
-                .groupBy({ it.projectId }, { it.tagId })
-            if (refreshQuote && _quote.value == null) {
-                _quote.value = quoteRepo.getDailyQuote()
+            try {
+                _projects.value = projectRepo.getDashboard()
+                _archivedProjects.value = projectRepo.getArchivedProjects()
+                tagMappings = tagRepo.getAllMappings()
+                    .groupBy({ it.projectId }, { it.tagId })
+                if (refreshQuote && _quote.value == null) {
+                    _quote.value = quoteRepo.getDailyQuote()
+                }
+            } finally {
+                _isLoading.value = false
             }
-            _isLoading.value = false
         }
     }
 }

@@ -87,6 +87,9 @@ class GoalDetailViewModel @Inject constructor(
     private val _goalStats = MutableStateFlow<GoalStats?>(null)
     val goalStats: StateFlow<GoalStats?> = _goalStats.asStateFlow()
 
+    private val _streak = MutableStateFlow(0)
+    val streak: StateFlow<Int> = _streak.asStateFlow()
+
     private val _showConfetti = MutableStateFlow(false)
     val showConfetti: StateFlow<Boolean> = _showConfetti.asStateFlow()
 
@@ -164,6 +167,7 @@ class GoalDetailViewModel @Inject constructor(
 
             // Badges
             val streak = StreakEngine.computeStreak(projectId, logDao, p.restDays, today)
+            _streak.value = streak
             val logCount = logDao.getLogCount(projectId)
             val projectCount = projectRepo.getActiveProjectCount()
             val stats = BadgeStats(logCount, streak, projectCount, total)

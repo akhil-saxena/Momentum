@@ -234,10 +234,36 @@ fun SettingsScreen(
                 )
             }
 
+            // ── Export & Share ─────────────────────────────────────
+            SectionLabel("Export & Share")
+            SettingsCard {
+                SettingsRow(
+                    title = "Export CSV",
+                    subtitle = "Download all progress as a spreadsheet",
+                    onClick = {
+                        HapticUtils.light(context)
+                        viewModel.exportCsv(context) { intent ->
+                            context.startActivity(android.content.Intent.createChooser(intent, "Export CSV"))
+                        }
+                    },
+                    showChevron = true,
+                )
+                Div()
+                SettingsRow(
+                    title = "Share Weekly Summary",
+                    subtitle = "Share this week\u2019s progress",
+                    onClick = {
+                        HapticUtils.light(context)
+                        viewModel.shareWeeklySummary(context)
+                    },
+                    showChevron = true,
+                )
+            }
+
             // ── About ─────────────────────────────────────────────
             SectionLabel("About")
             SettingsCard {
-                SettingsRow(title = "Version", subtitle = "v1.8.0")
+                SettingsRow(title = "Version", subtitle = "v1.9.0")
                 Div()
                 SettingsRow(
                     title = "Terms of Service",

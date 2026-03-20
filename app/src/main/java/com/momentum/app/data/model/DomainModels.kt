@@ -211,3 +211,15 @@ data class GoalStats(
     val avgPerDay: Double,
     val totalDaysActive: Int,
 )
+
+/** Aggregated data for the weekly digest card on the Goals screen. */
+data class WeeklyDigestData(
+    val totalLogged: Double,
+    val totalUnit: String,
+    val bestDayName: String?,
+    val bestDayAmount: Double,
+    val activeGoals: Int,
+    val weekOverWeekChange: Float,
+    val streakCallout: String?,
+    val encouragement: String,
+)

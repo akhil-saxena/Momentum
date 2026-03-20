@@ -7,6 +7,7 @@ import java.time.LocalDate
 import java.time.format.TextStyle
 import java.time.temporal.ChronoUnit
 import java.util.Locale
+import kotlin.math.absoluteValue
 
 /**
  * Pure-Kotlin analytics computations.
@@ -203,6 +204,76 @@ object AnalyticsEngine {
             bestDay = bestDay,
             avgPerDay = avgPerDay,
             totalDaysActive = activeDays,
+        )
+    }
+
+    /**
+     * Builds a [WeeklyDigestData] summarising the current and previous ISO weeks.
+     *
+     * Returns null when there are no active projects, so the UI can skip rendering.
+     */
+    fun computeWeeklyDigest(
+        dailyTotals: List<DailyTotal>,
+        projects: List<ProjectDashboardItem>,
+        todayStr: String,
+    ): WeeklyDigestData? {
+        if (projects.isEmpty()) return null
+
+        val today = LocalDate.parse(todayStr)
+        val thisMonday = today.with(DayOfWeek.MONDAY)
+        val lastMonday = thisMonday.minusWeeks(1)
+
+        // This week's totals
+        val thisWeekTotals = dailyTotals.filter {
+            val d = LocalDate.parse(it.date)
+            !d.isBefore(thisMonday) && !d.isAfter(today)
+        }
+        val thisWeekSum = thisWeekTotals.sumOf { it.total }
+
+        // Last week's totals
+        val lastWeekTotals = dailyTotals.filter {
+            val d = LocalDate.parse(it.date)
+            !d.isBefore(lastMonday) && d.isBefore(thisMonday)
+        }
+        val lastWeekSum = lastWeekTotals.sumOf { it.total }
+
+        // Week-over-week change
+        val change = if (lastWeekSum > 0) ((thisWeekSum - lastWeekSum) / lastWeekSum).toFloat() else 0f
+
+        // Best day this week
+        val bestDay = thisWeekTotals.maxByOrNull { it.total }
+        val bestDayName = bestDay?.let {
+            LocalDate.parse(it.date).dayOfWeek.getDisplayName(TextStyle.FULL, Locale.getDefault())
+        }
+
+        // Streak callout — best streak >= 7
+        val bestStreakProject = projects.filter { it.streak >= 7 }.maxByOrNull { it.streak }
+        val streakCallout = bestStreakProject?.let {
+            "\uD83D\uDD25 ${it.streak}-day streak on ${it.project.name}!"
+        }
+
+        // Encouragement based on average pacing
+        val avgPace = projects.filter { it.requiredToday > 0 }
+            .map { it.loggedToday / it.requiredToday }
+            .average().takeIf { !it.isNaN() } ?: 0.0
+        val encouragement = when {
+            avgPace > 0.8 -> "Crushing it! Keep this momentum going."
+            avgPace > 0.5 -> "Solid progress. A little more push and you'll hit your targets."
+            else -> "Every step counts. This week is a fresh start."
+        }
+
+        // Determine a generic unit label
+        val unit = if (projects.size == 1) projects.first().project.unit else "units"
+
+        return WeeklyDigestData(
+            totalLogged = thisWeekSum,
+            totalUnit = unit,
+            bestDayName = bestDayName,
+            bestDayAmount = bestDay?.total ?: 0.0,
+            activeGoals = projects.size,
+            weekOverWeekChange = change,
+            streakCallout = streakCallout,
+            encouragement = encouragement,
         )
     }
 }

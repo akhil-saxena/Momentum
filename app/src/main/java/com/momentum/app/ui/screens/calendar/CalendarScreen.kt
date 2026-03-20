@@ -58,10 +58,14 @@ fun CalendarScreen(
     val scope = rememberCoroutineScope()
     val monthName = Month.of(month).getDisplayName(TextStyle.FULL, Locale.getDefault())
 
-    // Selected goal color — used for calendar highlights and day detail sheet
-    val goalAccentColor = selectedProject?.color?.let {
-        try { androidx.compose.ui.graphics.Color(android.graphics.Color.parseColor(it)) } catch (_: Exception) { null }
-    } ?: MaterialTheme.colorScheme.primary
+    // Accent color: goal color in progress mode, default primary in tasks mode
+    val goalAccentColor = if (calendarMode == "progress") {
+        selectedProject?.color?.let {
+            try { androidx.compose.ui.graphics.Color(android.graphics.Color.parseColor(it)) } catch (_: Exception) { null }
+        } ?: MaterialTheme.colorScheme.primary
+    } else {
+        MaterialTheme.colorScheme.primary
+    }
 
     val pagerState = rememberPagerState(initialPage = 100, pageCount = { 201 })
     var lastPage by remember { mutableIntStateOf(100) }
@@ -104,7 +108,7 @@ fun CalendarScreen(
                     selected = calendarMode == "progress",
                     onClick = { viewModel.setMode("progress") },
                     shape = SegmentedButtonDefaults.itemShape(0, 2),
-                ) { Text("Progress") }
+                ) { Text("Goals") }
                 SegmentedButton(
                     selected = calendarMode == "tasks",
                     onClick = { viewModel.setMode("tasks") },

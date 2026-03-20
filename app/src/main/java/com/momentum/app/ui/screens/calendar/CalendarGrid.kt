@@ -18,6 +18,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.momentum.app.data.model.DayInfo
+import androidx.compose.ui.graphics.Brush
 import com.momentum.app.ui.animation.pulseOnChange
 import com.momentum.app.ui.theme.Radius
 import com.momentum.app.ui.theme.Spacing
@@ -115,24 +116,37 @@ private fun DayCell(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    // Combined activity: goals + tasks
     val hasActivity = info != null && (info.hasLog || info.taskCount > 0)
-    val activityLevel = when {
-        isFuture || info == null -> 0
-        info.goalActivityCount > 0 && info.taskCount > 0 -> 3 // both
-        info.goalActivityCount > 0 -> 2 // goals only
-        info.taskCount > 0 -> 1 // tasks only
-        else -> 0
-    }
 
-    val activityBg = when {
-        isFuture -> Color.Transparent
-        activityLevel >= 2 -> accentColor.copy(alpha = 0.12f + activityLevel * 0.06f)
-        activityLevel == 1 -> accentColor.copy(alpha = 0.08f)
-        else -> Color.Transparent
+    // Resolve day-specific colors from goal associations
+    val goalParsedColors = info?.goalColors?.mapNotNull { hex ->
+        try { Color(android.graphics.Color.parseColor(hex)) } catch (_: Exception) { null }
+    } ?: emptyList()
+
+    // The effective color for this day: goal color(s) if available, otherwise accent
+    val dayColor = when {
+        goalParsedColors.size == 1 -> goalParsedColors.first()
+        goalParsedColors.size > 1 -> goalParsedColors.first() // primary color for text; gradient for bg
+        else -> accentColor
     }
 
     val shape = RoundedCornerShape(Radius.sm)
+
+    // Background: gradient if multiple goals, solid if one, accent-tinted if none
+    val bgModifier = when {
+        isFuture || !hasActivity -> Modifier.background(Color.Transparent)
+        isSelected && goalParsedColors.size > 1 -> Modifier.background(
+            Brush.horizontalGradient(goalParsedColors.map { it.copy(alpha = 0.25f) }),
+            shape,
+        )
+        isSelected -> Modifier.background(dayColor.copy(alpha = 0.2f))
+        goalParsedColors.size > 1 -> Modifier.background(
+            Brush.horizontalGradient(goalParsedColors.map { it.copy(alpha = 0.12f) }),
+            shape,
+        )
+        goalParsedColors.size == 1 -> Modifier.background(dayColor.copy(alpha = 0.12f))
+        else -> Modifier.background(accentColor.copy(alpha = 0.08f))
+    }
 
     val dayLabel = buildString {
         append("Day $dayNum")
@@ -147,9 +161,9 @@ private fun DayCell(
             .padding(2.dp)
             .then(if (isToday) Modifier.pulseOnChange(info?.logged) else Modifier)
             .clip(shape)
-            .background(if (isSelected) accentColor.copy(alpha = 0.2f) else activityBg)
+            .then(bgModifier)
             .then(
-                if (isToday && !isSelected) Modifier.border(1.5.dp, accentColor, shape)
+                if (isToday && !isSelected) Modifier.border(1.5.dp, dayColor, shape)
                 else Modifier
             )
             .clickable(onClick = onClick)
@@ -161,9 +175,9 @@ private fun DayCell(
             style = MaterialTheme.typography.bodySmall,
             fontWeight = if (isToday) FontWeight.Bold else FontWeight.Normal,
             color = when {
-                isSelected -> accentColor
+                isSelected -> dayColor
                 isFuture -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
-                isToday -> accentColor
+                isToday -> dayColor
                 else -> MaterialTheme.colorScheme.onSurface
             },
         )

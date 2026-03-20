@@ -140,6 +140,7 @@ data class DayInfo(
     val completedTaskCount: Int = 0,
     val hasLog: Boolean = false,
     val goalActivityCount: Int = 0,
+    val goalColors: List<String> = emptyList(),
 )
 
 /** Per-goal breakdown of logged work for a single day. */

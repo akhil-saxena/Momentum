@@ -1,5 +1,7 @@
 package com.momentum.app.ui.components.charts
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -13,6 +15,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
@@ -25,10 +29,18 @@ import androidx.compose.ui.unit.dp
 import com.momentum.app.data.model.GoalDistributionItem
 import com.momentum.app.ui.components.MomentumCard
 import com.momentum.app.ui.theme.Spacing
+import com.momentum.app.util.formatNum
 
 @Composable
 fun GoalBreakdownChart(data: List<GoalDistributionItem>, modifier: Modifier = Modifier) {
     if (data.isEmpty()) return
+
+    val total = data.sumOf { it.totalLogged }
+
+    val animProgress = remember { Animatable(0f) }
+    LaunchedEffect(Unit) {
+        animProgress.animateTo(1f, animationSpec = tween(500))
+    }
 
     MomentumCard(modifier = modifier) {
         Text(
@@ -36,13 +48,19 @@ fun GoalBreakdownChart(data: List<GoalDistributionItem>, modifier: Modifier = Mo
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold,
         )
+        Text(
+            "Total: ${formatNum(total)} units",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
         Spacer(Modifier.height(Spacing.md))
 
-        // Stacked horizontal bar
+        // Stacked horizontal bar with animation
         Canvas(modifier = Modifier.fillMaxWidth().height(24.dp)) {
             var x = 0f
             data.forEach { item ->
-                val width = item.percentage * size.width
+                val fullWidth = item.percentage * size.width
+                val animatedWidth = fullWidth * animProgress.value
                 val color = try {
                     Color(android.graphics.Color.parseColor(item.color))
                 } catch (_: Exception) {
@@ -51,16 +69,16 @@ fun GoalBreakdownChart(data: List<GoalDistributionItem>, modifier: Modifier = Mo
                 drawRoundRect(
                     color = color,
                     topLeft = Offset(x, 0f),
-                    size = Size(width, size.height),
+                    size = Size(animatedWidth, size.height),
                     cornerRadius = CornerRadius(4.dp.toPx()),
                 )
-                x += width
+                x += animatedWidth
             }
         }
 
         Spacer(Modifier.height(Spacing.md))
 
-        // Legend
+        // Legend with values
         data.forEach { item ->
             Row(
                 modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
@@ -85,7 +103,7 @@ fun GoalBreakdownChart(data: List<GoalDistributionItem>, modifier: Modifier = Mo
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    "${(item.percentage * 100).toInt()}%",
+                    "${(item.percentage * 100).toInt()}% \u00B7 ${formatNum(item.totalLogged)} units",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

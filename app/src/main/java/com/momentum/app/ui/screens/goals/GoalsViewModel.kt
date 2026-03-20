@@ -13,6 +13,8 @@ import com.momentum.app.util.QuoteRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import java.time.DayOfWeek
+import java.time.LocalDate
 import javax.inject.Inject
 
 /**
@@ -65,6 +67,13 @@ class GoalsViewModel @Inject constructor(
     private val _topStreaks = MutableStateFlow<List<Pair<String, Int>>>(emptyList())
     val topStreaks: StateFlow<List<Pair<String, Int>>> = _topStreaks.asStateFlow()
 
+    // Weekly digest state
+    private val _weeklyDigest = MutableStateFlow<WeeklyDigestData?>(null)
+    val weeklyDigest: StateFlow<WeeklyDigestData?> = _weeklyDigest.asStateFlow()
+
+    private val _showDigest = MutableStateFlow(false)
+    val showDigest: StateFlow<Boolean> = _showDigest.asStateFlow()
+
     private var tagMappings: Map<String, List<String>> = emptyMap()
 
     val filteredProjects: StateFlow<List<ProjectDashboardItem>> =
@@ -96,6 +105,35 @@ class GoalsViewModel @Inject constructor(
         _tipDismissed.value = true
         viewModelScope.launch {
             settingsDao.set(SettingsEntity("tip_goals_shown", "true"))
+        }
+    }
+
+    /** Dismisses the weekly digest card for the current ISO week. */
+    fun dismissDigest() {
+        _showDigest.value = false
+        viewModelScope.launch {
+            val weekId = LocalDate.parse(DateUtils.today()).with(DayOfWeek.MONDAY).toString()
+            settingsDao.set(SettingsEntity("last_digest_dismissed_week", weekId))
+        }
+    }
+
+    /** Loads the weekly digest if the user hasn't dismissed it this week. */
+    private fun loadDigest() {
+        viewModelScope.launch {
+            val today = DateUtils.today()
+            val weekId = LocalDate.parse(today).with(DayOfWeek.MONDAY).toString()
+            val lastDismissed = settingsDao.get("last_digest_dismissed_week")
+            if (lastDismissed == weekId) {
+                _showDigest.value = false
+                return@launch
+            }
+
+            val startDate = LocalDate.parse(today).minusDays(14).toString()
+            val dailyTotals = projectRepo.getAnalyticsDailyTotals(startDate, today)
+            val dashboard = _projects.value
+
+            _weeklyDigest.value = AnalyticsEngine.computeWeeklyDigest(dailyTotals, dashboard, today)
+            _showDigest.value = _weeklyDigest.value != null
         }
     }
 
@@ -204,6 +242,7 @@ class GoalsViewModel @Inject constructor(
             if (refreshQuote && _quote.value == null) {
                 _quote.value = quoteRepo.getDailyQuote()
             }
+            loadDigest()
         }
     }
 }

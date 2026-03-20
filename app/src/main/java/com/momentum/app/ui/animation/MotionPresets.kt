@@ -2,8 +2,13 @@ package com.momentum.app.ui.animation
 
 import android.content.Context
 import android.provider.Settings
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.platform.LocalContext
 
 /**
  * Centralized motion presets for the Momentum app.
@@ -60,4 +65,32 @@ object MomentumMotion {
         )
         return scale == 0f
     }
+}
+
+/**
+ * Animated counter that tweens from old value to new value.
+ * On configuration change (rotation), snaps to current value via rememberSaveable.
+ *
+ * @param targetValue The number to animate towards.
+ * @param durationMs Animation duration in milliseconds.
+ * @return The current animated value.
+ */
+@Composable
+fun animateCountUp(targetValue: Float, durationMs: Int = 600): Float {
+    val context = LocalContext.current
+    val reduced = remember { MomentumMotion.isReducedMotion(context) }
+
+    var lastSaved by rememberSaveable { mutableFloatStateOf(0f) }
+    val animatable = remember { Animatable(lastSaved) }
+
+    LaunchedEffect(targetValue) {
+        if (reduced) {
+            animatable.snapTo(targetValue)
+        } else {
+            animatable.animateTo(targetValue, animationSpec = tween(durationMs))
+        }
+        lastSaved = targetValue
+    }
+
+    return animatable.value
 }

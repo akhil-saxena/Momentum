@@ -147,7 +147,7 @@ private fun DayCell(
             .padding(2.dp)
             .then(if (isToday) Modifier.pulseOnChange(info?.logged) else Modifier)
             .clip(shape)
-            .background(if (isSelected) MaterialTheme.colorScheme.primaryContainer else activityBg)
+            .background(if (isSelected) accentColor.copy(alpha = 0.2f) else activityBg)
             .then(
                 if (isToday && !isSelected) Modifier.border(1.5.dp, accentColor, shape)
                 else Modifier
@@ -161,7 +161,7 @@ private fun DayCell(
             style = MaterialTheme.typography.bodySmall,
             fontWeight = if (isToday) FontWeight.Bold else FontWeight.Normal,
             color = when {
-                isSelected -> MaterialTheme.colorScheme.onPrimaryContainer
+                isSelected -> accentColor
                 isFuture -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
                 isToday -> accentColor
                 else -> MaterialTheme.colorScheme.onSurface

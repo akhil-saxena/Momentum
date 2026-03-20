@@ -23,6 +23,8 @@ fun GoalAnalyticsSection(
     stats: GoalStats?,
     accentColor: Color,
     todayStr: String,
+    goalStartDate: String? = null,
+    goalDeadline: String? = null,
     modifier: Modifier = Modifier,
 ) {
     if (trendData.isEmpty() && heatmapData.isEmpty()) return
@@ -37,7 +39,13 @@ fun GoalAnalyticsSection(
             }
 
             if (heatmapData.isNotEmpty()) {
-                HeatmapGrid(dailyTotals = heatmapData, accentColor = accentColor, todayStr = todayStr)
+                HeatmapGrid(
+                    dailyTotals = heatmapData,
+                    accentColor = accentColor,
+                    startDate = goalStartDate,
+                    endDate = goalDeadline,
+                    todayStr = todayStr,
+                )
             }
 
             if (stats != null) {

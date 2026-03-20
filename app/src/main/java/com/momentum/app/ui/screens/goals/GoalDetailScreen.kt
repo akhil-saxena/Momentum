@@ -276,6 +276,8 @@ fun GoalDetailScreen(
                         stats = goalStats,
                         accentColor = projectColor,
                         todayStr = com.momentum.app.util.DateUtils.today(),
+                        goalStartDate = p.startDate,
+                        goalDeadline = p.deadline,
                     )
                 }
 

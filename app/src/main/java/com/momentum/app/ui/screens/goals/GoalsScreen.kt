@@ -137,8 +137,7 @@ fun GoalsScreen(
         PullToRefreshBox(
             isRefreshing = isLoading,
             onRefresh = {
-                viewModel.refreshQuote()
-                viewModel.refresh(refreshQuote = false)
+                viewModel.fullRefresh()
             },
             modifier = Modifier
                 .fillMaxSize()

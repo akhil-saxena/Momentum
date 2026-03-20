@@ -111,6 +111,28 @@ class GoalsViewModel @Inject constructor(
         }
     }
 
+    /** Full refresh: reloads data + quote in a single coroutine so isLoading stays true until both complete. */
+    fun fullRefresh() {
+        viewModelScope.launch {
+            _isLoading.value = true
+            // Refresh quote
+            val current = _quote.value
+            var newQuote = quoteRepo.getRandomQuote()
+            var retries = 0
+            while (newQuote.text == current?.text && retries < 5) {
+                newQuote = quoteRepo.getRandomQuote()
+                retries++
+            }
+            _quote.value = newQuote
+            // Refresh data
+            _projects.value = projectRepo.getDashboard()
+            _archivedProjects.value = projectRepo.getArchivedProjects()
+            tagMappings = tagRepo.getAllMappings()
+                .groupBy({ it.projectId }, { it.tagId })
+            _isLoading.value = false
+        }
+    }
+
     /** Reloads projects, tag mappings, and optionally the daily quote. */
     fun refresh(refreshQuote: Boolean = true) {
         viewModelScope.launch {

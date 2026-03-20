@@ -45,6 +45,9 @@ import com.momentum.app.ui.theme.FeatherIcon
 import com.momentum.app.ui.theme.IconSize
 import com.momentum.app.ui.theme.Radius
 import com.momentum.app.ui.theme.Spacing
+import com.momentum.app.ui.animation.animateCountUp
+import com.momentum.app.ui.animation.bounceOnClick
+import com.momentum.app.ui.sound.SoundEvent
 import com.momentum.app.util.Analytics
 import com.momentum.app.util.DateUtils
 import com.momentum.app.util.HapticUtils
@@ -115,6 +118,7 @@ fun GoalDetailScreen(
     LaunchedEffect(lastLogResult) {
         val result = lastLogResult ?: return@LaunchedEffect
         HapticUtils.success(context)
+        viewModel.soundManager.play(SoundEvent.GOAL_LOGGED)
         val msg = if (result.dailyTargetHit) {
             "Daily target hit! Logged ${formatNum(result.amount)} ${result.unit}"
         } else {
@@ -195,7 +199,10 @@ fun GoalDetailScreen(
                         ProgressRing(
                             progress = progress,
                             color = projectColor,
-                            centerText = if ((p.totalTarget ?: 0.0) > 0) "${(progress * 100).toInt()}%" else formatNum(totalLogged),
+                            centerText = if ((p.totalTarget ?: 0.0) > 0) {
+                                val animatedPercent = animateCountUp(progress * 100f)
+                                "${animatedPercent.toInt()}%"
+                            } else formatNum(totalLogged),
                             centerSubtext = if ((p.totalTarget ?: 0.0) > 0) "${formatNum(totalLogged)} / ${formatNum(p.totalTarget!!)} ${p.unit}" else "${p.unit} logged",
                         )
                     }
@@ -248,7 +255,8 @@ fun GoalDetailScreen(
                             },
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(ComponentSize.buttonHeight),
+                                .height(ComponentSize.buttonHeight)
+                                .bounceOnClick(),
                             shape = RoundedCornerShape(Radius.xxl),
                             colors = ButtonDefaults.buttonColors(containerColor = projectColor),
                         ) {

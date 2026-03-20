@@ -62,7 +62,7 @@ fun computeProductivityScore(
 **Scoring formula (0–100):**
 - **Consistency (40%):** % of days with at least one log in the last 30 days. 30/30 = 40 pts.
 - **Pace (30%):** Average (logged/required) across all active goals with targets. 100%+ pace = 30 pts. Capped at 30.
-- **Streak (30%):** Best active streak across all goals, mapped: 0=0pts, 7=10pts, 14=20pts, 30+=30pts (linear interpolation).
+- **Streak (30%):** Best active streak across all goals via `max(projects.map { it.streak })` (reuses existing `ProjectDashboardItem.streak`). Mapped: 0=0pts, 7=10pts, 14=20pts, 30+=30pts (linear interpolation).
 
 **Output model:**
 ```kotlin
@@ -160,7 +160,7 @@ data class DailyTrendPoint(
 fun computeGoalStats(
     dailyTotals: List<DailyTotal>,
     todayStr: String,
-    startDate: String,
+    startDate: String?,  // from ProjectEntity.startDate; null → use first log date
 ): GoalStats
 ```
 
@@ -189,7 +189,9 @@ suspend fun getAllDailyTotals(startDate: String, endDate: String): List<DailyTot
 suspend fun getDailyTotalsForRange(projectId: String, startDate: String, endDate: String): List<DailyTotal>
 ```
 
-The existing `getDailyTotals(projectId, limit)` is still used for streaks. The new range-based queries support analytics date windows.
+The existing `getDailyTotals(projectId, limit)` is still used for streaks. The new range-based queries support analytics date windows. Both reuse the existing `DailyTotal(date: String, total: Double)` projection class defined in `LogDao.kt`.
+
+**Model location:** All new analytics data models (`ProductivityScore`, `ScoreTrend`, `WeeklyTrendPoint`, `GoalDistributionItem`, `DayOfWeekPoint`, `DailyTrendPoint`, `GoalStats`) are defined in `data/model/DomainModels.kt` alongside existing models (`WeeklySummary`, `BadgeStats`, etc.). The engine file contains only computation logic.
 
 ---
 
@@ -206,24 +208,28 @@ Vico is Compose-native, Material 3 themed, and supports cartesian charts (bar, l
 
 ### 4.2 Chart Components
 
-| Component | Vico Layer | Data |
-|-----------|-----------|------|
-| `WeeklyBarChart` | `ColumnCartesianLayer` | WeeklyTrendPoint list |
-| `TrendLineChart` | `LineCartesianLayer` (2 series: logged + target pace) | DailyTrendPoint list |
-| `DayOfWeekChart` | `ColumnCartesianLayer` | DayOfWeekPoint list |
-| `GoalBreakdownChart` | Custom `Canvas` (horizontal stacked bar) | GoalDistributionItem list |
-| `HeatmapGrid` | Custom `Canvas` (7-col grid, intensity coloring) | DailyTotal list |
+| Component | Vico 2.0 API | Data |
+|-----------|-------------|------|
+| `WeeklyBarChart` | `CartesianChart` + `CartesianLayer.Column` | WeeklyTrendPoint list |
+| `TrendLineChart` | `CartesianChart` + `CartesianLayer.Line` (2 series: logged + target pace) | DailyTrendPoint list |
+| `DayOfWeekChart` | `CartesianChart` + `CartesianLayer.Column` | DayOfWeekPoint list |
+| `GoalBreakdownChart` | Custom `Canvas` (horizontal stacked bar — Vico has no native stacked horizontal bar) | GoalDistributionItem list |
+| `HeatmapGrid` | Custom `Canvas` (7-row × N-col grid, intensity coloring — Vico has no native heatmap) | DailyTotal list |
 | `ProductivityScoreCard` | No chart — styled card with large number + trend arrow | ProductivityScore |
+
+Data is fed to Vico charts via `CartesianChartModelProducer` with `CartesianLayerModel.ColumnSeries` or `CartesianLayerModel.LineSeries`.
 
 ### 4.3 Theming
 
 All charts use the existing `MomentumColors`:
 - Primary rose (`#E88D9B`) for single-series bars/lines
-- Goal-specific colors from `ProjectEntity.color` for goal breakdown
+- Goal-specific colors from `ProjectDashboardItem.project.color` for goal breakdown
 - Surface variants for grid lines, axes, labels
 - Light/dark mode via `MaterialTheme.colorScheme`
 
-Vico integrates with M3 via `m3Style()` — auto-adapts to the current theme.
+Vico 2.0 integrates with M3 via the `compose-m3` artifact — pass `rememberVicoTheme()` to chart composables for automatic theme adaptation.
+
+**Note:** `SegmentedButton` / `SingleChoiceSegmentedButtonRow` used for the Goals/Insights toggle is `@ExperimentalMaterial3Api`. GoalsScreen already opts in to this annotation (for `PullToRefreshBox`).
 
 ---
 
@@ -257,7 +263,8 @@ test/
 |------|---------|
 | `data/dao/LogDao.kt` | Add `getAllDailyTotals()` and `getDailyTotalsForRange()` queries |
 | `ui/screens/goals/GoalsScreen.kt` | Add SegmentedButton toggle, swap content for Goals/Insights |
-| `ui/screens/goals/GoalsViewModel.kt` | Add insights state (score, trends, distributions), load on toggle |
+| `ui/screens/goals/GoalsViewModel.kt` | Add insights state (score, trends, distributions), load on toggle. New LogDao queries routed through `ProjectRepository` (already holds `LogDao`) — no new DAO injection needed. |
+| `data/repository/ProjectRepository.kt` | Add `getAnalyticsDailyTotals(startDate, endDate)` and `getGoalDailyTotals(projectId, startDate, endDate)` methods wrapping the new LogDao queries |
 | `ui/screens/goals/GoalDetailScreen.kt` | Add collapsible GoalAnalyticsSection |
 | `ui/screens/goals/GoalDetailViewModel.kt` | Load per-goal analytics (trend, heatmap, stats) |
 | `app/build.gradle.kts` | Add Vico dependency |
@@ -271,7 +278,7 @@ test/
 - **No target set:** Goals without `totalTarget`/`deadline` don't contribute to pace scoring. Trend line omits the target pace overlay.
 - **Date gaps:** `computeDailyTrend` fills missing dates with `logged=0` to keep the line chart continuous.
 - **Performance:** AnalyticsEngine computations run on `Dispatchers.Default` in the ViewModel. Data is loaded lazily — Insights data only loads when the user taps the Insights toggle (not on GoalsScreen init).
-- **Heatmap grid:** Shows the last 12 weeks (84 days) in a 7-row × 12-col grid. Each cell's intensity maps logged/required ratio to opacity (0% = transparent, 100%+ = full color).
+- **Heatmap grid:** Shows the last 12 weeks in a 7-row (Mon–Sun) × 12-col (weeks) grid. Aligned to Monday of the earliest week; partial weeks are padded with empty cells. Each cell's intensity maps logged/required ratio to opacity (0% = transparent, 100%+ = full color).
 - **Vico minimum data:** Vico handles empty datasets gracefully (shows empty axes). Charts require at least 2 data points to render a meaningful line/bar.
 
 ---

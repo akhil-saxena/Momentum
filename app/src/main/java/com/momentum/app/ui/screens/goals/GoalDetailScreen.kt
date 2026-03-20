@@ -97,6 +97,9 @@ fun GoalDetailScreen(
     val showConfetti by viewModel.showConfetti.collectAsState()
     val lastLogResult by viewModel.lastLogResult.collectAsState()
     val timerLogAmount by viewModel.timerLogAmount.collectAsState()
+    val trendData by viewModel.trendData.collectAsState()
+    val heatmapData by viewModel.heatmapData.collectAsState()
+    val goalStats by viewModel.goalStats.collectAsState()
 
     var showLogModal by remember { mutableStateOf(false) }
     var prefilledLogAmount by remember { mutableStateOf<Double?>(null) }
@@ -263,6 +266,17 @@ fun GoalDetailScreen(
                             Text("Log Progress", fontWeight = FontWeight.SemiBold)
                         }
                     }
+                }
+
+                // Analytics section
+                item {
+                    GoalAnalyticsSection(
+                        trendData = trendData,
+                        heatmapData = heatmapData,
+                        stats = goalStats,
+                        accentColor = projectColor,
+                        todayStr = com.momentum.app.util.DateUtils.today(),
+                    )
                 }
 
                 // 3. Milestones

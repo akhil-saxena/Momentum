@@ -104,4 +104,12 @@ class ProjectRepository @Inject constructor(
 
     /** Returns the number of currently active (non-archived) projects. */
     suspend fun getActiveProjectCount(): Int = projectDao.getActiveProjectCount()
+
+    /** Daily totals across all projects for analytics. */
+    suspend fun getAnalyticsDailyTotals(startDate: String, endDate: String) =
+        logDao.getAllDailyTotals(startDate, endDate)
+
+    /** Daily totals for a specific project for analytics. */
+    suspend fun getGoalDailyTotals(projectId: String, startDate: String, endDate: String) =
+        logDao.getDailyTotalsForRange(projectId, startDate, endDate)
 }

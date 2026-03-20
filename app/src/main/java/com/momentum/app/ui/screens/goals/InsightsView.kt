@@ -56,7 +56,7 @@ fun InsightsView(
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = Spacing.lg, vertical = Spacing.lg),
+        contentPadding = PaddingValues(start = Spacing.lg, end = Spacing.lg, top = Spacing.lg, bottom = 80.dp),
         verticalArrangement = Arrangement.spacedBy(Spacing.md),
     ) {
         if (score != null) {

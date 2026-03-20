@@ -27,6 +27,7 @@ import com.momentum.app.MainActivity
 import com.momentum.app.ui.QuickLogActivity
 import com.momentum.app.data.db.MomentumDatabase
 import com.momentum.app.engine.DailyTargetEngine
+import com.momentum.app.engine.StreakEngine
 import com.momentum.app.util.DateUtils
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
@@ -82,11 +83,19 @@ class MomentumWidget : GlanceAppWidget() {
                     (totalLogged / project.totalTarget!!).toFloat().coerceIn(0f, 1f)
                 } else 0f
 
+                val streak = StreakEngine.computeStreak(
+                    projectId = project.id,
+                    logDao = db.logDao(),
+                    restDaysJson = project.restDays ?: "[]",
+                    todayStr = today,
+                )
+
                 WidgetGoal(
                     id = project.id,
                     name = project.name,
                     color = project.color,
                     progress = progress,
+                    streak = streak,
                     message = "Achieve %.1f %s today".format(daily.finalRequired, project.unit),
                 )
             }
@@ -118,6 +127,7 @@ private data class WidgetGoal(
     val name: String,
     val color: String,
     val progress: Float,
+    val streak: Int,
     val message: String,
 )
 
@@ -192,6 +202,13 @@ private fun WidgetGoalRow(goal: WidgetGoal) {
                     ),
                     modifier = GlanceModifier.defaultWeight(),
                 )
+                if (goal.streak > 0) {
+                    Text(
+                        text = "\uD83D\uDD25${goal.streak}",
+                        style = TextStyle(fontSize = 11.sp, color = GlanceTheme.colors.onSurfaceVariant),
+                    )
+                    Spacer(GlanceModifier.width(4.dp))
+                }
                 Text(
                     text = "${(goal.progress * 100).toInt()}%",
                     style = TextStyle(fontSize = 11.sp, color = GlanceTheme.colors.onSurfaceVariant),
@@ -217,10 +234,11 @@ private fun WidgetGoalRow(goal: WidgetGoal) {
 
         Spacer(GlanceModifier.width(8.dp))
 
-        // Quick log "+" button
+        // Quick log button
         Box(
             modifier = GlanceModifier
-                .size(28.dp)
+                .height(28.dp)
+                .padding(horizontal = 8.dp)
                 .background(GlanceTheme.colors.primary)
                 .clickable(
                     actionStartActivity<QuickLogActivity>(
@@ -230,10 +248,10 @@ private fun WidgetGoalRow(goal: WidgetGoal) {
             contentAlignment = Alignment.Center,
         ) {
             Text(
-                text = "+",
+                text = "Log",
                 style = TextStyle(
                     fontWeight = FontWeight.Bold,
-                    fontSize = 16.sp,
+                    fontSize = 12.sp,
                     color = GlanceTheme.colors.onPrimary,
                 ),
             )

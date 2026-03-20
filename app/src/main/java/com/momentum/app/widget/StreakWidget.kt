@@ -108,10 +108,10 @@ private fun Content(data: StreakData) {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(
-            text = "${data.streak}",
+            text = "\uD83D\uDD25 ${data.streak}",
             style = TextStyle(
                 fontWeight = FontWeight.Bold,
-                fontSize = 28.sp,
+                fontSize = 36.sp,
                 color = GlanceTheme.colors.primary,
             ),
         )
@@ -119,18 +119,19 @@ private fun Content(data: StreakData) {
         Text(
             text = "day streak",
             style = TextStyle(
-                fontSize = 12.sp,
+                fontSize = 13.sp,
                 color = GlanceTheme.colors.onSurfaceVariant,
             ),
         )
 
         if (data.goalName.isNotEmpty()) {
-            Spacer(GlanceModifier.height(2.dp))
+            Spacer(GlanceModifier.height(4.dp))
 
             Text(
                 text = data.goalName,
                 style = TextStyle(
-                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Medium,
+                    fontSize = 13.sp,
                     color = GlanceTheme.colors.onSurface,
                 ),
                 maxLines = 1,

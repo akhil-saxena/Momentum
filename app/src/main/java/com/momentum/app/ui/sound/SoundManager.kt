@@ -11,6 +11,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -37,7 +38,7 @@ class SoundManager @Inject constructor(
         )
         .build()
 
-    private var loadedSounds = mutableMapOf<SoundEvent, Int>()
+    private var loadedSounds = ConcurrentHashMap<SoundEvent, Int>()
     private var currentPack: SoundPack = SoundPack.SOFT
     private var volume: Float = 1f
     private var enabled: Boolean = true

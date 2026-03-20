@@ -25,6 +25,7 @@ import com.momentum.app.ui.screens.goals.EditGoalScreen
 import com.momentum.app.ui.screens.goals.GoalDetailScreen
 import com.momentum.app.ui.screens.goals.GoalsScreen
 import com.momentum.app.ui.screens.goals.NewGoalScreen
+import com.momentum.app.ui.screens.onboarding.OnboardingScreen
 import com.momentum.app.ui.screens.tasks.TasksScreen
 import com.momentum.app.ui.animation.ScreenTransitions
 import com.momentum.app.ui.theme.FeatherIcon
@@ -48,7 +49,11 @@ enum class Tab(val route: String, val label: String, val iconName: String) {
  *   to the goal detail screen when provided.
  */
 @Composable
-fun MomentumApp(deepLinkGoalId: String? = null) {
+fun MomentumApp(
+    deepLinkGoalId: String? = null,
+    showOnboarding: Boolean = false,
+    onOnboardingComplete: () -> Unit = {},
+) {
     val navController = rememberNavController()
     val pagerState = rememberPagerState(pageCount = { Tab.entries.size })
     val coroutineScope = rememberCoroutineScope()
@@ -60,6 +65,8 @@ fun MomentumApp(deepLinkGoalId: String? = null) {
             navController.navigate("goal/$deepLinkGoalId")
         }
     }
+
+    val startDestination = if (showOnboarding) "onboarding" else "home"
 
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
@@ -90,7 +97,17 @@ fun MomentumApp(deepLinkGoalId: String? = null) {
             }
         }
     ) { padding ->
-        NavHost(navController = navController, startDestination = "home") {
+        NavHost(navController = navController, startDestination = startDestination) {
+            composable("onboarding") {
+                OnboardingScreen(
+                    onComplete = {
+                        onOnboardingComplete()
+                        navController.navigate("home") {
+                            popUpTo("onboarding") { inclusive = true }
+                        }
+                    },
+                )
+            }
             composable("home") {
                 HorizontalPager(
                     state = pagerState,

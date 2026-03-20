@@ -18,6 +18,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.momentum.app.ui.components.MomentumChip
 import com.momentum.app.ui.components.MomentumIconButton
 import com.momentum.app.ui.components.MomentumTextButton
+import com.momentum.app.ui.components.OnboardingTip
 import com.momentum.app.util.Analytics
 import com.momentum.app.ui.theme.FeatherIcon
 import com.momentum.app.ui.theme.momentumTopAppBarColors
@@ -54,6 +55,7 @@ fun CalendarScreen(
     val calendarMode by viewModel.calendarMode.collectAsState()
     val projects by viewModel.projects.collectAsState()
     val selectedProject by viewModel.selectedProject.collectAsState()
+    val tipDismissed by viewModel.tipDismissed.collectAsState()
 
     val scope = rememberCoroutineScope()
     val monthName = Month.of(month).getDisplayName(TextStyle.FULL, Locale.getDefault())
@@ -98,6 +100,14 @@ fun CalendarScreen(
                 .fillMaxSize()
                 .padding(padding),
         ) {
+            // Onboarding tip
+            OnboardingTip(
+                text = "Switch between Goals and Tasks views to see different data",
+                settingsKey = "tip_calendar_shown",
+                dismissed = tipDismissed,
+                onDismiss = { viewModel.dismissTip() },
+            )
+
             // Progress / Tasks toggle — segmented button style matching GoalsScreen
             SingleChoiceSegmentedButtonRow(
                 modifier = Modifier

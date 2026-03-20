@@ -9,6 +9,7 @@ import androidx.compose.runtime.getValue
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.momentum.app.data.dao.SettingsDao
+import com.momentum.app.data.model.SettingsEntity
 import com.momentum.app.ui.MomentumApp
 import com.momentum.app.ui.theme.MomentumTheme
 import com.momentum.app.util.SampleDataSeeder
@@ -17,6 +18,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import javax.inject.Inject
 
 /**
@@ -42,6 +44,9 @@ class MainActivity : ComponentActivity() {
         }
 
         val goalId = intent?.getStringExtra("goal_id")
+        val showOnboarding = runBlocking(Dispatchers.IO) {
+            settingsDao.get("onboarding_complete") == null
+        }
 
         setContent {
             val themeMode by settingsDao.observeValue("theme_mode")
@@ -49,7 +54,15 @@ class MainActivity : ComponentActivity() {
                 .collectAsStateWithLifecycle(initialValue = "system")
 
             MomentumTheme(themeMode = themeMode) {
-                MomentumApp(deepLinkGoalId = goalId)
+                MomentumApp(
+                    deepLinkGoalId = goalId,
+                    showOnboarding = showOnboarding,
+                    onOnboardingComplete = {
+                        CoroutineScope(Dispatchers.IO).launch {
+                            settingsDao.set(SettingsEntity("onboarding_complete", "true"))
+                        }
+                    },
+                )
             }
         }
     }

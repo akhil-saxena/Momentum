@@ -143,40 +143,38 @@ fun GoalsScreen(
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { padding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding),
-        ) {
-            // Goals / Insights toggle — outside PullToRefreshBox so it stays fixed
-            SingleChoiceSegmentedButtonRow(
+        if (!insightsMode) {
+            PullToRefreshBox(
+                isRefreshing = isLoading,
+                onRefresh = { viewModel.fullRefresh() },
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = Spacing.lg, vertical = Spacing.sm),
+                    .fillMaxSize()
+                    .padding(padding),
             ) {
-                SegmentedButton(
-                    selected = !insightsMode,
-                    onClick = { viewModel.setInsightsMode(false) },
-                    shape = SegmentedButtonDefaults.itemShape(0, 2),
-                ) { Text("Goals") }
-                SegmentedButton(
-                    selected = insightsMode,
-                    onClick = { viewModel.setInsightsMode(true) },
-                    shape = SegmentedButtonDefaults.itemShape(1, 2),
-                ) { Text("Insights") }
-            }
-
-            if (!insightsMode) {
-                PullToRefreshBox(
-                    isRefreshing = isLoading,
-                    onRefresh = { viewModel.fullRefresh() },
+                LazyColumn(
                     modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(vertical = Spacing.sm),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.md),
                 ) {
-                    LazyColumn(
-                        modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(vertical = Spacing.lg),
-                        verticalArrangement = Arrangement.spacedBy(Spacing.md),
-                    ) {
+                    // Goals / Insights toggle
+                    item {
+                        SingleChoiceSegmentedButtonRow(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = Spacing.lg, vertical = Spacing.xs),
+                        ) {
+                            SegmentedButton(
+                                selected = true,
+                                onClick = {},
+                                shape = SegmentedButtonDefaults.itemShape(0, 2),
+                            ) { Text("Goals") }
+                            SegmentedButton(
+                                selected = false,
+                                onClick = { viewModel.setInsightsMode(true) },
+                                shape = SegmentedButtonDefaults.itemShape(1, 2),
+                            ) { Text("Insights") }
+                        }
+                    }
                         // Quote card
                         if (quote != null) {
                             item {
@@ -344,13 +342,36 @@ fun GoalsScreen(
                         }
                     }
                 }
-            } else {
+        } else {
+            // Insights mode
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding),
+            ) {
+                SingleChoiceSegmentedButtonRow(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = Spacing.lg, vertical = Spacing.xs),
+                ) {
+                    SegmentedButton(
+                        selected = false,
+                        onClick = { viewModel.setInsightsMode(false) },
+                        shape = SegmentedButtonDefaults.itemShape(0, 2),
+                    ) { Text("Goals") }
+                    SegmentedButton(
+                        selected = true,
+                        onClick = {},
+                        shape = SegmentedButtonDefaults.itemShape(1, 2),
+                    ) { Text("Insights") }
+                }
                 InsightsView(
                     score = productivityScore,
                     weeklyTrend = weeklyTrend,
                     goalDistribution = goalDistribution,
                     dayOfWeek = dayOfWeek,
                     topStreaks = topStreaks,
+                    modifier = Modifier.weight(1f),
                 )
             }
         }

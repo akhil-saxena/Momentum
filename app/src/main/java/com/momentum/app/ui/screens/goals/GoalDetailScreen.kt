@@ -52,6 +52,7 @@ import com.momentum.app.ui.sound.SoundEvent
 import com.momentum.app.util.Analytics
 import com.momentum.app.util.DateUtils
 import com.momentum.app.util.HapticUtils
+import com.momentum.app.util.ShareUtils
 import com.momentum.app.util.formatNum
 
 /**
@@ -102,6 +103,7 @@ fun GoalDetailScreen(
     val heatmapData by viewModel.heatmapData.collectAsState()
     val goalStats by viewModel.goalStats.collectAsState()
     val personalBest by viewModel.personalBestAmount.collectAsState()
+    val streak by viewModel.streak.collectAsState()
     val streakMilestone by viewModel.streakMilestone.collectAsState()
 
     var showLogModal by remember { mutableStateOf(false) }
@@ -191,6 +193,20 @@ fun GoalDetailScreen(
                         )
                     },
                     actions = {
+                        MomentumIconButton(
+                            icon = FeatherIcon.resolve("share"),
+                            onClick = {
+                                ShareUtils.shareGoalProgress(
+                                    context = context,
+                                    name = p.name,
+                                    totalLogged = totalLogged,
+                                    totalTarget = p.totalTarget,
+                                    unit = p.unit,
+                                    streak = streak,
+                                )
+                            },
+                            contentDescription = "Share",
+                        )
                         MomentumIconButton(
                             icon = Icons.Outlined.Edit,
                             onClick = { onNavigateToEdit(p.id) },

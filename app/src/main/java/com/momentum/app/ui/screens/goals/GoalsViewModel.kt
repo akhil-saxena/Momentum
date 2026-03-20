@@ -2,13 +2,12 @@ package com.momentum.app.ui.screens.goals
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.momentum.app.data.model.ProjectDashboardItem
-import com.momentum.app.data.model.ProjectEntity
-import com.momentum.app.data.model.Quote
-import com.momentum.app.data.model.TagEntity
+import com.momentum.app.data.model.*
 import com.momentum.app.data.repository.ProjectRepository
 import com.momentum.app.data.repository.TagRepository
+import com.momentum.app.engine.AnalyticsEngine
 import com.momentum.app.util.Analytics
+import com.momentum.app.util.DateUtils
 import com.momentum.app.util.QuoteRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.*
@@ -44,6 +43,25 @@ class GoalsViewModel @Inject constructor(
 
     private val _isLoading = MutableStateFlow(false)
     val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
+
+    // Analytics / Insights state
+    private val _insightsMode = MutableStateFlow(false)
+    val insightsMode: StateFlow<Boolean> = _insightsMode.asStateFlow()
+
+    private val _productivityScore = MutableStateFlow<ProductivityScore?>(null)
+    val productivityScore: StateFlow<ProductivityScore?> = _productivityScore.asStateFlow()
+
+    private val _weeklyTrend = MutableStateFlow<List<WeeklyTrendPoint>>(emptyList())
+    val weeklyTrend: StateFlow<List<WeeklyTrendPoint>> = _weeklyTrend.asStateFlow()
+
+    private val _goalDistribution = MutableStateFlow<List<GoalDistributionItem>>(emptyList())
+    val goalDistribution: StateFlow<List<GoalDistributionItem>> = _goalDistribution.asStateFlow()
+
+    private val _dayOfWeek = MutableStateFlow<List<DayOfWeekPoint>>(emptyList())
+    val dayOfWeek: StateFlow<List<DayOfWeekPoint>> = _dayOfWeek.asStateFlow()
+
+    private val _topStreaks = MutableStateFlow<List<Pair<String, Int>>>(emptyList())
+    val topStreaks: StateFlow<List<Pair<String, Int>>> = _topStreaks.asStateFlow()
 
     private var tagMappings: Map<String, List<String>> = emptyMap()
 
@@ -130,6 +148,30 @@ class GoalsViewModel @Inject constructor(
             tagMappings = tagRepo.getAllMappings()
                 .groupBy({ it.projectId }, { it.tagId })
             _isLoading.value = false
+        }
+    }
+
+    fun setInsightsMode(enabled: Boolean) {
+        _insightsMode.value = enabled
+        if (enabled) loadInsights()
+    }
+
+    private fun loadInsights() {
+        viewModelScope.launch {
+            val today = DateUtils.today()
+            val startDate = java.time.LocalDate.parse(today).minusDays(60).toString()
+            val dailyTotals = projectRepo.getAnalyticsDailyTotals(startDate, today)
+            val dashboard = _projects.value
+
+            _productivityScore.value = AnalyticsEngine.computeProductivityScore(dailyTotals, dashboard, today)
+            _weeklyTrend.value = AnalyticsEngine.computeWeeklyTrend(dailyTotals, todayStr = today)
+            _goalDistribution.value = AnalyticsEngine.computeGoalDistribution(dashboard)
+            _dayOfWeek.value = AnalyticsEngine.computeDayOfWeekDistribution(dailyTotals)
+            _topStreaks.value = dashboard
+                .filter { it.streak > 0 }
+                .sortedByDescending { it.streak }
+                .take(3)
+                .map { it.project.name to it.streak }
         }
     }
 

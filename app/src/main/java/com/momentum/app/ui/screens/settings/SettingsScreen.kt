@@ -237,7 +237,7 @@ fun SettingsScreen(
             // ── About ─────────────────────────────────────────────
             SectionLabel("About")
             SettingsCard {
-                SettingsRow(title = "Version", subtitle = "v1.2.0")
+                SettingsRow(title = "Version", subtitle = "v1.3.0")
                 Div()
                 SettingsRow(
                     title = "Terms of Service",

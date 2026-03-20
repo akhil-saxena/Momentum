@@ -1,0 +1,208 @@
+package com.momentum.app.engine
+
+import com.momentum.app.data.dao.DailyTotal
+import com.momentum.app.data.model.*
+import java.time.DayOfWeek
+import java.time.LocalDate
+import java.time.format.TextStyle
+import java.time.temporal.ChronoUnit
+import java.util.Locale
+
+/**
+ * Pure-Kotlin analytics computations.
+ * No Android dependencies — fully unit testable.
+ */
+object AnalyticsEngine {
+
+    /**
+     * Computes a 0-100 productivity score.
+     * Consistency (40%) + Pace (30%) + Streak (30%)
+     */
+    fun computeProductivityScore(
+        dailyTotals: List<DailyTotal>,
+        projects: List<ProjectDashboardItem>,
+        todayStr: String,
+    ): ProductivityScore {
+        val today = LocalDate.parse(todayStr)
+        val thirtyDaysAgo = today.minusDays(29)
+
+        // Consistency: % of last 30 days with a log
+        val daysWithLogs = dailyTotals.count {
+            val d = LocalDate.parse(it.date)
+            !d.isBefore(thirtyDaysAgo) && !d.isAfter(today) && it.total > 0
+        }
+        val consistency = (daysWithLogs / 30f).coerceIn(0f, 1f)
+
+        // Pace: avg(logged/required) across goals with targets
+        val goalsWithTargets = projects.filter { (it.project.totalTarget ?: 0.0) > 0 && it.requiredToday > 0 }
+        val pace = if (goalsWithTargets.isNotEmpty()) {
+            goalsWithTargets.map { (it.loggedToday / it.requiredToday).coerceAtMost(2.0) }
+                .average().toFloat().coerceIn(0f, 1f)
+        } else {
+            if (projects.isNotEmpty() && dailyTotals.isNotEmpty()) 0.5f else 0f
+        }
+
+        // Streak: best active streak, mapped 0-30pts
+        val bestStreak = projects.maxOfOrNull { it.streak } ?: 0
+        val streakScore = when {
+            bestStreak >= 30 -> 1f
+            bestStreak >= 7 -> bestStreak / 30f
+            else -> bestStreak / 30f
+        }.coerceIn(0f, 1f)
+
+        val score = ((consistency * 40) + (pace * 30) + (streakScore * 30)).toInt().coerceIn(0, 100)
+
+        // Trend: compare current score to what it would have been 7 days ago
+        val weekAgo = today.minusDays(6)
+        val prevDaysWithLogs = dailyTotals.count {
+            val d = LocalDate.parse(it.date)
+            !d.isBefore(weekAgo.minusDays(29)) && !d.isAfter(weekAgo) && it.total > 0
+        }
+        val prevConsistency = (prevDaysWithLogs / 30f).coerceIn(0f, 1f)
+        val prevScore = ((prevConsistency * 40) + (pace * 30) + (streakScore * 30)).toInt()
+        val trend = when {
+            score > prevScore + 2 -> ScoreTrend.UP
+            score < prevScore - 2 -> ScoreTrend.DOWN
+            else -> ScoreTrend.STABLE
+        }
+
+        return ProductivityScore(score, trend, consistency, pace, bestStreak)
+    }
+
+    /**
+     * Groups daily totals into ISO weeks, returns last N weeks.
+     */
+    fun computeWeeklyTrend(
+        dailyTotals: List<DailyTotal>,
+        weeksBack: Int = 8,
+        todayStr: String,
+    ): List<WeeklyTrendPoint> {
+        val today = LocalDate.parse(todayStr)
+        // Find Monday of current week
+        val currentMonday = today.with(DayOfWeek.MONDAY)
+        val startMonday = currentMonday.minusWeeks(weeksBack.toLong() - 1)
+
+        val weekMap = mutableMapOf<LocalDate, Double>()
+        for (i in 0 until weeksBack) {
+            weekMap[startMonday.plusWeeks(i.toLong())] = 0.0
+        }
+
+        dailyTotals.forEach { dt ->
+            val date = LocalDate.parse(dt.date)
+            val monday = date.with(DayOfWeek.MONDAY)
+            if (weekMap.containsKey(monday)) {
+                weekMap[monday] = (weekMap[monday] ?: 0.0) + dt.total
+            }
+        }
+
+        return weekMap.entries.sortedBy { it.key }.map { (monday, total) ->
+            val label = "${monday.month.getDisplayName(TextStyle.SHORT, Locale.getDefault())} ${monday.dayOfMonth}"
+            WeeklyTrendPoint(label, total)
+        }
+    }
+
+    /**
+     * Per-goal distribution of total logged work.
+     */
+    fun computeGoalDistribution(
+        projects: List<ProjectDashboardItem>,
+    ): List<GoalDistributionItem> {
+        val total = projects.sumOf { it.totalLogged }
+        if (total <= 0) return emptyList()
+        return projects
+            .filter { it.totalLogged > 0 }
+            .sortedByDescending { it.totalLogged }
+            .map {
+                GoalDistributionItem(
+                    name = it.project.name,
+                    color = it.project.color,
+                    totalLogged = it.totalLogged,
+                    percentage = (it.totalLogged / total).toFloat(),
+                )
+            }
+    }
+
+    /**
+     * Average logged amount per day of week (Mon-Sun).
+     */
+    fun computeDayOfWeekDistribution(
+        dailyTotals: List<DailyTotal>,
+    ): List<DayOfWeekPoint> {
+        val grouped = dailyTotals.groupBy {
+            LocalDate.parse(it.date).dayOfWeek
+        }
+        return DayOfWeek.entries.map { dow ->
+            val totals = grouped[dow] ?: emptyList()
+            val avg = if (totals.isNotEmpty()) totals.sumOf { it.total } / totals.size else 0.0
+            DayOfWeekPoint(
+                dayName = dow.getDisplayName(TextStyle.SHORT, Locale.getDefault()),
+                dayIndex = dow.value,
+                avgLogged = avg,
+            )
+        }
+    }
+
+    /**
+     * Daily trend line for a single goal, last N days.
+     * Fills missing dates with 0.
+     */
+    fun computeDailyTrend(
+        dailyTotals: List<DailyTotal>,
+        dailyTarget: Double?,
+        daysBack: Int = 30,
+        todayStr: String,
+    ): List<DailyTrendPoint> {
+        val today = LocalDate.parse(todayStr)
+        val start = today.minusDays(daysBack.toLong() - 1)
+        val lookup = dailyTotals.associate { it.date to it.total }
+
+        return (0 until daysBack).map { offset ->
+            val date = start.plusDays(offset.toLong())
+            DailyTrendPoint(
+                date = date.toString(),
+                logged = lookup[date.toString()] ?: 0.0,
+                targetPace = dailyTarget,
+            )
+        }
+    }
+
+    /**
+     * Per-goal summary statistics.
+     */
+    fun computeGoalStats(
+        dailyTotals: List<DailyTotal>,
+        todayStr: String,
+        startDate: String?,
+    ): GoalStats {
+        if (dailyTotals.isEmpty()) {
+            return GoalStats(0, null, 0.0, 0)
+        }
+
+        val effectiveStart = if (startDate != null) {
+            LocalDate.parse(startDate)
+        } else {
+            LocalDate.parse(dailyTotals.minOf { it.date })
+        }
+        val today = LocalDate.parse(todayStr)
+        val totalDays = ChronoUnit.DAYS.between(effectiveStart, today).toInt() + 1
+
+        val activeDays = dailyTotals.count { it.total > 0 }
+        val consistency = if (totalDays > 0) ((activeDays * 100) / totalDays) else 0
+
+        // Best day of week
+        val dowAvg = dailyTotals.filter { it.total > 0 }
+            .groupBy { LocalDate.parse(it.date).dayOfWeek }
+            .mapValues { (_, v) -> v.sumOf { it.total } / v.size }
+        val bestDow = dowAvg.maxByOrNull { it.value }
+        val bestDay = bestDow?.key?.getDisplayName(TextStyle.FULL, Locale.getDefault())
+
+        val avgPerDay = if (activeDays > 0) dailyTotals.sumOf { it.total } / activeDays else 0.0
+
+        return GoalStats(
+            consistencyPercent = consistency.coerceIn(0, 100),
+            bestDay = bestDay,
+            avgPerDay = avgPerDay,
+            totalDaysActive = activeDays,
+        )
+    }
+}

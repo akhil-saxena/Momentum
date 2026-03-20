@@ -58,6 +58,11 @@ fun CalendarScreen(
     val scope = rememberCoroutineScope()
     val monthName = Month.of(month).getDisplayName(TextStyle.FULL, Locale.getDefault())
 
+    // Selected goal color — used for calendar highlights and day detail sheet
+    val goalAccentColor = selectedProject?.color?.let {
+        try { androidx.compose.ui.graphics.Color(android.graphics.Color.parseColor(it)) } catch (_: Exception) { null }
+    } ?: MaterialTheme.colorScheme.primary
+
     val pagerState = rememberPagerState(initialPage = 100, pageCount = { 201 })
     var lastPage by remember { mutableIntStateOf(100) }
 
@@ -167,6 +172,7 @@ fun CalendarScreen(
                     month = month,
                     dayData = dayData,
                     selectedDay = selectedDay,
+                    accentColor = goalAccentColor,
                     onDayClick = { HapticUtils.light(context); viewModel.selectDay(it) },
                     modifier = Modifier.padding(horizontal = Spacing.sm),
                 )
@@ -190,14 +196,10 @@ fun CalendarScreen(
     }
 
     // Day detail sheet
-    val projectColor = selectedProject?.color?.let {
-        try { androidx.compose.ui.graphics.Color(android.graphics.Color.parseColor(it)) } catch (_: Exception) { null }
-    } ?: MaterialTheme.colorScheme.primary
-
     DayDetailSheet(
         dayDetail = dayDetail,
         selectedGoalUnit = selectedProject?.unit,
-        selectedGoalColor = projectColor,
+        selectedGoalColor = goalAccentColor,
         onDismiss = { viewModel.dismissDayDetail() },
     )
 }

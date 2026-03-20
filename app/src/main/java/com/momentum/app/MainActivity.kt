@@ -11,8 +11,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.momentum.app.data.dao.SettingsDao
 import com.momentum.app.ui.MomentumApp
 import com.momentum.app.ui.theme.MomentumTheme
+import com.momentum.app.util.SampleDataSeeder
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /**
@@ -26,11 +30,16 @@ import javax.inject.Inject
 class MainActivity : ComponentActivity() {
 
     @Inject lateinit var settingsDao: SettingsDao
+    @Inject lateinit var sampleDataSeeder: SampleDataSeeder
 
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+
+        CoroutineScope(Dispatchers.IO).launch {
+            sampleDataSeeder.seedIfNeeded()
+        }
 
         val goalId = intent?.getStringExtra("goal_id")
 

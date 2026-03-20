@@ -96,6 +96,18 @@ class GoalDetailViewModel @Inject constructor(
 
     fun clearTimerLogAmount() { _timerLogAmount.value = null }
 
+    /** Non-null when today's logged amount is a personal best (highest single-day total). */
+    private val _personalBestAmount = MutableStateFlow<Double?>(null)
+    val personalBestAmount: StateFlow<Double?> = _personalBestAmount.asStateFlow()
+
+    fun clearPersonalBest() { _personalBestAmount.value = null }
+
+    /** Non-null when the current streak hits a milestone (7, 14, 30, 50, 100). */
+    private val _streakMilestone = MutableStateFlow<Int?>(null)
+    val streakMilestone: StateFlow<Int?> = _streakMilestone.asStateFlow()
+
+    fun clearStreakMilestone() { _streakMilestone.value = null }
+
     private var timerJob: Job? = null
 
     init {
@@ -228,6 +240,23 @@ class GoalDetailViewModel @Inject constructor(
             val dailyHit = project != null && project.dailyTarget > 0 && loggedToday >= project.dailyTarget
             _lastLogResult.value = LogResult(amount, unit, dailyHit)
             Analytics.progressLogged("manual")
+
+            // Check for personal best (highest single-day total)
+            val allDailyTotals = logDao.getDailyTotals(projectId, 365)
+            val previousMax = allDailyTotals
+                .filter { it.date != today }
+                .maxOfOrNull { it.total } ?: 0.0
+            if (loggedToday > previousMax && previousMax > 0) {
+                _personalBestAmount.value = loggedToday
+            }
+
+            // Check for streak milestone
+            val restDays = project?.restDays ?: "[]"
+            val currentStreak = StreakEngine.computeStreak(projectId, logDao, restDays, today)
+            val milestones = listOf(7, 14, 30, 50, 100)
+            if (currentStreak in milestones) {
+                _streakMilestone.value = currentStreak
+            }
 
             // Refresh home screen widget
             appContext.sendBroadcast(Intent("com.momentum.app.WIDGET_REFRESH"))

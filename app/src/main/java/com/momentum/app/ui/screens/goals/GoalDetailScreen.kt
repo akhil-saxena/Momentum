@@ -33,6 +33,7 @@ import com.momentum.app.ui.components.ConfettiOverlay
 import com.momentum.app.ui.components.EmptyState
 import com.momentum.app.ui.components.MomentumCard
 import com.momentum.app.ui.components.MomentumDivider
+import com.momentum.app.ui.components.StreakCelebrationDialog
 import com.momentum.app.ui.components.MomentumIconButton
 import com.momentum.app.ui.components.MomentumMiniCard
 import com.momentum.app.ui.components.MomentumSectionHeader
@@ -100,6 +101,8 @@ fun GoalDetailScreen(
     val trendData by viewModel.trendData.collectAsState()
     val heatmapData by viewModel.heatmapData.collectAsState()
     val goalStats by viewModel.goalStats.collectAsState()
+    val personalBest by viewModel.personalBestAmount.collectAsState()
+    val streakMilestone by viewModel.streakMilestone.collectAsState()
 
     var showLogModal by remember { mutableStateOf(false) }
     var prefilledLogAmount by remember { mutableStateOf<Double?>(null) }
@@ -129,6 +132,17 @@ fun GoalDetailScreen(
         }
         snackbarHostState.showSnackbar(msg, duration = SnackbarDuration.Short)
         viewModel.clearLogResult()
+    }
+
+    // Personal best snackbar
+    LaunchedEffect(personalBest) {
+        val amount = personalBest ?: return@LaunchedEffect
+        HapticUtils.success(context)
+        snackbarHostState.showSnackbar(
+            "\u2B50 Personal best! ${formatNum(amount)} ${project?.unit ?: ""} today",
+            duration = SnackbarDuration.Short,
+        )
+        viewModel.clearPersonalBest()
     }
 
     val p = project
@@ -446,6 +460,15 @@ fun GoalDetailScreen(
             onFinish = { viewModel.dismissConfetti() },
             onStart = { viewModel.soundManager.play(SoundEvent.STREAK_MILESTONE) },
         )
+
+        // Streak milestone celebration dialog
+        if (streakMilestone != null) {
+            StreakCelebrationDialog(
+                streak = streakMilestone!!,
+                goalName = p.name,
+                onDismiss = { viewModel.clearStreakMilestone() },
+            )
+        }
     }
 
     // Log modal

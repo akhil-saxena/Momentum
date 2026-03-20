@@ -34,6 +34,7 @@ import com.momentum.app.ui.components.MomentumCard
 import com.momentum.app.ui.components.MomentumChip
 import com.momentum.app.ui.components.MomentumDialog
 import com.momentum.app.ui.components.MomentumIconButton
+import com.momentum.app.ui.components.OnboardingTip
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import com.momentum.app.ui.theme.FeatherIcon
@@ -104,6 +105,7 @@ fun GoalsScreen(
     val goalDistribution by viewModel.goalDistribution.collectAsState()
     val dayOfWeek by viewModel.dayOfWeek.collectAsState()
     val topStreaks by viewModel.topStreaks.collectAsState()
+    val tipDismissed by viewModel.tipDismissed.collectAsState()
 
     var showArchived by remember { mutableStateOf(false) }
     var showDeleteDialog by remember { mutableStateOf(false) }
@@ -206,6 +208,18 @@ fun GoalsScreen(
                                     selectedId = selectedTagId,
                                     onSelect = { HapticUtils.light(context); viewModel.selectTag(it) },
                                     modifier = Modifier.animateItem(),
+                                )
+                            }
+                        }
+
+                        // Onboarding tip
+                        if (projects.isNotEmpty()) {
+                            item {
+                                OnboardingTip(
+                                    text = "Tap a goal to log progress and see detailed analytics",
+                                    settingsKey = "tip_goals_shown",
+                                    dismissed = tipDismissed,
+                                    onDismiss = { viewModel.dismissTip() },
                                 )
                             }
                         }

@@ -74,7 +74,13 @@ fun Modifier.bounceOnClick(): Modifier = composed {
             awaitEachGesture {
                 awaitFirstDown(requireUnconsumed = false)
                 pressed = true
-                val up = try { waitForUpOrCancellation() } catch (_: Exception) { null }
+                val up = try {
+                    waitForUpOrCancellation()
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    null
+                }
                 pressed = false
             }
         }
@@ -92,8 +98,10 @@ fun Modifier.pulseOnChange(key: Any?): Modifier = composed {
     val reduced = remember { MomentumMotion.isReducedMotion(context) }
 
     val scale = remember { Animatable(1f) }
+    var isFirstComposition by remember { mutableStateOf(true) }
 
     LaunchedEffect(key) {
+        if (isFirstComposition) { isFirstComposition = false; return@LaunchedEffect }
         if (reduced) return@LaunchedEffect
         scale.animateTo(1.05f, animationSpec = tween(MomentumMotion.PULSE_DURATION / 2))
         scale.animateTo(1f, animationSpec = tween(MomentumMotion.PULSE_DURATION / 2))

@@ -116,4 +116,12 @@ interface LogDao {
     /** Returns every log entry in the database (used for backup/export). */
     @Query("SELECT * FROM logs")
     suspend fun getAll(): List<LogEntity>
+
+    /** All daily totals across ALL projects for a date range. */
+    @Query("SELECT date, SUM(amount) as total FROM logs WHERE date >= :startDate AND date <= :endDate GROUP BY date ORDER BY date")
+    suspend fun getAllDailyTotals(startDate: String, endDate: String): List<DailyTotal>
+
+    /** Daily totals for a specific project within a date range. */
+    @Query("SELECT date, SUM(amount) as total FROM logs WHERE projectId = :projectId AND date >= :startDate AND date <= :endDate GROUP BY date ORDER BY date")
+    suspend fun getDailyTotalsForRange(projectId: String, startDate: String, endDate: String): List<DailyTotal>
 }

@@ -428,6 +428,7 @@ fun GoalDetailScreen(
         ConfettiOverlay(
             visible = showConfetti,
             onFinish = { viewModel.dismissConfetti() },
+            onStart = { viewModel.soundManager.play(SoundEvent.STREAK_MILESTONE) },
         )
     }
 

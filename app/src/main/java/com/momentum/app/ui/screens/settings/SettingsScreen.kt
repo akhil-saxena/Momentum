@@ -33,6 +33,8 @@ import com.momentum.app.ui.theme.momentumSwitchColors
 import com.momentum.app.ui.theme.IconSize
 import com.momentum.app.ui.theme.Radius
 import com.momentum.app.ui.theme.Spacing
+import com.momentum.app.ui.sound.SoundEvent
+import com.momentum.app.ui.sound.SoundPack
 import com.momentum.app.util.Analytics
 import com.momentum.app.util.HapticUtils
 
@@ -66,6 +68,9 @@ fun SettingsScreen(
     val isBackingUp by viewModel.isBackingUp.collectAsStateWithLifecycle()
     val syncHour by viewModel.syncHour.collectAsStateWithLifecycle()
     val syncMinute by viewModel.syncMinute.collectAsStateWithLifecycle()
+    val soundEnabled by viewModel.soundEnabled.collectAsStateWithLifecycle()
+    val soundPack by viewModel.soundPack.collectAsStateWithLifecycle()
+    val soundVolume by viewModel.soundVolume.collectAsStateWithLifecycle()
 
     LaunchedEffect(deleteComplete) {
         if (deleteComplete) onNavigateBack()
@@ -124,6 +129,59 @@ fun SettingsScreen(
                 )
             }
 
+            // ── Sound ──────────────────────────────────────────────
+            SectionLabel("Sound")
+            SettingsCard {
+                SettingsRow(
+                    title = "Sound Effects",
+                    subtitle = if (soundEnabled) "On" else "Off",
+                    trailing = {
+                        Switch(
+                            colors = momentumSwitchColors(),
+                            checked = soundEnabled,
+                            onCheckedChange = { viewModel.setSoundEnabled(it) },
+                        )
+                    },
+                )
+                if (soundEnabled) {
+                    Div()
+                    SoundPack.entries.forEach { pack ->
+                        SettingsRow(
+                            title = pack.label,
+                            onClick = {
+                                viewModel.setSoundPack(pack)
+                                viewModel.soundManager.play(SoundEvent.TASK_COMPLETE)
+                            },
+                            trailing = {
+                                RadioButton(
+                                    selected = soundPack == pack,
+                                    onClick = {
+                                        viewModel.setSoundPack(pack)
+                                        viewModel.soundManager.play(SoundEvent.TASK_COMPLETE)
+                                    },
+                                )
+                            },
+                        )
+                    }
+                    Div()
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = Spacing.lg, vertical = Spacing.sm),
+                    ) {
+                        Text("Volume", style = MaterialTheme.typography.bodyLarge)
+                        Slider(
+                            value = soundVolume,
+                            onValueChange = { viewModel.setSoundVolume(it) },
+                            onValueChangeFinished = {
+                                viewModel.soundManager.play(SoundEvent.TASK_COMPLETE)
+                            },
+                            valueRange = 0f..1f,
+                        )
+                    }
+                }
+            }
+
             // ── Reminders ─────────────────────────────────────────
             SectionLabel("Reminders")
             SettingsCard {
@@ -179,7 +237,7 @@ fun SettingsScreen(
             // ── About ─────────────────────────────────────────────
             SectionLabel("About")
             SettingsCard {
-                SettingsRow(title = "Version", subtitle = "v1.0.1")
+                SettingsRow(title = "Version", subtitle = "v1.2.0")
                 Div()
                 SettingsRow(
                     title = "Terms of Service",

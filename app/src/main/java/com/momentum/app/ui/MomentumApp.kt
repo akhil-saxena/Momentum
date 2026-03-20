@@ -26,6 +26,7 @@ import com.momentum.app.ui.screens.goals.GoalDetailScreen
 import com.momentum.app.ui.screens.goals.GoalsScreen
 import com.momentum.app.ui.screens.goals.NewGoalScreen
 import com.momentum.app.ui.screens.tasks.TasksScreen
+import com.momentum.app.ui.animation.ScreenTransitions
 import com.momentum.app.ui.theme.FeatherIcon
 import kotlinx.coroutines.launch
 
@@ -115,7 +116,13 @@ fun MomentumApp(deepLinkGoalId: String? = null) {
                     }
                 }
             }
-            composable("goal/{id}") {
+            composable(
+                route = "goal/{id}",
+                enterTransition = { ScreenTransitions.goalDetailEnter },
+                exitTransition = { ScreenTransitions.fadeExit },
+                popEnterTransition = { ScreenTransitions.fadeEnter },
+                popExitTransition = { ScreenTransitions.goalDetailExit },
+            ) {
                 GoalDetailScreen(
                     onNavigateBack = { navController.popBackStack() },
                     onNavigateToEdit = { id -> navController.navigate("goal/edit/$id") },
@@ -130,6 +137,10 @@ fun MomentumApp(deepLinkGoalId: String? = null) {
             }
             composable(
                 route = "goal/new?name={name}&icon={icon}&unit={unit}&target={target}",
+                enterTransition = { ScreenTransitions.goalDetailEnter },
+                exitTransition = { ScreenTransitions.fadeExit },
+                popEnterTransition = { ScreenTransitions.fadeEnter },
+                popExitTransition = { ScreenTransitions.goalDetailExit },
                 arguments = listOf(
                     navArgument("name") { type = NavType.StringType; defaultValue = "" },
                     navArgument("icon") { type = NavType.StringType; defaultValue = "" },
@@ -145,10 +156,22 @@ fun MomentumApp(deepLinkGoalId: String? = null) {
                     prefillTarget = entry.arguments?.getString("target") ?: "",
                 )
             }
-            composable("goal/edit/{id}") {
+            composable(
+                route = "goal/edit/{id}",
+                enterTransition = { ScreenTransitions.goalDetailEnter },
+                exitTransition = { ScreenTransitions.fadeExit },
+                popEnterTransition = { ScreenTransitions.fadeEnter },
+                popExitTransition = { ScreenTransitions.goalDetailExit },
+            ) {
                 EditGoalScreen(onNavigateBack = { navController.popBackStack() })
             }
-            composable("milestone/add/{projectId}/{unit}") { entry ->
+            composable(
+                route = "milestone/add/{projectId}/{unit}",
+                enterTransition = { ScreenTransitions.goalDetailEnter },
+                exitTransition = { ScreenTransitions.fadeExit },
+                popEnterTransition = { ScreenTransitions.fadeEnter },
+                popExitTransition = { ScreenTransitions.goalDetailExit },
+            ) { entry ->
                 val projectId = entry.arguments?.getString("projectId") ?: ""
                 val unit = entry.arguments?.getString("unit") ?: "units"
                 AddMilestoneScreen(
@@ -157,20 +180,44 @@ fun MomentumApp(deepLinkGoalId: String? = null) {
                     onNavigateBack = { navController.popBackStack() },
                 )
             }
-            composable("logs/{projectId}") {
+            composable(
+                route = "logs/{projectId}",
+                enterTransition = { ScreenTransitions.slideInFromRight },
+                exitTransition = { ScreenTransitions.fadeExit },
+                popEnterTransition = { ScreenTransitions.fadeEnter },
+                popExitTransition = { ScreenTransitions.slideOutToRight },
+            ) {
                 LogHistoryScreen(onNavigateBack = { navController.popBackStack() })
             }
-            composable("settings") {
+            composable(
+                route = "settings",
+                enterTransition = { ScreenTransitions.slideInFromRight },
+                exitTransition = { ScreenTransitions.fadeExit },
+                popEnterTransition = { ScreenTransitions.fadeEnter },
+                popExitTransition = { ScreenTransitions.slideOutToRight },
+            ) {
                 SettingsScreen(
                     onNavigateBack = { navController.popBackStack() },
                     onNavigateToTerms = { navController.navigate("terms") },
                     onNavigateToPrivacy = { navController.navigate("privacy") },
                 )
             }
-            composable("terms") {
+            composable(
+                route = "terms",
+                enterTransition = { ScreenTransitions.slideInFromRight },
+                exitTransition = { ScreenTransitions.fadeExit },
+                popEnterTransition = { ScreenTransitions.fadeEnter },
+                popExitTransition = { ScreenTransitions.slideOutToRight },
+            ) {
                 TermsScreen(onBack = { navController.popBackStack() })
             }
-            composable("privacy") {
+            composable(
+                route = "privacy",
+                enterTransition = { ScreenTransitions.slideInFromRight },
+                exitTransition = { ScreenTransitions.fadeExit },
+                popEnterTransition = { ScreenTransitions.fadeEnter },
+                popExitTransition = { ScreenTransitions.slideOutToRight },
+            ) {
                 PrivacyScreen(onBack = { navController.popBackStack() })
             }
         }

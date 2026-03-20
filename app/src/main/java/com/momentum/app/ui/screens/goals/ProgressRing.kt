@@ -1,7 +1,6 @@
 package com.momentum.app.ui.screens.goals
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.MaterialTheme
@@ -20,6 +19,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.momentum.app.ui.animation.MomentumMotion
+import com.momentum.app.ui.animation.pulseOnChange
 import com.momentum.app.ui.theme.ComponentSize
 
 /**
@@ -47,12 +48,14 @@ fun ProgressRing(
     LaunchedEffect(progress) {
         animatedProgress.animateTo(
             targetValue = progress.coerceIn(0f, 1f),
-            animationSpec = tween(durationMillis = 800),
+            animationSpec = MomentumMotion.progressFill,
         )
     }
 
     Box(
-        modifier = modifier.size(size),
+        modifier = modifier
+            .size(size)
+            .pulseOnChange(progress),
         contentAlignment = Alignment.Center,
     ) {
         val progressPercent = "${(progress * 100).toInt()}% complete"

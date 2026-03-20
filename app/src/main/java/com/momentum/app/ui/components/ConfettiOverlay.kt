@@ -36,11 +36,13 @@ private val CONFETTI_COLORS = listOf(
  *
  * @param visible When true, the animation plays; when false, nothing is rendered.
  * @param onFinish Callback invoked after the animation completes.
+ * @param onStart Callback invoked when the animation begins.
  */
 @Composable
 fun ConfettiOverlay(
     visible: Boolean,
     onFinish: () -> Unit,
+    onStart: () -> Unit = {},
 ) {
     if (!visible) return
 
@@ -59,7 +61,8 @@ fun ConfettiOverlay(
 
     val progress = remember { Animatable(0f) }
 
-    LaunchedEffect(visible) {
+    LaunchedEffect(Unit) {
+        onStart()
         progress.animateTo(
             targetValue = 1f,
             animationSpec = tween(durationMillis = 2500, easing = LinearEasing),

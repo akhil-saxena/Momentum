@@ -7,6 +7,7 @@ import com.momentum.app.data.model.TaskEntity
 import com.momentum.app.data.model.TaskWithGoal
 import com.momentum.app.data.repository.ProjectRepository
 import com.momentum.app.data.repository.TaskRepository
+import com.momentum.app.ui.sound.SoundManager
 import com.momentum.app.util.Analytics
 import com.momentum.app.util.DateUtils
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -25,6 +26,7 @@ import javax.inject.Inject
 class TasksViewModel @Inject constructor(
     private val taskRepo: TaskRepository,
     private val projectRepo: ProjectRepository,
+    val soundManager: SoundManager,
 ) : ViewModel() {
 
     private val _goals = MutableStateFlow<List<ProjectEntity>>(emptyList())

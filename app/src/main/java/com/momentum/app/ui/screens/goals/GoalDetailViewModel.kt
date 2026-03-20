@@ -14,6 +14,7 @@ import com.momentum.app.engine.DailyTargetEngine
 import com.momentum.app.engine.MilestoneEngine
 import com.momentum.app.engine.StreakEngine
 import com.momentum.app.service.TimerService
+import com.momentum.app.ui.sound.SoundManager
 import com.momentum.app.util.Analytics
 import com.momentum.app.util.DateUtils
 import android.content.Context
@@ -41,6 +42,7 @@ class GoalDetailViewModel @Inject constructor(
     private val milestoneDao: MilestoneDao,
     private val taskDao: TaskDao,
     @ApplicationContext private val appContext: Context,
+    val soundManager: SoundManager,
 ) : ViewModel() {
 
     private val projectId: String = savedStateHandle["id"] ?: ""

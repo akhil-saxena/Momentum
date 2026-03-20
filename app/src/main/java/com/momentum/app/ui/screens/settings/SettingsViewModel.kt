@@ -8,6 +8,8 @@ import com.momentum.app.data.db.MomentumDatabase
 import com.momentum.app.data.model.SettingsEntity
 import com.momentum.app.data.repository.BackupRepository
 import com.momentum.app.data.repository.GoogleDriveRepository
+import com.momentum.app.ui.sound.SoundManager
+import com.momentum.app.ui.sound.SoundPack
 import com.momentum.app.util.Analytics
 import com.momentum.app.util.NotificationUtils
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -29,6 +31,7 @@ class SettingsViewModel @Inject constructor(
     private val database: MomentumDatabase,
     private val driveRepo: GoogleDriveRepository,
     private val backupRepo: BackupRepository,
+    val soundManager: SoundManager,
     @ApplicationContext private val context: Context,
 ) : ViewModel() {
 
@@ -59,6 +62,16 @@ class SettingsViewModel @Inject constructor(
     private val _syncMinute = MutableStateFlow(0)
     val syncMinute: StateFlow<Int> = _syncMinute.asStateFlow()
 
+    // Sound state
+    private val _soundEnabled = MutableStateFlow(true)
+    val soundEnabled: StateFlow<Boolean> = _soundEnabled.asStateFlow()
+
+    private val _soundPack = MutableStateFlow(SoundPack.SOFT)
+    val soundPack: StateFlow<SoundPack> = _soundPack.asStateFlow()
+
+    private val _soundVolume = MutableStateFlow(1f)
+    val soundVolume: StateFlow<Float> = _soundVolume.asStateFlow()
+
     // Drive backup state
     private val _driveEmail = MutableStateFlow<String?>(null)
     val driveEmail: StateFlow<String?> = _driveEmail.asStateFlow()
@@ -81,6 +94,11 @@ class SettingsViewModel @Inject constructor(
             // Load saved sync time
             _syncHour.value = settingsDao.get("sync_hour")?.toIntOrNull() ?: 2
             _syncMinute.value = settingsDao.get("sync_minute")?.toIntOrNull() ?: 0
+
+            // Load sound preferences from SoundManager
+            _soundEnabled.value = soundManager.isEnabled()
+            _soundPack.value = soundManager.getCurrentPack()
+            _soundVolume.value = soundManager.getVolume()
 
             // Load saved Drive email and initialize
             val savedEmail = settingsDao.get("drive_email")
@@ -134,6 +152,21 @@ class SettingsViewModel @Inject constructor(
                 NotificationUtils.scheduleDailyReminder(context, hour, minute)
             }
         }
+    }
+
+    fun setSoundEnabled(enabled: Boolean) {
+        _soundEnabled.value = enabled
+        soundManager.setEnabled(enabled)
+    }
+
+    fun setSoundPack(pack: SoundPack) {
+        _soundPack.value = pack
+        soundManager.setPack(pack)
+    }
+
+    fun setSoundVolume(volume: Float) {
+        _soundVolume.value = volume
+        soundManager.setVolume(volume)
     }
 
     /** Initiates the two-step delete-all-data flow (step 1 confirmation). */

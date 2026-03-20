@@ -59,14 +59,19 @@ fun ProjectCard(
         "${formatNum(item.totalLogged)} ${project.unit}"
     } else null
 
+    val isCompleted = (project.totalTarget ?: 0.0) > 0 && item.totalLogged >= project.totalTarget!!
     val daysText = if (project.deadline != null) {
-        val days = DateUtils.daysFromNow(project.deadline)
-        when {
-            days == 1L -> "1 day left"
-            days > 1 -> "$days days left"
-            days == 0L -> "Due today"
-            days == -1L -> "1 day overdue"
-            else -> "${-days} days overdue"
+        if (isCompleted) {
+            "Completed"
+        } else {
+            val days = DateUtils.daysFromNow(project.deadline)
+            when {
+                days == 1L -> "1 day left"
+                days > 1 -> "$days days left"
+                days == 0L -> "Due today"
+                days == -1L -> "1 day overdue"
+                else -> "${-days} days overdue"
+            }
         }
     } else null
 

@@ -134,7 +134,7 @@ private fun DayCell(
 
     // Background: gradient if multiple goals, solid if one, accent-tinted if none
     val bgModifier = when {
-        isFuture || !hasActivity -> Modifier.background(Color.Transparent)
+        !hasActivity -> Modifier.background(Color.Transparent)
         isSelected && goalParsedColors.size > 1 -> Modifier.background(
             Brush.horizontalGradient(goalParsedColors.map { it.copy(alpha = 0.25f) }),
             shape,

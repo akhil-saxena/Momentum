@@ -160,3 +160,53 @@ data class DayDetail(
     val tasks: List<TaskEntity>,
     val goalSummaries: List<DayGoalSummary> = emptyList(),
 )
+
+// ── Analytics models ────────────────────────────────────────────────
+
+/** Overall productivity score with breakdown. */
+data class ProductivityScore(
+    val score: Int,
+    val trend: ScoreTrend,
+    val consistency: Float,
+    val pace: Float,
+    val bestStreak: Int,
+)
+
+/** Direction of productivity score change vs previous period. */
+enum class ScoreTrend { UP, DOWN, STABLE }
+
+/** Single data point for the weekly bar chart. */
+data class WeeklyTrendPoint(
+    val weekLabel: String,
+    val totalLogged: Double,
+)
+
+/** Per-goal share of total logged work. */
+data class GoalDistributionItem(
+    val name: String,
+    val color: String,
+    val totalLogged: Double,
+    val percentage: Float,
+)
+
+/** Average logged amount per day of week. */
+data class DayOfWeekPoint(
+    val dayName: String,
+    val dayIndex: Int,
+    val avgLogged: Double,
+)
+
+/** Daily logged amount with optional target pace overlay. */
+data class DailyTrendPoint(
+    val date: String,
+    val logged: Double,
+    val targetPace: Double?,
+)
+
+/** Per-goal summary statistics. */
+data class GoalStats(
+    val consistencyPercent: Int,
+    val bestDay: String?,
+    val avgPerDay: Double,
+    val totalDaysActive: Int,
+)

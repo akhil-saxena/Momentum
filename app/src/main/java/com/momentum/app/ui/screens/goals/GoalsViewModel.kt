@@ -178,20 +178,15 @@ class GoalsViewModel @Inject constructor(
         }
     }
 
-    /** Reloads projects, tag mappings, and optionally the daily quote. */
+    /** Reloads projects, tag mappings, and optionally the daily quote. Does NOT show loading indicator. */
     fun refresh(refreshQuote: Boolean = true) {
         viewModelScope.launch {
-            _isLoading.value = true
-            try {
-                _projects.value = projectRepo.getDashboard()
-                _archivedProjects.value = projectRepo.getArchivedProjects()
-                tagMappings = tagRepo.getAllMappings()
-                    .groupBy({ it.projectId }, { it.tagId })
-                if (refreshQuote && _quote.value == null) {
-                    _quote.value = quoteRepo.getDailyQuote()
-                }
-            } finally {
-                _isLoading.value = false
+            _projects.value = projectRepo.getDashboard()
+            _archivedProjects.value = projectRepo.getArchivedProjects()
+            tagMappings = tagRepo.getAllMappings()
+                .groupBy({ it.projectId }, { it.tagId })
+            if (refreshQuote && _quote.value == null) {
+                _quote.value = quoteRepo.getDailyQuote()
             }
         }
     }

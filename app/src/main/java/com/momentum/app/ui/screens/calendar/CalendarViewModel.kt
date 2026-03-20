@@ -167,11 +167,20 @@ class CalendarViewModel @Inject constructor(
 
     private fun loadDayDetail(date: String) {
         viewModelScope.launch {
-            val projects = _projects.value
+            val selectedProject = _selectedProject.value
+            val isProgressMode = _calendarMode.value == "progress"
+
+            // In progress mode with a selected project, show only that project's data
+            val projectsToShow = if (isProgressMode && selectedProject != null) {
+                listOf(selectedProject)
+            } else {
+                _projects.value
+            }
+
             val allLogs = mutableListOf<LogEntity>()
             val goalSummaries = mutableListOf<DayGoalSummary>()
 
-            projects.forEach { project ->
+            projectsToShow.forEach { project ->
                 val logs = logDao.getLogsForDate(project.id, date)
                 allLogs.addAll(logs)
                 val logged = logs.sumOf { it.amount }

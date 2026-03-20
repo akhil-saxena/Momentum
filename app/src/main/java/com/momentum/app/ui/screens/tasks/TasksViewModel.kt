@@ -2,7 +2,9 @@ package com.momentum.app.ui.screens.tasks
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.momentum.app.data.dao.SettingsDao
 import com.momentum.app.data.model.ProjectEntity
+import com.momentum.app.data.model.SettingsEntity
 import com.momentum.app.data.model.TaskEntity
 import com.momentum.app.data.model.TaskWithGoal
 import com.momentum.app.data.repository.ProjectRepository
@@ -27,6 +29,7 @@ class TasksViewModel @Inject constructor(
     private val taskRepo: TaskRepository,
     private val projectRepo: ProjectRepository,
     val soundManager: SoundManager,
+    private val settingsDao: SettingsDao,
 ) : ViewModel() {
 
     private val _goals = MutableStateFlow<List<ProjectEntity>>(emptyList())
@@ -42,6 +45,9 @@ class TasksViewModel @Inject constructor(
     private var tasksJob: kotlinx.coroutines.Job? = null
     private var archivedJob: kotlinx.coroutines.Job? = null
 
+    private val _tipDismissed = MutableStateFlow(true)
+    val tipDismissed: StateFlow<Boolean> = _tipDismissed.asStateFlow()
+
     init {
         viewModelScope.launch {
             projectRepo.getActiveProjects().collect { projects ->
@@ -49,6 +55,17 @@ class TasksViewModel @Inject constructor(
                 projectMap = projects.associateBy { it.id }
                 loadTasks()
             }
+        }
+        viewModelScope.launch {
+            _tipDismissed.value = settingsDao.get("tip_tasks_shown") != null
+        }
+    }
+
+    /** Permanently dismisses the onboarding tip for the tasks screen. */
+    fun dismissTip() {
+        _tipDismissed.value = true
+        viewModelScope.launch {
+            settingsDao.set(SettingsEntity("tip_tasks_shown", "true"))
         }
     }
 

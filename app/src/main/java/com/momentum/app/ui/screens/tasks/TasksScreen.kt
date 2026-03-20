@@ -24,6 +24,7 @@ import com.momentum.app.data.model.TaskEntity
 import com.momentum.app.data.model.TaskWithGoal
 import com.momentum.app.ui.components.EmptyState
 import com.momentum.app.ui.components.MomentumIconButton
+import com.momentum.app.ui.components.OnboardingTip
 import com.momentum.app.ui.components.TaskCard
 import com.momentum.app.ui.components.TaskDisplayData
 import com.momentum.app.ui.theme.FeatherIcon
@@ -58,6 +59,7 @@ fun TasksScreen(
     val tasks by viewModel.tasks.collectAsState()
     val archivedTasks by viewModel.archivedTasks.collectAsState()
     val goals by viewModel.goals.collectAsState()
+    val tipDismissed by viewModel.tipDismissed.collectAsState()
 
     // Refresh on resume
     val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
@@ -126,6 +128,14 @@ fun TasksScreen(
                     contentPadding = PaddingValues(vertical = Spacing.sm),
                     verticalArrangement = Arrangement.spacedBy(Spacing.sm),
                 ) {
+                    item {
+                        OnboardingTip(
+                            text = "Swipe right to complete, left to archive",
+                            settingsKey = "tip_tasks_shown",
+                            dismissed = tipDismissed,
+                            onDismiss = { viewModel.dismissTip() },
+                        )
+                    }
                     itemsIndexed(tasks, key = { _, it -> it.task.id }) { index, twg ->
                         val today = DateUtils.today()
                         val isOverdue = twg.task.dueDate != null && twg.task.completedAt == null &&

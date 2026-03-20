@@ -136,7 +136,7 @@ fun CalendarScreen(
                     icon = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
                     onClick = {
                         viewModel.prevMonth()
-                        scope.launch { pagerState.scrollToPage(pagerState.currentPage - 1) }
+                        scope.launch { pagerState.animateScrollToPage(pagerState.currentPage - 1) }
                     },
                     contentDescription = "Previous month",
                 )
@@ -149,7 +149,7 @@ fun CalendarScreen(
                     icon = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                     onClick = {
                         viewModel.nextMonth()
-                        scope.launch { pagerState.scrollToPage(pagerState.currentPage + 1) }
+                        scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) }
                     },
                     contentDescription = "Next month",
                 )

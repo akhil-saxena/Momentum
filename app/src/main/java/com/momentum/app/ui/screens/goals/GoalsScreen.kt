@@ -4,6 +4,9 @@ import android.widget.Toast
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import com.momentum.app.ui.animation.staggeredFadeIn
+import com.momentum.app.ui.animation.bounceOnClick
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -124,6 +127,7 @@ fun GoalsScreen(
             FloatingActionButton(
                 onClick = { onNavigateToNewGoal("goal/new") },
                 containerColor = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.bounceOnClick(),
             ) {
                 Icon(FeatherIcon.resolve("plus"), contentDescription = "New Goal")
             }
@@ -242,7 +246,7 @@ fun GoalsScreen(
                             }
                         }
                     } else {
-                        items(projects, key = { it.project.id }) { item ->
+                        itemsIndexed(projects, key = { _, it -> it.project.id }) { index, item ->
                             ProjectCard(
                                 item = item,
                                 onClick = { onNavigateToGoal(item.project.id) },
@@ -270,6 +274,7 @@ fun GoalsScreen(
                                 },
                                 modifier = Modifier
                                     .padding(horizontal = Spacing.lg)
+                                    .staggeredFadeIn(index)
                                     .animateItem(),
                             )
                         }

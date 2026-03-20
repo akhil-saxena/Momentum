@@ -5,6 +5,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import com.momentum.app.ui.animation.staggeredFadeIn
+import com.momentum.app.ui.animation.bounceOnClick
+import com.momentum.app.ui.sound.SoundEvent
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -95,6 +99,7 @@ fun TasksScreen(
             FloatingActionButton(
                 onClick = { showQuickTask = true },
                 containerColor = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.bounceOnClick(),
             ) {
                 Icon(FeatherIcon.resolve("plus"), contentDescription = "New Task")
             }
@@ -121,7 +126,7 @@ fun TasksScreen(
                     contentPadding = PaddingValues(vertical = Spacing.sm),
                     verticalArrangement = Arrangement.spacedBy(Spacing.sm),
                 ) {
-                    items(tasks, key = { it.task.id }) { twg ->
+                    itemsIndexed(tasks, key = { _, it -> it.task.id }) { index, twg ->
                         val today = DateUtils.today()
                         val isOverdue = twg.task.dueDate != null && twg.task.completedAt == null &&
                             DateUtils.isBefore(twg.task.dueDate, today)
@@ -132,13 +137,14 @@ fun TasksScreen(
                             onToggle = {
                                 if (twg.task.completedAt == null) {
                                     HapticUtils.success(context)
+                                    viewModel.soundManager.play(SoundEvent.TASK_COMPLETE)
                                     Toast.makeText(context, "Task completed", Toast.LENGTH_SHORT).show()
                                 }
                                 viewModel.toggleTask(twg.task.id, twg.task.completedAt != null)
                             },
                             onArchive = { viewModel.archiveTask(twg.task.id) },
                             onClick = { selectedTask = twg.task },
-                            modifier = Modifier.padding(horizontal = Spacing.lg).animateItem(),
+                            modifier = Modifier.padding(horizontal = Spacing.lg).staggeredFadeIn(index).animateItem(),
                         )
                     }
 

@@ -17,7 +17,7 @@ A shared module (`ui/animation/`) that standardizes all motion in the app. Exten
 | `enterScreen` | Slide-up + fade | 300ms, EaseOutCubic | Screen entry transitions |
 | `exitScreen` | Slide-down + fade | 200ms, EaseInCubic | Screen exit transitions |
 | `staggerDelay(index)` | Computed delay | 40ms per item, capped at 400ms | List item staggered entry |
-| `countUp(from, to, duration)` | Animated number | Tween, configurable duration | Stat counters on appear |
+| `countUp(from, to, duration)` | Animated number | Tween, configurable duration. Uses `Animatable` + `LaunchedEffect(targetValue)` — animates from old value to new value on every change. On configuration change (rotation), snaps to current value via `rememberSaveable`. | Stat counters on value changes |
 | `progressFill` | Spring | Medium bouncy damping, low stiffness | Progress bars and rings |
 | `bounce` | Overshoot spring | High damping, medium stiffness | Checkmarks, FABs, badges |
 | `pulse` | Scale cycle | 1.0 → 1.05 → 1.0, 400ms | Attention/change indicator |
@@ -27,19 +27,23 @@ A shared module (`ui/animation/`) that standardizes all motion in the app. Exten
 | Modifier | Parameters | Behavior |
 |----------|-----------|----------|
 | `staggeredFadeIn(index, visible)` | Item index, visibility state | Fade + slide-up with stagger delay per index |
-| `bounceOnClick()` | None | Scale 1.0 → 0.95 on press, spring back to 1.0 on release |
+| `bounceOnClick()` | None | Scale 1.0 → 0.95 on press, spring back to 1.0 on release. Uses `pointerInput` with `awaitPointerEventScope` to detect press/release without consuming click events — additive to existing `clickable`/`onClick` modifiers. Apply before `clickable` in the modifier chain. |
 | `pulseOnChange(key)` | Key to observe | Pulse animation when key value changes |
 
-### 1.3 Shared Element Transitions (`ui/animation/SharedTransitions.kt`)
+### 1.3 Screen Transitions (`ui/animation/ScreenTransitions.kt`)
 
-Wraps Compose `SharedTransitionLayout` + `AnimatedContent` (available in Compose 1.7+ via current BOM).
+**Note:** True shared element transitions between GoalsScreen and GoalDetailScreen are architecturally incompatible with the current navigation structure. GoalsScreen lives inside a `HorizontalPager` page, not as a direct `NavHost` composable destination, so Compose's `SharedTransitionLayout` cannot track elements across the pager boundary and the `NavHost` push.
 
-| Component | Transition |
-|-----------|-----------|
-| `SharedGoalCard` | Progress ring + goal icon animate from list card position/size to detail header position/size |
-| `SharedProgressRing` | Ring morphs size and position across screens |
+Instead, we use polished enter/exit transitions on the `NavHost` destinations:
 
-**Integration:** `MomentumApp.kt` wraps the nav host with `SharedTransitionLayout`.
+| Transition | Spec | Usage |
+|------------|------|-------|
+| `goalDetailEnter` | Slide-up from bottom + fade-in, 300ms EaseOutCubic | Goal detail screen entry |
+| `goalDetailExit` | Slide-down + fade-out, 200ms EaseInCubic | Goal detail screen pop |
+| `settingsEnter` | Slide-in from right + fade-in, 250ms EaseOutCubic | Settings screen entry |
+| `settingsExit` | Slide-out to right + fade-out, 200ms EaseInCubic | Settings screen pop |
+
+**Integration:** Apply `enterTransition` / `exitTransition` / `popEnterTransition` / `popExitTransition` on each `composable()` route in `MomentumApp.kt`'s `NavHost`. No `SharedTransitionLayout` wrapper needed.
 
 ---
 
@@ -54,6 +58,8 @@ A Hilt singleton service (`ui/sound/`) managing sound playback with pack selecti
 - API: `play(event)`, `setPack(pack)`, `setVolume(0f..1f)`, `setEnabled(Boolean)`
 - Reads/writes preferences via `SettingsDao` — persists pack choice, volume, and enabled state
 - Respects system silent/vibrate mode automatically (checks `AudioManager.ringerMode`)
+- **Lifecycle:** As a Hilt `@Singleton`, lives for the application process lifetime. `SoundPool` is reclaimed by the OS on process death — no explicit `release()` needed. Optionally call `release()` in a `ProcessLifecycleOwner` `ON_DESTROY` callback for clean shutdown.
+- **Async loading:** `SoundPool` loading is asynchronous. Uses `SoundPool.setOnLoadCompleteListener` to track loaded sound IDs. `play()` calls for not-yet-loaded sounds are silently ignored (fire-and-forget) — SoundPool handles this gracefully.
 
 ### 2.2 Sound Events (`ui/sound/SoundEvent.kt`)
 
@@ -79,10 +85,13 @@ Sound always pairs with existing haptic feedback — they fire together at the s
 
 ### 2.4 Sound Asset Sourcing
 
-Options for creating the 15 sound files:
-- Royalty-free from freesound.org (Soft pack)
-- Generated with jsfxr/sfxr (Playful and Mechanical packs)
-- All files must be short (<1s), low-bitrate `.ogg` format
+| Pack | Source | License |
+|------|--------|---------|
+| `SOFT` | freesound.org | CC0 (public domain) only — no attribution-required files |
+| `PLAYFUL` | Generated with jsfxr | Public domain (jsfxr output is unencumbered) |
+| `MECHANICAL` | Generated with jsfxr | Public domain |
+
+All files: short (<1s), mono, low-bitrate `.ogg` format.
 
 ---
 
@@ -93,7 +102,7 @@ Options for creating the 15 sound files:
 | Element | Animation | Sound |
 |---------|-----------|-------|
 | Goal cards on load | `staggeredFadeIn` with 40ms delay per card | — |
-| Progress bars | Switch from tween to `progressFill` spring | — |
+| Progress bars | Already using `Anim.spring` — no change needed | — |
 | Total logged / daily target / streak | `countUp` from 0 to value on appear | — |
 | Quote card | Fade-in + slight upward drift on load and refresh | — |
 | Tag chips | `bounceOnClick` modifier on selection | — |
@@ -103,7 +112,7 @@ Options for creating the 15 sound files:
 
 | Element | Animation | Sound |
 |---------|-----------|-------|
-| Screen entry | Shared element transition from goal card (ring + icon) | — |
+| Screen entry | `goalDetailEnter` slide-up + fade transition (see Section 1.3) | — |
 | Progress ring | Switch to spring, `pulseOnChange` on new log | — |
 | Today's stats | `countUp` on enter (logged, remaining, streak) | — |
 | Milestone cards | `staggeredFadeIn`, `bounce` on achievement | `MILESTONE_HIT` |
@@ -123,7 +132,7 @@ Options for creating the 15 sound files:
 
 | Element | Animation | Sound |
 |---------|-----------|-------|
-| Month switch | Crossfade between months (not instant swap) | — |
+| Month switch (arrow buttons) | Crossfade between months on programmatic arrow-button navigation. Existing `HorizontalPager` swipe transition remains unchanged. | — |
 | Today's cell | `pulseOnChange` when data updates | — |
 | Day detail sheet | `enterScreen` slide-up | — |
 
@@ -135,7 +144,7 @@ New section added below the existing Theme section:
 |---------|----------|
 | Sound toggle | On/off switch, default: on |
 | Sound pack picker | Radio group: Soft / Playful / Mechanical |
-| Preview button | Per-pack button that plays all 5 sounds with 300ms gaps |
+| Preview button | Per-pack button that plays one characteristic sound for that pack (the `TASK_COMPLETE` sound — the most frequently heard) |
 | Volume slider | 0%–100%, plays sample sound on release |
 
 ---
@@ -148,7 +157,7 @@ New section added below the existing Theme section:
 ui/animation/
 ├── MotionPresets.kt          # Spring specs, tween curves, stagger logic, countUp
 ├── AnimatedModifiers.kt      # staggeredFadeIn, bounceOnClick, pulseOnChange
-└── SharedTransitions.kt      # SharedGoalCard, SharedProgressRing wrappers
+└── ScreenTransitions.kt      # NavHost enter/exit/pop transition specs
 
 ui/sound/
 ├── SoundManager.kt           # SoundPool wrapper, pack loading, volume, enable/disable
@@ -179,23 +188,23 @@ res/raw/
 |------|---------|
 | `ui/theme/Tokens.kt` | Extend `Anim` object with new motion specs (additive, non-breaking) |
 | `ui/screens/goals/GoalsScreen.kt` | Staggered card entry, count-up stats, bounce chips |
-| `ui/screens/goals/GoalDetailScreen.kt` | Shared element transitions, spring ring, count-up stats |
+| `ui/screens/goals/GoalDetailScreen.kt` | Spring ring, count-up stats, pulse on new log |
 | `ui/screens/tasks/TasksScreen.kt` | Staggered entry, completion bounce |
 | `ui/screens/calendar/CalendarScreen.kt` | Month crossfade, day cell pulse |
 | `ui/screens/settings/SettingsScreen.kt` | Sound section UI (toggle, pack picker, volume slider) |
 | `ui/screens/settings/SettingsViewModel.kt` | Sound preference state management |
-| `ui/components/AnimatedProgressBar.kt` | Replace tween with spring animation |
-| `ui/components/ProgressRing.kt` | Replace tween with spring, add pulse on change |
+| `ui/components/AnimatedProgressBar.kt` | Already using spring — verify no change needed |
+| `ui/screens/goals/ProgressRing.kt` | Replace tween(800) with spring, add pulse on change |
 | `ui/components/TaskCard.kt` | Add checkmark bounce animation |
 | `ui/components/ConfettiOverlay.kt` | Pair confetti with streak milestone sound trigger |
-| `ui/MomentumApp.kt` | Wrap nav host with `SharedTransitionLayout` |
-| `di/AppModule.kt` | Provide SoundManager singleton |
+| `ui/MomentumApp.kt` | Add `enterTransition`/`exitTransition` specs to `NavHost` composable routes |
+| `di/SoundModule.kt` | **New file** — Hilt module providing SoundManager singleton (follows project pattern: one module per concern) |
 
 ### 4.3 Dependencies
 
 **No new library dependencies.** All features use existing framework APIs:
 - `SoundPool` — Android framework
-- `SharedTransitionLayout` — Compose 1.7+ (available via current BOM 2024.12.01)
+- `navigation-compose` animation support — `enterTransition`/`exitTransition` on `composable()` routes (already available in navigation-compose 2.8.5)
 - Spring/tween animations — Compose animation APIs already in use
 
 ---
@@ -205,9 +214,9 @@ res/raw/
 - **Silent/vibrate mode:** `SoundManager` checks `AudioManager.ringerMode` before playing. No sound in silent or vibrate mode regardless of app setting.
 - **Sound preloading:** Only the active pack's 5 files are loaded into `SoundPool` at a time. Switching packs unloads the old set and loads the new one.
 - **Stagger cap:** Stagger delay capped at 400ms (10 items) to prevent long waits on large goal/task lists.
-- **Shared transitions fallback:** If a goal card scrolls offscreen before detail loads, transition gracefully degrades to standard `enterScreen` slide-up.
+- **Stagger on list changes:** `staggeredFadeIn` applies only on first composition (initial screen load). Items added dynamically after load (e.g., new goal created) use a single fade-in without stagger delay.
 - **countUp precision:** Uses `formatNum()` for display — integers stay integers, decimals get one decimal place.
-- **Accessibility:** Animations respect `Settings.Global.ANIMATOR_DURATION_SCALE`. If user has "Remove animations" enabled in Android settings, all motion collapses to instant. Sounds remain unaffected (they're audio, not visual).
+- **Accessibility / Reduced motion:** Compose animations do NOT automatically honor `Settings.Global.ANIMATOR_DURATION_SCALE`. `MotionPresets.kt` exposes `isReducedMotion(context): Boolean` which reads `Settings.Global.getFloat(contentResolver, ANIMATOR_DURATION_SCALE, 1f)` and returns `true` when the value is `0f`. All `AnimatedModifiers` check this flag — when true, animations snap instantly (duration = 0). Sounds remain unaffected (they're audio, not visual).
 - **Performance:** SoundPool limited to 5 simultaneous streams (more than enough — at most 1 event fires at a time). Animation overhead is negligible — Compose recomposition-based.
 
 ---
@@ -217,7 +226,7 @@ res/raw/
 **Version:** 1.2.0
 **Release order (Layered, Bottom Up):**
 
-1. AnimationKit module (MotionPresets, AnimatedModifiers, SharedTransitions)
+1. AnimationKit module (MotionPresets, AnimatedModifiers, ScreenTransitions)
 2. SoundManager module (SoundManager, SoundEvent, SoundPack, sound assets)
 3. Apply to Goals Screen + Goal Detail Screen (highest impact first)
 4. Apply to Tasks Screen

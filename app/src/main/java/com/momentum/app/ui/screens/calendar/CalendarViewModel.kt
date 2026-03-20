@@ -150,12 +150,19 @@ class CalendarViewModel @Inject constructor(
                 "tasks" -> {
                     val tasks = taskDao.getTasksForRange(startDate, endDate)
                     val tasksByDate = tasks.groupBy { it.dueDate }
+                    // Build a lookup of goalId → color
+                    val goalColorMap = _projects.value.associate { it.id to it.color }
                     days.forEach { date ->
                         val dayTasks = tasksByDate[date] ?: emptyList()
+                        // Collect unique goal colors for tasks on this day
+                        val colors = dayTasks
+                            .mapNotNull { it.goalId?.let { gid -> goalColorMap[gid] } }
+                            .distinct()
                         map[date] = DayInfo(
                             date = date,
                             taskCount = dayTasks.size,
                             completedTaskCount = dayTasks.count { it.completedAt != null },
+                            goalColors = colors,
                         )
                     }
                 }

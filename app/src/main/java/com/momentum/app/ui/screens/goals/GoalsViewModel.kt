@@ -2,6 +2,7 @@ package com.momentum.app.ui.screens.goals
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.momentum.app.data.dao.SettingsDao
 import com.momentum.app.data.model.*
 import com.momentum.app.data.repository.ProjectRepository
 import com.momentum.app.data.repository.TagRepository
@@ -24,6 +25,7 @@ class GoalsViewModel @Inject constructor(
     private val projectRepo: ProjectRepository,
     private val tagRepo: TagRepository,
     private val quoteRepo: QuoteRepository,
+    private val settingsDao: SettingsDao,
 ) : ViewModel() {
 
     private val _projects = MutableStateFlow<List<ProjectDashboardItem>>(emptyList())
@@ -76,10 +78,24 @@ class GoalsViewModel @Inject constructor(
             }
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
+    private val _tipDismissed = MutableStateFlow(true)
+    val tipDismissed: StateFlow<Boolean> = _tipDismissed.asStateFlow()
+
     init {
         refresh()
         viewModelScope.launch {
             tagRepo.getAllTags().collect { _tags.value = it }
+        }
+        viewModelScope.launch {
+            _tipDismissed.value = settingsDao.get("tip_goals_shown") != null
+        }
+    }
+
+    /** Permanently dismisses the onboarding tip for the goals screen. */
+    fun dismissTip() {
+        _tipDismissed.value = true
+        viewModelScope.launch {
+            settingsDao.set(SettingsEntity("tip_goals_shown", "true"))
         }
     }
 

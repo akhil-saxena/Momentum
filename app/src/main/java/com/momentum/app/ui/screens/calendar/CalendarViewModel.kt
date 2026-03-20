@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.momentum.app.data.dao.LogDao
 import com.momentum.app.data.dao.MilestoneDao
+import com.momentum.app.data.dao.SettingsDao
 import com.momentum.app.data.dao.TaskDao
 import com.momentum.app.data.model.*
 import com.momentum.app.data.repository.LogRepository
@@ -28,6 +29,7 @@ class CalendarViewModel @Inject constructor(
     private val logRepo: LogRepository,
     private val taskDao: TaskDao,
     private val milestoneDao: MilestoneDao,
+    private val settingsDao: SettingsDao,
 ) : ViewModel() {
 
     private val _year = MutableStateFlow(LocalDate.now().year)
@@ -55,6 +57,9 @@ class CalendarViewModel @Inject constructor(
     private val _dayDetail = MutableStateFlow<DayDetail?>(null)
     val dayDetail: StateFlow<DayDetail?> = _dayDetail.asStateFlow()
 
+    private val _tipDismissed = MutableStateFlow(true)
+    val tipDismissed: StateFlow<Boolean> = _tipDismissed.asStateFlow()
+
     init {
         viewModelScope.launch {
             projectRepo.getActiveProjects().collect { projects ->
@@ -64,6 +69,17 @@ class CalendarViewModel @Inject constructor(
                 }
                 loadMonthData()
             }
+        }
+        viewModelScope.launch {
+            _tipDismissed.value = settingsDao.get("tip_calendar_shown") != null
+        }
+    }
+
+    /** Permanently dismisses the onboarding tip for the calendar screen. */
+    fun dismissTip() {
+        _tipDismissed.value = true
+        viewModelScope.launch {
+            settingsDao.set(SettingsEntity("tip_calendar_shown", "true"))
         }
     }
 

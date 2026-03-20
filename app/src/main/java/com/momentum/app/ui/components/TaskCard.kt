@@ -20,8 +20,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.momentum.app.ui.animation.MomentumMotion
 import com.momentum.app.ui.theme.Elevation
 import com.momentum.app.ui.theme.Radius
 import com.momentum.app.ui.theme.Spacing
@@ -64,6 +66,7 @@ fun TaskCard(
     dimmed: Boolean = false,
 ) {
     val strikethroughProgress = remember { Animatable(if (task.isCompleted) 1f else 0f) }
+    val checkScale = remember { Animatable(if (task.isCompleted) 1f else 0f) }
     val onSurfaceVariantColor = MaterialTheme.colorScheme.onSurfaceVariant
 
     LaunchedEffect(task.isCompleted) {
@@ -71,6 +74,15 @@ fun TaskCard(
             targetValue = if (task.isCompleted) 1f else 0f,
             animationSpec = tween(durationMillis = 300),
         )
+    }
+
+    LaunchedEffect(task.isCompleted) {
+        if (task.isCompleted) {
+            checkScale.snapTo(0f)
+            checkScale.animateTo(1f, animationSpec = MomentumMotion.bounce)
+        } else {
+            checkScale.snapTo(1f)
+        }
     }
 
     // Card is clickable for full-card ripple; checkbox has its own click target
@@ -177,7 +189,12 @@ fun TaskCard(
                             Icons.Default.Check,
                             contentDescription = if (task.isCompleted) "Task completed" else "Mark task complete",
                             tint = Color.White,
-                            modifier = Modifier.size(16.dp),
+                            modifier = Modifier
+                                .size(16.dp)
+                                .graphicsLayer {
+                                    scaleX = checkScale.value
+                                    scaleY = checkScale.value
+                                },
                         )
                     }
                 } else {

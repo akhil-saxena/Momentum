@@ -69,25 +69,26 @@ fun TrendLineChart(
             fontWeight = FontWeight.SemiBold,
         )
         Spacer(Modifier.height(Spacing.md))
-        Canvas(modifier = Modifier.fillMaxWidth().height(140.dp)) {
-            val leftPad = 32.dp.toPx()
-            val bottomPad = 16.dp.toPx()
+        Canvas(modifier = Modifier.fillMaxWidth().height(150.dp)) {
+            val leftPad = 36.dp.toPx()
+            val bottomPad = 18.dp.toPx()
+            val topPad = 4.dp.toPx()
             val chartWidth = size.width - leftPad
-            val chartHeight = size.height - bottomPad
-            val stepX = chartWidth / (data.size - 1)
+            val chartHeight = size.height - bottomPad - topPad
+            val stepX = chartWidth / (data.size - 1).coerceAtLeast(1)
 
             // Y-axis labels: "0" at bottom-left, max at top-left
             drawText(
                 textMeasurer = textMeasurer,
                 text = "0",
                 style = labelStyle,
-                topLeft = Offset(0f, chartHeight - 6.sp.toPx()),
+                topLeft = Offset(0f, topPad + chartHeight - 6.sp.toPx()),
             )
             drawText(
                 textMeasurer = textMeasurer,
                 text = maxLabel,
                 style = labelStyle,
-                topLeft = Offset(0f, 0f),
+                topLeft = Offset(0f, topPad),
             )
 
             // X-axis labels: first date at left, last date at right
@@ -95,7 +96,7 @@ fun TrendLineChart(
                 textMeasurer = textMeasurer,
                 text = firstDate,
                 style = labelStyle,
-                topLeft = Offset(leftPad, chartHeight + 2.dp.toPx()),
+                topLeft = Offset(leftPad, topPad + chartHeight + 2.dp.toPx()),
             )
             val lastMeasured = textMeasurer.measure(lastDate, labelStyle)
             drawText(
@@ -104,17 +105,17 @@ fun TrendLineChart(
                 style = labelStyle,
                 topLeft = Offset(
                     size.width - lastMeasured.size.width,
-                    chartHeight + 2.dp.toPx(),
+                    topPad + chartHeight + 2.dp.toPx(),
                 ),
             )
 
             // Target pace dashed line
             if (firstTarget != null && firstTarget > 0) {
-                val y = chartHeight - ((firstTarget / maxVal) * chartHeight * 0.9f).toFloat()
+                val targetY = topPad + chartHeight - ((firstTarget / maxVal) * chartHeight).toFloat()
                 drawLine(
                     color = targetColor,
-                    start = Offset(leftPad, y),
-                    end = Offset(size.width, y),
+                    start = Offset(leftPad, targetY),
+                    end = Offset(size.width, targetY),
                     strokeWidth = 1.dp.toPx(),
                     pathEffect = PathEffect.dashPathEffect(
                         floatArrayOf(8.dp.toPx(), 4.dp.toPx()),
@@ -129,7 +130,7 @@ fun TrendLineChart(
                         style = targetLabelStyle,
                         topLeft = Offset(
                             size.width - tMeasured.size.width - 4.dp.toPx(),
-                            y - tMeasured.size.height - 2.dp.toPx(),
+                            targetY - tMeasured.size.height - 2.dp.toPx(),
                         ),
                     )
                 }
@@ -143,7 +144,7 @@ fun TrendLineChart(
             for (i in 0 until visibleCount) {
                 val point = data[i]
                 val x = leftPad + i * stepX
-                val y = chartHeight - ((point.logged / maxVal) * chartHeight * 0.9f).toFloat()
+                val y = topPad + chartHeight - ((point.logged / maxVal) * chartHeight).toFloat()
                 if (i == 0) linePath.moveTo(x, y) else linePath.lineTo(x, y)
             }
 
@@ -151,8 +152,8 @@ fun TrendLineChart(
             val fillPath = Path().apply {
                 addPath(linePath)
                 val lastVisibleX = leftPad + (visibleCount - 1) * stepX
-                lineTo(lastVisibleX, chartHeight)
-                lineTo(leftPad, chartHeight)
+                lineTo(lastVisibleX, topPad + chartHeight)
+                lineTo(leftPad, topPad + chartHeight)
                 close()
             }
             drawPath(
@@ -172,7 +173,7 @@ fun TrendLineChart(
                 val point = data[i]
                 if (point.logged > 0) {
                     val x = leftPad + i * stepX
-                    val y = chartHeight - ((point.logged / maxVal) * chartHeight * 0.9f).toFloat()
+                    val y = topPad + chartHeight - ((point.logged / maxVal) * chartHeight).toFloat()
                     drawCircle(color = accentColor, radius = 3.dp.toPx(), center = Offset(x, y))
                 }
             }

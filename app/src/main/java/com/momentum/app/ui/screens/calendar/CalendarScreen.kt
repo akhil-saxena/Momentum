@@ -203,9 +203,7 @@ fun CalendarScreen(
                 )
             }
 
-            Spacer(Modifier.weight(1f))
-
-            // Today button at bottom
+            // Today button — just below calendar, not pushed to bottom
             MomentumTextButton(
                 text = "Today",
                 onClick = {
@@ -213,7 +211,7 @@ fun CalendarScreen(
                     scope.launch { pagerState.scrollToPage(100) }
                     lastPage = 100
                 },
-                modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = Spacing.sm),
+                modifier = Modifier.align(Alignment.CenterHorizontally).padding(vertical = Spacing.xs),
             )
         }
     }

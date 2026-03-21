@@ -73,6 +73,7 @@ fun SettingsScreen(
     val soundEnabled by viewModel.soundEnabled.collectAsStateWithLifecycle()
     val soundPack by viewModel.soundPack.collectAsStateWithLifecycle()
     val soundVolume by viewModel.soundVolume.collectAsStateWithLifecycle()
+    val taskAlertLeadMinutes by viewModel.taskAlertLeadMinutes.collectAsStateWithLifecycle()
 
     LaunchedEffect(deleteComplete) {
         if (deleteComplete) onNavigateBack()
@@ -219,7 +220,7 @@ fun SettingsScreen(
                 Div()
                 SettingsRow(
                     title = "Task Due Alerts",
-                    subtitle = if (taskAlertsEnabled) "Notifies when tasks are due" else "Off",
+                    subtitle = if (taskAlertsEnabled) formatLeadTime(taskAlertLeadMinutes) + " before" else "Off",
                     trailing = {
                         Switch(
                             colors = momentumSwitchColors(),
@@ -228,6 +229,23 @@ fun SettingsScreen(
                         )
                     },
                 )
+                if (taskAlertsEnabled) {
+                    SingleChoiceSegmentedButtonRow(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = Spacing.lg, vertical = Spacing.xs)
+                            .padding(bottom = Spacing.sm),
+                    ) {
+                        val options = listOf(5 to "5m", 30 to "30m", 60 to "1hr", 360 to "6hr")
+                        options.forEachIndexed { index, (minutes, label) ->
+                            SegmentedButton(
+                                selected = taskAlertLeadMinutes == minutes,
+                                onClick = { HapticUtils.light(context); viewModel.setTaskAlertLeadMinutes(minutes) },
+                                shape = SegmentedButtonDefaults.itemShape(index, options.size),
+                            ) { Text(label, style = MaterialTheme.typography.labelSmall) }
+                        }
+                    }
+                }
             }
 
             // ── Data ──────────────────────────────────────────────
@@ -438,6 +456,11 @@ private fun ThemeOption(
             else MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
+}
+
+private fun formatLeadTime(minutes: Int): String = when {
+    minutes >= 60 -> "${minutes / 60} ${if (minutes / 60 == 1) "hour" else "hours"}"
+    else -> "$minutes min"
 }
 
 private fun formatTime(hour: Int, minute: Int): String {

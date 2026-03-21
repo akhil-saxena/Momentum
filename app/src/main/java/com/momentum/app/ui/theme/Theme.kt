@@ -62,16 +62,16 @@ val MidnightColors = darkColorScheme(
     onPrimaryContainer = Color(0xFFD4CCFF),
     secondary = Color(0xFF9B8AFF),
     background = Color.Black,
-    surface = Color(0xFF0A0A0A),
+    surface = Color(0xFF141414),        // Visible lift from pure black
     onBackground = Color(0xFFEAEAEA),
     onSurface = Color(0xFFEAEAEA),
-    outline = Color(0xFF1A1A1A),
-    outlineVariant = Color(0xFF111111),
+    outline = Color(0xFF2A2A2A),        // Visible card borders
+    outlineVariant = Color(0xFF1E1E1E),
     error = Color(0xFFFF6B6B),
     onError = Color.Black,
-    surfaceVariant = Color(0xFF111111),
-    onSurfaceVariant = Color(0xFF999999),
-    surfaceContainerHighest = Color(0xFF1A1A1A),
+    surfaceVariant = Color(0xFF1A1A1A),
+    onSurfaceVariant = Color(0xFFAAAAAA),
+    surfaceContainerHighest = Color(0xFF222222),
 )
 
 /** Material 3 dark color scheme derived from [MomentumColors]. */

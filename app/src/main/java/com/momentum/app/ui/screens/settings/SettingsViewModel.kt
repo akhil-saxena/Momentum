@@ -264,11 +264,22 @@ class SettingsViewModel @Inject constructor(
 
     // ── Google Drive backup ──────────────────────────────────────────────
 
+    private fun isOnline(): Boolean {
+        val cm = context.getSystemService(android.content.Context.CONNECTIVITY_SERVICE) as android.net.ConnectivityManager
+        val network = cm.activeNetwork ?: return false
+        val capabilities = cm.getNetworkCapabilities(network) ?: return false
+        return capabilities.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET)
+    }
+
     /** Exposed so the RestorePickerSheet can list and restore backups. */
     fun getBackupRepository(): BackupRepository = backupRepo
 
     /** Handles Google Sign-In success by storing the email and initializing the Drive repo. */
     fun onSignedIn(email: String) {
+        if (!isOnline()) {
+            _backupMessage.value = "No internet connection"
+            return
+        }
         _driveEmail.value = email
         driveRepo.initialize(email)
         viewModelScope.launch {
@@ -290,6 +301,10 @@ class SettingsViewModel @Inject constructor(
 
     /** Triggers an immediate backup to Google Drive and updates the last-backup timestamp. */
     fun backupNow() {
+        if (!isOnline()) {
+            _backupMessage.value = "No internet connection"
+            return
+        }
         viewModelScope.launch {
             _isBackingUp.value = true
             val result = backupRepo.performBackup()

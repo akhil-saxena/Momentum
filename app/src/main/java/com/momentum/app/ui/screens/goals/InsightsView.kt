@@ -1,5 +1,8 @@
 package com.momentum.app.ui.screens.goals
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -10,9 +13,13 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -94,9 +101,6 @@ fun InsightsView(
         return
     }
 
-    val weeklySubtitle = buildWeeklySubtitle(weeklyTrend)
-    val bestDaySubtitle = buildBestDaySubtitle(dayOfWeek)
-
     // Selected goal color
     val goalColor = selectedGoal?.project?.color?.let {
         try { Color(android.graphics.Color.parseColor(it)) } catch (_: Exception) { null }
@@ -170,39 +174,25 @@ fun InsightsView(
         }
 
         if (selectedGoal == null) {
-            // ── Overview mode ──
+            // ── Overview mode — only cross-goal insight cards ──
 
-            // 1. Smart Insight Cards
             if (smartInsights.isNotEmpty()) {
-                item { InsightCardRow(cards = smartInsights) }
-            }
-
-            // 2. Completion Rate chart
-            if (completionRate.isNotEmpty()) {
-                item { CompletionRateChart(data = completionRate) }
-            }
-
-            // 3. Weekly Bar Chart (existing)
-            if (weeklyTrend.isNotEmpty()) {
-                item {
-                    Column {
-                        WeeklyBarChart(data = weeklyTrend)
-                        weeklySubtitle?.let {
-                            Spacer(Modifier.height(Spacing.xs))
-                            Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = Spacing.sm))
-                        }
-                    }
+                items(smartInsights, key = { it.title }) { card ->
+                    SwipeDismissInsightCard(card = card)
                 }
             }
 
-            // 4. Day-of-Week Chart (existing — moved to bottom)
-            if (dayOfWeek.isNotEmpty()) {
+            // Prompt to select a goal for detailed charts
+            if (goals.isNotEmpty()) {
                 item {
-                    Column {
-                        DayOfWeekChart(data = dayOfWeek)
-                        bestDaySubtitle?.let {
-                            Spacer(Modifier.height(Spacing.xs))
-                            Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = Spacing.sm))
+                    MomentumCard {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text("📊", fontSize = 20.sp)
+                            Spacer(Modifier.width(Spacing.md))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text("Select a goal above for detailed charts", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+                                Text("Trend lines, heatmaps, and stats per goal", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
                         }
                     }
                 }
@@ -283,10 +273,24 @@ fun InsightsView(
 
 // ── New composables ──
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun InsightCardRow(cards: List<InsightCard>) {
-    Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-        cards.forEach { card ->
+private fun SwipeDismissInsightCard(card: InsightCard) {
+    var dismissed by remember { mutableStateOf(false) }
+    val dismissState = rememberSwipeToDismissBoxState(
+        confirmValueChange = { value ->
+            if (value != SwipeToDismissBoxValue.Settled) {
+                dismissed = true
+                true
+            } else false
+        },
+    )
+
+    AnimatedVisibility(visible = !dismissed, exit = shrinkVertically() + fadeOut()) {
+        SwipeToDismissBox(
+            state = dismissState,
+            backgroundContent = {},
+        ) {
             MomentumCard {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(card.emoji, fontSize = 24.sp)

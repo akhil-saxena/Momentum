@@ -115,37 +115,28 @@ fun SettingsScreen(
                 .padding(Spacing.lg),
             verticalArrangement = Arrangement.spacedBy(Spacing.xl),
         ) {
-            // ── Appearance ────────────────────────────────────────
-            SectionLabel("Appearance")
+            // ── Preferences ──────────────────────────────────────
+            SectionLabel("Preferences")
             SettingsCard {
-                // Theme picker — compact row
-                Row(
+                // Theme — segmented button style
+                SettingsRow(title = "Theme")
+                SingleChoiceSegmentedButtonRow(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = Spacing.lg, vertical = Spacing.sm),
-                    horizontalArrangement = Arrangement.SpaceEvenly,
+                        .padding(horizontal = Spacing.lg)
+                        .padding(bottom = Spacing.sm),
                 ) {
-                    ThemeOption(
-                        icon = Icons.Default.LightMode,
-                        label = "Light",
-                        selected = themeMode == "light",
-                        onClick = { HapticUtils.light(context); viewModel.setThemeMode("light") },
-                    )
-                    ThemeOption(
-                        icon = Icons.Default.PhoneAndroid,
-                        label = "System",
-                        selected = themeMode == "system",
-                        onClick = { HapticUtils.light(context); viewModel.setThemeMode("system") },
-                    )
-                    ThemeOption(
-                        icon = Icons.Default.DarkMode,
-                        label = "Dark",
-                        selected = themeMode == "dark",
-                        onClick = { HapticUtils.light(context); viewModel.setThemeMode("dark") },
-                    )
+                    val themes = listOf("light" to "Light", "system" to "System", "dark" to "Dark")
+                    themes.forEachIndexed { index, (mode, label) ->
+                        SegmentedButton(
+                            selected = themeMode == mode,
+                            onClick = { HapticUtils.light(context); viewModel.setThemeMode(mode) },
+                            shape = SegmentedButtonDefaults.itemShape(index, themes.size),
+                        ) { Text(label, style = MaterialTheme.typography.labelSmall) }
+                    }
                 }
                 Div()
-                // Sound — condensed: toggle + pack picker on one row, volume inline
+                // Sound toggle
                 SettingsRow(
                     title = "Sound",
                     subtitle = if (soundEnabled) soundPack.label else "Off",
@@ -158,7 +149,7 @@ fun SettingsScreen(
                     },
                 )
                 if (soundEnabled) {
-                    // Pack picker as single-choice segmented button — compact
+                    // Sound pack — same segmented style as theme
                     SingleChoiceSegmentedButtonRow(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -176,7 +167,6 @@ fun SettingsScreen(
                             ) { Text(pack.label, style = MaterialTheme.typography.labelSmall) }
                         }
                     }
-                    // Volume slider — inline, no label (the slider speaks for itself)
                     Slider(
                         value = soundVolume,
                         onValueChange = { viewModel.setSoundVolume(it) },

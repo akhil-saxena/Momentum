@@ -166,6 +166,11 @@ class TasksViewModel @Inject constructor(
         viewModelScope.launch { taskRepo.unarchive(id) }
     }
 
+    /** Moves a task to a different goal, or unlinks it if goalId is null. */
+    fun moveTaskToGoal(taskId: String, goalId: String?) {
+        viewModelScope.launch { taskRepo.updateGoalId(taskId, goalId) }
+    }
+
     /** Archives all completed tasks at once. */
     fun archiveCompleted() {
         viewModelScope.launch { taskRepo.archiveAllCompleted() }

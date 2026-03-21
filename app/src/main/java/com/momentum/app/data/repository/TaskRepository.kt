@@ -74,6 +74,9 @@ class TaskRepository @Inject constructor(
     /** Archives all completed (but not yet archived) tasks at once. */
     suspend fun archiveAllCompleted() = taskDao.archiveAllCompleted(DateUtils.today())
 
+    /** Moves a task to a different goal, or unlinks it. */
+    suspend fun updateGoalId(taskId: String, goalId: String?) = taskDao.updateGoalId(taskId, goalId)
+
     /** Observes all archived tasks. */
     fun getArchivedTasks(): Flow<List<TaskEntity>> = taskDao.getArchivedTasks()
 

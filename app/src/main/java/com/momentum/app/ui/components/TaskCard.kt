@@ -3,7 +3,9 @@ package com.momentum.app.ui.components
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -58,10 +60,12 @@ data class TaskDisplayData(
  * @param dimmed When true, reduces elevation and applies a translucent background.
  */
 @Composable
+@OptIn(ExperimentalFoundationApi::class)
 fun TaskCard(
     task: TaskDisplayData,
     onToggle: () -> Unit,
     onClick: () -> Unit,
+    onLongPress: () -> Unit = {},
     modifier: Modifier = Modifier,
     dimmed: Boolean = false,
 ) {
@@ -85,10 +89,15 @@ fun TaskCard(
         }
     }
 
-    // Card is clickable for full-card ripple; checkbox has its own click target
+    // Card is clickable for full-card ripple; long press opens context menu
     Card(
         onClick = onClick,
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .combinedClickable(
+                onClick = onClick,
+                onLongClick = onLongPress,
+            ),
         shape = RoundedCornerShape(Radius.lg),
         elevation = CardDefaults.cardElevation(defaultElevation = if (dimmed) 0.dp else Elevation.card),
         colors = CardDefaults.cardColors(

@@ -28,6 +28,9 @@ import com.momentum.app.data.model.DailyTrendPoint
 import com.momentum.app.ui.components.MomentumCard
 import com.momentum.app.ui.theme.Spacing
 import com.momentum.app.util.formatNum
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 @Composable
 fun TrendLineChart(
@@ -53,8 +56,9 @@ fun TrendLineChart(
 
     // Pre-measure axis labels
     val maxLabel = formatNum(maxVal)
-    val firstDate = data.first().date.takeLast(5) // MM-DD
-    val lastDate = data.last().date.takeLast(5)
+    val readableDateFormat = DateTimeFormatter.ofPattern("MMM d", Locale.getDefault())
+    val firstDate = LocalDate.parse(data.first().date).format(readableDateFormat)
+    val lastDate = LocalDate.parse(data.last().date).format(readableDateFormat)
     val firstTarget = data.firstOrNull()?.targetPace
     val targetLabel = if (firstTarget != null && firstTarget > 0) "Target: ${formatNum(firstTarget)}/day" else null
 

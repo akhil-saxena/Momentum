@@ -1,17 +1,25 @@
 package com.momentum.app.ui.screens.goals
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -84,6 +92,27 @@ fun InsightsView(
     val goalColor = selectedGoal?.project?.color?.let {
         try { Color(android.graphics.Color.parseColor(it)) } catch (_: Exception) { null }
     } ?: MaterialTheme.colorScheme.primary
+
+    var showingExplanation by remember { mutableStateOf<String?>(null) }
+
+    if (showingExplanation != null) {
+        AlertDialog(
+            onDismissRequest = { showingExplanation = null },
+            confirmButton = { TextButton(onClick = { showingExplanation = null }) { Text("Got it") } },
+            title = { Text(showingExplanation!!) },
+            text = {
+                Text(when (showingExplanation) {
+                    "Consistency" -> "Percentage of days you logged progress since starting this goal. Higher consistency builds stronger habits."
+                    "Best Day" -> "The day of the week where you tend to log the most. Use this to plan your biggest sessions."
+                    "Avg/Day" -> "Your average amount logged per active day. This shows your typical session size."
+                    "Pace" -> "How close you are to hitting your daily target. 100% means you're on track."
+                    "Streak" -> "Your longest consecutive run of days with logged progress. Streaks build momentum."
+                    else -> ""
+                })
+            },
+            containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.95f),
+        )
+    }
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
@@ -203,9 +232,9 @@ fun InsightsView(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
                         ) {
-                            StatBadge("Consistency", "${goalStats.consistencyPercent}%", goalColor, Modifier.weight(1f))
-                            goalStats.bestDay?.let { StatBadge("Best Day", it, goalColor, Modifier.weight(1f)) }
-                            StatBadge("Avg/Day", String.format("%.1f", goalStats.avgPerDay), goalColor, Modifier.weight(1f))
+                            StatBadge("Consistency", "${goalStats.consistencyPercent}%", goalColor, Modifier.weight(1f)) { showingExplanation = "Consistency" }
+                            goalStats.bestDay?.let { StatBadge("Best Day", it, goalColor, Modifier.weight(1f)) { showingExplanation = "Best Day" } }
+                            StatBadge("Avg/Day", String.format("%.1f", goalStats.avgPerDay), goalColor, Modifier.weight(1f)) { showingExplanation = "Avg/Day" }
                         }
                     }
                 }
@@ -229,9 +258,11 @@ fun InsightsView(
 }
 
 @Composable
-private fun StatBadge(label: String, value: String, accentColor: Color, modifier: Modifier = Modifier) {
+private fun StatBadge(label: String, value: String, accentColor: Color, modifier: Modifier = Modifier, onClick: () -> Unit = {}) {
     Column(
         modifier = modifier
+            .clip(RoundedCornerShape(8.dp))
+            .clickable(onClick = onClick)
             .background(
                 color = accentColor.copy(alpha = 0.08f),
                 shape = RoundedCornerShape(8.dp),

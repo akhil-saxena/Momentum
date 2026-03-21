@@ -111,7 +111,7 @@ fun WeeklyBarChart(data: List<WeeklyTrendPoint>, modifier: Modifier = Modifier) 
             data.forEachIndexed { i, point ->
                 val isCurrent = i == data.lastIndex
                 Text(
-                    point.weekLabel.takeLast(6),
+                    point.weekLabel,
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Normal,
                     color = if (isCurrent) accentColor else labelColor,

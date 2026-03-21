@@ -21,9 +21,7 @@ class LogProgressWidget : AppWidgetProvider() {
         super.onReceive(context, intent)
         if (intent.action == "com.momentum.app.WIDGET_REFRESH") {
             val manager = AppWidgetManager.getInstance(context)
-            val ids = manager.getAppWidgetIds(
-                android.content.ComponentName(context, LogProgressWidget::class.java)
-            )
+            val ids = manager.getAppWidgetIds(android.content.ComponentName(context, LogProgressWidget::class.java))
             ids.forEach { id -> updateWidget(context, manager, id) }
         }
     }
@@ -32,11 +30,13 @@ class LogProgressWidget : AppWidgetProvider() {
         val views = RemoteViews(context.packageName, R.layout.widget_log)
         val selectedGoalId = WidgetDataProvider.readWidgetGoalId(context, id)
         val allGoals = WidgetDataProvider.readGoals(context)
-        val goal = if (selectedGoalId != null) {
-            allGoals.find { it.id == selectedGoalId } ?: allGoals.firstOrNull()
-        } else {
-            allGoals.firstOrNull()
-        }
+        val goal = if (selectedGoalId != null) allGoals.find { it.id == selectedGoalId } ?: allGoals.firstOrNull() else allGoals.firstOrNull()
+
+        val bg = WidgetTheme.backgroundColor(context)
+        val textPrimary = WidgetTheme.textPrimary(context)
+        val textSecondary = WidgetTheme.textSecondary(context)
+        views.setInt(R.id.widget_log_root, "setBackgroundColor", bg)
+        views.setTextColor(R.id.empty_text, textSecondary)
 
         if (goal == null) {
             views.setViewVisibility(R.id.empty_text, View.VISIBLE)
@@ -52,26 +52,16 @@ class LogProgressWidget : AppWidgetProvider() {
             views.setViewVisibility(R.id.log_button, View.VISIBLE)
 
             views.setTextViewText(R.id.goal_name, goal.name)
+            views.setTextColor(R.id.goal_name, textPrimary)
             views.setProgressBar(R.id.goal_progress, 100, (goal.progress * 100).toInt(), false)
-            // Progress bar uses default accent color
             views.setTextViewText(R.id.goal_subtitle, "${formatNum(goal.loggedToday)} ${goal.unit} today")
+            views.setTextColor(R.id.goal_subtitle, textSecondary)
 
-            // Log button → QuickLogActivity
-            val logIntent = Intent(context, QuickLogActivity::class.java).apply {
-                putExtra("goal_id", goal.id)
-            }
-            val logPending = PendingIntent.getActivity(
-                context, goal.id.hashCode(), logIntent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-            )
+            val logIntent = Intent(context, QuickLogActivity::class.java).apply { putExtra("goal_id", goal.id) }
+            val logPending = PendingIntent.getActivity(context, goal.id.hashCode(), logIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
             views.setOnClickPendingIntent(R.id.log_button, logPending)
 
-            // Whole widget → main app
-            val openIntent = PendingIntent.getActivity(
-                context, 0,
-                Intent(context, com.momentum.app.MainActivity::class.java),
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-            )
+            val openIntent = PendingIntent.getActivity(context, 0, Intent(context, com.momentum.app.MainActivity::class.java), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
             views.setOnClickPendingIntent(R.id.widget_log_root, openIntent)
         }
 

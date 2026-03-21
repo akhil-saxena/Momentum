@@ -54,6 +54,26 @@ val LightColors = lightColorScheme(
     surfaceContainerHighest = Color(0xFFE8E4E0),
 )
 
+/** Pure AMOLED black color scheme — secret unlock. */
+val MidnightColors = darkColorScheme(
+    primary = Color(0xFF9B8AFF),       // Soft purple accent
+    onPrimary = Color.Black,
+    primaryContainer = Color(0xFF2D2250),
+    onPrimaryContainer = Color(0xFFD4CCFF),
+    secondary = Color(0xFF9B8AFF),
+    background = Color.Black,
+    surface = Color(0xFF0A0A0A),
+    onBackground = Color(0xFFEAEAEA),
+    onSurface = Color(0xFFEAEAEA),
+    outline = Color(0xFF1A1A1A),
+    outlineVariant = Color(0xFF111111),
+    error = Color(0xFFFF6B6B),
+    onError = Color.Black,
+    surfaceVariant = Color(0xFF111111),
+    onSurfaceVariant = Color(0xFF999999),
+    surfaceContainerHighest = Color(0xFF1A1A1A),
+)
+
 /** Material 3 dark color scheme derived from [MomentumColors]. */
 val DarkColors = darkColorScheme(
     primary = MomentumColors.RoseBright,
@@ -85,11 +105,16 @@ fun MomentumTheme(
     content: @Composable () -> Unit,
 ) {
     val darkTheme = when (themeMode) {
-        "dark" -> true
+        "dark", "midnight" -> true
         "light" -> false
         else -> isSystemInDarkTheme()
     }
-    val colorScheme = if (darkTheme) DarkColors else LightColors
+    val colorScheme = when (themeMode) {
+        "midnight" -> MidnightColors
+        "dark" -> DarkColors
+        "light" -> LightColors
+        else -> if (isSystemInDarkTheme()) DarkColors else LightColors
+    }
 
     val view = LocalView.current
     if (!view.isInEditMode) {

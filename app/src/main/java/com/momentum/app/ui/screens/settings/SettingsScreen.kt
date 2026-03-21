@@ -16,6 +16,8 @@ import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.PhoneAndroid
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -76,10 +78,16 @@ fun SettingsScreen(
         if (deleteComplete) onNavigateBack()
     }
 
+    val midnightUnlocked by viewModel.midnightUnlocked.collectAsStateWithLifecycle()
+
     val context = LocalContext.current
     var showTimePicker by remember { mutableStateOf(false) }
     var showDriveSheet by remember { mutableStateOf(false) }
     var showRestoreSheet by remember { mutableStateOf(false) }
+
+    // Easter egg: triple-tap version to unlock Midnight theme
+    var tapCount by remember { mutableIntStateOf(0) }
+    var lastTapTime by remember { mutableLongStateOf(0L) }
 
     // Local JSON import launcher
     val importLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
@@ -126,7 +134,12 @@ fun SettingsScreen(
                         .padding(horizontal = Spacing.lg)
                         .padding(bottom = Spacing.sm),
                 ) {
-                    val themes = listOf("light" to "Light", "system" to "System", "dark" to "Dark")
+                    val themes = buildList {
+                        add("light" to "Light")
+                        add("system" to "System")
+                        add("dark" to "Dark")
+                        if (midnightUnlocked) add("midnight" to "Midnight")
+                    }
                     themes.forEachIndexed { index, (mode, label) ->
                         SegmentedButton(
                             selected = themeMode == mode,
@@ -257,7 +270,25 @@ fun SettingsScreen(
             // ── About ─────────────────────────────────────────────
             SectionLabel("About")
             SettingsCard {
-                SettingsRow(title = "Version", subtitle = "v1.9.0")
+                SettingsRow(
+                    title = "Version",
+                    subtitle = "v1.9.0",
+                    onClick = {
+                        val now = System.currentTimeMillis()
+                        if (now - lastTapTime < 500) {
+                            tapCount++
+                        } else {
+                            tapCount = 1
+                        }
+                        lastTapTime = now
+                        if (tapCount >= 3 && !midnightUnlocked) {
+                            tapCount = 0
+                            HapticUtils.success(context)
+                            viewModel.unlockMidnight()
+                            Toast.makeText(context, "\uD83C\uDF19 Midnight theme unlocked!", Toast.LENGTH_LONG).show()
+                        }
+                    },
+                )
                 Div()
                 SettingsRow(
                     title = "Terms of Service",

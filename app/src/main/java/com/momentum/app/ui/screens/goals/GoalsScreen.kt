@@ -150,8 +150,9 @@ fun GoalsScreen(
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.SemiBold,
                         )
+                        Spacer(Modifier.height(2.dp))
                         Text(
-                            text = DateUtils.formatDisplay(DateUtils.today()),
+                            text = "${DateUtils.formatDisplay(DateUtils.today())} · ${timeOfDay.motivationalHint}",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -217,17 +218,6 @@ fun GoalsScreen(
                                 modifier = Modifier.padding(horizontal = Spacing.lg),
                             )
                         }
-                    }
-
-                    // Time-of-day motivational hint
-                    item {
-                        val timeOfDay = remember { TimeOfDay.current() }
-                        Text(
-                            text = timeOfDay.motivationalHint,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(horizontal = Spacing.lg),
-                        )
                     }
 
                         // Quote card

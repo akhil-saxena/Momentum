@@ -93,6 +93,10 @@ interface TaskDao {
     @Query("UPDATE tasks SET completedAt = :completedAt WHERE id = :id")
     suspend fun setCompleted(id: String, completedAt: String?)
 
+    /** Updates the goal a task is linked to. Pass null to unlink. */
+    @Query("UPDATE tasks SET goalId = :goalId WHERE id = :id")
+    suspend fun updateGoalId(id: String, goalId: String?)
+
     /** Permanently deletes a task. */
     @Query("DELETE FROM tasks WHERE id = :id")
     suspend fun delete(id: String)

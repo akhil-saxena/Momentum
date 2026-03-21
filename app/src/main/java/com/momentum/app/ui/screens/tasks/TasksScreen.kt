@@ -2,6 +2,9 @@ package com.momentum.app.ui.screens.tasks
 
 import android.widget.Toast
 import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -120,6 +123,7 @@ fun TasksScreen(
     var selectedTask by remember { mutableStateOf<TaskEntity?>(null) }
     var viewArchivedTask by remember { mutableStateOf(false) }
     var showArchived by remember { mutableStateOf(false) }
+    var longPressedTask by remember { mutableStateOf<TaskEntity?>(null) }
     val hasCompleted = tasks.any { it.task.completedAt != null }
 
     Scaffold(
@@ -216,16 +220,82 @@ fun TasksScreen(
                         val isOverdue = twg.task.dueDate != null && twg.task.completedAt == null &&
                             DateUtils.isBefore(twg.task.dueDate, today)
 
-                        SwipeToDismissTaskCard(
-                            twg = twg,
-                            isOverdue = isOverdue,
-                            onToggle = {
-                                viewModel.toggleTask(twg.task.id, twg.task.completedAt != null)
-                            },
-                            onArchive = { viewModel.archiveTask(twg.task.id) },
-                            onClick = { selectedTask = twg.task },
-                            modifier = Modifier.padding(horizontal = Spacing.lg).staggeredFadeIn(index).animateItem(),
-                        )
+                        Box {
+                            SwipeToDismissTaskCard(
+                                twg = twg,
+                                isOverdue = isOverdue,
+                                onToggle = {
+                                    viewModel.toggleTask(twg.task.id, twg.task.completedAt != null)
+                                },
+                                onArchive = { viewModel.archiveTask(twg.task.id) },
+                                onClick = { selectedTask = twg.task },
+                                onLongPress = { HapticUtils.medium(context); longPressedTask = twg.task },
+                                modifier = Modifier.padding(horizontal = Spacing.lg).staggeredFadeIn(index).animateItem(),
+                            )
+                            // Long-press context menu
+                            DropdownMenu(
+                                expanded = longPressedTask?.id == twg.task.id,
+                                onDismissRequest = { longPressedTask = null },
+                            ) {
+                                DropdownMenuItem(
+                                    text = { Text("Edit") },
+                                    onClick = {
+                                        longPressedTask = null
+                                        selectedTask = twg.task
+                                    },
+                                    leadingIcon = { Icon(FeatherIcon.resolve("edit-3"), contentDescription = null, modifier = Modifier.size(16.dp)) },
+                                )
+                                DropdownMenuItem(
+                                    text = { Text("Archive") },
+                                    onClick = {
+                                        longPressedTask = null
+                                        viewModel.archiveTask(twg.task.id)
+                                    },
+                                    leadingIcon = { Icon(FeatherIcon.resolve("inbox"), contentDescription = null, modifier = Modifier.size(16.dp)) },
+                                )
+                                // Move to goal submenu
+                                if (goals.isNotEmpty()) {
+                                    HorizontalDivider()
+                                    goals.forEach { goal ->
+                                        val isLinked = twg.task.goalId == goal.id
+                                        DropdownMenuItem(
+                                            text = {
+                                                Text(
+                                                    goal.name,
+                                                    fontWeight = if (isLinked) FontWeight.Bold else FontWeight.Normal,
+                                                )
+                                            },
+                                            onClick = {
+                                                longPressedTask = null
+                                                viewModel.moveTaskToGoal(twg.task.id, if (isLinked) null else goal.id)
+                                            },
+                                            leadingIcon = {
+                                                val dotColor = try {
+                                                    androidx.compose.ui.graphics.Color(android.graphics.Color.parseColor(goal.color))
+                                                } catch (_: Exception) { MaterialTheme.colorScheme.primary }
+                                                Box(
+                                                    Modifier
+                                                        .size(8.dp)
+                                                        .clip(CircleShape)
+                                                        .background(dotColor)
+                                                )
+                                            },
+                                        )
+                                    }
+                                    // Unlink option if currently linked
+                                    if (twg.task.goalId != null) {
+                                        DropdownMenuItem(
+                                            text = { Text("Unlink from goal", color = MaterialTheme.colorScheme.onSurfaceVariant) },
+                                            onClick = {
+                                                longPressedTask = null
+                                                viewModel.moveTaskToGoal(twg.task.id, null)
+                                            },
+                                            leadingIcon = { Icon(FeatherIcon.resolve("x"), contentDescription = null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant) },
+                                        )
+                                    }
+                                }
+                            }
+                        }
                     }
 
                     // Archive completed button
@@ -324,6 +394,7 @@ private fun SwipeToDismissTaskCard(
     onToggle: () -> Unit,
     onArchive: () -> Unit,
     onClick: () -> Unit,
+    onLongPress: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     // key() forces full recreation of swipe state when completion changes
@@ -389,6 +460,7 @@ private fun SwipeToDismissTaskCard(
                 ),
                 onToggle = onToggle,
                 onClick = onClick,
+                onLongPress = onLongPress,
                 modifier = modifier,
             )
         }

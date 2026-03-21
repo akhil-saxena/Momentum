@@ -80,17 +80,15 @@ class TasksViewModel @Inject constructor(
         tasksJob = viewModelScope.launch {
             taskRepo.getActiveAndCompletedToday(today).collect { tasks ->
                 _tasks.value = tasks.map { it.toTaskWithGoal() }.sortedWith(
-                    compareBy<TaskWithGoal> { it.task.completedAt != null }
-                        .thenBy {
-                            val d = it.task.dueDate
-                            when {
-                                d == null -> 2
-                                DateUtils.isBefore(d, today) -> 0
-                                d == today -> 1
-                                else -> 3
-                            }
+                    compareBy<TaskWithGoal> {
+                        val d = it.task.dueDate
+                        when {
+                            d == null -> 2
+                            DateUtils.isBefore(d, today) -> 0
+                            d == today -> 1
+                            else -> 3
                         }
-                        .thenBy { it.task.dueDate ?: "" }
+                    }.thenBy { it.task.dueDate ?: "" }
                 )
                 // Write to SharedPrefs for widget — include completed for strikethrough
                 val widgetTasks = _tasks.value.map { twg ->

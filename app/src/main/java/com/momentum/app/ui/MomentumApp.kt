@@ -33,7 +33,7 @@ import kotlinx.coroutines.launch
 
 /** Bottom navigation tabs for the main screen, each mapped to a Feather icon. */
 enum class Tab(val route: String, val label: String, val iconName: String) {
-    Goals("goals", "Goals", "target"),
+    Goals("goals", "Home", "home"),
     Tasks("tasks", "Tasks", "check-circle"),
     Calendar("calendar", "Calendar", "calendar"),
 }

@@ -52,6 +52,7 @@ object FeatherIcon {
         "external-link" to FeatherIcons.ExternalLink,
         "download" to FeatherIcons.Download,
         "upload" to FeatherIcons.Upload,
+        "home" to FeatherIcons.Home,
     )
 
     private val fallback: ImageVector = FeatherIcons.Circle

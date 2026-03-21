@@ -27,6 +27,10 @@ interface MilestoneDao {
     @Query("DELETE FROM milestones WHERE id = :id")
     suspend fun delete(id: String)
 
+    /** Deletes all milestones for a project. */
+    @Query("DELETE FROM milestones WHERE projectId = :projectId")
+    suspend fun deleteForProject(projectId: String)
+
     /**
      * Updates the status of a milestone (e.g. "pending", "reached", "missed").
      *

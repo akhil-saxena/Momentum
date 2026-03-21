@@ -3,6 +3,9 @@ package com.momentum.app.ui.components.charts
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -11,171 +14,133 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.drawText
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.momentum.app.data.model.DailyTrendPoint
 import com.momentum.app.ui.components.MomentumCard
 import com.momentum.app.ui.theme.Spacing
 import com.momentum.app.util.formatNum
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter
+import java.time.format.TextStyle
 import java.util.Locale
 
+/**
+ * 7-day bar chart showing daily logged amounts with optional target pace line.
+ */
 @Composable
 fun TrendLineChart(
     data: List<DailyTrendPoint>,
     accentColor: Color = MaterialTheme.colorScheme.primary,
     modifier: Modifier = Modifier,
 ) {
-    if (data.size < 2) return
+    // Use last 7 days
+    val last7 = data.takeLast(7)
+    if (last7.isEmpty()) return
 
-    val maxVal = data.maxOf { maxOf(it.logged, it.targetPace ?: 0.0) }.coerceAtLeast(0.01)
-    val targetColor = MaterialTheme.colorScheme.outlineVariant
+    val maxVal = last7.maxOf { maxOf(it.logged, it.targetPace ?: 0.0) }.coerceAtLeast(0.01)
+    val targetPace = last7.firstOrNull()?.targetPace
     val labelColor = MaterialTheme.colorScheme.onSurfaceVariant
-    val labelStyle = TextStyle(fontSize = 10.sp, color = labelColor)
-    val targetLabelStyle = TextStyle(fontSize = 9.sp, color = targetColor)
-    val textMeasurer = rememberTextMeasurer()
+    val targetColor = MaterialTheme.colorScheme.outlineVariant
 
-    // Animated line draw progress 0 -> 1
     val animProgress = remember { Animatable(0f) }
     LaunchedEffect(data) {
         animProgress.snapTo(0f)
-        animProgress.animateTo(1f, animationSpec = tween(800))
+        animProgress.animateTo(1f, animationSpec = tween(500))
     }
 
-    // Pre-measure axis labels
-    val maxLabel = formatNum(maxVal)
-    val readableDateFormat = DateTimeFormatter.ofPattern("MMM d", Locale.getDefault())
-    val firstDate = LocalDate.parse(data.first().date).format(readableDateFormat)
-    val lastDate = LocalDate.parse(data.last().date).format(readableDateFormat)
-    val firstTarget = data.firstOrNull()?.targetPace
-    val targetLabel = if (firstTarget != null && firstTarget > 0) "Target: ${formatNum(firstTarget)}/day" else null
-
     MomentumCard(modifier = modifier) {
-        Text(
-            "30-Day Trend",
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold,
-        )
-        Spacer(Modifier.height(Spacing.md))
-        Canvas(modifier = Modifier.fillMaxWidth().height(150.dp)) {
-            val leftPad = 36.dp.toPx()
-            val bottomPad = 18.dp.toPx()
-            val topPad = 4.dp.toPx()
-            val chartWidth = size.width - leftPad
-            val chartHeight = size.height - bottomPad - topPad
-            val stepX = chartWidth / (data.size - 1).coerceAtLeast(1)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text("This Week", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            if (targetPace != null && targetPace > 0) {
+                Text("Target: ${formatNum(targetPace)}/day", style = MaterialTheme.typography.labelSmall, color = labelColor)
+            }
+        }
+        Spacer(Modifier.height(Spacing.sm))
 
-            // Y-axis labels: "0" at bottom-left, max at top-left
-            drawText(
-                textMeasurer = textMeasurer,
-                text = "0",
-                style = labelStyle,
-                topLeft = Offset(0f, topPad + chartHeight - 6.sp.toPx()),
-            )
-            drawText(
-                textMeasurer = textMeasurer,
-                text = maxLabel,
-                style = labelStyle,
-                topLeft = Offset(0f, topPad),
-            )
-
-            // X-axis labels: first date at left, last date at right
-            drawText(
-                textMeasurer = textMeasurer,
-                text = firstDate,
-                style = labelStyle,
-                topLeft = Offset(leftPad, topPad + chartHeight + 2.dp.toPx()),
-            )
-            val lastMeasured = textMeasurer.measure(lastDate, labelStyle)
-            drawText(
-                textMeasurer = textMeasurer,
-                text = lastDate,
-                style = labelStyle,
-                topLeft = Offset(
-                    size.width - lastMeasured.size.width,
-                    topPad + chartHeight + 2.dp.toPx(),
-                ),
-            )
-
-            // Target pace dashed line
-            if (firstTarget != null && firstTarget > 0) {
-                val targetY = topPad + chartHeight - ((firstTarget / maxVal) * chartHeight).toFloat()
-                drawLine(
-                    color = targetColor,
-                    start = Offset(leftPad, targetY),
-                    end = Offset(size.width, targetY),
-                    strokeWidth = 1.dp.toPx(),
-                    pathEffect = PathEffect.dashPathEffect(
-                        floatArrayOf(8.dp.toPx(), 4.dp.toPx()),
-                    ),
-                )
-                // Target label next to the dashed line
-                if (targetLabel != null) {
-                    val tMeasured = textMeasurer.measure(targetLabel, targetLabelStyle)
-                    drawText(
-                        textMeasurer = textMeasurer,
-                        text = targetLabel,
-                        style = targetLabelStyle,
-                        topLeft = Offset(
-                            size.width - tMeasured.size.width - 4.dp.toPx(),
-                            targetY - tMeasured.size.height - 2.dp.toPx(),
-                        ),
+        // Value labels row
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceEvenly,
+        ) {
+            last7.forEach { point ->
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Text(
+                        if (point.logged > 0) formatNum(point.logged) else "",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = if (point.logged > 0) accentColor else labelColor,
+                        fontWeight = if (point.logged > 0) FontWeight.Medium else FontWeight.Normal,
                     )
                 }
             }
+        }
+        Spacer(Modifier.height(Spacing.xs))
 
-            // Determine how many points to draw based on animation progress
-            val visibleCount = (data.size * animProgress.value).toInt().coerceAtLeast(1)
+        Canvas(modifier = Modifier.fillMaxWidth().height(100.dp)) {
+            val barWidth = size.width / (last7.size * 2f)
+            val gap = barWidth
 
-            // Build line path
-            val linePath = Path()
-            for (i in 0 until visibleCount) {
-                val point = data[i]
-                val x = leftPad + i * stepX
-                val y = topPad + chartHeight - ((point.logged / maxVal) * chartHeight).toFloat()
-                if (i == 0) linePath.moveTo(x, y) else linePath.lineTo(x, y)
+            // Target pace dashed line
+            if (targetPace != null && targetPace > 0) {
+                val y = size.height - ((targetPace / maxVal) * size.height * 0.85f).toFloat()
+                drawLine(
+                    color = targetColor,
+                    start = Offset(0f, y),
+                    end = Offset(size.width, y),
+                    strokeWidth = 1.dp.toPx(),
+                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 3.dp.toPx())),
+                )
             }
 
-            // Fill under the line (semi-transparent accent at 10% alpha)
-            val fillPath = Path().apply {
-                addPath(linePath)
-                val lastVisibleX = leftPad + (visibleCount - 1) * stepX
-                lineTo(lastVisibleX, topPad + chartHeight)
-                lineTo(leftPad, topPad + chartHeight)
-                close()
+            // Bars
+            last7.forEachIndexed { i, point ->
+                val fullHeight = ((point.logged / maxVal) * size.height * 0.85f).toFloat()
+                val barHeight = fullHeight * animProgress.value
+                val x = i * (barWidth + gap) + gap / 2
+
+                // Bar color: bright if logged > 0, muted if zero
+                val barColor = if (point.logged > 0) accentColor else accentColor.copy(alpha = 0.15f)
+                val minHeight = if (point.logged == 0.0) 2.dp.toPx() else barHeight
+
+                drawRoundRect(
+                    color = barColor,
+                    topLeft = Offset(x, size.height - minHeight),
+                    size = Size(barWidth, minHeight),
+                    cornerRadius = CornerRadius(3.dp.toPx()),
+                )
             }
-            drawPath(
-                fillPath,
-                color = accentColor.copy(alpha = 0.10f),
-            )
+        }
+        Spacer(Modifier.height(Spacing.xs))
 
-            // Logged line
-            drawPath(
-                linePath,
-                color = accentColor,
-                style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round),
-            )
-
-            // Dots on non-zero days
-            for (i in 0 until visibleCount) {
-                val point = data[i]
-                if (point.logged > 0) {
-                    val x = leftPad + i * stepX
-                    val y = topPad + chartHeight - ((point.logged / maxVal) * chartHeight).toFloat()
-                    drawCircle(color = accentColor, radius = 3.dp.toPx(), center = Offset(x, y))
-                }
+        // Day labels (Mon, Tue, etc.)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceEvenly,
+        ) {
+            last7.forEach { point ->
+                val dayName = try {
+                    LocalDate.parse(point.date).dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault())
+                } catch (_: Exception) { "" }
+                val isToday = point.date == java.time.LocalDate.now().toString()
+                Text(
+                    dayName,
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = if (isToday) FontWeight.Bold else FontWeight.Normal,
+                    color = if (isToday) accentColor else labelColor,
+                )
             }
         }
     }

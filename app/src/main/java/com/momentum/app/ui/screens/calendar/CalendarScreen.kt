@@ -1,8 +1,9 @@
 package com.momentum.app.ui.screens.calendar
 
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
@@ -128,13 +129,17 @@ fun CalendarScreen(
 
             // Goal picker — only in progress mode
             if (calendarMode == "progress" && projects.isNotEmpty()) {
-                Row(
-                    modifier = Modifier
-                        .padding(horizontal = Spacing.lg)
-                        .horizontalScroll(rememberScrollState()),
+                val chipListState = rememberLazyListState()
+                val selectedChipIndex = projects.indexOfFirst { it.id == selectedProject?.id }
+                LaunchedEffect(selectedChipIndex) {
+                    if (selectedChipIndex >= 0) chipListState.animateScrollToItem(selectedChipIndex)
+                }
+                LazyRow(
+                    state = chipListState,
+                    modifier = Modifier.padding(horizontal = Spacing.lg),
                     horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
                 ) {
-                    projects.forEach { project ->
+                    items(projects, key = { it.id }) { project ->
                         val chipColor = try {
                             androidx.compose.ui.graphics.Color(android.graphics.Color.parseColor(project.color))
                         } catch (_: Exception) { null }

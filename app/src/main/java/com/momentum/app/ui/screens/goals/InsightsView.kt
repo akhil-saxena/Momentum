@@ -234,10 +234,8 @@ fun InsightsView(
                                 if (goalStats.progressPercent > 0) {
                                     StatBadge("Progress", "${goalStats.progressPercent}%", goalColor, Modifier.weight(1f)) { showingExplanation = "Progress" }
                                 }
-                                if (goalStats.avgFrequencyDays > 0) {
-                                    StatBadge("Frequency", "Every ${String.format("%.0f", goalStats.avgFrequencyDays)}d", goalColor, Modifier.weight(1f)) { showingExplanation = "Frequency" }
-                                }
                                 StatBadge("Active Days", "${goalStats.totalDaysActive}", goalColor, Modifier.weight(1f)) { showingExplanation = "Active Days" }
+                                goalStats.bestDay?.let { StatBadge("Best Day", it, goalColor, Modifier.weight(1f)) { showingExplanation = "Best Day" } }
                             }
                         }
                     }

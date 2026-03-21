@@ -3,6 +3,7 @@ package com.momentum.app.ui.components.charts
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -85,13 +87,16 @@ fun HeatmapGrid(
             fontWeight = FontWeight.SemiBold,
         )
         Spacer(Modifier.height(Spacing.md))
-        Canvas(modifier = Modifier.fillMaxWidth().height(110.dp)) {
+        val fixedCellDp = 12.dp
+        val fixedGapDp = 2.dp
+        val canvasWidthDp = 20.dp + (fixedCellDp + fixedGapDp) * cols
+        val scrollState = rememberScrollState()
+
+        Canvas(modifier = Modifier.width(canvasWidthDp).height(110.dp).horizontalScroll(scrollState)) {
             val dayLabelWidth = 16.dp.toPx()
             val monthLabelHeight = 12.dp.toPx()
-            val chartWidth = size.width - dayLabelWidth
-            val chartHeight = size.height - monthLabelHeight
-            val cellSize = minOf(chartWidth / cols, chartHeight / 7) * 0.85f
-            val gap = cellSize * 0.15f
+            val cellSize = fixedCellDp.toPx()
+            val gap = fixedGapDp.toPx()
 
             // Day-of-week labels: M, T, W, T, F, S, S
             val dayLabels = listOf("M", "T", "W", "T", "F", "S", "S")

@@ -124,6 +124,9 @@ fun GoalsScreen(
     val tipDismissed by viewModel.tipDismissed.collectAsState()
     val weeklyDigest by viewModel.weeklyDigest.collectAsState()
     val showDigest by viewModel.showDigest.collectAsState()
+    val smartInsights by viewModel.smartInsights.collectAsState()
+    val completionRate by viewModel.completionRate.collectAsState()
+    val goalStrength by viewModel.goalStrength.collectAsState()
     val selectedInsightGoal by viewModel.selectedInsightGoal.collectAsState()
     val goalTrendData by viewModel.goalTrendData.collectAsState()
     val goalHeatmapData by viewModel.goalHeatmapData.collectAsState()
@@ -411,6 +414,9 @@ fun GoalsScreen(
                     goalTrendData = goalTrendData,
                     goalHeatmapData = goalHeatmapData,
                     goalStats = goalStats,
+                    smartInsights = smartInsights,
+                    completionRate = completionRate,
+                    goalStrength = goalStrength,
                     modifier = Modifier.fillMaxSize(),
                 )
             }

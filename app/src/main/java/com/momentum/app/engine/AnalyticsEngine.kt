@@ -312,4 +312,170 @@ object AnalyticsEngine {
             encouragement = encouragement,
         )
     }
+
+    /**
+     * Computes goal strength using exponential smoothing.
+     * Recent days weigh more. Missing one day after a long streak
+     * doesn't destroy the score — it degrades gracefully.
+     *
+     * Alpha = 0.1 (slow decay). Each day with a log adds alpha*(1-strength),
+     * each day without subtracts alpha*strength.
+     */
+    fun computeGoalStrength(
+        dailyTotals: List<DailyTotal>,
+        todayStr: String,
+        startDate: String?,
+    ): GoalStrength {
+        val today = LocalDate.parse(todayStr)
+        val start = if (startDate != null) LocalDate.parse(startDate) else today.minusDays(60)
+        val lookup = dailyTotals.associate { it.date to it.total }
+
+        val alpha = 0.1
+        var strength = 0.0
+        var day = start
+        while (!day.isAfter(today)) {
+            val logged = lookup[day.toString()] ?: 0.0
+            if (logged > 0) {
+                strength += alpha * (1.0 - strength)
+            } else {
+                strength -= alpha * strength
+            }
+            strength = strength.coerceIn(0.0, 1.0)
+            day = day.plusDays(1)
+        }
+
+        // Compute trend: compare current strength to what it was 7 days ago
+        var strengthWeekAgo = 0.0
+        day = start
+        val weekAgo = today.minusDays(7)
+        while (!day.isAfter(weekAgo)) {
+            val logged = lookup[day.toString()] ?: 0.0
+            if (logged > 0) {
+                strengthWeekAgo += alpha * (1.0 - strengthWeekAgo)
+            } else {
+                strengthWeekAgo -= alpha * strengthWeekAgo
+            }
+            strengthWeekAgo = strengthWeekAgo.coerceIn(0.0, 1.0)
+            day = day.plusDays(1)
+        }
+
+        val percent = (strength * 100).toInt()
+        val trend = when {
+            percent > (strengthWeekAgo * 100).toInt() + 3 -> ScoreTrend.UP
+            percent < (strengthWeekAgo * 100).toInt() - 3 -> ScoreTrend.DOWN
+            else -> ScoreTrend.STABLE
+        }
+        val label = when {
+            percent >= 70 -> "Strong"
+            percent >= 40 -> "Building"
+            percent >= 10 -> "Fading"
+            else -> "New"
+        }
+
+        return GoalStrength(percent, trend, label)
+    }
+
+    /**
+     * Generates 2-4 natural language insight cards based on available data.
+     */
+    fun computeSmartInsights(
+        dailyTotals: List<DailyTotal>,
+        projects: List<ProjectDashboardItem>,
+        todayStr: String,
+    ): List<InsightCard> {
+        val insights = mutableListOf<InsightCard>()
+        val today = LocalDate.parse(todayStr)
+
+        // 1. Best day of week insight
+        if (dailyTotals.size >= 14) {
+            val dowTotals = dailyTotals.filter { it.total > 0 }
+                .groupBy { LocalDate.parse(it.date).dayOfWeek }
+            val bestDow = dowTotals.maxByOrNull { it.value.sumOf { dt -> dt.total } }
+            val worstDow = dowTotals.minByOrNull { it.value.sumOf { dt -> dt.total } }
+            if (bestDow != null && worstDow != null && bestDow.key != worstDow.key) {
+                val bestName = bestDow.key.getDisplayName(TextStyle.FULL, Locale.getDefault())
+                val bestAvg = bestDow.value.sumOf { it.total } / bestDow.value.size
+                val worstAvg = worstDow.value.sumOf { it.total } / worstDow.value.size
+                if (bestAvg > 0 && worstAvg > 0) {
+                    val pctMore = (((bestAvg - worstAvg) / worstAvg) * 100).toInt()
+                    if (pctMore > 15) {
+                        insights.add(InsightCard("\uD83D\uDCCA", "You log ${pctMore}% more on ${bestName}s", "Plan big sessions on $bestName for best results"))
+                    }
+                }
+            }
+        }
+
+        // 2. Projected completion for goals with targets
+        projects.filter { (it.project.totalTarget ?: 0.0) > 0 && it.totalLogged > 0 && it.totalLogged < it.project.totalTarget!! }.take(2).forEach { item ->
+            val project = item.project
+            val startDate = LocalDate.parse(project.startDate)
+            val daysElapsed = ChronoUnit.DAYS.between(startDate, today).coerceAtLeast(1)
+            val ratePerDay = item.totalLogged / daysElapsed
+            if (ratePerDay > 0) {
+                val remaining = project.totalTarget!! - item.totalLogged
+                val daysNeeded = (remaining / ratePerDay).toLong()
+                val projectedDate = today.plusDays(daysNeeded)
+                val monthDay = projectedDate.month.getDisplayName(TextStyle.SHORT, Locale.getDefault()) + " " + projectedDate.dayOfMonth
+                insights.add(InsightCard("\uD83C\uDFAF", "You'll finish ${project.name} by $monthDay", "At current pace of ${String.format("%.1f", ratePerDay)} ${project.unit}/day"))
+            }
+        }
+
+        // 3. Best streak callout
+        val bestStreakProject = projects.maxByOrNull { it.streak }
+        if (bestStreakProject != null && bestStreakProject.streak >= 3) {
+            val streak = bestStreakProject.streak
+            insights.add(InsightCard("\uD83D\uDD25", "$streak-day streak on ${bestStreakProject.project.name}", if (streak >= 14) "Your best in months \u2014 keep it alive!" else "Building momentum \u2014 don't break the chain!"))
+        }
+
+        // 4. Week-over-week change
+        val thisMonday = today.with(DayOfWeek.MONDAY)
+        val lastMonday = thisMonday.minusWeeks(1)
+        val thisWeek = dailyTotals.filter { val d = LocalDate.parse(it.date); !d.isBefore(thisMonday) && !d.isAfter(today) }.sumOf { it.total }
+        val lastWeek = dailyTotals.filter { val d = LocalDate.parse(it.date); !d.isBefore(lastMonday) && d.isBefore(thisMonday) }.sumOf { it.total }
+        if (lastWeek > 0 && thisWeek > 0) {
+            val change = ((thisWeek - lastWeek) / lastWeek * 100).toInt()
+            if (change > 10) {
+                insights.add(InsightCard("\uD83D\uDCC8", "${change}% more than last week", "Great momentum \u2014 you're on a roll!"))
+            } else if (change < -10) {
+                insights.add(InsightCard("\uD83D\uDCAA", "Down ${-change}% from last week", "Every day is a chance to get back on track"))
+            }
+        }
+
+        return insights.take(3) // Max 3 cards
+    }
+
+    /**
+     * Computes weekly completion rate — what % of daily targets were hit per week.
+     * Only counts days where a target exists (requiredToday > 0).
+     */
+    fun computeCompletionRate(
+        dailyTotals: List<DailyTotal>,
+        dailyTargets: Map<String, Double>,  // date -> required amount
+        weeksBack: Int = 8,
+        todayStr: String,
+    ): List<CompletionRatePoint> {
+        val today = LocalDate.parse(todayStr)
+        val currentMonday = today.with(DayOfWeek.MONDAY)
+        val startMonday = currentMonday.minusWeeks(weeksBack.toLong() - 1)
+        val lookup = dailyTotals.associate { it.date to it.total }
+
+        return (0 until weeksBack).map { weekOffset ->
+            val monday = startMonday.plusWeeks(weekOffset.toLong())
+            var hits = 0
+            var totalDays = 0
+            for (dayOffset in 0..6) {
+                val date = monday.plusDays(dayOffset.toLong())
+                if (date.isAfter(today)) break
+                val target = dailyTargets[date.toString()] ?: 0.0
+                if (target > 0) {
+                    totalDays++
+                    val logged = lookup[date.toString()] ?: 0.0
+                    if (logged >= target) hits++
+                }
+            }
+            val rate = if (totalDays > 0) hits.toFloat() / totalDays else 0f
+            val label = "${monday.month.getDisplayName(TextStyle.SHORT, Locale.getDefault())} ${monday.dayOfMonth}"
+            CompletionRatePoint(label, rate)
+        }
+    }
 }

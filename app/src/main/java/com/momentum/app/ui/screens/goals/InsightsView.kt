@@ -1,5 +1,6 @@
 package com.momentum.app.ui.screens.goals
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -22,10 +23,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.momentum.app.data.dao.DailyTotal
 import com.momentum.app.data.model.*
 import com.momentum.app.ui.components.MomentumCard
@@ -35,15 +42,14 @@ import com.momentum.app.ui.theme.FeatherIcon
 import com.momentum.app.ui.theme.IconSize
 import com.momentum.app.ui.theme.Spacing
 import com.momentum.app.util.DateUtils
-import com.momentum.app.util.TimeOfDay
 
 @Composable
 fun InsightsView(
-    score: ProductivityScore?,
-    weeklyTrend: List<WeeklyTrendPoint>,
-    goalDistribution: List<GoalDistributionItem>,
-    dayOfWeek: List<DayOfWeekPoint>,
-    topStreaks: List<Pair<String, Int>>,
+    score: ProductivityScore? = null,
+    weeklyTrend: List<WeeklyTrendPoint> = emptyList(),
+    goalDistribution: List<GoalDistributionItem> = emptyList(),
+    dayOfWeek: List<DayOfWeekPoint> = emptyList(),
+    topStreaks: List<Pair<String, Int>> = emptyList(),
     // Per-goal insights
     goals: List<ProjectDashboardItem> = emptyList(),
     selectedGoal: ProjectDashboardItem? = null,
@@ -51,9 +57,13 @@ fun InsightsView(
     goalTrendData: List<DailyTrendPoint> = emptyList(),
     goalHeatmapData: List<DailyTotal> = emptyList(),
     goalStats: GoalStats? = null,
+    // Insights v2
+    smartInsights: List<InsightCard> = emptyList(),
+    completionRate: List<CompletionRatePoint> = emptyList(),
+    goalStrength: GoalStrength? = null,
     modifier: Modifier = Modifier,
 ) {
-    if (score == null && weeklyTrend.isEmpty()) {
+    if (weeklyTrend.isEmpty() && smartInsights.isEmpty()) {
         Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -86,9 +96,6 @@ fun InsightsView(
 
     val weeklySubtitle = buildWeeklySubtitle(weeklyTrend)
     val bestDaySubtitle = buildBestDaySubtitle(dayOfWeek)
-    val goalBreakdownSubtitle = buildGoalBreakdownSubtitle(goalDistribution)
-    val streakSubtitle = buildStreakSubtitle(topStreaks)
-    val timeHint = TimeOfDay.current().motivationalHint
 
     // Selected goal color
     val goalColor = selectedGoal?.project?.color?.let {
@@ -164,9 +171,18 @@ fun InsightsView(
 
         if (selectedGoal == null) {
             // ── Overview mode ──
-            if (score != null) {
-                item { ProductivityScoreCard(score = score) }
+
+            // 1. Smart Insight Cards
+            if (smartInsights.isNotEmpty()) {
+                item { InsightCardRow(cards = smartInsights) }
             }
+
+            // 2. Completion Rate chart
+            if (completionRate.isNotEmpty()) {
+                item { CompletionRateChart(data = completionRate) }
+            }
+
+            // 3. Weekly Bar Chart (existing)
             if (weeklyTrend.isNotEmpty()) {
                 item {
                     Column {
@@ -178,17 +194,8 @@ fun InsightsView(
                     }
                 }
             }
-            if (goalDistribution.size > 1) {
-                item {
-                    Column {
-                        GoalBreakdownChart(data = goalDistribution)
-                        goalBreakdownSubtitle?.let {
-                            Spacer(Modifier.height(Spacing.xs))
-                            Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = Spacing.sm))
-                        }
-                    }
-                }
-            }
+
+            // 4. Day-of-Week Chart (existing — moved to bottom)
             if (dayOfWeek.isNotEmpty()) {
                 item {
                     Column {
@@ -200,28 +207,15 @@ fun InsightsView(
                     }
                 }
             }
-            if (topStreaks.isNotEmpty()) {
-                item {
-                    MomentumCard {
-                        Text("Active Streaks", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                        streakSubtitle?.let {
-                            Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                        Spacer(Modifier.height(Spacing.sm))
-                        topStreaks.forEach { (name, streak) ->
-                            Row(
-                                modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                            ) {
-                                Text(name, style = MaterialTheme.typography.bodyMedium)
-                                Text(if (streak == 1) "1 day" else "$streak days", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Medium)
-                            }
-                        }
-                    }
-                }
-            }
         } else {
             // ── Per-goal mode ──
+
+            // 1. Goal Strength card
+            if (goalStrength != null) {
+                item { GoalStrengthCard(strength = goalStrength, accentColor = goalColor) }
+            }
+
+            // 2. Stat badges (existing unit-aware badges)
             if (goalStats != null) {
                 item {
                     MomentumCard {
@@ -265,9 +259,13 @@ fun InsightsView(
                     }
                 }
             }
+
+            // 3. Trend line (existing)
             if (goalTrendData.isNotEmpty()) {
                 item { TrendLineChart(data = goalTrendData, accentColor = goalColor) }
             }
+
+            // 4. Heatmap (existing)
             if (goalHeatmapData.isNotEmpty()) {
                 item {
                     HeatmapGrid(
@@ -282,6 +280,110 @@ fun InsightsView(
         }
     }
 }
+
+// ── New composables ──
+
+@Composable
+private fun InsightCardRow(cards: List<InsightCard>) {
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+        cards.forEach { card ->
+            MomentumCard {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(card.emoji, fontSize = 24.sp)
+                    Spacer(Modifier.width(Spacing.md))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(card.title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                        Text(card.subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CompletionRateChart(data: List<CompletionRatePoint>) {
+    if (data.isEmpty() || data.all { it.hitRate == 0f }) return
+    MomentumCard {
+        Text("Target Hit Rate", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+        Text("% of daily targets met per week", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Spacer(Modifier.height(Spacing.md))
+        Canvas(modifier = Modifier.fillMaxWidth().height(100.dp)) {
+            val barWidth = size.width / (data.size * 2f)
+            val gap = barWidth
+            data.forEachIndexed { i, point ->
+                val barHeight = point.hitRate * size.height * 0.85f
+                val x = i * (barWidth + gap) + gap / 2
+                drawRoundRect(
+                    color = Color(0xFF4CAF50),
+                    topLeft = Offset(x, size.height - barHeight),
+                    size = Size(barWidth, barHeight),
+                    cornerRadius = CornerRadius(4.dp.toPx()),
+                )
+            }
+        }
+        Spacer(Modifier.height(Spacing.xs))
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            data.forEach { Text(it.weekLabel, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        }
+    }
+}
+
+@Composable
+private fun GoalStrengthCard(strength: GoalStrength, accentColor: Color) {
+    MomentumCard {
+        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            // Circular progress arc
+            Box(modifier = Modifier.size(64.dp), contentAlignment = Alignment.Center) {
+                Canvas(Modifier.fillMaxSize()) {
+                    val strokeWidth = 6.dp.toPx()
+                    val arcSize = Size(size.width - strokeWidth, size.height - strokeWidth)
+                    val topLeft = Offset(strokeWidth / 2, strokeWidth / 2)
+                    drawArc(
+                        color = accentColor.copy(alpha = 0.15f),
+                        startAngle = -90f,
+                        sweepAngle = 360f,
+                        useCenter = false,
+                        topLeft = topLeft,
+                        size = arcSize,
+                        style = Stroke(strokeWidth, cap = StrokeCap.Round),
+                    )
+                    drawArc(
+                        color = accentColor,
+                        startAngle = -90f,
+                        sweepAngle = 360f * strength.strengthPercent / 100f,
+                        useCenter = false,
+                        topLeft = topLeft,
+                        size = arcSize,
+                        style = Stroke(strokeWidth, cap = StrokeCap.Round),
+                    )
+                }
+                Text(
+                    "${strength.strengthPercent}%",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = accentColor,
+                )
+            }
+            Spacer(Modifier.width(Spacing.lg))
+            Column {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Goal Strength", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Spacer(Modifier.width(Spacing.xs))
+                    val (arrow, arrowColor) = when (strength.trend) {
+                        ScoreTrend.UP -> "\u2191" to Color(0xFF4CAF50)
+                        ScoreTrend.DOWN -> "\u2193" to MaterialTheme.colorScheme.error
+                        ScoreTrend.STABLE -> "\u2192" to MaterialTheme.colorScheme.onSurfaceVariant
+                    }
+                    Text(arrow, color = arrowColor)
+                }
+                Text(strength.label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
+}
+
+// ── Existing private composables ──
 
 @Composable
 private fun StatBadge(label: String, value: String, accentColor: Color, modifier: Modifier = Modifier, onClick: () -> Unit = {}) {
@@ -301,6 +403,8 @@ private fun StatBadge(label: String, value: String, accentColor: Color, modifier
     }
 }
 
+// ── Subtitle builders ──
+
 private fun buildWeeklySubtitle(data: List<WeeklyTrendPoint>): String? {
     if (data.size < 2) return null
     val current = data.last().totalLogged
@@ -318,14 +422,4 @@ private fun buildBestDaySubtitle(data: List<DayOfWeekPoint>): String? {
     val best = data.maxByOrNull { it.avgLogged } ?: return null
     if (best.avgLogged <= 0) return null
     return "Your best day is ${best.dayName} — plan big sessions then"
-}
-
-private fun buildGoalBreakdownSubtitle(data: List<GoalDistributionItem>): String? {
-    val top = data.maxByOrNull { it.percentage } ?: return null
-    return "${top.name} gets the most attention at ${(top.percentage * 100).toInt()}%"
-}
-
-private fun buildStreakSubtitle(data: List<Pair<String, Int>>): String? {
-    val longest = data.maxByOrNull { it.second } ?: return null
-    return "Keep going! Your longest streak is ${longest.second} ${if (longest.second == 1) "day" else "days"}"
 }

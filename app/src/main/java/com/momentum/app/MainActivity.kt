@@ -39,10 +39,6 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
-        CoroutineScope(Dispatchers.IO).launch {
-            sampleDataSeeder.seedIfNeeded()
-        }
-
         val goalId = intent?.getStringExtra("goal_id")
         val openTab = intent?.getIntExtra("open_tab", -1)?.takeIf { it >= 0 }
         val showOnboarding = runBlocking(Dispatchers.IO) {

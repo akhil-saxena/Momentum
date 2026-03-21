@@ -57,10 +57,11 @@
             android:exported="false" />
 
         <receiver
-            android:name=".widget.GoalDetailsWidgetReceiver"
+            android:name=".widget.GoalDetailsWidget"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.momentum.app.WIDGET_REFRESH" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
@@ -68,10 +69,11 @@
         </receiver>
 
         <receiver
-            android:name=".widget.TasksWidgetReceiver"
+            android:name=".widget.TasksWidget"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.momentum.app.WIDGET_REFRESH" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
@@ -90,10 +92,11 @@
         </receiver>
 
         <receiver
-            android:name=".widget.LogProgressWidgetReceiver"
+            android:name=".widget.LogProgressWidget"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.momentum.app.WIDGET_REFRESH" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"

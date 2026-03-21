@@ -1,71 +1,66 @@
 package com.momentum.app.widget
 
+import android.app.PendingIntent
+import android.appwidget.AppWidgetManager
+import android.appwidget.AppWidgetProvider
 import android.content.Context
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.glance.*
-import androidx.glance.action.actionStartActivity
-import androidx.glance.action.clickable
-import androidx.glance.appwidget.GlanceAppWidget
-import androidx.glance.appwidget.GlanceAppWidgetReceiver
-import androidx.glance.appwidget.LinearProgressIndicator
-import androidx.glance.appwidget.provideContent
-import androidx.glance.layout.*
-import androidx.glance.text.FontWeight
-import androidx.glance.text.Text
-import androidx.glance.text.TextStyle
-import androidx.glance.unit.ColorProvider
+import android.content.Intent
+import android.view.View
+import android.widget.RemoteViews
 import com.momentum.app.MainActivity
+import com.momentum.app.R
 import com.momentum.app.util.TimeOfDay
 import com.momentum.app.util.formatNum
 
-class GoalDetailsWidget : GlanceAppWidget() {
-    override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val goals = WidgetDataProvider.readGoals(context).take(3)
-        provideContent { GlanceTheme { GoalDetailsContent(goals) } }
+class GoalDetailsWidget : AppWidgetProvider() {
+
+    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
+        ids.forEach { id -> updateWidget(context, manager, id) }
     }
-}
 
-@Composable
-private fun GoalDetailsContent(goals: List<WidgetGoalData>) {
-    val timeOfDay = TimeOfDay.current()
-    Column(
-        modifier = GlanceModifier.fillMaxSize().padding(12.dp)
-            .background(GlanceTheme.colors.surface)
-            .clickable(actionStartActivity<MainActivity>()),
-    ) {
-        Text(
-            "${timeOfDay.emoji} ${timeOfDay.greeting}",
-            style = TextStyle(fontWeight = FontWeight.Bold, fontSize = 15.sp, color = GlanceTheme.colors.onSurface),
-        )
-        Spacer(GlanceModifier.height(8.dp))
-
-        if (goals.isEmpty()) {
-            Text("Open Momentum to get started", style = TextStyle(fontSize = 12.sp, color = GlanceTheme.colors.onSurfaceVariant))
-        } else {
-            goals.forEach { goal ->
-                Column(modifier = GlanceModifier.fillMaxWidth()) {
-                    Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Text(goal.name, style = TextStyle(fontWeight = FontWeight.Medium, fontSize = 13.sp, color = GlanceTheme.colors.onSurface), modifier = GlanceModifier.defaultWeight(), maxLines = 1)
-                        Text("${(goal.progress * 100).toInt()}%", style = TextStyle(fontSize = 11.sp, color = GlanceTheme.colors.onSurfaceVariant))
-                    }
-                    Spacer(GlanceModifier.height(3.dp))
-                    LinearProgressIndicator(
-                        progress = goal.progress,
-                        modifier = GlanceModifier.fillMaxWidth().height(4.dp),
-                        color = ColorProvider(android.graphics.Color.parseColor(goal.color)),
-                        backgroundColor = GlanceTheme.colors.surfaceVariant,
-                    )
-                    Spacer(GlanceModifier.height(2.dp))
-                    Text("${formatNum(goal.loggedToday)} ${goal.unit} today", style = TextStyle(fontSize = 10.sp, color = GlanceTheme.colors.onSurfaceVariant))
-                }
-                Spacer(GlanceModifier.height(6.dp))
-            }
+    override fun onReceive(context: Context, intent: Intent) {
+        super.onReceive(context, intent)
+        if (intent.action == "com.momentum.app.WIDGET_REFRESH") {
+            val manager = AppWidgetManager.getInstance(context)
+            val ids = manager.getAppWidgetIds(
+                android.content.ComponentName(context, GoalDetailsWidget::class.java)
+            )
+            ids.forEach { id -> updateWidget(context, manager, id) }
         }
     }
-}
 
-class GoalDetailsWidgetReceiver : GlanceAppWidgetReceiver() {
-    override val glanceAppWidget: GlanceAppWidget = GoalDetailsWidget()
+    private fun updateWidget(context: Context, manager: AppWidgetManager, id: Int) {
+        val views = RemoteViews(context.packageName, R.layout.widget_goals)
+        val goals = WidgetDataProvider.readGoals(context).take(3)
+        val timeOfDay = TimeOfDay.current()
+
+        views.setTextViewText(R.id.greeting, "${timeOfDay.emoji} ${timeOfDay.greeting}")
+
+        // Open app on tap
+        val openIntent = PendingIntent.getActivity(
+            context, 0, Intent(context, MainActivity::class.java),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        views.setOnClickPendingIntent(R.id.widget_goals_root, openIntent)
+
+        // Clear and rebuild goal rows
+        views.removeAllViews(R.id.goals_container)
+
+        if (goals.isEmpty()) {
+            views.setViewVisibility(R.id.empty_text, View.VISIBLE)
+        } else {
+            views.setViewVisibility(R.id.empty_text, View.GONE)
+            goals.forEach { goal ->
+                val row = RemoteViews(context.packageName, R.layout.widget_goal_row)
+                row.setTextViewText(R.id.goal_name, goal.name)
+                row.setTextViewText(R.id.goal_percent, "${(goal.progress * 100).toInt()}%")
+                row.setProgressBar(R.id.goal_progress, 100, (goal.progress * 100).toInt(), false)
+                // Progress bar color not easily tintable via RemoteViews
+                row.setTextViewText(R.id.goal_subtitle, "${formatNum(goal.loggedToday)} ${goal.unit} today")
+                views.addView(R.id.goals_container, row)
+            }
+        }
+
+        manager.updateAppWidget(id, views)
+    }
 }

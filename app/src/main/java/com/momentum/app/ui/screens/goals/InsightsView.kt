@@ -148,16 +148,6 @@ fun InsightsView(
             }
         }
 
-        // Context hint
-        item {
-            Text(
-                if (selectedGoal != null) "${selectedGoal.project.name} — ${timeHint.lowercase()}"
-                else timeHint,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-
         if (selectedGoal == null) {
             // ── Overview mode ──
             if (score != null) {

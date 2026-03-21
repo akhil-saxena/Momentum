@@ -109,6 +109,10 @@ fun InsightsView(
                     "Avg/Day" -> "Your average amount logged per active day. This shows your typical session size."
                     "Pace" -> "How close you are to hitting your daily target. 100% means you're on track."
                     "Streak" -> "Your longest consecutive run of days with logged progress. Streaks build momentum."
+                    "Progress" -> "How far along you are toward your total target. Keep logging to reach 100%."
+                    "Frequency" -> "How often you log progress on average. For goals like reading books, this shows your pace."
+                    "Active Days" -> "Total number of days where you logged at least one entry for this goal."
+                    "Avg/Session" -> "Your average amount logged per active day. This shows your typical session size."
                     else -> ""
                 })
             },
@@ -221,20 +225,42 @@ fun InsightsView(
             if (goalStats != null) {
                 item {
                     MomentumCard {
-                        Text(
-                            "You've been ${goalStats.consistencyPercent}% consistent over ${goalStats.totalDaysActive} ${if (goalStats.totalDaysActive == 1) "day" else "days"}",
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.Medium,
-                            color = goalColor,
-                        )
+                        // Headline adapts to unit type
+                        val headline = if (goalStats.isTimeBased) {
+                            "You've been ${goalStats.consistencyPercent}% consistent over ${goalStats.totalDaysActive} ${if (goalStats.totalDaysActive == 1) "day" else "days"}"
+                        } else if (goalStats.progressPercent > 0) {
+                            "${goalStats.progressPercent}% complete — logged every ${String.format("%.0f", goalStats.avgFrequencyDays)} ${if (goalStats.avgFrequencyDays.toInt() == 1) "day" else "days"}"
+                        } else {
+                            "${goalStats.totalDaysActive} ${if (goalStats.totalDaysActive == 1) "day" else "days"} of activity"
+                        }
+                        Text(headline, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, color = goalColor)
+
+                        // Pace status for count-based goals
+                        goalStats.paceStatus?.let {
+                            Spacer(Modifier.height(Spacing.xs))
+                            Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+
                         Spacer(Modifier.height(Spacing.sm))
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
                         ) {
-                            StatBadge("Consistency", "${goalStats.consistencyPercent}%", goalColor, Modifier.weight(1f)) { showingExplanation = "Consistency" }
-                            goalStats.bestDay?.let { StatBadge("Best Day", it, goalColor, Modifier.weight(1f)) { showingExplanation = "Best Day" } }
-                            StatBadge("Avg/Day", String.format("%.1f", goalStats.avgPerDay), goalColor, Modifier.weight(1f)) { showingExplanation = "Avg/Day" }
+                            if (goalStats.isTimeBased) {
+                                // Time-based: Consistency, Best Day, Avg/Day
+                                StatBadge("Consistency", "${goalStats.consistencyPercent}%", goalColor, Modifier.weight(1f)) { showingExplanation = "Consistency" }
+                                goalStats.bestDay?.let { StatBadge("Best Day", it, goalColor, Modifier.weight(1f)) { showingExplanation = "Best Day" } }
+                                StatBadge("Avg/Session", String.format("%.1f", goalStats.avgPerDay), goalColor, Modifier.weight(1f)) { showingExplanation = "Avg/Day" }
+                            } else {
+                                // Count-based: Progress, Frequency, Total Active
+                                if (goalStats.progressPercent > 0) {
+                                    StatBadge("Progress", "${goalStats.progressPercent}%", goalColor, Modifier.weight(1f)) { showingExplanation = "Progress" }
+                                }
+                                if (goalStats.avgFrequencyDays > 0) {
+                                    StatBadge("Frequency", "Every ${String.format("%.0f", goalStats.avgFrequencyDays)}d", goalColor, Modifier.weight(1f)) { showingExplanation = "Frequency" }
+                                }
+                                StatBadge("Active Days", "${goalStats.totalDaysActive}", goalColor, Modifier.weight(1f)) { showingExplanation = "Active Days" }
+                            }
                         }
                     }
                 }

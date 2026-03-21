@@ -254,6 +254,9 @@ class GoalsViewModel @Inject constructor(
                 dailyTotals = dailyTotals,
                 todayStr = today,
                 startDate = goal.project.startDate,
+                unit = goal.project.unit,
+                totalTarget = goal.project.totalTarget,
+                totalLogged = goal.totalLogged,
             )
         }
     }

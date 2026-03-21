@@ -15,9 +15,9 @@ import androidx.glance.layout.*
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
-import androidx.room.Room
+
 import com.momentum.app.MainActivity
-import com.momentum.app.data.db.MomentumDatabase
+
 import com.momentum.app.util.DateUtils
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -41,10 +41,7 @@ class TasksWidget : GlanceAppWidget() {
 
     private suspend fun loadTasks(context: Context): List<String> {
         try {
-            val db = Room.databaseBuilder(context, MomentumDatabase::class.java, "momentum.db")
-                .addMigrations(MomentumDatabase.MIGRATION_2_3)
-                .fallbackToDestructiveMigration()
-                .build()
+            val db = WidgetDatabase.get(context)
 
             val today = DateUtils.today()
             return db.taskDao().getTasksDueOn(today)

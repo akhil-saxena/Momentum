@@ -15,9 +15,9 @@ import androidx.glance.layout.*
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
-import androidx.room.Room
+
 import com.momentum.app.MainActivity
-import com.momentum.app.data.db.MomentumDatabase
+
 import com.momentum.app.engine.DailyTargetEngine
 import com.momentum.app.util.DateUtils
 import com.momentum.app.util.TimeOfDay
@@ -42,10 +42,7 @@ class DailySummaryWidget : GlanceAppWidget() {
 
     private suspend fun loadData(context: Context): DailySummaryData {
         try {
-            val db = Room.databaseBuilder(context, MomentumDatabase::class.java, "momentum.db")
-                .addMigrations(MomentumDatabase.MIGRATION_2_3)
-                .fallbackToDestructiveMigration()
-                .build()
+            val db = WidgetDatabase.get(context)
 
             val today = DateUtils.today()
             val projects = db.projectDao().getAllProjects()
@@ -115,7 +112,7 @@ private fun Content(data: DailySummaryData) {
 
         Spacer(GlanceModifier.height(4.dp))
 
-        val logged = DailyTargetEngine.fmtNum(data.totalRequired)
+        val logged = com.momentum.app.util.formatNum(data.totalRequired)
         Text(
             text = "$logged remaining across ${data.goalCount} goals",
             style = TextStyle(

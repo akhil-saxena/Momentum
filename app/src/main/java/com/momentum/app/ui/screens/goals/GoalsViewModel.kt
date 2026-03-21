@@ -28,6 +28,8 @@ class GoalsViewModel @Inject constructor(
     private val tagRepo: TagRepository,
     private val quoteRepo: QuoteRepository,
     private val settingsDao: SettingsDao,
+    private val taskDao: com.momentum.app.data.dao.TaskDao,
+    private val projectDao: com.momentum.app.data.dao.ProjectDao,
     @dagger.hilt.android.qualifiers.ApplicationContext private val context: android.content.Context,
 ) : ViewModel() {
 
@@ -328,7 +330,7 @@ class GoalsViewModel @Inject constructor(
         }
     }
 
-    private fun writeWidgetData() {
+    private suspend fun writeWidgetData() {
         val goals = _projects.value.map { item ->
             com.momentum.app.widget.WidgetGoalData(
                 id = item.project.id,
@@ -342,5 +344,22 @@ class GoalsViewModel @Inject constructor(
             )
         }
         com.momentum.app.widget.WidgetDataProvider.writeGoals(context, goals)
+
+        // Also write tasks so widget has data even if Tasks tab isn't visited
+        try {
+            val today = com.momentum.app.util.DateUtils.today()
+            val allTasks = taskDao.getUpcomingTasks(today, 5)
+            val projectMap = projectDao.getAllProjects().associateBy { it.id }
+            val widgetTasks = allTasks.map { task ->
+                com.momentum.app.widget.WidgetTaskData(
+                    id = task.id,
+                    title = task.title,
+                    goalColor = task.goalId?.let { projectMap[it]?.color },
+                    dueDate = task.dueDate,
+                    isCompleted = task.completedAt != null,
+                )
+            }
+            com.momentum.app.widget.WidgetDataProvider.writeTasks(context, widgetTasks)
+        } catch (_: Exception) {}
     }
 }

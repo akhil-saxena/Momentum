@@ -55,8 +55,20 @@ class GoalDetailsWidget : AppWidgetProvider() {
                 row.setTextViewText(R.id.goal_name, goal.name)
                 row.setTextViewText(R.id.goal_percent, "${(goal.progress * 100).toInt()}%")
                 row.setProgressBar(R.id.goal_progress, 100, (goal.progress * 100).toInt(), false)
-                // Progress bar color not easily tintable via RemoteViews
+                // Color dot matches goal color
+                try {
+                    row.setInt(R.id.goal_dot, "setBackgroundColor", android.graphics.Color.parseColor(goal.color))
+                } catch (_: Exception) {}
                 row.setTextViewText(R.id.goal_subtitle, "${formatNum(goal.loggedToday)} ${goal.unit} today")
+                // Tap goal row → open goal detail
+                val goalIntent = Intent(context, MainActivity::class.java).apply {
+                    putExtra("goal_id", goal.id)
+                }
+                val goalPending = PendingIntent.getActivity(
+                    context, goal.id.hashCode(), goalIntent,
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+                )
+                row.setOnClickPendingIntent(R.id.goal_name, goalPending)
                 views.addView(R.id.goals_container, row)
             }
         }

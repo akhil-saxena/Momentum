@@ -206,6 +206,10 @@ fun GoalDetailScreen(
                                     totalTarget = p.totalTarget,
                                     unit = p.unit,
                                     streak = streak,
+                                    startDate = p.startDate,
+                                    deadline = p.deadline,
+                                    milestonesDone = milestones.count { it.status == "completed" },
+                                    milestonesTotal = milestones.size,
                                 )
                             },
                             contentDescription = "Share",

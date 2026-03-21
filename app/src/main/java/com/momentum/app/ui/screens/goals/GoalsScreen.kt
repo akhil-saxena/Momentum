@@ -328,7 +328,7 @@ fun GoalsScreen(
                                     Spacer(modifier = Modifier.height(Spacing.sm))
 
                                     MomentumButton(
-                                        text = "Create Your First Goal",
+                                        text = "Create a Goal",
                                         onClick = { onNavigateToNewGoal("goal/new") },
                                     )
                                 }

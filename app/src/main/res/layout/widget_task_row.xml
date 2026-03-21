@@ -1,16 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/task_row_root"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="horizontal"
     android:gravity="center_vertical"
-    android:paddingVertical="3dp">
+    android:paddingVertical="4dp">
 
+    <!-- Checkbox circle -->
+    <TextView
+        android:id="@+id/task_checkbox"
+        android:layout_width="20dp"
+        android:layout_height="20dp"
+        android:gravity="center"
+        android:textSize="10sp"
+        android:textColor="@android:color/white"
+        android:background="@drawable/widget_checkbox_unchecked" />
+
+    <!-- Goal color dot -->
     <TextView
         android:id="@+id/task_dot"
-        android:layout_width="8dp"
-        android:layout_height="8dp"
+        android:layout_width="6dp"
+        android:layout_height="6dp"
         android:text=""
+        android:layout_marginStart="8dp"
         android:background="#E88D9B" />
 
     <TextView
@@ -18,7 +31,7 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
-        android:layout_marginStart="8dp"
+        android:layout_marginStart="6dp"
         android:textSize="12sp"
         android:textColor="?android:attr/textColorPrimary"
         android:maxLines="1"

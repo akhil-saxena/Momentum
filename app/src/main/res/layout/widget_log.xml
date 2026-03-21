@@ -29,7 +29,9 @@
             android:layout_width="match_parent"
             android:layout_height="6dp"
             android:layout_marginTop="4dp"
-            android:max="100" />
+            android:max="100"
+            android:progressTint="#E88D9B"
+            android:progressBackgroundTint="#E8E4E0" />
 
         <TextView
             android:id="@+id/goal_subtitle"
@@ -49,7 +51,7 @@
         android:textSize="13sp"
         android:textStyle="bold"
         android:textColor="@android:color/white"
-        android:background="#E88D9B"
+        android:background="@drawable/widget_button_bg"
         android:paddingHorizontal="16dp"
         android:layout_marginStart="10dp" />
 

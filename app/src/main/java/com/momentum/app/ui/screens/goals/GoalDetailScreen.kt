@@ -302,6 +302,7 @@ fun GoalDetailScreen(
 
                 // Quick actions — navigate to Insights or Tasks for this goal
                 item {
+                    val activeTaskCount = tasks.count { it.completedAt == null }
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
@@ -310,19 +311,26 @@ fun GoalDetailScreen(
                             onClick = { onNavigateToInsights(p.id) },
                             modifier = Modifier.weight(1f),
                             shape = RoundedCornerShape(Radius.xl),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = projectColor),
+                            border = ButtonDefaults.outlinedButtonBorder(enabled = true),
                         ) {
                             Icon(FeatherIcon.resolve("trending-up"), contentDescription = null, modifier = Modifier.size(IconSize.sm))
                             Spacer(Modifier.width(Spacing.xs))
-                            Text("Insights", style = MaterialTheme.typography.labelMedium)
+                            Text("${p.name} Insights", style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                         OutlinedButton(
                             onClick = { onNavigateToTasksFiltered(p.id) },
                             modifier = Modifier.weight(1f),
                             shape = RoundedCornerShape(Radius.xl),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = projectColor),
+                            border = ButtonDefaults.outlinedButtonBorder(enabled = true),
                         ) {
                             Icon(FeatherIcon.resolve("check-circle"), contentDescription = null, modifier = Modifier.size(IconSize.sm))
                             Spacer(Modifier.width(Spacing.xs))
-                            Text("Tasks", style = MaterialTheme.typography.labelMedium)
+                            Text(
+                                if (activeTaskCount > 0) "$activeTaskCount Tasks" else "Tasks",
+                                style = MaterialTheme.typography.labelMedium,
+                            )
                         }
                     }
                 }
@@ -430,59 +438,6 @@ fun GoalDetailScreen(
                     }
                 }
 
-                // 7. Tasks
-                item {
-                    MomentumSectionHeader(
-                        title = "Tasks",
-                        action = {
-                            MomentumIconButton(
-                                icon = Icons.Default.Add,
-                                onClick = { onNavigateToTasks(p.id) },
-                                contentDescription = "Add Task",
-                                tint = projectColor,
-                            )
-                        },
-                    )
-                    if (tasks.isEmpty()) {
-                        EmptyState(
-                            title = "No tasks yet",
-                            subtitle = "Add tasks to break down your goal",
-                            icon = FeatherIcon.resolve("check-circle"),
-                        )
-                    }
-                }
-                if (tasks.isNotEmpty()) {
-                    items(tasks) { task ->
-                        MomentumMiniCard(
-                            modifier = Modifier.animateItem(),
-                        ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Text(
-                                    task.title,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = if (task.completedAt != null)
-                                        MaterialTheme.colorScheme.onSurfaceVariant
-                                    else MaterialTheme.colorScheme.onSurface,
-                                    textDecoration = if (task.completedAt != null)
-                                        androidx.compose.ui.text.style.TextDecoration.LineThrough
-                                    else null,
-                                    modifier = Modifier.weight(1f),
-                                )
-                                if (task.dueDate != null) {
-                                    Text(
-                                        DateUtils.formatShort(task.dueDate),
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
             }
         }
 

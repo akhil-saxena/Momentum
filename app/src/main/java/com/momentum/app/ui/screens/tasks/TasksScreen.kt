@@ -56,6 +56,7 @@ fun TasksScreen(
     onNewTaskConsumed: () -> Unit = {},
     pendingGoalFilter: String? = null,
     onGoalFilterConsumed: () -> Unit = {},
+    onActiveTaskCountChanged: (Int) -> Unit = {},
     viewModel: TasksViewModel = hiltViewModel(),
 ) {
     val context = LocalContext.current
@@ -73,6 +74,10 @@ fun TasksScreen(
         selectedGoalFilter = goalId
         onGoalFilterConsumed()
     }
+
+    // Report active task count to parent for badge
+    val activeCount = tasks.count { it.task.completedAt == null }
+    LaunchedEffect(activeCount) { onActiveTaskCountChanged(activeCount) }
 
     // Filter tasks by selected goal
     val filteredTasks = if (selectedGoalFilter != null) {
@@ -193,12 +198,16 @@ fun TasksScreen(
                             twg = twg,
                             isOverdue = isOverdue,
                             onToggle = {
-                                if (twg.task.completedAt == null) {
+                                val wasCompleted = twg.task.completedAt != null
+                                if (!wasCompleted) {
                                     HapticUtils.success(context)
                                     viewModel.soundManager.play(SoundEvent.TASK_COMPLETE)
                                     Toast.makeText(context, "Task completed", Toast.LENGTH_SHORT).show()
+                                } else {
+                                    HapticUtils.light(context)
+                                    Toast.makeText(context, "Task restored", Toast.LENGTH_SHORT).show()
                                 }
-                                viewModel.toggleTask(twg.task.id, twg.task.completedAt != null)
+                                viewModel.toggleTask(twg.task.id, wasCompleted)
                             },
                             onArchive = { viewModel.archiveTask(twg.task.id) },
                             onClick = { selectedTask = twg.task },

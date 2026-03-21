@@ -71,8 +71,26 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        // Refresh widgets on resume — picks up theme changes, data changes
-        sendBroadcast(Intent("com.momentum.app.WIDGET_REFRESH").setPackage(packageName))
+        // Directly update all widgets — bypasses stale broadcast receiver context
+        refreshAllWidgets()
+    }
+
+    private fun refreshAllWidgets() {
+        val manager = android.appwidget.AppWidgetManager.getInstance(this)
+        listOf(
+            com.momentum.app.widget.GoalDetailsWidget::class.java,
+            com.momentum.app.widget.TasksWidget::class.java,
+            com.momentum.app.widget.LogProgressWidget::class.java,
+        ).forEach { widgetClass ->
+            val ids = manager.getAppWidgetIds(android.content.ComponentName(this, widgetClass))
+            if (ids.isNotEmpty()) {
+                sendBroadcast(
+                    Intent(android.appwidget.AppWidgetManager.ACTION_APPWIDGET_UPDATE)
+                        .setComponent(android.content.ComponentName(this, widgetClass))
+                        .putExtra(android.appwidget.AppWidgetManager.EXTRA_APPWIDGET_IDS, ids)
+                )
+            }
+        }
     }
 
     override fun onNewIntent(intent: Intent) {

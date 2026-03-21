@@ -57,7 +57,7 @@
             android:exported="false" />
 
         <receiver
-            android:name=".widget.MomentumWidgetReceiver"
+            android:name=".widget.DailyDashboardWidgetReceiver"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
@@ -65,29 +65,18 @@
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
-                android:resource="@xml/momentum_widget_info" />
+                android:resource="@xml/daily_dashboard_widget_info" />
         </receiver>
 
         <receiver
-            android:name=".widget.DailySummaryWidgetReceiver"
+            android:name=".widget.GoalFocusWidgetReceiver"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
-                android:resource="@xml/daily_summary_widget_info" />
-        </receiver>
-
-        <receiver
-            android:name=".widget.StreakWidgetReceiver"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/streak_widget_info" />
+                android:resource="@xml/goal_focus_widget_info" />
         </receiver>
 
         <receiver

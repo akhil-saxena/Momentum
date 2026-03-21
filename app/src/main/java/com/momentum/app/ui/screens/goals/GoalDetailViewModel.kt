@@ -237,15 +237,14 @@ class GoalDetailViewModel @Inject constructor(
     suspend fun getMaxAllowable(): Double? {
         val project = _project.value ?: return null
         val unit = project.unit.lowercase()
-        if (unit != "hours" && unit != "hour" && unit != "minutes" && unit != "minute" && unit != "hrs" && unit != "hr") {
-            return null // no cap for non-time units
-        }
+        val isTime = unit in listOf("hours", "hour", "hrs", "hr", "minutes", "minute", "min")
+        if (!isTime) return null // no cap for non-time units
+
         val today = DateUtils.today()
-        // Get total hours logged across ALL projects today
-        val allDailyTotals = logDao.getAllDailyTotals(today, today)
-        val totalLoggedToday = allDailyTotals.sumOf { it.total }
-        val cap = if (unit == "minutes" || unit == "minute") 1440.0 else 24.0
-        return (cap - totalLoggedToday).coerceAtLeast(0.0)
+        // Only count THIS project's logs for today — not all projects
+        val loggedToday = logDao.getLoggedForDate(projectId, today)
+        val cap = if (unit in listOf("minutes", "minute", "min")) 1440.0 else 24.0
+        return (cap - loggedToday).coerceAtLeast(0.0)
     }
 
     fun logProgress(amount: Double, note: String) {

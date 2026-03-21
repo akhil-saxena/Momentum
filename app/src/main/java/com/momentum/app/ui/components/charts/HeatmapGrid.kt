@@ -21,7 +21,6 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -72,15 +71,11 @@ fun HeatmapGrid(
 
     val cols = (totalDays + 6) / 7
 
-    // Staggered column fade-in: one Animatable per column
-    val columnAlphas = remember(cols) { List(cols) { Animatable(0f) } }
+    // Single animation for the whole grid – wave effect via per-column alpha
+    val animProgress = remember { Animatable(0f) }
     LaunchedEffect(cols) {
-        columnAlphas.forEachIndexed { index, anim ->
-            anim.snapTo(0f)
-        }
-        columnAlphas.forEachIndexed { index, anim ->
-            anim.animateTo(1f, animationSpec = tween(durationMillis = 300, delayMillis = index * 30))
-        }
+        animProgress.snapTo(0f)
+        animProgress.animateTo(1f, animationSpec = tween(durationMillis = 600))
     }
 
     MomentumCard(modifier = modifier) {
@@ -98,8 +93,8 @@ fun HeatmapGrid(
             val cellSize = minOf(chartWidth / cols, chartHeight / 7) * 0.85f
             val gap = cellSize * 0.15f
 
-            // Day-of-week labels: M, W, F
-            val dayLabels = mapOf(0 to "M", 2 to "W", 4 to "F")
+            // Day-of-week labels: Mon, Wed, Fri
+            val dayLabels = mapOf(0 to "Mon", 2 to "Wed", 4 to "Fri")
             for ((row, label) in dayLabels) {
                 val y = monthLabelHeight + row * (cellSize + gap) + cellSize * 0.75f
                 drawText(
@@ -139,7 +134,7 @@ fun HeatmapGrid(
 
                 val logged = lookup[date.toString()] ?: 0.0
                 val intensity = (logged / maxVal).toFloat().coerceIn(0f, 1f)
-                val alpha = if (col < columnAlphas.size) columnAlphas[col].value else 1f
+                val alpha = (animProgress.value * cols - col).coerceIn(0f, 1f)
                 val color = if (intensity > 0) {
                     accentColor.copy(alpha = (0.2f + intensity * 0.8f) * alpha)
                 } else {

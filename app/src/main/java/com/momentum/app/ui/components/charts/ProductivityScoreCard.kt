@@ -2,6 +2,7 @@ package com.momentum.app.ui.components.charts
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,11 +14,18 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -43,6 +51,25 @@ fun ProductivityScoreCard(score: ProductivityScore, modifier: Modifier = Modifie
 
     // Animated score counter
     val animatedScore = animateCountUp(score.score.toFloat(), durationMs = 800)
+
+    var showingExplanation by remember { mutableStateOf<String?>(null) }
+
+    if (showingExplanation != null) {
+        AlertDialog(
+            onDismissRequest = { showingExplanation = null },
+            confirmButton = { TextButton(onClick = { showingExplanation = null }) { Text("Got it") } },
+            title = { Text(showingExplanation!!) },
+            text = {
+                Text(when (showingExplanation) {
+                    "Consistency" -> "Percentage of days you logged progress since starting this goal. Higher consistency builds stronger habits."
+                    "Pace" -> "How close you are to hitting your daily target. 100% means you're on track."
+                    "Streak" -> "Your longest consecutive run of days with logged progress. Streaks build momentum."
+                    else -> ""
+                })
+            },
+            containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.95f),
+        )
+    }
 
     MomentumCard(modifier = modifier) {
         Row(
@@ -114,23 +141,28 @@ fun ProductivityScoreCard(score: ProductivityScore, modifier: Modifier = Modifie
             ScoreBadge(
                 label = "Consistency ${(score.consistency * 100).toInt()}%",
                 modifier = Modifier.weight(1f),
+                onClick = { showingExplanation = "Consistency" },
             )
             ScoreBadge(
                 label = "Pace ${(score.pace * 100).toInt()}%",
                 modifier = Modifier.weight(1f),
+                onClick = { showingExplanation = "Pace" },
             )
             ScoreBadge(
                 label = "Streak ${score.bestStreak}d",
                 modifier = Modifier.weight(1f),
+                onClick = { showingExplanation = "Streak" },
             )
         }
     }
 }
 
 @Composable
-private fun ScoreBadge(label: String, modifier: Modifier = Modifier) {
+private fun ScoreBadge(label: String, modifier: Modifier = Modifier, onClick: () -> Unit = {}) {
     Box(
         modifier = modifier
+            .clip(RoundedCornerShape(6.dp))
+            .clickable(onClick = onClick)
             .background(
                 color = MaterialTheme.colorScheme.surfaceVariant,
                 shape = RoundedCornerShape(6.dp),

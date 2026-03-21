@@ -15,6 +15,8 @@ import com.momentum.app.ui.components.MomentumBottomSheet
 import com.momentum.app.ui.components.MomentumButton
 import com.momentum.app.ui.components.MomentumTextField
 import com.momentum.app.ui.theme.Spacing
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /**
  * Bottom sheet for quickly logging progress against a goal.
@@ -45,6 +47,8 @@ fun SmartLogModal(
             mutableStateOf(prefilledAmount?.let { if (it > 0) it.toString() else "" } ?: "")
         }
         var note by remember { mutableStateOf("") }
+        var isSubmitting by remember { mutableStateOf(false) }
+        val scope = rememberCoroutineScope()
 
         val parsedAmount = amountText.toDoubleOrNull()
         val amountError = when {
@@ -97,7 +101,9 @@ fun SmartLogModal(
                 keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Done),
                 keyboardActions = KeyboardActions(
                     onDone = {
+                        if (isSubmitting) return@KeyboardActions
                         val amount = parsedAmount ?: return@KeyboardActions
+                        isSubmitting = true
                         onSubmit(amount, note)
                         onDismiss()
                     },
@@ -107,11 +113,17 @@ fun SmartLogModal(
             MomentumButton(
                 text = "Log Progress",
                 onClick = {
+                    if (isSubmitting) return@MomentumButton
                     val amount = parsedAmount ?: return@MomentumButton
+                    isSubmitting = true
                     onSubmit(amount, note)
                     onDismiss()
+                    scope.launch {
+                        delay(1000)
+                        isSubmitting = false
+                    }
                 },
-                enabled = isValid,
+                enabled = isValid && !isSubmitting,
                 containerColor = accentColor,
             )
 

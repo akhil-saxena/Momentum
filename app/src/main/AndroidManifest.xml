@@ -29,6 +29,20 @@
             android:exported="false" />
 
         <activity
+            android:name=".widget.TasksWidgetConfigActivity"
+            android:exported="false" />
+
+        <service
+            android:name=".widget.GoalListService"
+            android:permission="android.permission.BIND_REMOTEVIEWS"
+            android:exported="false" />
+
+        <service
+            android:name=".widget.TaskListService"
+            android:permission="android.permission.BIND_REMOTEVIEWS"
+            android:exported="false" />
+
+        <activity
             android:name=".ui.QuickLogActivity"
             android:theme="@style/Theme.Momentum.Transparent"
             android:exported="false" />

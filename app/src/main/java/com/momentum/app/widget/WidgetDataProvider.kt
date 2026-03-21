@@ -67,6 +67,7 @@ data class WidgetGoalData(
 data class WidgetTaskData(
     val id: String,
     val title: String,
+    val goalId: String? = null,
     val goalColor: String?,
     val dueDate: String?,
     val isCompleted: Boolean,

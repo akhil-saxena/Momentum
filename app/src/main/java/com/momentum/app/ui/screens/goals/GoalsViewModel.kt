@@ -363,12 +363,13 @@ class GoalsViewModel @Inject constructor(
         // Also write tasks so widget has data even if Tasks tab isn't visited
         try {
             val today = com.momentum.app.util.DateUtils.today()
-            val allTasks = taskDao.getUpcomingTasks(today, 5)
+            val allTasks = taskDao.getUpcomingTasks(today, 50)
             val projectMap = projectDao.getAllProjects().associateBy { it.id }
             val widgetTasks = allTasks.map { task ->
                 com.momentum.app.widget.WidgetTaskData(
                     id = task.id,
                     title = task.title,
+                    goalId = task.goalId,
                     goalColor = task.goalId?.let { projectMap[it]?.color },
                     dueDate = task.dueDate,
                     isCompleted = task.completedAt != null,

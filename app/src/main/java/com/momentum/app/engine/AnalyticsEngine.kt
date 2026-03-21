@@ -150,7 +150,7 @@ object AnalyticsEngine {
     fun computeDailyTrend(
         dailyTotals: List<DailyTotal>,
         dailyTarget: Double?,
-        daysBack: Int = 30,
+        daysBack: Int = 7,
         todayStr: String,
     ): List<DailyTrendPoint> {
         val today = LocalDate.parse(todayStr)

@@ -78,6 +78,7 @@ private fun QuickLogDialog(
     val goalName by viewModel.goalName.collectAsState()
     val unit by viewModel.unit.collectAsState()
     var amount by remember { mutableStateOf("") }
+    var isSubmitting by remember { mutableStateOf(false) }
 
     Dialog(onDismissRequest = onDismiss) {
         Card(
@@ -129,12 +130,15 @@ private fun QuickLogDialog(
                     MomentumButton(
                         text = "Log",
                         onClick = {
+                            if (isSubmitting) return@MomentumButton
                             val value = amount.toDoubleOrNull()
                             if (value != null && value > 0) {
+                                isSubmitting = true
                                 viewModel.log(value)
                                 onLogged()
                             }
                         },
+                        enabled = !isSubmitting,
                         modifier = Modifier.weight(1f),
                     )
                 }

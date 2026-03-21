@@ -28,6 +28,7 @@ class GoalsViewModel @Inject constructor(
     private val tagRepo: TagRepository,
     private val quoteRepo: QuoteRepository,
     private val settingsDao: SettingsDao,
+    @dagger.hilt.android.qualifiers.ApplicationContext private val context: android.content.Context,
 ) : ViewModel() {
 
     private val _projects = MutableStateFlow<List<ProjectDashboardItem>>(emptyList())
@@ -322,6 +323,24 @@ class GoalsViewModel @Inject constructor(
                 _quote.value = quoteRepo.getDailyQuote()
             }
             loadDigest()
+            // Write widget data to SharedPreferences for widget process
+            writeWidgetData()
         }
+    }
+
+    private fun writeWidgetData() {
+        val goals = _projects.value.map { item ->
+            com.momentum.app.widget.WidgetGoalData(
+                id = item.project.id,
+                name = item.project.name,
+                color = item.project.color,
+                unit = item.project.unit,
+                progress = if ((item.project.totalTarget ?: 0.0) > 0) (item.totalLogged / item.project.totalTarget!!).toFloat().coerceIn(0f, 1f) else 0f,
+                loggedToday = item.loggedToday,
+                totalLogged = item.totalLogged,
+                totalTarget = item.project.totalTarget ?: 0.0,
+            )
+        }
+        com.momentum.app.widget.WidgetDataProvider.writeGoals(context, goals)
     }
 }

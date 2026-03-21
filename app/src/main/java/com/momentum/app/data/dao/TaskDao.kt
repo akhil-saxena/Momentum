@@ -122,6 +122,15 @@ interface TaskDao {
     @Query("SELECT * FROM tasks WHERE dueDate = :date")
     suspend fun getTasksDueOn(date: String): List<TaskEntity>
 
+    /**
+     * Returns upcoming incomplete, non-archived tasks due on or after the given date.
+     *
+     * @param date ISO date string (yyyy-MM-dd) — typically today.
+     * @param limit maximum number of tasks to return.
+     */
+    @Query("SELECT * FROM tasks WHERE dueDate >= :date AND completedAt IS NULL AND archivedAt IS NULL ORDER BY dueDate ASC LIMIT :limit")
+    suspend fun getUpcomingTasks(date: String, limit: Int = 5): List<TaskEntity>
+
     /** Returns every task in the database (used for backup/export). */
     @Query("SELECT * FROM tasks")
     suspend fun getAll(): List<TaskEntity>

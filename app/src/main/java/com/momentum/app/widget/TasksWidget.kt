@@ -21,11 +21,14 @@ import com.momentum.app.MainActivity
 import com.momentum.app.util.DateUtils
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.text.SimpleDateFormat
+import java.util.Locale
 
 /**
- * Home screen widget (4x2) that displays up to 5 incomplete tasks due today.
+ * Home screen widget (4x2) that displays up to 5 upcoming incomplete tasks.
  *
- * Shows a "Tasks Due Today" header followed by task titles. Tapping opens [MainActivity].
+ * Shows an "Upcoming Tasks" header followed by task titles with due dates.
+ * Tapping opens [MainActivity].
  */
 class TasksWidget : GlanceAppWidget() {
 
@@ -39,24 +42,45 @@ class TasksWidget : GlanceAppWidget() {
         }
     }
 
-    private suspend fun loadTasks(context: Context): List<String> {
+    private suspend fun loadTasks(context: Context): List<WidgetTask> {
         try {
             val db = WidgetDatabase.get(context)
-
             val today = DateUtils.today()
-            return db.taskDao().getTasksDueOn(today)
-                .filter { it.completedAt == null }
-                .take(5)
-                .map { it.title }
+            return db.taskDao().getUpcomingTasks(today, 5)
+                .map { task ->
+                    val dateLabel = if (task.dueDate == today) {
+                        null
+                    } else {
+                        formatDueDate(task.dueDate)
+                    }
+                    WidgetTask(title = task.title, dateLabel = dateLabel)
+                }
         } catch (e: Exception) {
             Log.e("TasksWidget", "Failed to load widget data", e)
             return emptyList()
         }
     }
+
+    private fun formatDueDate(date: String?): String? {
+        if (date == null) return null
+        return try {
+            val input = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
+            val output = SimpleDateFormat("MMM d", Locale.getDefault())
+            output.format(input.parse(date)!!)
+        } catch (e: Exception) {
+            date
+        }
+    }
 }
 
+/** Lightweight data holder for a single task row in the widget. */
+private data class WidgetTask(
+    val title: String,
+    val dateLabel: String?,
+)
+
 @Composable
-private fun Content(tasks: List<String>) {
+private fun Content(tasks: List<WidgetTask>) {
     Column(
         modifier = GlanceModifier
             .fillMaxSize()
@@ -66,7 +90,7 @@ private fun Content(tasks: List<String>) {
         verticalAlignment = Alignment.Top,
     ) {
         Text(
-            text = "Tasks Due Today",
+            text = "Upcoming Tasks",
             style = TextStyle(
                 fontWeight = FontWeight.Bold,
                 fontSize = 14.sp,
@@ -78,14 +102,14 @@ private fun Content(tasks: List<String>) {
 
         if (tasks.isEmpty()) {
             Text(
-                text = "No tasks due today",
+                text = "No upcoming tasks",
                 style = TextStyle(
                     fontSize = 12.sp,
                     color = GlanceTheme.colors.onSurfaceVariant,
                 ),
             )
         } else {
-            tasks.forEach { title ->
+            tasks.forEach { task ->
                 Row(
                     modifier = GlanceModifier.fillMaxWidth().padding(vertical = 2.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -101,13 +125,25 @@ private fun Content(tasks: List<String>) {
                     Spacer(GlanceModifier.width(6.dp))
 
                     Text(
-                        text = title,
+                        text = task.title,
                         style = TextStyle(
                             fontSize = 12.sp,
                             color = GlanceTheme.colors.onSurface,
                         ),
                         maxLines = 1,
+                        modifier = GlanceModifier.defaultWeight(),
                     )
+
+                    if (task.dateLabel != null) {
+                        Spacer(GlanceModifier.width(6.dp))
+                        Text(
+                            text = task.dateLabel,
+                            style = TextStyle(
+                                fontSize = 10.sp,
+                                color = GlanceTheme.colors.onSurfaceVariant,
+                            ),
+                        )
+                    }
                 }
             }
         }

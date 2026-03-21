@@ -50,55 +50,57 @@ import java.util.Locale
 class MomentumWidget : GlanceAppWidget() {
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val data = withContext(Dispatchers.IO) { loadWidgetData(context) }
+        var data: List<WidgetGoal> = emptyList()
+        var error: String? = null
+        try {
+            data = withContext(Dispatchers.IO) { loadWidgetData(context) }
+        } catch (e: Exception) {
+            Log.e("MomentumWidget", "Widget load failed", e)
+            error = "Tap to open Momentum"
+        }
         val updatedAt = SimpleDateFormat("h:mm a", Locale.getDefault()).format(Date())
 
         provideContent {
             GlanceTheme {
-                WidgetContent(data, updatedAt)
+                WidgetContent(data, updatedAt, error)
             }
         }
     }
 
     private suspend fun loadWidgetData(context: Context): List<WidgetGoal> {
-        try {
-            val db = WidgetDatabase.get(context)
+        val db = WidgetDatabase.get(context)
 
-            val today = DateUtils.today()
-            val projects = db.projectDao().getAllProjects()
-                .filter { it.archived == 0 }
-                .take(3)
+        val today = DateUtils.today()
+        val projects = db.projectDao().getAllProjects()
+            .filter { it.archived == 0 }
+            .take(3)
 
-            return projects.map { project ->
-                val totalLogged = db.logDao().getTotalLogged(project.id)
-                val loggedToday = db.logDao().getLoggedForDate(project.id, today)
-                val milestones = db.milestoneDao().getForProject(project.id)
-                val daily = DailyTargetEngine.compute(
-                    project, totalLogged, loggedToday, milestones, todayStr = today,
-                )
-                val progress = if ((project.totalTarget ?: 0.0) > 0) {
-                    (totalLogged / project.totalTarget!!).toFloat().coerceIn(0f, 1f)
-                } else 0f
+        return projects.map { project ->
+            val totalLogged = db.logDao().getTotalLogged(project.id)
+            val loggedToday = db.logDao().getLoggedForDate(project.id, today)
+            val milestones = db.milestoneDao().getForProject(project.id)
+            val daily = DailyTargetEngine.compute(
+                project, totalLogged, loggedToday, milestones, todayStr = today,
+            )
+            val progress = if ((project.totalTarget ?: 0.0) > 0) {
+                (totalLogged / project.totalTarget!!).toFloat().coerceIn(0f, 1f)
+            } else 0f
 
-                val streak = StreakEngine.computeStreak(
-                    projectId = project.id,
-                    logDao = db.logDao(),
-                    restDaysJson = project.restDays ?: "[]",
-                    todayStr = today,
-                )
+            val streak = StreakEngine.computeStreak(
+                projectId = project.id,
+                logDao = db.logDao(),
+                restDaysJson = project.restDays ?: "[]",
+                todayStr = today,
+            )
 
-                WidgetGoal(
-                    id = project.id,
-                    name = project.name,
-                    color = project.color,
-                    progress = progress,
-                    streak = streak,
-                    message = "Achieve %.1f %s today".format(daily.finalRequired, project.unit),
-                )
-            }
-        } catch (e: Exception) {
-            Log.e("MomentumWidget", "Failed to load widget data", e)
-            return emptyList()
+            WidgetGoal(
+                id = project.id,
+                name = project.name,
+                color = project.color,
+                progress = progress,
+                streak = streak,
+                message = "Achieve %.1f %s today".format(daily.finalRequired, project.unit),
+            )
         }
     }
 
@@ -131,12 +133,13 @@ private data class WidgetGoal(
 private val GOAL_ID_KEY = ActionParameters.Key<String>("goal_id")
 
 @Composable
-private fun WidgetContent(goals: List<WidgetGoal>, updatedAt: String) {
+private fun WidgetContent(goals: List<WidgetGoal>, updatedAt: String, error: String? = null) {
     Column(
         modifier = GlanceModifier
             .fillMaxSize()
             .padding(12.dp)
-            .background(GlanceTheme.colors.surface),
+            .background(GlanceTheme.colors.surface)
+            .clickable(actionStartActivity<MainActivity>()),
         verticalAlignment = Alignment.Top,
     ) {
         Text(
@@ -150,7 +153,17 @@ private fun WidgetContent(goals: List<WidgetGoal>, updatedAt: String) {
 
         Spacer(GlanceModifier.height(8.dp))
 
-        if (goals.isEmpty()) {
+        if (error != null) {
+            Text(
+                text = "Something went wrong",
+                style = TextStyle(fontSize = 12.sp, color = GlanceTheme.colors.error),
+            )
+            Spacer(GlanceModifier.height(4.dp))
+            Text(
+                text = error,
+                style = TextStyle(fontSize = 11.sp, color = GlanceTheme.colors.onSurfaceVariant),
+            )
+        } else if (goals.isEmpty()) {
             Text(
                 text = "No active goals",
                 style = TextStyle(fontSize = 12.sp, color = GlanceTheme.colors.onSurfaceVariant),

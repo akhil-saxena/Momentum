@@ -62,6 +62,7 @@
 
         <receiver
             android:name=".widget.GoalDetailsWidget"
+            android:label="Goals"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
@@ -74,6 +75,7 @@
 
         <receiver
             android:name=".widget.TasksWidget"
+            android:label="Tasks"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
@@ -87,6 +89,7 @@
 
         <receiver
             android:name=".widget.QuoteWidgetReceiver"
+            android:label="Quote"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
@@ -98,6 +101,7 @@
 
         <receiver
             android:name=".widget.LogProgressWidget"
+            android:label="Quick Log"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />

@@ -135,6 +135,12 @@ class TasksViewModel @Inject constructor(
         }
     }
 
+    /** Event emitted after toggling, carrying the message to show. */
+    private val _toggleEvent = MutableSharedFlow<ToggleResult>()
+    val toggleEvent: SharedFlow<ToggleResult> = _toggleEvent.asSharedFlow()
+
+    data class ToggleResult(val completed: Boolean)
+
     /** Toggles a task between completed and incomplete, handling recurrence on completion. */
     fun toggleTask(id: String, isCompleted: Boolean) {
         viewModelScope.launch {
@@ -143,9 +149,11 @@ class TasksViewModel @Inject constructor(
             val actuallyCompleted = task.completedAt != null
             if (actuallyCompleted) {
                 taskRepo.uncomplete(id)
+                _toggleEvent.emit(ToggleResult(completed = false))
             } else {
                 taskRepo.completeWithRecurrence(id)
                 Analytics.taskCompleted()
+                _toggleEvent.emit(ToggleResult(completed = true))
             }
         }
     }

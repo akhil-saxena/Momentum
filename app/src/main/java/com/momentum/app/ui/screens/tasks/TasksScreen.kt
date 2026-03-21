@@ -102,6 +102,20 @@ fun TasksScreen(
         if (openNewTask) { showQuickTask = true; onNewTaskConsumed() }
     }
 
+    // Show toast after DB toggle completes — avoids stale UI race condition
+    LaunchedEffect(Unit) {
+        viewModel.toggleEvent.collect { result ->
+            if (result.completed) {
+                HapticUtils.success(context)
+                viewModel.soundManager.play(SoundEvent.TASK_COMPLETE)
+                Toast.makeText(context, "Task completed", Toast.LENGTH_SHORT).show()
+            } else {
+                HapticUtils.light(context)
+                Toast.makeText(context, "Task restored", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
     var selectedTask by remember { mutableStateOf<TaskEntity?>(null) }
     var viewArchivedTask by remember { mutableStateOf(false) }
     var showArchived by remember { mutableStateOf(false) }
@@ -198,16 +212,7 @@ fun TasksScreen(
                             twg = twg,
                             isOverdue = isOverdue,
                             onToggle = {
-                                val wasCompleted = twg.task.completedAt != null
-                                if (!wasCompleted) {
-                                    HapticUtils.success(context)
-                                    viewModel.soundManager.play(SoundEvent.TASK_COMPLETE)
-                                    Toast.makeText(context, "Task completed", Toast.LENGTH_SHORT).show()
-                                } else {
-                                    HapticUtils.light(context)
-                                    Toast.makeText(context, "Task restored", Toast.LENGTH_SHORT).show()
-                                }
-                                viewModel.toggleTask(twg.task.id, wasCompleted)
+                                viewModel.toggleTask(twg.task.id, twg.task.completedAt != null)
                             },
                             onArchive = { viewModel.archiveTask(twg.task.id) },
                             onClick = { selectedTask = twg.task },

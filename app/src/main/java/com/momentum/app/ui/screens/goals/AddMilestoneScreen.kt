@@ -138,7 +138,11 @@ fun AddMilestoneScreen(
     }
 
     if (showDatePicker) {
-        val state = rememberDatePickerState()
+        val state = rememberDatePickerState(
+            initialSelectedDateMillis = date.takeIf { it.isNotBlank() }?.let {
+                java.time.LocalDate.parse(it).atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
+            },
+        )
         DatePickerDialog(
             onDismissRequest = { showDatePicker = false },
             confirmButton = {

@@ -205,24 +205,7 @@ fun InsightsView(
             if (goalStats != null) {
                 item {
                     MomentumCard {
-                        // Clean headline
                         val unit = selectedGoal?.project?.unit ?: ""
-                        val headline = if (goalStats.isTimeBased) {
-                            "${goalStats.consistencyPercent}% consistent · ${goalStats.totalDaysActive} active ${if (goalStats.totalDaysActive == 1) "day" else "days"}"
-                        } else if (goalStats.progressPercent > 0) {
-                            "${goalStats.progressPercent}% done · every ${String.format("%.0f", goalStats.avgFrequencyDays)} ${if (goalStats.avgFrequencyDays.toInt() == 1) "day" else "days"}"
-                        } else {
-                            "${goalStats.totalDaysActive} active ${if (goalStats.totalDaysActive == 1) "day" else "days"}"
-                        }
-                        Text(headline, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, color = goalColor)
-
-                        // Pace status for count-based goals
-                        goalStats.paceStatus?.let {
-                            Spacer(Modifier.height(Spacing.xs))
-                            Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-
-                        Spacer(Modifier.height(Spacing.sm))
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(Spacing.sm),

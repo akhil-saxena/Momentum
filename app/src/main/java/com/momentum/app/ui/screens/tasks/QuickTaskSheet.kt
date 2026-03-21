@@ -187,7 +187,11 @@ fun QuickTaskSheet(
 
         // Date picker dialog
         if (showDatePicker) {
-            val state = rememberDatePickerState()
+            val state = rememberDatePickerState(
+                initialSelectedDateMillis = dueDate?.let {
+                    java.time.LocalDate.parse(it).atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
+                },
+            )
             DatePickerDialog(
                 onDismissRequest = { showDatePicker = false },
                 confirmButton = {
@@ -211,7 +215,11 @@ fun QuickTaskSheet(
 
         // Time picker dialog
         if (showTimePicker) {
-            val timeState = rememberTimePickerState()
+            val timeParts = dueTime.split(":")
+            val timeState = rememberTimePickerState(
+                initialHour = timeParts.getOrNull(0)?.toIntOrNull() ?: 0,
+                initialMinute = timeParts.getOrNull(1)?.toIntOrNull() ?: 0,
+            )
             AlertDialog(
                 onDismissRequest = { showTimePicker = false },
                 title = { Text("Select time") },

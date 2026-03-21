@@ -81,8 +81,9 @@ fun LogHistoryScreen(
         if (shouldLoadMore) viewModel.loadMore()
     }
 
-    // Group logs by date
-    val grouped = logs.groupBy { it.date }.toSortedMap(compareByDescending { it })
+    // Group logs by date — deduplicate by ID to prevent key collision crashes
+    val uniqueLogs = logs.distinctBy { it.id }
+    val grouped = uniqueLogs.groupBy { it.date }.toSortedMap(compareByDescending { it })
 
     Scaffold(
         topBar = {

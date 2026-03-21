@@ -288,27 +288,42 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
-    /** Builds a weekly summary share text from the last 7 days of data. */
-    fun shareWeeklySummary(context: Context) {
+    /** Exports database as JSON and shares via system share sheet. */
+    fun exportJsonBackup(context: Context, onIntent: (android.content.Intent) -> Unit) {
         viewModelScope.launch {
-            val today = java.time.LocalDate.now()
-            val weekAgo = today.minusDays(6).toString()
-            val todayStr = today.toString()
+            try {
+                val json = com.momentum.app.util.ExportUtils.exportJson(database)
+                val file = java.io.File(context.cacheDir, "momentum_backup_${java.time.LocalDate.now()}.json")
+                file.writeText(json)
+                val uri = androidx.core.content.FileProvider.getUriForFile(
+                    context,
+                    "${context.packageName}.fileprovider",
+                    file,
+                )
+                val intent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+                    type = "application/json"
+                    putExtra(android.content.Intent.EXTRA_STREAM, uri)
+                    addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+                Analytics.backupExported("json")
+                onIntent(intent)
+            } catch (e: Exception) {
+                android.util.Log.e("Settings", "Export failed", e)
+            }
+        }
+    }
 
-            val logDao = database.logDao()
-            val projectDao = database.projectDao()
-
-            val dailyTotals = logDao.getAllDailyTotals(weekAgo, todayStr)
-            val totalLogged = dailyTotals.sumOf { it.total }
-            val goalCount = projectDao.getActiveProjectCount()
-
-            com.momentum.app.util.ShareUtils.shareWeeklySummary(
-                context = context,
-                totalLogged = totalLogged,
-                unit = "units",
-                streakMax = dailyTotals.size,
-                goalCount = goalCount,
-            )
+    /** Imports database from a JSON backup file URI. */
+    fun importJsonBackup(context: Context, uri: android.net.Uri) {
+        viewModelScope.launch {
+            try {
+                val inputStream = context.contentResolver.openInputStream(uri) ?: return@launch
+                val json = inputStream.bufferedReader().use { it.readText() }
+                com.momentum.app.util.ExportUtils.importJson(database, json)
+                Analytics.backupRestored("json_local")
+            } catch (e: Exception) {
+                android.util.Log.e("Settings", "Import failed", e)
+            }
         }
     }
 }

@@ -81,6 +81,17 @@ fun SettingsScreen(
     var showDriveSheet by remember { mutableStateOf(false) }
     var showRestoreSheet by remember { mutableStateOf(false) }
 
+    // Local JSON import launcher
+    val importLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+        contract = androidx.activity.result.contract.ActivityResultContracts.OpenDocument(),
+    ) { uri ->
+        if (uri != null) {
+            viewModel.importJsonBackup(context, uri)
+            HapticUtils.success(context)
+            Toast.makeText(context, "Backup restored", Toast.LENGTH_SHORT).show()
+        }
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -216,27 +227,23 @@ fun SettingsScreen(
                 )
             }
 
-            // ── Sync ──────────────────────────────────────────────
-            SectionLabel("Sync")
+            // ── Data ──────────────────────────────────────────────
+            SectionLabel("Data")
             SettingsCard {
                 SettingsRow(
                     title = "Cloud Sync",
                     subtitle = if (driveEmail != null) {
-                        "$driveEmail \u00B7 Syncs at ${formatTime(syncHour, syncMinute)}"
+                        "$driveEmail \u00B7 ${formatTime(syncHour, syncMinute)}"
                     } else {
                         "Not connected"
                     },
                     onClick = { showDriveSheet = true },
                     showChevron = true,
                 )
-            }
-
-            // ── Export & Share ─────────────────────────────────────
-            SectionLabel("Export & Share")
-            SettingsCard {
+                Div()
                 SettingsRow(
                     title = "Export CSV",
-                    subtitle = "Download all progress as a spreadsheet",
+                    subtitle = "Download progress as spreadsheet",
                     onClick = {
                         HapticUtils.light(context)
                         viewModel.exportCsv(context) { intent ->
@@ -247,11 +254,23 @@ fun SettingsScreen(
                 )
                 Div()
                 SettingsRow(
-                    title = "Share Weekly Summary",
-                    subtitle = "Share this week\u2019s progress",
+                    title = "Export JSON Backup",
+                    subtitle = "Save a local backup file",
                     onClick = {
                         HapticUtils.light(context)
-                        viewModel.shareWeeklySummary(context)
+                        viewModel.exportJsonBackup(context) { intent ->
+                            context.startActivity(android.content.Intent.createChooser(intent, "Save Backup"))
+                        }
+                    },
+                    showChevron = true,
+                )
+                Div()
+                SettingsRow(
+                    title = "Import JSON Backup",
+                    subtitle = "Restore from a local backup file",
+                    onClick = {
+                        HapticUtils.light(context)
+                        importLauncher.launch(arrayOf("application/json", "application/octet-stream"))
                     },
                     showChevron = true,
                 )

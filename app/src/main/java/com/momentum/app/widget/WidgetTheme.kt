@@ -1,31 +1,17 @@
 package com.momentum.app.widget
 
 import android.content.Context
-import android.content.res.Configuration
-import android.graphics.Color
+import androidx.core.content.ContextCompat
+import com.momentum.app.R
 
 /**
- * Provides theme colors for RemoteViews widgets based on system dark mode.
+ * Provides theme colors for RemoteViews widgets.
+ * Uses night-qualified color resources so Android automatically switches
+ * based on system dark mode — even when the app is not running.
  */
 object WidgetTheme {
-    fun isDark(context: Context): Boolean {
-        // Use applicationContext to get fresh configuration (receiver context may be stale)
-        val freshContext = context.applicationContext.createConfigurationContext(
-            android.content.res.Resources.getSystem().configuration
-        )
-        val uiMode = freshContext.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
-        return uiMode == Configuration.UI_MODE_NIGHT_YES
-    }
-
-    fun backgroundColor(context: Context): Int =
-        if (isDark(context)) Color.parseColor("#1A1A1F") else Color.WHITE
-
-    fun textPrimary(context: Context): Int =
-        if (isDark(context)) Color.parseColor("#F0F0F0") else Color.parseColor("#1A1A1A")
-
-    fun textSecondary(context: Context): Int =
-        if (isDark(context)) Color.parseColor("#B0B0B0") else Color.parseColor("#6B6B6B")
-
-    fun trackColor(context: Context): Int =
-        if (isDark(context)) Color.parseColor("#2C2C35") else Color.parseColor("#E8E4E0")
+    fun backgroundColor(context: Context): Int = ContextCompat.getColor(context, R.color.widget_bg)
+    fun textPrimary(context: Context): Int = ContextCompat.getColor(context, R.color.widget_text_primary)
+    fun textSecondary(context: Context): Int = ContextCompat.getColor(context, R.color.widget_text_secondary)
+    fun trackColor(context: Context): Int = ContextCompat.getColor(context, R.color.widget_track)
 }

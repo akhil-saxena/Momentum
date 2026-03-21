@@ -187,21 +187,6 @@ fun InsightsView(
                 }
             }
 
-            // Prompt to select a goal for detailed charts
-            if (goals.isNotEmpty()) {
-                item {
-                    MomentumCard {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("📊", fontSize = 20.sp)
-                            Spacer(Modifier.width(Spacing.md))
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text("Select a goal above for detailed charts", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
-                                Text("Trend lines, heatmaps, and stats per goal", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
-                        }
-                    }
-                }
-            }
         } else {
             // ── Per-goal mode ──
 

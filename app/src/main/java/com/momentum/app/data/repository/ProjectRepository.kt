@@ -52,7 +52,7 @@ class ProjectRepository @Inject constructor(
 
     /** Restores an archived project back to the active dashboard. */
     suspend fun unarchive(id: String) {
-        projectDao.upsert(projectDao.getById(id)!!.copy(archived = 0))
+        projectDao.getById(id)?.let { projectDao.upsert(it.copy(archived = 0)) }
     }
 
     /** Marks the completion confetti as shown so it is not repeated. */

@@ -13,7 +13,6 @@ import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.LinearProgressIndicator
-import androidx.glance.appwidget.cornerRadius
 import androidx.glance.appwidget.provideContent
 import androidx.glance.layout.*
 import androidx.glance.text.FontWeight
@@ -91,7 +90,7 @@ private fun FocusContent(data: FocusGoalData?) {
             .fillMaxSize()
             .padding(14.dp)
             .background(GlanceTheme.colors.surface)
-            .cornerRadius(16.dp)
+
             .clickable(actionStartActivity<MainActivity>()),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -135,7 +134,7 @@ private fun FocusContent(data: FocusGoalData?) {
                     .height(36.dp)
                     .padding(horizontal = 12.dp)
                     .background(GlanceTheme.colors.primary)
-                    .cornerRadius(18.dp)
+        
                     .clickable(
                         actionStartActivity<QuickLogActivity>(
                             actionParametersOf(GOAL_ID_KEY to data.id)

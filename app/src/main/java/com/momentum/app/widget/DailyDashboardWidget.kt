@@ -11,7 +11,6 @@ import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.LinearProgressIndicator
-import androidx.glance.appwidget.cornerRadius
 import androidx.glance.appwidget.provideContent
 import androidx.glance.layout.*
 import androidx.glance.text.FontWeight
@@ -96,7 +95,7 @@ private fun DashboardContent(data: DashboardData?) {
             .fillMaxSize()
             .padding(14.dp)
             .background(GlanceTheme.colors.surface)
-            .cornerRadius(16.dp)
+
             .clickable(actionStartActivity<MainActivity>()),
     ) {
         // Header
@@ -114,7 +113,7 @@ private fun DashboardContent(data: DashboardData?) {
                     modifier = GlanceModifier
                         .padding(horizontal = 8.dp, vertical = 2.dp)
                         .background(GlanceTheme.colors.primary)
-                        .cornerRadius(10.dp),
+            ,
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(

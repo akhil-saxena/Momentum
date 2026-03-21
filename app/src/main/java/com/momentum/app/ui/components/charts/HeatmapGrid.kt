@@ -90,9 +90,9 @@ fun HeatmapGrid(
         val fixedCellDp = 12.dp
         val fixedGapDp = 2.dp
         val canvasWidthDp = 20.dp + (fixedCellDp + fixedGapDp) * cols
-        val scrollState = rememberScrollState()
 
-        Canvas(modifier = Modifier.width(canvasWidthDp).height(110.dp).horizontalScroll(scrollState)) {
+        Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())) {
+        Canvas(modifier = Modifier.width(canvasWidthDp).height(110.dp)) {
             val dayLabelWidth = 16.dp.toPx()
             val monthLabelHeight = 12.dp.toPx()
             val cellSize = fixedCellDp.toPx()
@@ -154,6 +154,7 @@ fun HeatmapGrid(
                 )
             }
         }
+        } // end Row scroll wrapper
 
         Spacer(Modifier.height(Spacing.sm))
 

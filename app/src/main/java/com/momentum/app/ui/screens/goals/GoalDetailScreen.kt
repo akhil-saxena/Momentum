@@ -316,7 +316,7 @@ fun GoalDetailScreen(
                         ) {
                             Icon(FeatherIcon.resolve("trending-up"), contentDescription = null, modifier = Modifier.size(IconSize.sm))
                             Spacer(Modifier.width(Spacing.xs))
-                            Text("${p.name} Insights", style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text("Insights", style = MaterialTheme.typography.labelMedium)
                         }
                         OutlinedButton(
                             onClick = { onNavigateToTasksFiltered(p.id) },
@@ -328,7 +328,11 @@ fun GoalDetailScreen(
                             Icon(FeatherIcon.resolve("check-circle"), contentDescription = null, modifier = Modifier.size(IconSize.sm))
                             Spacer(Modifier.width(Spacing.xs))
                             Text(
-                                if (activeTaskCount > 0) "$activeTaskCount Tasks" else "Tasks",
+                                when (activeTaskCount) {
+                                    0 -> "Tasks"
+                                    1 -> "1 Task"
+                                    else -> "$activeTaskCount Tasks"
+                                },
                                 style = MaterialTheme.typography.labelMedium,
                             )
                         }

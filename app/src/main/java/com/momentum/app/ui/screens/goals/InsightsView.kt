@@ -200,7 +200,7 @@ fun InsightsView(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                             ) {
                                 Text(name, style = MaterialTheme.typography.bodyMedium)
-                                Text("$streak days", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Medium)
+                                Text(if (streak == 1) "1 day" else "$streak days", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Medium)
                             }
                         }
                     }
@@ -212,7 +212,7 @@ fun InsightsView(
                 item {
                     MomentumCard {
                         Text(
-                            "You've been ${goalStats.consistencyPercent}% consistent over ${goalStats.totalDaysActive} days",
+                            "You've been ${goalStats.consistencyPercent}% consistent over ${goalStats.totalDaysActive} ${if (goalStats.totalDaysActive == 1) "day" else "days"}",
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.Medium,
                             color = goalColor,
@@ -291,5 +291,5 @@ private fun buildGoalBreakdownSubtitle(data: List<GoalDistributionItem>): String
 
 private fun buildStreakSubtitle(data: List<Pair<String, Int>>): String? {
     val longest = data.maxByOrNull { it.second } ?: return null
-    return "Keep going! Your longest streak is ${longest.second} days"
+    return "Keep going! Your longest streak is ${longest.second} ${if (longest.second == 1) "day" else "days"}"
 }

@@ -92,8 +92,8 @@ class TasksViewModel @Inject constructor(
                         }
                         .thenBy { it.task.dueDate ?: "" }
                 )
-                // Write to SharedPrefs for widget
-                val widgetTasks = _tasks.value.filter { it.task.completedAt == null }.take(5).map { twg ->
+                // Write to SharedPrefs for widget — include completed for strikethrough
+                val widgetTasks = _tasks.value.take(5).map { twg ->
                     com.momentum.app.widget.WidgetTaskData(
                         id = twg.task.id,
                         title = twg.task.title,
@@ -103,6 +103,9 @@ class TasksViewModel @Inject constructor(
                     )
                 }
                 com.momentum.app.widget.WidgetDataProvider.writeTasks(context, widgetTasks)
+                // Notify widgets to refresh
+                context.sendBroadcast(android.content.Intent("com.momentum.app.WIDGET_REFRESH")
+                    .setPackage(context.packageName))
             }
         }
         archivedJob = viewModelScope.launch {

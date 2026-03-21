@@ -298,19 +298,6 @@ fun GoalDetailScreen(
                     }
                 }
 
-                // Analytics section
-                item {
-                    GoalAnalyticsSection(
-                        trendData = trendData,
-                        heatmapData = heatmapData,
-                        stats = goalStats,
-                        accentColor = projectColor,
-                        todayStr = com.momentum.app.util.DateUtils.today(),
-                        goalStartDate = p.startDate,
-                        goalDeadline = p.deadline,
-                    )
-                }
-
                 // 3. Milestones
                 item {
                     MomentumSectionHeader(

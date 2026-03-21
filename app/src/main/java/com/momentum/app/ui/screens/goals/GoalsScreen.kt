@@ -112,6 +112,11 @@ fun GoalsScreen(
     val tipDismissed by viewModel.tipDismissed.collectAsState()
     val weeklyDigest by viewModel.weeklyDigest.collectAsState()
     val showDigest by viewModel.showDigest.collectAsState()
+    val selectedInsightGoal by viewModel.selectedInsightGoal.collectAsState()
+    val goalTrendData by viewModel.goalTrendData.collectAsState()
+    val goalHeatmapData by viewModel.goalHeatmapData.collectAsState()
+    val goalStats by viewModel.goalStats.collectAsState()
+    val allProjects by viewModel.projects.collectAsState()
 
     var showArchived by remember { mutableStateOf(false) }
     var showDeleteDialog by remember { mutableStateOf(false) }
@@ -398,6 +403,12 @@ fun GoalsScreen(
                     goalDistribution = goalDistribution,
                     dayOfWeek = dayOfWeek,
                     topStreaks = topStreaks,
+                    goals = allProjects,
+                    selectedGoal = selectedInsightGoal,
+                    onGoalSelected = { viewModel.selectInsightGoal(it) },
+                    goalTrendData = goalTrendData,
+                    goalHeatmapData = goalHeatmapData,
+                    goalStats = goalStats,
                     modifier = Modifier.fillMaxSize(),
                 )
             }

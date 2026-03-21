@@ -1,22 +1,30 @@
 package com.momentum.app.ui.screens.goals
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.momentum.app.data.dao.DailyTotal
 import com.momentum.app.data.model.*
 import com.momentum.app.ui.components.MomentumCard
+import com.momentum.app.ui.components.MomentumChip
 import com.momentum.app.ui.components.charts.*
 import com.momentum.app.ui.theme.FeatherIcon
 import com.momentum.app.ui.theme.IconSize
 import com.momentum.app.ui.theme.Spacing
+import com.momentum.app.util.DateUtils
 import com.momentum.app.util.TimeOfDay
 
 @Composable
@@ -26,10 +34,16 @@ fun InsightsView(
     goalDistribution: List<GoalDistributionItem>,
     dayOfWeek: List<DayOfWeekPoint>,
     topStreaks: List<Pair<String, Int>>,
+    // Per-goal insights
+    goals: List<ProjectDashboardItem> = emptyList(),
+    selectedGoal: ProjectDashboardItem? = null,
+    onGoalSelected: (ProjectDashboardItem?) -> Unit = {},
+    goalTrendData: List<DailyTrendPoint> = emptyList(),
+    goalHeatmapData: List<DailyTotal> = emptyList(),
+    goalStats: GoalStats? = null,
     modifier: Modifier = Modifier,
 ) {
     if (score == null && weeklyTrend.isEmpty()) {
-        // Empty state — inviting CTA
         Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -60,117 +74,175 @@ fun InsightsView(
         return
     }
 
-    // Compute contextual subtitles
     val weeklySubtitle = buildWeeklySubtitle(weeklyTrend)
     val bestDaySubtitle = buildBestDaySubtitle(dayOfWeek)
     val goalBreakdownSubtitle = buildGoalBreakdownSubtitle(goalDistribution)
     val streakSubtitle = buildStreakSubtitle(topStreaks)
     val timeHint = TimeOfDay.current().motivationalHint
 
+    // Selected goal color
+    val goalColor = selectedGoal?.project?.color?.let {
+        try { Color(android.graphics.Color.parseColor(it)) } catch (_: Exception) { null }
+    } ?: MaterialTheme.colorScheme.primary
+
     LazyColumn(
         modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = Spacing.lg, end = Spacing.lg, top = Spacing.lg, bottom = 80.dp),
+        contentPadding = PaddingValues(start = Spacing.lg, end = Spacing.lg, top = Spacing.sm, bottom = 80.dp),
         verticalArrangement = Arrangement.spacedBy(Spacing.md),
     ) {
-        // Time-of-day context line
+        // Goal filter chips
+        if (goals.isNotEmpty()) {
+            item {
+                Row(
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                ) {
+                    MomentumChip(
+                        selected = selectedGoal == null,
+                        onClick = { onGoalSelected(null) },
+                        label = "Overview",
+                        leadingIcon = FeatherIcon.resolve("layers"),
+                    )
+                    goals.forEach { goal ->
+                        val chipColor = try {
+                            Color(android.graphics.Color.parseColor(goal.project.color))
+                        } catch (_: Exception) { null }
+                        MomentumChip(
+                            selected = selectedGoal?.project?.id == goal.project.id,
+                            onClick = { onGoalSelected(goal) },
+                            label = goal.project.name,
+                            leadingIcon = FeatherIcon.resolve(goal.project.icon),
+                            accentColor = chipColor,
+                        )
+                    }
+                }
+            }
+        }
+
+        // Context hint
         item {
             Text(
-                timeHint,
+                if (selectedGoal != null) "${selectedGoal.project.name} — ${timeHint.lowercase()}"
+                else timeHint,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
 
-        if (score != null) {
-            item { ProductivityScoreCard(score = score) }
-        }
-        if (weeklyTrend.isNotEmpty()) {
-            item {
-                Column {
-                    WeeklyBarChart(data = weeklyTrend)
-                    if (weeklySubtitle != null) {
-                        Spacer(Modifier.height(Spacing.xs))
-                        Text(
-                            weeklySubtitle,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(horizontal = Spacing.sm),
-                        )
-                    }
-                }
+        if (selectedGoal == null) {
+            // ── Overview mode ──
+            if (score != null) {
+                item { ProductivityScoreCard(score = score) }
             }
-        }
-        if (goalDistribution.size > 1) {
-            item {
-                Column {
-                    GoalBreakdownChart(data = goalDistribution)
-                    if (goalBreakdownSubtitle != null) {
-                        Spacer(Modifier.height(Spacing.xs))
-                        Text(
-                            goalBreakdownSubtitle,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(horizontal = Spacing.sm),
-                        )
-                    }
-                }
-            }
-        }
-        if (dayOfWeek.isNotEmpty()) {
-            item {
-                Column {
-                    DayOfWeekChart(data = dayOfWeek)
-                    if (bestDaySubtitle != null) {
-                        Spacer(Modifier.height(Spacing.xs))
-                        Text(
-                            bestDaySubtitle,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(horizontal = Spacing.sm),
-                        )
-                    }
-                }
-            }
-        }
-        if (topStreaks.isNotEmpty()) {
-            item {
-                MomentumCard {
-                    Text(
-                        "Active Streaks",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                    if (streakSubtitle != null) {
-                        Text(
-                            streakSubtitle,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    Spacer(Modifier.height(Spacing.sm))
-                    topStreaks.forEach { (name, streak) ->
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = 2.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                        ) {
-                            Text(name, style = MaterialTheme.typography.bodyMedium)
-                            Text(
-                                "$streak days",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.primary,
-                                fontWeight = FontWeight.Medium,
-                            )
+            if (weeklyTrend.isNotEmpty()) {
+                item {
+                    Column {
+                        WeeklyBarChart(data = weeklyTrend)
+                        weeklySubtitle?.let {
+                            Spacer(Modifier.height(Spacing.xs))
+                            Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = Spacing.sm))
                         }
                     }
+                }
+            }
+            if (goalDistribution.size > 1) {
+                item {
+                    Column {
+                        GoalBreakdownChart(data = goalDistribution)
+                        goalBreakdownSubtitle?.let {
+                            Spacer(Modifier.height(Spacing.xs))
+                            Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = Spacing.sm))
+                        }
+                    }
+                }
+            }
+            if (dayOfWeek.isNotEmpty()) {
+                item {
+                    Column {
+                        DayOfWeekChart(data = dayOfWeek)
+                        bestDaySubtitle?.let {
+                            Spacer(Modifier.height(Spacing.xs))
+                            Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = Spacing.sm))
+                        }
+                    }
+                }
+            }
+            if (topStreaks.isNotEmpty()) {
+                item {
+                    MomentumCard {
+                        Text("Active Streaks", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                        streakSubtitle?.let {
+                            Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        Spacer(Modifier.height(Spacing.sm))
+                        topStreaks.forEach { (name, streak) ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                            ) {
+                                Text(name, style = MaterialTheme.typography.bodyMedium)
+                                Text("$streak days", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Medium)
+                            }
+                        }
+                    }
+                }
+            }
+        } else {
+            // ── Per-goal mode ──
+            if (goalStats != null) {
+                item {
+                    MomentumCard {
+                        Text(
+                            "You've been ${goalStats.consistencyPercent}% consistent over ${goalStats.totalDaysActive} days",
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.Medium,
+                            color = goalColor,
+                        )
+                        Spacer(Modifier.height(Spacing.sm))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                        ) {
+                            StatBadge("Consistency", "${goalStats.consistencyPercent}%", goalColor, Modifier.weight(1f))
+                            goalStats.bestDay?.let { StatBadge("Best Day", it, goalColor, Modifier.weight(1f)) }
+                            StatBadge("Avg/Day", String.format("%.1f", goalStats.avgPerDay), goalColor, Modifier.weight(1f))
+                        }
+                    }
+                }
+            }
+            if (goalTrendData.isNotEmpty()) {
+                item { TrendLineChart(data = goalTrendData, accentColor = goalColor) }
+            }
+            if (goalHeatmapData.isNotEmpty()) {
+                item {
+                    HeatmapGrid(
+                        dailyTotals = goalHeatmapData,
+                        accentColor = goalColor,
+                        startDate = selectedGoal.project.startDate,
+                        endDate = selectedGoal.project.deadline,
+                        todayStr = DateUtils.today(),
+                    )
                 }
             }
         }
     }
 }
 
-// ── Contextual subtitle builders ────────────────────────────────────
+@Composable
+private fun StatBadge(label: String, value: String, accentColor: Color, modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier
+            .background(
+                color = accentColor.copy(alpha = 0.08f),
+                shape = RoundedCornerShape(8.dp),
+            )
+            .padding(horizontal = Spacing.sm, vertical = Spacing.sm),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(value, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = accentColor)
+        Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
 
 private fun buildWeeklySubtitle(data: List<WeeklyTrendPoint>): String? {
     if (data.size < 2) return null
@@ -186,21 +258,17 @@ private fun buildWeeklySubtitle(data: List<WeeklyTrendPoint>): String? {
 }
 
 private fun buildBestDaySubtitle(data: List<DayOfWeekPoint>): String? {
-    if (data.isEmpty()) return null
     val best = data.maxByOrNull { it.avgLogged } ?: return null
     if (best.avgLogged <= 0) return null
     return "Your best day is ${best.dayName} — plan big sessions then"
 }
 
 private fun buildGoalBreakdownSubtitle(data: List<GoalDistributionItem>): String? {
-    if (data.isEmpty()) return null
     val top = data.maxByOrNull { it.percentage } ?: return null
-    val pct = (top.percentage * 100).toInt()
-    return "${top.name} gets the most attention at $pct%"
+    return "${top.name} gets the most attention at ${(top.percentage * 100).toInt()}%"
 }
 
 private fun buildStreakSubtitle(data: List<Pair<String, Int>>): String? {
-    if (data.isEmpty()) return null
     val longest = data.maxByOrNull { it.second } ?: return null
     return "Keep going! Your longest streak is ${longest.second} days"
 }

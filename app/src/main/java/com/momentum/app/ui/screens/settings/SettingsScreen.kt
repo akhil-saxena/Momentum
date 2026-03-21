@@ -290,7 +290,7 @@ fun SettingsScreen(
             SettingsCard {
                 SettingsRow(
                     title = "Version",
-                    subtitle = "v1.9.0",
+                    subtitle = "v2.0.0",
                     onClick = {
                         val now = System.currentTimeMillis()
                         if (now - lastTapTime < 500) {

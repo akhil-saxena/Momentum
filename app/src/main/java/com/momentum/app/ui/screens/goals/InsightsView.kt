@@ -2,17 +2,19 @@ package com.momentum.app.ui.screens.goals
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -122,17 +124,25 @@ fun InsightsView(
         // Goal filter chips
         if (goals.isNotEmpty()) {
             item {
-                Row(
-                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                val chipListState = rememberLazyListState()
+                val selectedIndex = if (selectedGoal == null) 0
+                    else goals.indexOfFirst { it.project.id == selectedGoal.project.id } + 1
+                LaunchedEffect(selectedIndex) {
+                    chipListState.animateScrollToItem(selectedIndex.coerceAtLeast(0))
+                }
+                LazyRow(
+                    state = chipListState,
                     horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
                 ) {
-                    MomentumChip(
-                        selected = selectedGoal == null,
-                        onClick = { onGoalSelected(null) },
-                        label = "Overview",
-                        leadingIcon = FeatherIcon.resolve("layers"),
-                    )
-                    goals.forEach { goal ->
+                    item {
+                        MomentumChip(
+                            selected = selectedGoal == null,
+                            onClick = { onGoalSelected(null) },
+                            label = "Overview",
+                            leadingIcon = FeatherIcon.resolve("layers"),
+                        )
+                    }
+                    items(goals, key = { it.project.id }) { goal ->
                         val chipColor = try {
                             Color(android.graphics.Color.parseColor(goal.project.color))
                         } catch (_: Exception) { null }

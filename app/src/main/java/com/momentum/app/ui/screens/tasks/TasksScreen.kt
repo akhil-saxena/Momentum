@@ -2,9 +2,10 @@ package com.momentum.app.ui.screens.tasks
 
 import android.widget.Toast
 import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -165,18 +166,25 @@ fun TasksScreen(
             ) {
                 // Goal filter chips
                 if (goals.isNotEmpty()) {
-                    Row(
-                        modifier = Modifier
-                            .padding(horizontal = Spacing.lg, vertical = Spacing.xs)
-                            .horizontalScroll(rememberScrollState()),
+                    val chipListState = rememberLazyListState()
+                    val selectedChipIndex = if (selectedGoalFilter == null) 0
+                        else goals.indexOfFirst { it.id == selectedGoalFilter } + 1
+                    LaunchedEffect(selectedChipIndex) {
+                        chipListState.animateScrollToItem(selectedChipIndex.coerceAtLeast(0))
+                    }
+                    LazyRow(
+                        state = chipListState,
+                        modifier = Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.xs),
                         horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
                     ) {
-                        MomentumChip(
-                            selected = selectedGoalFilter == null,
-                            onClick = { selectedGoalFilter = null },
-                            label = "All",
-                        )
-                        goals.forEach { goal ->
+                        item {
+                            MomentumChip(
+                                selected = selectedGoalFilter == null,
+                                onClick = { selectedGoalFilter = null },
+                                label = "All",
+                            )
+                        }
+                        items(goals, key = { it.id }) { goal ->
                             val chipColor = try {
                                 androidx.compose.ui.graphics.Color(android.graphics.Color.parseColor(goal.color))
                             } catch (_: Exception) { null }

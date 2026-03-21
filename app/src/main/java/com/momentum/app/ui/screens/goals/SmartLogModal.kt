@@ -38,6 +38,7 @@ fun SmartLogModal(
     logged: Double,
     accentColor: Color,
     prefilledAmount: Double? = null,
+    maxAllowable: Double? = null,
 ) {
     MomentumBottomSheet(visible = visible, onDismiss = onDismiss) {
         var amountText by remember(prefilledAmount) {
@@ -50,9 +51,11 @@ fun SmartLogModal(
             amountText.isBlank() -> null
             parsedAmount == null -> "Enter a valid number"
             parsedAmount <= 0 -> "Amount must be greater than 0"
+            maxAllowable != null && parsedAmount > maxAllowable -> "Max ${com.momentum.app.util.formatNum(maxAllowable)} $unit remaining today"
             else -> null
         }
-        val isValid = parsedAmount != null && parsedAmount > 0
+        val isValid = parsedAmount != null && parsedAmount > 0 &&
+            (maxAllowable == null || parsedAmount <= maxAllowable)
 
         val focusRequester = remember { FocusRequester() }
         LaunchedEffect(Unit) { focusRequester.requestFocus() }

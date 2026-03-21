@@ -39,6 +39,16 @@ object WidgetDataProvider {
         val raw = prefs(context).getString("tasks", null) ?: return emptyList()
         return try { json.decodeFromString(raw) } catch (_: Exception) { emptyList() }
     }
+
+    // ── Per-widget goal selection (for Log Progress widget) ──
+
+    fun writeWidgetGoalId(context: Context, widgetId: Int, goalId: String) {
+        prefs(context).edit().putString("widget_goal_$widgetId", goalId).apply()
+    }
+
+    fun readWidgetGoalId(context: Context, widgetId: Int): String? {
+        return prefs(context).getString("widget_goal_$widgetId", null)
+    }
 }
 
 @Serializable

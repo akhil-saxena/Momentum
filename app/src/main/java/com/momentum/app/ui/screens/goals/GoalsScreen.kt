@@ -426,31 +426,59 @@ fun GoalsScreen(
         }
     }
 
-    // Delete confirmation dialog
+    // Delete confirmation dialog — offers archive or full delete
     if (showDeleteDialog && (projectToDelete != null || archivedProjectToDelete != null)) {
         val deleteName = projectToDelete?.project?.name ?: archivedProjectToDelete?.name ?: ""
         val deleteId = projectToDelete?.project?.id ?: archivedProjectToDelete?.id ?: ""
-        MomentumDialog(
-            title = "Delete Goal",
-            text = "Delete '$deleteName' and all its logs? This can't be undone.",
-            confirmText = "Delete",
-            dismissText = "Cancel",
-            onConfirm = {
-                HapticUtils.error(context)
-                viewModel.deleteProject(deleteId)
-                Toast.makeText(context, "Goal deleted", Toast.LENGTH_SHORT).show()
+        val isAlreadyArchived = archivedProjectToDelete != null
+        AlertDialog(
+            onDismissRequest = {
                 showDeleteDialog = false
                 projectToDelete = null
                 archivedProjectToDelete = null
             },
-            onDismiss = {
-                showDeleteDialog = false
-                projectToDelete = null
-                archivedProjectToDelete = null
+            title = { Text("Remove '$deleteName'?") },
+            text = {
+                Text(if (isAlreadyArchived) {
+                    "This goal is archived. Delete it permanently along with all logs, tasks, and milestones?"
+                } else {
+                    "Choose what to do with this goal and its data."
+                })
             },
-            isDanger = true,
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        HapticUtils.error(context)
+                        viewModel.deleteProject(deleteId)
+                        Toast.makeText(context, "Goal deleted permanently", Toast.LENGTH_SHORT).show()
+                        showDeleteDialog = false
+                        projectToDelete = null
+                        archivedProjectToDelete = null
+                    },
+                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                ) { Text("Delete Everything") }
+            },
+            dismissButton = {
+                Row {
+                    TextButton(onClick = {
+                        showDeleteDialog = false
+                        projectToDelete = null
+                        archivedProjectToDelete = null
+                    }) { Text("Cancel") }
+                    if (!isAlreadyArchived) {
+                        TextButton(onClick = {
+                            viewModel.archiveProject(deleteId)
+                            Toast.makeText(context, "Goal archived", Toast.LENGTH_SHORT).show()
+                            showDeleteDialog = false
+                            projectToDelete = null
+                            archivedProjectToDelete = null
+                        }) { Text("Archive Instead") }
+                    }
+                }
+            },
         )
     }
+
 }
 
 @Composable

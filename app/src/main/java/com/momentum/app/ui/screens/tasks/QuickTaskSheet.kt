@@ -189,7 +189,7 @@ fun QuickTaskSheet(
         if (showDatePicker) {
             val state = rememberDatePickerState(
                 initialSelectedDateMillis = dueDate?.let {
-                    java.time.LocalDate.parse(it).atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
+                    java.time.LocalDate.parse(it).atStartOfDay(java.time.ZoneOffset.UTC).toInstant().toEpochMilli()
                 },
             )
             DatePickerDialog(

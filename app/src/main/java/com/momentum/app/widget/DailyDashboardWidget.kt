@@ -74,10 +74,7 @@ class DailyDashboardWidget : GlanceAppWidget() {
     }
 }
 
-private data class DashboardData(
-    val goals: List<DashboardGoal>,
-    val tasksDueCount: Int,
-)
+private data class DashboardData(val goals: List<DashboardGoal>, val tasksDueCount: Int)
 
 private data class DashboardGoal(
     val name: String,
@@ -95,10 +92,8 @@ private fun DashboardContent(data: DashboardData?) {
             .fillMaxSize()
             .padding(14.dp)
             .background(GlanceTheme.colors.surface)
-
             .clickable(actionStartActivity<MainActivity>()),
     ) {
-        // Header
         Row(
             modifier = GlanceModifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -112,8 +107,7 @@ private fun DashboardContent(data: DashboardData?) {
                 Box(
                     modifier = GlanceModifier
                         .padding(horizontal = 8.dp, vertical = 2.dp)
-                        .background(GlanceTheme.colors.primary)
-            ,
+                        .background(GlanceTheme.colors.primary),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
@@ -150,16 +144,10 @@ private fun GoalRow(goal: DashboardGoal) {
                 maxLines = 1,
             )
             if (goal.streak > 0) {
-                Text(
-                    "\uD83D\uDD25${goal.streak}",
-                    style = TextStyle(fontSize = 11.sp, color = GlanceTheme.colors.onSurfaceVariant),
-                )
+                Text("\uD83D\uDD25${goal.streak}", style = TextStyle(fontSize = 11.sp, color = GlanceTheme.colors.onSurfaceVariant))
                 Spacer(GlanceModifier.width(6.dp))
             }
-            Text(
-                "${(goal.progress * 100).toInt()}%",
-                style = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.Medium, color = GlanceTheme.colors.onSurfaceVariant),
-            )
+            Text("${(goal.progress * 100).toInt()}%", style = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.Medium, color = GlanceTheme.colors.onSurfaceVariant))
         }
         Spacer(GlanceModifier.height(3.dp))
         LinearProgressIndicator(
@@ -169,10 +157,7 @@ private fun GoalRow(goal: DashboardGoal) {
             backgroundColor = GlanceTheme.colors.surfaceVariant,
         )
         Spacer(GlanceModifier.height(2.dp))
-        Text(
-            goal.todayMessage,
-            style = TextStyle(fontSize = 10.sp, color = GlanceTheme.colors.onSurfaceVariant),
-        )
+        Text(goal.todayMessage, style = TextStyle(fontSize = 10.sp, color = GlanceTheme.colors.onSurfaceVariant))
     }
 }
 

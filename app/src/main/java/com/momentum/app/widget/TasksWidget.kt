@@ -84,10 +84,8 @@ private fun TasksContent(tasks: List<WidgetTask>) {
         modifier = GlanceModifier
             .fillMaxSize()
             .padding(14.dp)
-            .background(GlanceTheme.colors.surface)
-,
+            .background(GlanceTheme.colors.surface),
     ) {
-        // Header
         Row(
             modifier = GlanceModifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -97,12 +95,10 @@ private fun TasksContent(tasks: List<WidgetTask>) {
                 style = TextStyle(fontWeight = FontWeight.Bold, fontSize = 15.sp, color = GlanceTheme.colors.onSurface),
                 modifier = GlanceModifier.defaultWeight(),
             )
-            // + button to add task
             Box(
                 modifier = GlanceModifier
                     .size(28.dp)
                     .background(GlanceTheme.colors.primary)
-        
                     .clickable(actionStartActivity<MainActivity>()),
                 contentAlignment = Alignment.Center,
             ) {
@@ -113,10 +109,7 @@ private fun TasksContent(tasks: List<WidgetTask>) {
         Spacer(GlanceModifier.height(8.dp))
 
         if (tasks.isEmpty()) {
-            Text(
-                "All clear! No upcoming tasks.",
-                style = TextStyle(fontSize = 12.sp, color = GlanceTheme.colors.onSurfaceVariant),
-            )
+            Text("All clear! No upcoming tasks.", style = TextStyle(fontSize = 12.sp, color = GlanceTheme.colors.onSurfaceVariant))
         } else {
             tasks.forEach { task ->
                 TaskRow(task)
@@ -132,22 +125,14 @@ private fun TaskRow(task: WidgetTask) {
         modifier = GlanceModifier
             .fillMaxWidth()
             .padding(vertical = 4.dp, horizontal = 4.dp)
-            .background(GlanceTheme.colors.surfaceVariant)
-,
+            .background(GlanceTheme.colors.surfaceVariant),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        // Checkbox circle — tap to complete
         Box(
             modifier = GlanceModifier
                 .size(24.dp)
-    
-                .background(
-                    if (task.isCompleted) GlanceTheme.colors.primary
-                    else GlanceTheme.colors.outline
-                )
-                .clickable(actionRunCallback<ToggleTaskAction>(
-                    actionParametersOf(TASK_ID_KEY to task.id)
-                )),
+                .background(if (task.isCompleted) GlanceTheme.colors.primary else GlanceTheme.colors.outline)
+                .clickable(actionRunCallback<ToggleTaskAction>(actionParametersOf(TASK_ID_KEY to task.id))),
             contentAlignment = Alignment.Center,
         ) {
             if (task.isCompleted) {
@@ -157,18 +142,15 @@ private fun TaskRow(task: WidgetTask) {
 
         Spacer(GlanceModifier.width(8.dp))
 
-        // Goal color dot
         if (task.goalColor != null) {
             Box(
                 modifier = GlanceModifier
                     .size(8.dp)
-        
                     .background(ColorProvider(android.graphics.Color.parseColor(task.goalColor))),
             ) {}
             Spacer(GlanceModifier.width(6.dp))
         }
 
-        // Task title
         Text(
             task.title,
             style = TextStyle(
@@ -180,20 +162,15 @@ private fun TaskRow(task: WidgetTask) {
             maxLines = 1,
         )
 
-        // Due date label
         if (task.dateLabel != null) {
             Spacer(GlanceModifier.width(4.dp))
-            Text(
-                task.dateLabel,
-                style = TextStyle(fontSize = 10.sp, color = GlanceTheme.colors.onSurfaceVariant),
-            )
+            Text(task.dateLabel, style = TextStyle(fontSize = 10.sp, color = GlanceTheme.colors.onSurfaceVariant))
         }
 
         Spacer(GlanceModifier.width(4.dp))
     }
 }
 
-/** ActionCallback that toggles task completion from the widget. */
 class ToggleTaskAction : ActionCallback {
     override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
         val taskId = parameters[TASK_ID_KEY] ?: return
@@ -210,7 +187,6 @@ class ToggleTaskAction : ActionCallback {
                 Log.e("ToggleTaskAction", "Failed", e)
             }
         }
-        // Refresh widget
         TasksWidget().update(context, glanceId)
     }
 }

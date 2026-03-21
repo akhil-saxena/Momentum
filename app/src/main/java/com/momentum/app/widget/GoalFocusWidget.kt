@@ -45,7 +45,6 @@ class GoalFocusWidget : GlanceAppWidget() {
     private suspend fun loadData(context: Context): FocusGoalData? {
         val db = WidgetDatabase.get(context)
         val today = DateUtils.today()
-        // Pick the first active goal (user could configure this later)
         val project = db.projectDao().getAllProjects()
             .filter { it.archived == 0 }
             .firstOrNull() ?: return null
@@ -64,7 +63,6 @@ class GoalFocusWidget : GlanceAppWidget() {
             name = project.name,
             color = project.color,
             progress = progress,
-            progressLabel = if ((project.totalTarget ?: 0.0) > 0) "${formatNum(totalLogged)} / ${formatNum(project.totalTarget!!)} ${project.unit}" else "${formatNum(totalLogged)} ${project.unit}",
             streak = streak,
             todayTarget = "${formatNum(daily.finalRequired)} ${project.unit} today",
         )
@@ -76,7 +74,6 @@ private data class FocusGoalData(
     val name: String,
     val color: String,
     val progress: Float,
-    val progressLabel: String,
     val streak: Int,
     val todayTarget: String,
 )
@@ -90,7 +87,6 @@ private fun FocusContent(data: FocusGoalData?) {
             .fillMaxSize()
             .padding(14.dp)
             .background(GlanceTheme.colors.surface)
-
             .clickable(actionStartActivity<MainActivity>()),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -106,10 +102,7 @@ private fun FocusContent(data: FocusGoalData?) {
                     )
                     if (data.streak > 0) {
                         Spacer(GlanceModifier.width(6.dp))
-                        Text(
-                            "\uD83D\uDD25${data.streak}",
-                            style = TextStyle(fontSize = 11.sp, color = GlanceTheme.colors.onSurfaceVariant),
-                        )
+                        Text("\uD83D\uDD25${data.streak}", style = TextStyle(fontSize = 11.sp, color = GlanceTheme.colors.onSurfaceVariant))
                     }
                 }
                 Spacer(GlanceModifier.height(4.dp))
@@ -120,32 +113,20 @@ private fun FocusContent(data: FocusGoalData?) {
                     backgroundColor = GlanceTheme.colors.surfaceVariant,
                 )
                 Spacer(GlanceModifier.height(3.dp))
-                Text(
-                    data.todayTarget,
-                    style = TextStyle(fontSize = 11.sp, color = GlanceTheme.colors.onSurfaceVariant),
-                )
+                Text(data.todayTarget, style = TextStyle(fontSize = 11.sp, color = GlanceTheme.colors.onSurfaceVariant))
             }
 
             Spacer(GlanceModifier.width(10.dp))
 
-            // Log button
             Box(
                 modifier = GlanceModifier
                     .height(36.dp)
                     .padding(horizontal = 12.dp)
                     .background(GlanceTheme.colors.primary)
-        
-                    .clickable(
-                        actionStartActivity<QuickLogActivity>(
-                            actionParametersOf(GOAL_ID_KEY to data.id)
-                        )
-                    ),
+                    .clickable(actionStartActivity<QuickLogActivity>(actionParametersOf(GOAL_ID_KEY to data.id))),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(
-                    "Log",
-                    style = TextStyle(fontWeight = FontWeight.Bold, fontSize = 13.sp, color = GlanceTheme.colors.onPrimary),
-                )
+                Text("Log", style = TextStyle(fontWeight = FontWeight.Bold, fontSize = 13.sp, color = GlanceTheme.colors.onPrimary))
             }
         }
     }

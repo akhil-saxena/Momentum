@@ -33,11 +33,29 @@ class TasksWidget : AppWidgetProvider() {
             }
             ACTION_COMPLETE_TASK -> {
                 val taskId = intent.getStringExtra("task_id") ?: return
-                // Mark task as completed in SharedPrefs (optimistic update)
+                // Update SharedPrefs for widget (optimistic)
                 val tasks = WidgetDataProvider.readTasks(context).map {
                     if (it.id == taskId) it.copy(isCompleted = true) else it
                 }
                 WidgetDataProvider.writeTasks(context, tasks)
+
+                // Also update Room DB so the app sees the change
+                Thread {
+                    try {
+                        val db = androidx.room.Room.databaseBuilder(
+                            context.applicationContext,
+                            com.momentum.app.data.db.MomentumDatabase::class.java,
+                            "momentum.db",
+                        ).fallbackToDestructiveMigration().build()
+                        kotlinx.coroutines.runBlocking {
+                            db.taskDao().setCompleted(taskId, com.momentum.app.util.DateUtils.today())
+                        }
+                        db.close()
+                    } catch (e: Exception) {
+                        android.util.Log.e("TasksWidget", "DB complete failed", e)
+                    }
+                }.start()
+
                 // Refresh widget
                 val manager = AppWidgetManager.getInstance(context)
                 val ids = manager.getAppWidgetIds(

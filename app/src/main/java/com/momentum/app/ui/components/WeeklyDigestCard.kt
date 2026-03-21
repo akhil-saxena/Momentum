@@ -16,6 +16,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.momentum.app.data.model.WeeklyDigestData
+import com.momentum.app.ui.animation.bounceOnClick
 import com.momentum.app.ui.theme.FeatherIcon
 import com.momentum.app.ui.theme.IconSize
 import com.momentum.app.ui.theme.MomentumColors
@@ -119,7 +120,7 @@ fun WeeklyDigestCard(
                 // Dismiss
                 TextButton(
                     onClick = onDismiss,
-                    modifier = Modifier.align(Alignment.End),
+                    modifier = Modifier.align(Alignment.End).bounceOnClick(),
                 ) {
                     Text("Got it")
                 }

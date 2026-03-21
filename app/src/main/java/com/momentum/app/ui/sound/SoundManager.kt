@@ -84,6 +84,7 @@ class SoundManager @Inject constructor(
     }
 
     fun isEnabled(): Boolean = enabled
+    fun isPhoneSilent(): Boolean = audioManager.ringerMode != AudioManager.RINGER_MODE_NORMAL
     fun getVolume(): Float = volume
     fun getCurrentPack(): SoundPack = currentPack
 

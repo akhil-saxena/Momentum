@@ -151,9 +151,14 @@ fun SettingsScreen(
                 }
                 Div()
                 // Sound toggle
+                val phoneSilent = viewModel.soundManager.isPhoneSilent()
                 SettingsRow(
                     title = "Sound",
-                    subtitle = if (soundEnabled) soundPack.label else "Off",
+                    subtitle = when {
+                        phoneSilent -> "Muted by phone settings"
+                        soundEnabled -> soundPack.label
+                        else -> "Off"
+                    },
                     trailing = {
                         Switch(
                             colors = momentumSwitchColors(),

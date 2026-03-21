@@ -74,6 +74,7 @@
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
                 <action android:name="com.momentum.app.WIDGET_REFRESH" />
+                <action android:name="com.momentum.app.COMPLETE_TASK" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"

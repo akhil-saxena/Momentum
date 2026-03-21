@@ -89,18 +89,7 @@ fun MomentumApp(
                                     coroutineScope.launch { pagerState.animateScrollToPage(index) }
                                 },
                                 icon = {
-                                    if (tab == Tab.Tasks && activeTaskCount > 0) {
-                                        BadgedBox(badge = {
-                                            Badge(
-                                                containerColor = MaterialTheme.colorScheme.primary,
-                                                contentColor = MaterialTheme.colorScheme.onPrimary,
-                                            ) { Text("$activeTaskCount") }
-                                        }) {
-                                            Icon(FeatherIcon.resolve(tab.iconName), contentDescription = tab.label)
-                                        }
-                                    } else {
-                                        Icon(FeatherIcon.resolve(tab.iconName), contentDescription = tab.label)
-                                    }
+                                    Icon(FeatherIcon.resolve(tab.iconName), contentDescription = tab.label)
                                 },
                                 label = { Text(tab.label) },
                                 colors = NavigationBarItemDefaults.colors(

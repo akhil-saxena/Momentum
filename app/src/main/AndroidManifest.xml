@@ -25,6 +25,10 @@
         </activity>
 
         <activity
+            android:name=".widget.LogWidgetConfigActivity"
+            android:exported="false" />
+
+        <activity
             android:name=".ui.QuickLogActivity"
             android:theme="@style/Theme.Momentum.Transparent"
             android:exported="false" />

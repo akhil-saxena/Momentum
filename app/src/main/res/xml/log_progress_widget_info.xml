@@ -9,4 +9,5 @@
     android:updatePeriodMillis="3600000"
     android:initialLayout="@layout/widget_initial_log"
     android:previewLayout="@layout/widget_initial_log"
+    android:configure="com.momentum.app.widget.LogWidgetConfigActivity"
     android:description="@string/log_progress_widget_description" />

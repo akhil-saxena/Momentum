@@ -30,7 +30,13 @@ class LogProgressWidget : AppWidgetProvider() {
 
     private fun updateWidget(context: Context, manager: AppWidgetManager, id: Int) {
         val views = RemoteViews(context.packageName, R.layout.widget_log)
-        val goal = WidgetDataProvider.readGoals(context).firstOrNull()
+        val selectedGoalId = WidgetDataProvider.readWidgetGoalId(context, id)
+        val allGoals = WidgetDataProvider.readGoals(context)
+        val goal = if (selectedGoalId != null) {
+            allGoals.find { it.id == selectedGoalId } ?: allGoals.firstOrNull()
+        } else {
+            allGoals.firstOrNull()
+        }
 
         if (goal == null) {
             views.setViewVisibility(R.id.empty_text, View.VISIBLE)

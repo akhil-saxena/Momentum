@@ -1,70 +1,74 @@
 package com.momentum.app.widget
 
+import android.app.PendingIntent
+import android.appwidget.AppWidgetManager
+import android.appwidget.AppWidgetProvider
 import android.content.Context
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.glance.*
-import androidx.glance.action.ActionParameters
-import androidx.glance.action.actionParametersOf
-import androidx.glance.action.actionStartActivity
-import androidx.glance.action.clickable
-import androidx.glance.appwidget.GlanceAppWidget
-import androidx.glance.appwidget.GlanceAppWidgetReceiver
-import androidx.glance.appwidget.LinearProgressIndicator
-import androidx.glance.appwidget.provideContent
-import androidx.glance.layout.*
-import androidx.glance.text.FontWeight
-import androidx.glance.text.Text
-import androidx.glance.text.TextStyle
-import androidx.glance.unit.ColorProvider
+import android.content.Intent
+import android.view.View
+import android.widget.RemoteViews
+import com.momentum.app.R
 import com.momentum.app.ui.QuickLogActivity
 import com.momentum.app.util.formatNum
 
-class LogProgressWidget : GlanceAppWidget() {
-    override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val goal = WidgetDataProvider.readGoals(context).firstOrNull()
-        provideContent { GlanceTheme { LogContent(goal) } }
+class LogProgressWidget : AppWidgetProvider() {
+
+    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
+        ids.forEach { id -> updateWidget(context, manager, id) }
     }
-}
 
-private val GOAL_ID_KEY = ActionParameters.Key<String>("goal_id")
-
-@Composable
-private fun LogContent(goal: WidgetGoalData?) {
-    Row(
-        modifier = GlanceModifier.fillMaxSize().padding(12.dp)
-            .background(GlanceTheme.colors.surface),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (goal == null) {
-            Text("Open Momentum first", style = TextStyle(fontSize = 12.sp, color = GlanceTheme.colors.onSurfaceVariant))
-        } else {
-            Column(modifier = GlanceModifier.defaultWeight()) {
-                Text(goal.name, style = TextStyle(fontWeight = FontWeight.Bold, fontSize = 14.sp, color = GlanceTheme.colors.onSurface), maxLines = 1)
-                Spacer(GlanceModifier.height(4.dp))
-                LinearProgressIndicator(
-                    progress = goal.progress,
-                    modifier = GlanceModifier.fillMaxWidth().height(6.dp),
-                    color = ColorProvider(android.graphics.Color.parseColor(goal.color)),
-                    backgroundColor = GlanceTheme.colors.surfaceVariant,
-                )
-                Spacer(GlanceModifier.height(3.dp))
-                Text("${formatNum(goal.loggedToday)} ${goal.unit} today", style = TextStyle(fontSize = 11.sp, color = GlanceTheme.colors.onSurfaceVariant))
-            }
-            Spacer(GlanceModifier.width(10.dp))
-            Box(
-                modifier = GlanceModifier.height(36.dp).padding(horizontal = 12.dp)
-                    .background(GlanceTheme.colors.primary)
-                    .clickable(actionStartActivity<QuickLogActivity>(actionParametersOf(GOAL_ID_KEY to goal.id))),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text("Log", style = TextStyle(fontWeight = FontWeight.Bold, fontSize = 13.sp, color = GlanceTheme.colors.onPrimary))
-            }
+    override fun onReceive(context: Context, intent: Intent) {
+        super.onReceive(context, intent)
+        if (intent.action == "com.momentum.app.WIDGET_REFRESH") {
+            val manager = AppWidgetManager.getInstance(context)
+            val ids = manager.getAppWidgetIds(
+                android.content.ComponentName(context, LogProgressWidget::class.java)
+            )
+            ids.forEach { id -> updateWidget(context, manager, id) }
         }
     }
-}
 
-class LogProgressWidgetReceiver : GlanceAppWidgetReceiver() {
-    override val glanceAppWidget: GlanceAppWidget = LogProgressWidget()
+    private fun updateWidget(context: Context, manager: AppWidgetManager, id: Int) {
+        val views = RemoteViews(context.packageName, R.layout.widget_log)
+        val goal = WidgetDataProvider.readGoals(context).firstOrNull()
+
+        if (goal == null) {
+            views.setViewVisibility(R.id.empty_text, View.VISIBLE)
+            views.setViewVisibility(R.id.goal_name, View.GONE)
+            views.setViewVisibility(R.id.goal_progress, View.GONE)
+            views.setViewVisibility(R.id.goal_subtitle, View.GONE)
+            views.setViewVisibility(R.id.log_button, View.GONE)
+        } else {
+            views.setViewVisibility(R.id.empty_text, View.GONE)
+            views.setViewVisibility(R.id.goal_name, View.VISIBLE)
+            views.setViewVisibility(R.id.goal_progress, View.VISIBLE)
+            views.setViewVisibility(R.id.goal_subtitle, View.VISIBLE)
+            views.setViewVisibility(R.id.log_button, View.VISIBLE)
+
+            views.setTextViewText(R.id.goal_name, goal.name)
+            views.setProgressBar(R.id.goal_progress, 100, (goal.progress * 100).toInt(), false)
+            // Progress bar uses default accent color
+            views.setTextViewText(R.id.goal_subtitle, "${formatNum(goal.loggedToday)} ${goal.unit} today")
+
+            // Log button → QuickLogActivity
+            val logIntent = Intent(context, QuickLogActivity::class.java).apply {
+                putExtra("goal_id", goal.id)
+            }
+            val logPending = PendingIntent.getActivity(
+                context, goal.id.hashCode(), logIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            )
+            views.setOnClickPendingIntent(R.id.log_button, logPending)
+
+            // Whole widget → main app
+            val openIntent = PendingIntent.getActivity(
+                context, 0,
+                Intent(context, com.momentum.app.MainActivity::class.java),
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            )
+            views.setOnClickPendingIntent(R.id.widget_log_root, openIntent)
+        }
+
+        manager.updateAppWidget(id, views)
+    }
 }

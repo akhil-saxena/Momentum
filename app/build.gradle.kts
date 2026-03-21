@@ -12,6 +12,15 @@ android {
     namespace = "com.momentum.app"
     compileSdk = 35
 
+    signingConfigs {
+        create("release") {
+            storeFile = file("../momentum-release.jks")
+            storePassword = "momentum2026"
+            keyAlias = "momentum"
+            keyPassword = "momentum2026"
+        }
+    }
+
     defaultConfig {
         applicationId = "com.momentum.app"
         minSdk = 26
@@ -23,6 +32,7 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = true
+            signingConfig = signingConfigs.getByName("release")
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }

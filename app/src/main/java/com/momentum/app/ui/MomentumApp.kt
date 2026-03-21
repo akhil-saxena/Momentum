@@ -58,6 +58,8 @@ fun MomentumApp(
     val pagerState = rememberPagerState(pageCount = { Tab.entries.size })
     val coroutineScope = rememberCoroutineScope()
     var pendingNewTask by remember { mutableStateOf(false) }
+    var pendingInsightsGoalId by remember { mutableStateOf<String?>(null) }
+    var pendingTasksGoalId by remember { mutableStateOf<String?>(null) }
 
     // Handle deep link from widget
     LaunchedEffect(deepLinkGoalId) {
@@ -120,11 +122,15 @@ fun MomentumApp(
                             onNavigateToGoal = { id -> navController.navigate("goal/$id") },
                             onNavigateToNewGoal = { route -> navController.navigate(route) },
                             onNavigateToSettings = { navController.navigate("settings") },
+                            pendingInsightsGoalId = pendingInsightsGoalId,
+                            onInsightsGoalConsumed = { pendingInsightsGoalId = null },
                         )
                         Tab.Tasks -> TasksScreen(
                             onNavigateToSettings = { navController.navigate("settings") },
                             openNewTask = pendingNewTask,
                             onNewTaskConsumed = { pendingNewTask = false },
+                            pendingGoalFilter = pendingTasksGoalId,
+                            onGoalFilterConsumed = { pendingTasksGoalId = null },
                         )
                         Tab.Calendar -> CalendarScreen(
                             onNavigateToSettings = { navController.navigate("settings") },
@@ -146,6 +152,16 @@ fun MomentumApp(
                     onNavigateToLogs = { id -> navController.navigate("logs/$id") },
                     onNavigateToTasks = {
                         pendingNewTask = true
+                        navController.popBackStack("home", inclusive = false)
+                        coroutineScope.launch { pagerState.animateScrollToPage(1) }
+                    },
+                    onNavigateToInsights = { goalId ->
+                        pendingInsightsGoalId = goalId
+                        navController.popBackStack("home", inclusive = false)
+                        coroutineScope.launch { pagerState.animateScrollToPage(0) }
+                    },
+                    onNavigateToTasksFiltered = { goalId ->
+                        pendingTasksGoalId = goalId
                         navController.popBackStack("home", inclusive = false)
                         coroutineScope.launch { pagerState.animateScrollToPage(1) }
                     },

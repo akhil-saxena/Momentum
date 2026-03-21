@@ -73,6 +73,8 @@ fun GoalDetailScreen(
     onNavigateToEdit: (String) -> Unit = {},
     onNavigateToLogs: (String) -> Unit = {},
     onNavigateToTasks: (String) -> Unit = {},
+    onNavigateToInsights: (String) -> Unit = {},
+    onNavigateToTasksFiltered: (String) -> Unit = {},
     onNavigateToAddMilestone: (String, String) -> Unit = { _, _ -> },
     viewModel: GoalDetailViewModel = hiltViewModel(),
 ) {
@@ -298,6 +300,33 @@ fun GoalDetailScreen(
                     }
                 }
 
+                // Quick actions — navigate to Insights or Tasks for this goal
+                item {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                    ) {
+                        OutlinedButton(
+                            onClick = { onNavigateToInsights(p.id) },
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(Radius.xl),
+                        ) {
+                            Icon(FeatherIcon.resolve("trending-up"), contentDescription = null, modifier = Modifier.size(IconSize.sm))
+                            Spacer(Modifier.width(Spacing.xs))
+                            Text("Insights", style = MaterialTheme.typography.labelMedium)
+                        }
+                        OutlinedButton(
+                            onClick = { onNavigateToTasksFiltered(p.id) },
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(Radius.xl),
+                        ) {
+                            Icon(FeatherIcon.resolve("check-circle"), contentDescription = null, modifier = Modifier.size(IconSize.sm))
+                            Spacer(Modifier.width(Spacing.xs))
+                            Text("Tasks", style = MaterialTheme.typography.labelMedium)
+                        }
+                    }
+                }
+
                 // 3. Milestones
                 item {
                     MomentumSectionHeader(
@@ -350,7 +379,7 @@ fun GoalDetailScreen(
                     )
                 }
                 if (recentLogs.isNotEmpty()) {
-                    items(recentLogs) { log ->
+                    items(recentLogs.take(3)) { log ->
                         MomentumMiniCard(
                             modifier = Modifier.animateItem(),
                             onClick = { editingLog = log },

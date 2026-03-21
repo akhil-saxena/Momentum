@@ -60,6 +60,7 @@ fun MomentumApp(
     var pendingNewTask by remember { mutableStateOf(false) }
     var pendingInsightsGoalId by remember { mutableStateOf<String?>(null) }
     var pendingTasksGoalId by remember { mutableStateOf<String?>(null) }
+    var activeTaskCount by remember { mutableIntStateOf(0) }
 
     // Handle deep link from widget
     LaunchedEffect(deepLinkGoalId) {
@@ -87,7 +88,17 @@ fun MomentumApp(
                                 onClick = {
                                     coroutineScope.launch { pagerState.animateScrollToPage(index) }
                                 },
-                                icon = { Icon(FeatherIcon.resolve(tab.iconName), contentDescription = tab.label) },
+                                icon = {
+                                    if (tab == Tab.Tasks && activeTaskCount > 0) {
+                                        BadgedBox(badge = {
+                                            Badge { Text("$activeTaskCount") }
+                                        }) {
+                                            Icon(FeatherIcon.resolve(tab.iconName), contentDescription = tab.label)
+                                        }
+                                    } else {
+                                        Icon(FeatherIcon.resolve(tab.iconName), contentDescription = tab.label)
+                                    }
+                                },
                                 label = { Text(tab.label) },
                                 colors = NavigationBarItemDefaults.colors(
                                     indicatorColor = MaterialTheme.colorScheme.primaryContainer,
@@ -131,6 +142,7 @@ fun MomentumApp(
                             onNewTaskConsumed = { pendingNewTask = false },
                             pendingGoalFilter = pendingTasksGoalId,
                             onGoalFilterConsumed = { pendingTasksGoalId = null },
+                            onActiveTaskCountChanged = { activeTaskCount = it },
                         )
                         Tab.Calendar -> CalendarScreen(
                             onNavigateToSettings = { navController.navigate("settings") },

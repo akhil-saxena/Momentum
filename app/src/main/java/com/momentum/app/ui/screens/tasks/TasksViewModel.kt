@@ -192,9 +192,17 @@ class TasksViewModel @Inject constructor(
         viewModelScope.launch { taskRepo.updateGoalId(taskId, goalId) }
     }
 
-    /** Archives all completed tasks at once. */
-    fun archiveCompleted() {
-        viewModelScope.launch { taskRepo.archiveAllCompleted() }
+    /** Archives completed tasks. If goalFilter is set, only archives tasks linked to that goal. */
+    fun archiveCompleted(goalFilter: String? = null) {
+        viewModelScope.launch {
+            if (goalFilter != null) {
+                // Archive only completed tasks for this goal
+                val tasks = _tasks.value.filter { it.task.completedAt != null && it.task.goalId == goalFilter }
+                tasks.forEach { taskRepo.archive(it.task.id) }
+            } else {
+                taskRepo.archiveAllCompleted()
+            }
+        }
     }
 
     fun deleteTask(id: String) {

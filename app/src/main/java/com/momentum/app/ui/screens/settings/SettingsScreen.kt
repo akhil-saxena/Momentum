@@ -232,20 +232,8 @@ fun SettingsScreen(
                 )
                 Div()
                 SettingsRow(
-                    title = "Export CSV",
-                    subtitle = "Download progress as spreadsheet",
-                    onClick = {
-                        HapticUtils.light(context)
-                        viewModel.exportCsv(context) { intent ->
-                            context.startActivity(android.content.Intent.createChooser(intent, "Export CSV"))
-                        }
-                    },
-                    showChevron = true,
-                )
-                Div()
-                SettingsRow(
-                    title = "Export JSON Backup",
-                    subtitle = "Save a local backup file",
+                    title = "Export",
+                    subtitle = "Save a local backup",
                     onClick = {
                         HapticUtils.light(context)
                         viewModel.exportJsonBackup(context) { intent ->
@@ -256,8 +244,8 @@ fun SettingsScreen(
                 )
                 Div()
                 SettingsRow(
-                    title = "Import JSON Backup",
-                    subtitle = "Restore from a local backup file",
+                    title = "Import",
+                    subtitle = "Restore from a backup",
                     onClick = {
                         HapticUtils.light(context)
                         importLauncher.launch(arrayOf("application/json", "application/octet-stream"))

@@ -79,15 +79,15 @@ fun ProductivityScoreCard(score: ProductivityScore, modifier: Modifier = Modifie
             Column(modifier = Modifier.weight(1f)) {
                 Text("Productivity Score", style = MaterialTheme.typography.titleMedium)
                 Spacer(Modifier.height(Spacing.xs))
-                val (arrow, trendColor) = when (score.trend) {
-                    ScoreTrend.UP -> "\u2191" to MomentumColors.Success
-                    ScoreTrend.DOWN -> "\u2193" to MaterialTheme.colorScheme.error
-                    ScoreTrend.STABLE -> "\u2192" to MaterialTheme.colorScheme.onSurfaceVariant
+                val trendText = when (score.trend) {
+                    ScoreTrend.UP -> "Improving vs last week"
+                    ScoreTrend.DOWN -> "Dipped vs last week"
+                    ScoreTrend.STABLE -> "Steady vs last week"
                 }
                 Text(
-                    "$arrow ${score.trend.name.lowercase().replaceFirstChar { it.uppercase() }} vs last week",
+                    trendText,
                     style = MaterialTheme.typography.bodySmall,
-                    color = trendColor,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
 

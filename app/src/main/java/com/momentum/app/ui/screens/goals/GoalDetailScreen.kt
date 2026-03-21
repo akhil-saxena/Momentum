@@ -394,42 +394,36 @@ fun GoalDetailScreen(
                 }
                 if (recentLogs.isNotEmpty()) {
                     items(recentLogs.take(3)) { log ->
-                        MomentumMiniCard(
-                            modifier = Modifier.animateItem(),
-                            onClick = { editingLog = log },
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .animateItem()
+                                .clip(RoundedCornerShape(Radius.sm))
+                                .clickable { editingLog = log }
+                                .padding(horizontal = Spacing.sm, vertical = Spacing.xs),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        text = "${formatNum(log.amount)} ${p.unit}",
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        fontWeight = FontWeight.Medium,
-                                    )
-                                    if (log.note.isNotBlank()) {
-                                        Text(
-                                            text = log.note,
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis,
-                                        )
-                                    }
-                                }
+                            Text(
+                                text = DateUtils.formatShort(log.date),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.width(52.dp),
+                            )
+                            Text(
+                                text = "${formatNum(log.amount)} ${p.unit}",
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.Medium,
+                                modifier = Modifier.weight(1f),
+                            )
+                            if (log.note.isNotBlank()) {
                                 Text(
-                                    text = DateUtils.formatShort(log.date),
-                                    style = MaterialTheme.typography.labelSmall,
+                                    text = log.note,
+                                    style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                                Spacer(Modifier.width(Spacing.sm))
-                                Icon(
-                                    imageVector = Icons.Outlined.Edit,
-                                    contentDescription = "Edit",
-                                    modifier = Modifier.size(IconSize.sm),
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f),
                                 )
                             }
                         }

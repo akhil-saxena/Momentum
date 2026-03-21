@@ -372,7 +372,20 @@ object AnalyticsEngine {
             else -> "New"
         }
 
-        return GoalStrength(percent, trend, label)
+        // Recent activity for explanation
+        val last7 = (0L..6L).map { today.minusDays(it).toString() }
+        val activeLast7 = last7.count { (lookup[it] ?: 0.0) > 0 }
+        val missedLast7 = 7 - activeLast7
+
+        val reason = when {
+            activeLast7 == 7 -> "You logged every day this week — perfect consistency"
+            activeLast7 >= 5 -> "Active $activeLast7 of 7 days — strong week"
+            activeLast7 >= 3 -> "Active $activeLast7 of 7 days — room to improve"
+            activeLast7 >= 1 -> "Only $activeLast7 of 7 days active — try to log more consistently"
+            else -> "No activity in the last 7 days — your strength is declining"
+        }
+
+        return GoalStrength(percent, trend, label, activeLast7, missedLast7, reason)
     }
 
     /**

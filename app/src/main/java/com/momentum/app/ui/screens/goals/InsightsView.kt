@@ -117,7 +117,23 @@ fun InsightsView(
             title = { Text(showingExplanation!!) },
             text = {
                 Text(when (showingExplanation) {
-                    "Goal Strength" -> "Goal Strength uses exponential smoothing to measure how consistently you're working on this goal. Unlike streaks, missing one day after a long run doesn't reset your score — it degrades gradually. Recent days count more than older ones. A score above 70% means you've built a strong habit."
+                    "Goal Strength" -> buildString {
+                        append("Goal Strength measures how consistently you work on this goal using exponential smoothing.\n\n")
+                        append("How it works:\n")
+                        append("• Each day you log, your strength grows\n")
+                        append("• Each day you miss, it shrinks — but slowly\n")
+                        append("• Recent days count more than older ones\n")
+                        append("• Unlike streaks, one missed day doesn't reset everything\n\n")
+                        append("Levels:\n")
+                        append("• 70%+ = Strong (solid habit)\n")
+                        append("• 40-69% = Building (getting there)\n")
+                        append("• 10-39% = Fading (needs attention)\n")
+                        append("• <10% = New (just starting)\n\n")
+                        if (goalStrength != null) {
+                            append("This week: ${goalStrength.activeLast7}/7 days active\n")
+                            append(goalStrength.reason)
+                        }
+                    }
                     "Consistency" -> "Percentage of days you logged progress since starting this goal. Higher consistency builds stronger habits."
                     "Best Day" -> "The day of the week where you tend to log the most. Use this to plan your biggest sessions."
                     "Avg/Session" -> "Your average amount logged per active day. This shows your typical session size."

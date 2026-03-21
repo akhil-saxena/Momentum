@@ -171,12 +171,14 @@ fun GoalsScreen(
             )
         },
         floatingActionButton = {
-            FloatingActionButton(
-                onClick = { onNavigateToNewGoal("goal/new") },
-                containerColor = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.bounceOnClick(),
-            ) {
-                Icon(FeatherIcon.resolve("plus"), contentDescription = "New Goal")
+            if (!insightsMode) {
+                FloatingActionButton(
+                    onClick = { onNavigateToNewGoal("goal/new") },
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.bounceOnClick(),
+                ) {
+                    Icon(FeatherIcon.resolve("plus"), contentDescription = "New Goal")
+                }
             }
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },

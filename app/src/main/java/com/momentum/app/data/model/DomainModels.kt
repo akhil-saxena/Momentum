@@ -233,6 +233,9 @@ data class GoalStrength(
     val strengthPercent: Int,  // 0-100
     val trend: ScoreTrend,     // UP, DOWN, STABLE vs last week
     val label: String,         // "Strong", "Building", "Fading", "New"
+    val activeLast7: Int = 0,  // days with logs in last 7 days
+    val missedLast7: Int = 0,  // days without logs in last 7 days
+    val reason: String = "",   // human-readable recent cause
 )
 
 /** A natural-language insight card. */

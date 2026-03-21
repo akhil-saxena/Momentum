@@ -176,7 +176,7 @@ private fun DayCell(
             fontWeight = if (isToday) FontWeight.Bold else FontWeight.Normal,
             color = when {
                 isSelected -> dayColor
-                isFuture -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
+                isFuture -> MaterialTheme.colorScheme.onSurface
                 isToday -> dayColor
                 else -> MaterialTheme.colorScheme.onSurface
             },

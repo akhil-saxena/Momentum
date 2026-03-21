@@ -64,16 +64,32 @@ class TasksWidget : AppWidgetProvider() {
 
         views.removeAllViews(R.id.tasks_container)
 
-        val active = tasks.filter { !it.isCompleted }
-        views.setTextViewText(R.id.task_count, "${active.size}")
+        // Sort: incomplete first, completed at end
+        val sorted = tasks.sortedBy { it.isCompleted }
+        val activeCount = sorted.count { !it.isCompleted }
+        views.setTextViewText(R.id.task_count, "$activeCount")
 
-        if (active.isEmpty()) {
+        if (sorted.isEmpty()) {
             views.setViewVisibility(R.id.empty_text, View.VISIBLE)
         } else {
             views.setViewVisibility(R.id.empty_text, View.GONE)
-            active.forEach { task ->
+            sorted.forEach { task ->
                 val row = RemoteViews(context.packageName, R.layout.widget_task_row)
+
+                // Title — strikethrough if completed
+                if (task.isCompleted) {
+                    row.setInt(R.id.task_title, "setPaintFlags",
+                        android.graphics.Paint.STRIKE_THRU_TEXT_FLAG or android.graphics.Paint.ANTI_ALIAS_FLAG)
+                    row.setTextColor(R.id.task_title, Color.parseColor("#AAAAAA"))
+                }
                 row.setTextViewText(R.id.task_title, task.title)
+
+                // Checkbox — filled if completed
+                row.setInt(R.id.task_checkbox, "setBackgroundResource",
+                    if (task.isCompleted) R.drawable.widget_checkbox_checked else R.drawable.widget_checkbox_unchecked)
+                if (task.isCompleted) {
+                    row.setTextViewText(R.id.task_checkbox, "\u2713")
+                }
 
                 // Goal color dot
                 val dotColor = if (task.goalColor != null) {
@@ -81,19 +97,20 @@ class TasksWidget : AppWidgetProvider() {
                 } else Color.parseColor("#E88D9B")
                 row.setInt(R.id.task_dot, "setBackgroundColor", dotColor)
 
-                // Format date: "21 Mar" instead of "2026-03-21"
                 row.setTextViewText(R.id.task_date, formatDate(task.dueDate))
 
-                // Checkbox — tap to complete
-                val completeIntent = Intent(context, TasksWidget::class.java).apply {
-                    action = ACTION_COMPLETE_TASK
-                    putExtra("task_id", task.id)
+                // Checkbox tap → complete (only for incomplete)
+                if (!task.isCompleted) {
+                    val completeIntent = Intent(context, TasksWidget::class.java).apply {
+                        action = ACTION_COMPLETE_TASK
+                        putExtra("task_id", task.id)
+                    }
+                    val completePending = PendingIntent.getBroadcast(
+                        context, task.id.hashCode(), completeIntent,
+                        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+                    )
+                    row.setOnClickPendingIntent(R.id.task_checkbox, completePending)
                 }
-                val completePending = PendingIntent.getBroadcast(
-                    context, task.id.hashCode(), completeIntent,
-                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-                )
-                row.setOnClickPendingIntent(R.id.task_checkbox, completePending)
 
                 views.addView(R.id.tasks_container, row)
             }

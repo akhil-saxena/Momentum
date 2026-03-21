@@ -85,23 +85,23 @@ fun HeatmapGrid(
             fontWeight = FontWeight.SemiBold,
         )
         Spacer(Modifier.height(Spacing.md))
-        Canvas(modifier = Modifier.fillMaxWidth().height(100.dp)) {
-            val dayLabelWidth = 14.dp.toPx()
+        Canvas(modifier = Modifier.fillMaxWidth().height(110.dp)) {
+            val dayLabelWidth = 16.dp.toPx()
             val monthLabelHeight = 12.dp.toPx()
             val chartWidth = size.width - dayLabelWidth
             val chartHeight = size.height - monthLabelHeight
             val cellSize = minOf(chartWidth / cols, chartHeight / 7) * 0.85f
             val gap = cellSize * 0.15f
 
-            // Day-of-week labels: Mon, Wed, Fri
-            val dayLabels = mapOf(0 to "Mon", 2 to "Wed", 4 to "Fri")
-            for ((row, label) in dayLabels) {
-                val y = monthLabelHeight + row * (cellSize + gap) + cellSize * 0.75f
+            // Day-of-week labels: M, T, W, T, F, S, S
+            val dayLabels = listOf("M", "T", "W", "T", "F", "S", "S")
+            for ((row, label) in dayLabels.withIndex()) {
+                val y = monthLabelHeight + row * (cellSize + gap) + cellSize * 0.5f
                 drawText(
                     textMeasurer = textMeasurer,
                     text = label,
                     style = labelStyle,
-                    topLeft = Offset(0f, y - 8.sp.toPx()),
+                    topLeft = Offset(0f, y - 4.sp.toPx()),
                 )
             }
 

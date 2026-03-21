@@ -37,13 +37,13 @@ import com.momentum.app.ui.theme.IconSize
  * The header displays a title, item count, and a rotating chevron indicator.
  *
  * @param title Section heading.
- * @param count Item count shown in parentheses next to the title.
+ * @param count Item count shown in parentheses next to the title; null hides the count.
  * @param expanded Initial expanded state; the user can toggle via tap.
  */
 @Composable
 fun CollapsibleSection(
     title: String,
-    count: Int,
+    count: Int? = null,
     modifier: Modifier = Modifier,
     expanded: Boolean = false,
     content: @Composable () -> Unit,
@@ -66,7 +66,7 @@ fun CollapsibleSection(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = "$title ($count)",
+                text = if (count != null) "$title ($count)" else title,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurface,

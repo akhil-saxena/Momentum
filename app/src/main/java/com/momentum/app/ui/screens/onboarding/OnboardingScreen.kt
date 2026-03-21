@@ -18,6 +18,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.momentum.app.ui.animation.MomentumMotion
+import com.momentum.app.ui.animation.bounceOnClick
+import com.momentum.app.ui.theme.ComponentSize
 import com.momentum.app.ui.theme.FeatherIcon
 import com.momentum.app.ui.theme.IconSize
 import com.momentum.app.ui.theme.Spacing
@@ -128,7 +130,8 @@ fun OnboardingScreen(onComplete: () -> Unit) {
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = Spacing.xxxl)
-                        .height(48.dp),
+                        .height(ComponentSize.buttonHeight)
+                        .bounceOnClick(),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.primary,
                     ),

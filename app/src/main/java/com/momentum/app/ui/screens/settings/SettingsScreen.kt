@@ -113,19 +113,19 @@ fun SettingsScreen(
                     icon = Icons.Default.LightMode,
                     label = "Light",
                     selected = themeMode == "light",
-                    onClick = { viewModel.setThemeMode("light") },
+                    onClick = { HapticUtils.light(context); viewModel.setThemeMode("light") },
                 )
                 ThemeOption(
                     icon = Icons.Default.PhoneAndroid,
                     label = "System",
                     selected = themeMode == "system",
-                    onClick = { viewModel.setThemeMode("system") },
+                    onClick = { HapticUtils.light(context); viewModel.setThemeMode("system") },
                 )
                 ThemeOption(
                     icon = Icons.Default.DarkMode,
                     label = "Dark",
                     selected = themeMode == "dark",
-                    onClick = { viewModel.setThemeMode("dark") },
+                    onClick = { HapticUtils.light(context); viewModel.setThemeMode("dark") },
                 )
             }
 
@@ -139,7 +139,7 @@ fun SettingsScreen(
                         Switch(
                             colors = momentumSwitchColors(),
                             checked = soundEnabled,
-                            onCheckedChange = { viewModel.setSoundEnabled(it) },
+                            onCheckedChange = { HapticUtils.light(context); viewModel.setSoundEnabled(it) },
                         )
                     },
                 )
@@ -149,6 +149,7 @@ fun SettingsScreen(
                         SettingsRow(
                             title = pack.label,
                             onClick = {
+                                HapticUtils.light(context)
                                 viewModel.setSoundPack(pack)
                                 viewModel.soundManager.play(SoundEvent.TASK_COMPLETE)
                             },
@@ -156,6 +157,7 @@ fun SettingsScreen(
                                 RadioButton(
                                     selected = soundPack == pack,
                                     onClick = {
+                                        HapticUtils.light(context)
                                         viewModel.setSoundPack(pack)
                                         viewModel.soundManager.play(SoundEvent.TASK_COMPLETE)
                                     },
@@ -174,6 +176,7 @@ fun SettingsScreen(
                             value = soundVolume,
                             onValueChange = { viewModel.setSoundVolume(it) },
                             onValueChangeFinished = {
+                                HapticUtils.light(context)
                                 viewModel.soundManager.play(SoundEvent.TASK_COMPLETE)
                             },
                             valueRange = 0f..1f,
@@ -192,7 +195,7 @@ fun SettingsScreen(
                         Switch(
                             colors = momentumSwitchColors(),
                             checked = notificationsEnabled,
-                            onCheckedChange = { viewModel.setNotificationsEnabled(it) },
+                            onCheckedChange = { HapticUtils.light(context); viewModel.setNotificationsEnabled(it) },
                         )
                     },
                 )
@@ -213,7 +216,7 @@ fun SettingsScreen(
                         Switch(
                             colors = momentumSwitchColors(),
                             checked = taskAlertsEnabled,
-                            onCheckedChange = { viewModel.setTaskAlertsEnabled(it) },
+                            onCheckedChange = { HapticUtils.light(context); viewModel.setTaskAlertsEnabled(it) },
                         )
                     },
                 )

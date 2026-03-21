@@ -130,6 +130,9 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch {
             settingsDao.set(SettingsEntity("theme_mode", mode))
         }
+        // Refresh widgets so they pick up the new theme
+        context.sendBroadcast(android.content.Intent("com.momentum.app.WIDGET_REFRESH")
+            .setPackage(context.packageName))
     }
 
     /** Unlocks the secret Midnight AMOLED theme. */

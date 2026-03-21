@@ -69,6 +69,12 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        // Refresh widgets on resume — picks up theme changes, data changes
+        sendBroadcast(Intent("com.momentum.app.WIDGET_REFRESH").setPackage(packageName))
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)

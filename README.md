@@ -2,7 +2,7 @@
 
 A native Android app for tracking long-term goals with adaptive daily targets, streaks, milestones, and badges.
 
-**[Download APK v2.0.0](https://github.com/akhil-saxena/momentum-android/releases/download/v2.0.0/momentum-v2.0.0.apk)**
+**[Download Latest APK](https://github.com/akhil-saxena/momentum-android/releases/latest)** | [All Releases](https://github.com/akhil-saxena/momentum-android/releases)
 
 ## What it does
 

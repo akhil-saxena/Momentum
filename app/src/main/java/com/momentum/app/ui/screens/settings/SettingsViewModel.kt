@@ -48,6 +48,9 @@ class SettingsViewModel @Inject constructor(
     private val _taskAlertsEnabled = MutableStateFlow(false)
     val taskAlertsEnabled: StateFlow<Boolean> = _taskAlertsEnabled.asStateFlow()
 
+    private val _taskAlertLeadMinutes = MutableStateFlow(30)
+    val taskAlertLeadMinutes: StateFlow<Int> = _taskAlertLeadMinutes.asStateFlow()
+
     private val _reminderHour = MutableStateFlow(20)
     val reminderHour: StateFlow<Int> = _reminderHour.asStateFlow()
 
@@ -94,6 +97,7 @@ class SettingsViewModel @Inject constructor(
             _themeMode.value = savedTheme ?: "system"
             _notificationsEnabled.value = settingsDao.get("notifications_enabled") == "true"
             _taskAlertsEnabled.value = settingsDao.get("task_alerts_enabled") == "true"
+            _taskAlertLeadMinutes.value = settingsDao.get("task_alert_lead_minutes")?.toIntOrNull() ?: 30
             _reminderHour.value = settingsDao.get("reminder_hour")?.toIntOrNull() ?: 20
             _reminderMinute.value = settingsDao.get("reminder_minute")?.toIntOrNull() ?: 0
 
@@ -155,6 +159,14 @@ class SettingsViewModel @Inject constructor(
         _taskAlertsEnabled.value = enabled
         viewModelScope.launch {
             settingsDao.set(SettingsEntity("task_alerts_enabled", enabled.toString()))
+        }
+    }
+
+    /** Sets how far in advance task alerts fire. */
+    fun setTaskAlertLeadMinutes(minutes: Int) {
+        _taskAlertLeadMinutes.value = minutes
+        viewModelScope.launch {
+            settingsDao.set(SettingsEntity("task_alert_lead_minutes", minutes.toString()))
         }
     }
 

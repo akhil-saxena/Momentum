@@ -103,7 +103,14 @@ class GoalDetailViewModel @Inject constructor(
     private val _personalBestAmount = MutableStateFlow<Double?>(null)
     val personalBestAmount: StateFlow<Double?> = _personalBestAmount.asStateFlow()
 
+    private val _maxAllowable = MutableStateFlow<Double?>(null)
+    val maxAllowable: StateFlow<Double?> = _maxAllowable.asStateFlow()
+
     fun clearPersonalBest() { _personalBestAmount.value = null }
+
+    fun refreshMaxAllowable() {
+        viewModelScope.launch { _maxAllowable.value = getMaxAllowable() }
+    }
 
     /** Non-null when the current streak hits a milestone (7, 14, 30, 50, 100). */
     private val _streakMilestone = MutableStateFlow<Int?>(null)
@@ -223,6 +230,21 @@ class GoalDetailViewModel @Inject constructor(
     fun clearLogResult() { _lastLogResult.value = null }
 
     /** Records a progress log entry and checks for goal completion and daily target achievements. */
+    /** Computes the max allowable log amount for today based on unit type and daily caps. */
+    suspend fun getMaxAllowable(): Double? {
+        val project = _project.value ?: return null
+        val unit = project.unit.lowercase()
+        if (unit != "hours" && unit != "hour" && unit != "minutes" && unit != "minute" && unit != "hrs" && unit != "hr") {
+            return null // no cap for non-time units
+        }
+        val today = DateUtils.today()
+        // Get total hours logged across ALL projects today
+        val allDailyTotals = logDao.getAllDailyTotals(today, today)
+        val totalLoggedToday = allDailyTotals.sumOf { it.total }
+        val cap = if (unit == "minutes" || unit == "minute") 1440.0 else 24.0
+        return (cap - totalLoggedToday).coerceAtLeast(0.0)
+    }
+
     fun logProgress(amount: Double, note: String) {
         viewModelScope.launch {
             val unit = _project.value?.unit ?: ""

@@ -105,6 +105,7 @@ fun GoalDetailScreen(
     val heatmapData by viewModel.heatmapData.collectAsState()
     val goalStats by viewModel.goalStats.collectAsState()
     val personalBest by viewModel.personalBestAmount.collectAsState()
+    val maxAllowable by viewModel.maxAllowable.collectAsState()
     val streak by viewModel.streak.collectAsState()
     val streakMilestone by viewModel.streakMilestone.collectAsState()
 
@@ -286,6 +287,7 @@ fun GoalDetailScreen(
                         Button(
                             onClick = {
                                 prefilledLogAmount = null
+                                viewModel.refreshMaxAllowable()
                                 showLogModal = true
                             },
                             modifier = Modifier
@@ -476,6 +478,7 @@ fun GoalDetailScreen(
         logged = todayStats.logged,
         accentColor = projectColor,
         prefilledAmount = prefilledLogAmount,
+        maxAllowable = maxAllowable,
     )
 
     // Edit log modal

@@ -20,7 +20,9 @@ import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
+import androidx.room.Room
 import com.momentum.app.MainActivity
+import com.momentum.app.data.db.MomentumDatabase
 import com.momentum.app.util.DateUtils
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -31,143 +33,82 @@ import java.util.Locale
 class TasksWidget : GlanceAppWidget() {
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        var tasks: List<WidgetTask> = emptyList()
-        try {
-            tasks = withContext(Dispatchers.IO) { loadTasks(context) }
-        } catch (e: Exception) {
-            Log.e("TasksWidget", "Failed to load", e)
+        val tasks = withContext(Dispatchers.IO) {
+            try { loadTasks(context) } catch (e: Exception) {
+                Log.e("TasksWidget", "Load failed", e); emptyList()
+            }
         }
-        provideContent {
-            GlanceTheme { TasksContent(tasks) }
-        }
+        provideContent { GlanceTheme { TasksContent(tasks) } }
     }
 
     private suspend fun loadTasks(context: Context): List<WidgetTask> {
-        val db = WidgetDatabase.get(context)
+        val db = Room.databaseBuilder(context.applicationContext, MomentumDatabase::class.java, "momentum.db")
+            .fallbackToDestructiveMigration().build()
         val today = DateUtils.today()
         val tasks = db.taskDao().getUpcomingTasks(today, 4)
         val projects = db.projectDao().getAllProjects().associateBy { it.id }
 
-        return tasks.map { task ->
+        val result = tasks.map { task ->
             val goal = task.goalId?.let { projects[it] }
-            val isToday = task.dueDate == today
-            val dateLabel = if (isToday || task.dueDate == null) null
-            else {
-                try {
-                    LocalDate.parse(task.dueDate).format(DateTimeFormatter.ofPattern("MMM d", Locale.getDefault()))
-                } catch (_: Exception) { task.dueDate }
-            }
-            WidgetTask(
-                id = task.id,
-                title = task.title,
-                goalColor = goal?.color,
-                dateLabel = dateLabel,
-                isCompleted = task.completedAt != null,
-            )
+            val dateLabel = if (task.dueDate == today || task.dueDate == null) null
+            else try { LocalDate.parse(task.dueDate).format(DateTimeFormatter.ofPattern("MMM d", Locale.getDefault())) } catch (_: Exception) { null }
+            WidgetTask(task.id, task.title, goal?.color, dateLabel, task.completedAt != null)
         }
+        db.close()
+        return result
     }
 }
 
-private data class WidgetTask(
-    val id: String,
-    val title: String,
-    val goalColor: String?,
-    val dateLabel: String?,
-    val isCompleted: Boolean,
-)
-
+private data class WidgetTask(val id: String, val title: String, val goalColor: String?, val dateLabel: String?, val isCompleted: Boolean)
 private val TASK_ID_KEY = ActionParameters.Key<String>("task_id")
 
 @Composable
 private fun TasksContent(tasks: List<WidgetTask>) {
     Column(
-        modifier = GlanceModifier
-            .fillMaxSize()
-            .padding(14.dp)
+        modifier = GlanceModifier.fillMaxSize().padding(14.dp)
             .background(GlanceTheme.colors.surface),
     ) {
-        Row(
-            modifier = GlanceModifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                "Tasks",
-                style = TextStyle(fontWeight = FontWeight.Bold, fontSize = 15.sp, color = GlanceTheme.colors.onSurface),
-                modifier = GlanceModifier.defaultWeight(),
-            )
+        Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text("Tasks", style = TextStyle(fontWeight = FontWeight.Bold, fontSize = 15.sp, color = GlanceTheme.colors.onSurface), modifier = GlanceModifier.defaultWeight())
             Box(
-                modifier = GlanceModifier
-                    .size(28.dp)
-                    .background(GlanceTheme.colors.primary)
+                modifier = GlanceModifier.size(28.dp).background(GlanceTheme.colors.primary)
                     .clickable(actionStartActivity<MainActivity>()),
                 contentAlignment = Alignment.Center,
-            ) {
-                Text("+", style = TextStyle(fontWeight = FontWeight.Bold, fontSize = 16.sp, color = GlanceTheme.colors.onPrimary))
-            }
+            ) { Text("+", style = TextStyle(fontWeight = FontWeight.Bold, fontSize = 16.sp, color = GlanceTheme.colors.onPrimary)) }
         }
-
         Spacer(GlanceModifier.height(8.dp))
-
         if (tasks.isEmpty()) {
-            Text("All clear! No upcoming tasks.", style = TextStyle(fontSize = 12.sp, color = GlanceTheme.colors.onSurfaceVariant))
+            Text("All clear!", style = TextStyle(fontSize = 12.sp, color = GlanceTheme.colors.onSurfaceVariant))
         } else {
             tasks.forEach { task ->
-                TaskRow(task)
+                Row(
+                    modifier = GlanceModifier.fillMaxWidth().padding(vertical = 4.dp, horizontal = 4.dp)
+                        .background(GlanceTheme.colors.surfaceVariant),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    // Checkbox
+                    Box(
+                        modifier = GlanceModifier.size(22.dp)
+                            .background(if (task.isCompleted) GlanceTheme.colors.primary else GlanceTheme.colors.outline)
+                            .clickable(actionRunCallback<ToggleTaskAction>(actionParametersOf(TASK_ID_KEY to task.id))),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        if (task.isCompleted) Text("\u2713", style = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.Bold, color = GlanceTheme.colors.onPrimary))
+                    }
+                    Spacer(GlanceModifier.width(8.dp))
+                    if (task.goalColor != null) {
+                        Box(modifier = GlanceModifier.size(8.dp).background(ColorProvider(android.graphics.Color.parseColor(task.goalColor)))) {}
+                        Spacer(GlanceModifier.width(6.dp))
+                    }
+                    Text(task.title, style = TextStyle(fontSize = 13.sp, color = if (task.isCompleted) GlanceTheme.colors.onSurfaceVariant else GlanceTheme.colors.onSurface), modifier = GlanceModifier.defaultWeight(), maxLines = 1)
+                    if (task.dateLabel != null) {
+                        Spacer(GlanceModifier.width(4.dp))
+                        Text(task.dateLabel, style = TextStyle(fontSize = 10.sp, color = GlanceTheme.colors.onSurfaceVariant))
+                    }
+                }
                 Spacer(GlanceModifier.height(4.dp))
             }
         }
-    }
-}
-
-@Composable
-private fun TaskRow(task: WidgetTask) {
-    Row(
-        modifier = GlanceModifier
-            .fillMaxWidth()
-            .padding(vertical = 4.dp, horizontal = 4.dp)
-            .background(GlanceTheme.colors.surfaceVariant),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(
-            modifier = GlanceModifier
-                .size(24.dp)
-                .background(if (task.isCompleted) GlanceTheme.colors.primary else GlanceTheme.colors.outline)
-                .clickable(actionRunCallback<ToggleTaskAction>(actionParametersOf(TASK_ID_KEY to task.id))),
-            contentAlignment = Alignment.Center,
-        ) {
-            if (task.isCompleted) {
-                Text("\u2713", style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Bold, color = GlanceTheme.colors.onPrimary))
-            }
-        }
-
-        Spacer(GlanceModifier.width(8.dp))
-
-        if (task.goalColor != null) {
-            Box(
-                modifier = GlanceModifier
-                    .size(8.dp)
-                    .background(ColorProvider(android.graphics.Color.parseColor(task.goalColor))),
-            ) {}
-            Spacer(GlanceModifier.width(6.dp))
-        }
-
-        Text(
-            task.title,
-            style = TextStyle(
-                fontSize = 13.sp,
-                fontWeight = FontWeight.Medium,
-                color = if (task.isCompleted) GlanceTheme.colors.onSurfaceVariant else GlanceTheme.colors.onSurface,
-            ),
-            modifier = GlanceModifier.defaultWeight(),
-            maxLines = 1,
-        )
-
-        if (task.dateLabel != null) {
-            Spacer(GlanceModifier.width(4.dp))
-            Text(task.dateLabel, style = TextStyle(fontSize = 10.sp, color = GlanceTheme.colors.onSurfaceVariant))
-        }
-
-        Spacer(GlanceModifier.width(4.dp))
     }
 }
 
@@ -176,16 +117,12 @@ class ToggleTaskAction : ActionCallback {
         val taskId = parameters[TASK_ID_KEY] ?: return
         withContext(Dispatchers.IO) {
             try {
-                val db = WidgetDatabase.get(context)
+                val db = Room.databaseBuilder(context.applicationContext, MomentumDatabase::class.java, "momentum.db")
+                    .fallbackToDestructiveMigration().build()
                 val task = db.taskDao().getById(taskId) ?: return@withContext
-                if (task.completedAt != null) {
-                    db.taskDao().setCompleted(taskId, null)
-                } else {
-                    db.taskDao().setCompleted(taskId, DateUtils.today())
-                }
-            } catch (e: Exception) {
-                Log.e("ToggleTaskAction", "Failed", e)
-            }
+                db.taskDao().setCompleted(taskId, if (task.completedAt != null) null else DateUtils.today())
+                db.close()
+            } catch (e: Exception) { Log.e("ToggleTask", "Failed", e) }
         }
         TasksWidget().update(context, glanceId)
     }

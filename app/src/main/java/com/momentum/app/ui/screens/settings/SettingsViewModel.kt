@@ -74,6 +74,10 @@ class SettingsViewModel @Inject constructor(
     private val _soundVolume = MutableStateFlow(1f)
     val soundVolume: StateFlow<Float> = _soundVolume.asStateFlow()
 
+    // Midnight theme easter egg
+    private val _midnightUnlocked = MutableStateFlow(false)
+    val midnightUnlocked: StateFlow<Boolean> = _midnightUnlocked.asStateFlow()
+
     // Drive backup state
     private val _driveEmail = MutableStateFlow<String?>(null)
     val driveEmail: StateFlow<String?> = _driveEmail.asStateFlow()
@@ -102,6 +106,9 @@ class SettingsViewModel @Inject constructor(
             _soundPack.value = soundManager.getCurrentPack()
             _soundVolume.value = soundManager.getVolume()
 
+            // Load midnight unlock state
+            _midnightUnlocked.value = settingsDao.get("midnight_unlocked") == "true"
+
             // Load saved Drive email and initialize
             val savedEmail = settingsDao.get("drive_email")
             if (!savedEmail.isNullOrEmpty()) {
@@ -118,6 +125,14 @@ class SettingsViewModel @Inject constructor(
         Analytics.themeChanged(mode)
         viewModelScope.launch {
             settingsDao.set(SettingsEntity("theme_mode", mode))
+        }
+    }
+
+    /** Unlocks the secret Midnight AMOLED theme. */
+    fun unlockMidnight() {
+        _midnightUnlocked.value = true
+        viewModelScope.launch {
+            settingsDao.set(SettingsEntity("midnight_unlocked", "true"))
         }
     }
 

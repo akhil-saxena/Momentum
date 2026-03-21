@@ -208,7 +208,7 @@ fun CalendarScreen(
                     scope.launch { pagerState.scrollToPage(100) }
                     lastPage = 100
                 },
-                modifier = Modifier.padding(bottom = Spacing.sm),
+                modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = Spacing.sm),
             )
         }
     }

@@ -337,18 +337,18 @@ fun TasksScreen(
                     }
                 }
 
-                // Sticky footer — Archived button
+                // Pinned bottom — Archived button
                 if (filteredArchivedTasks.isNotEmpty()) {
                     TextButton(
                         onClick = { showArchived = !showArchived },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = Spacing.lg, vertical = Spacing.xs),
+                            .padding(bottom = Spacing.xs),
                     ) {
                         Text(
                             "${if (showArchived) "Hide archived" else "Archived"} (${filteredArchivedTasks.size})",
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            style = MaterialTheme.typography.bodySmall,
+                            style = MaterialTheme.typography.labelSmall,
                         )
                     }
                 }

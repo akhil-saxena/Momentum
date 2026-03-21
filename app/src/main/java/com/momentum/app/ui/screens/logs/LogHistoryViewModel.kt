@@ -61,7 +61,8 @@ class LogHistoryViewModel @Inject constructor(
         viewModelScope.launch {
             val page = logRepo.getLogsPaginated(projectId, currentPage, pageSize)
             if (page.size < pageSize) _hasMore.value = false
-            _logs.value = _logs.value + page
+            val existingIds = _logs.value.map { it.id }.toSet()
+            _logs.value = _logs.value + page.filter { it.id !in existingIds }
             currentPage++
         }
     }

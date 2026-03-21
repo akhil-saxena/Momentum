@@ -117,15 +117,15 @@ fun InsightsView(
             title = { Text(showingExplanation!!) },
             text = {
                 Text(when (showingExplanation) {
+                    "Goal Strength" -> "Goal Strength uses exponential smoothing to measure how consistently you're working on this goal. Unlike streaks, missing one day after a long run doesn't reset your score — it degrades gradually. Recent days count more than older ones. A score above 70% means you've built a strong habit."
                     "Consistency" -> "Percentage of days you logged progress since starting this goal. Higher consistency builds stronger habits."
                     "Best Day" -> "The day of the week where you tend to log the most. Use this to plan your biggest sessions."
-                    "Avg/Day" -> "Your average amount logged per active day. This shows your typical session size."
+                    "Avg/Session" -> "Your average amount logged per active day. This shows your typical session size."
                     "Pace" -> "How close you are to hitting your daily target. 100% means you're on track."
                     "Streak" -> "Your longest consecutive run of days with logged progress. Streaks build momentum."
                     "Progress" -> "How far along you are toward your total target. Keep logging to reach 100%."
-                    "Frequency" -> "How often you log progress on average. For goals like reading books, this shows your pace."
+                    "Frequency" -> "How often you log progress on average. For goals like reading books, this shows your pace between entries."
                     "Active Days" -> "Total number of days where you logged at least one entry for this goal."
-                    "Avg/Session" -> "Your average amount logged per active day. This shows your typical session size."
                     else -> ""
                 })
             },
@@ -205,22 +205,29 @@ fun InsightsView(
         } else {
             // ── Per-goal mode ──
 
-            // 1. Goal Strength card
+            // 1. Goal Strength card — tappable with explanation
             if (goalStrength != null) {
-                item { GoalStrengthCard(strength = goalStrength, accentColor = goalColor) }
+                item {
+                    GoalStrengthCard(
+                        strength = goalStrength,
+                        accentColor = goalColor,
+                        onTap = { showingExplanation = "Goal Strength" },
+                    )
+                }
             }
 
-            // 2. Stat badges (existing unit-aware badges)
+            // 2. Stat badges (unit-aware)
             if (goalStats != null) {
                 item {
                     MomentumCard {
-                        // Headline adapts to unit type
+                        // Clean headline
+                        val unit = selectedGoal?.project?.unit ?: ""
                         val headline = if (goalStats.isTimeBased) {
-                            "You've been ${goalStats.consistencyPercent}% consistent over ${goalStats.totalDaysActive} ${if (goalStats.totalDaysActive == 1) "day" else "days"}"
+                            "${goalStats.consistencyPercent}% consistent · ${goalStats.totalDaysActive} active ${if (goalStats.totalDaysActive == 1) "day" else "days"}"
                         } else if (goalStats.progressPercent > 0) {
-                            "${goalStats.progressPercent}% complete — logged every ${String.format("%.0f", goalStats.avgFrequencyDays)} ${if (goalStats.avgFrequencyDays.toInt() == 1) "day" else "days"}"
+                            "${goalStats.progressPercent}% done · every ${String.format("%.0f", goalStats.avgFrequencyDays)} ${if (goalStats.avgFrequencyDays.toInt() == 1) "day" else "days"}"
                         } else {
-                            "${goalStats.totalDaysActive} ${if (goalStats.totalDaysActive == 1) "day" else "days"} of activity"
+                            "${goalStats.totalDaysActive} active ${if (goalStats.totalDaysActive == 1) "day" else "days"}"
                         }
                         Text(headline, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, color = goalColor)
 
@@ -236,12 +243,10 @@ fun InsightsView(
                             horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
                         ) {
                             if (goalStats.isTimeBased) {
-                                // Time-based: Consistency, Best Day, Avg/Day
                                 StatBadge("Consistency", "${goalStats.consistencyPercent}%", goalColor, Modifier.weight(1f)) { showingExplanation = "Consistency" }
                                 goalStats.bestDay?.let { StatBadge("Best Day", it, goalColor, Modifier.weight(1f)) { showingExplanation = "Best Day" } }
-                                StatBadge("Avg/Session", String.format("%.1f", goalStats.avgPerDay), goalColor, Modifier.weight(1f)) { showingExplanation = "Avg/Day" }
+                                StatBadge("Avg/Session", String.format("%.1f", goalStats.avgPerDay) + " $unit", goalColor, Modifier.weight(1f)) { showingExplanation = "Avg/Session" }
                             } else {
-                                // Count-based: Progress, Frequency, Total Active
                                 if (goalStats.progressPercent > 0) {
                                     StatBadge("Progress", "${goalStats.progressPercent}%", goalColor, Modifier.weight(1f)) { showingExplanation = "Progress" }
                                 }
@@ -336,17 +341,17 @@ private fun CompletionRateChart(data: List<CompletionRatePoint>) {
 }
 
 @Composable
-private fun GoalStrengthCard(strength: GoalStrength, accentColor: Color) {
-    MomentumCard {
+private fun GoalStrengthCard(strength: GoalStrength, accentColor: Color, onTap: () -> Unit = {}) {
+    MomentumCard(modifier = Modifier.clickable(onClick = onTap)) {
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             // Circular progress arc
-            Box(modifier = Modifier.size(64.dp), contentAlignment = Alignment.Center) {
+            Box(modifier = Modifier.size(56.dp), contentAlignment = Alignment.Center) {
                 Canvas(Modifier.fillMaxSize()) {
-                    val strokeWidth = 6.dp.toPx()
+                    val strokeWidth = 5.dp.toPx()
                     val arcSize = Size(size.width - strokeWidth, size.height - strokeWidth)
                     val topLeft = Offset(strokeWidth / 2, strokeWidth / 2)
                     drawArc(
-                        color = accentColor.copy(alpha = 0.15f),
+                        color = accentColor.copy(alpha = 0.12f),
                         startAngle = -90f,
                         sweepAngle = 360f,
                         useCenter = false,
@@ -366,25 +371,23 @@ private fun GoalStrengthCard(strength: GoalStrength, accentColor: Color) {
                 }
                 Text(
                     "${strength.strengthPercent}%",
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
                     color = accentColor,
                 )
             }
-            Spacer(Modifier.width(Spacing.lg))
-            Column {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Goal Strength", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                    Spacer(Modifier.width(Spacing.xs))
-                    val (arrow, arrowColor) = when (strength.trend) {
-                        ScoreTrend.UP -> "\u2191" to Color(0xFF4CAF50)
-                        ScoreTrend.DOWN -> "\u2193" to MaterialTheme.colorScheme.error
-                        ScoreTrend.STABLE -> "\u2192" to MaterialTheme.colorScheme.onSurfaceVariant
-                    }
-                    Text(arrow, color = arrowColor)
-                }
+            Spacer(Modifier.width(Spacing.md))
+            Column(modifier = Modifier.weight(1f)) {
+                Text("Goal Strength", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 Text(strength.label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
+            // Subtle info hint
+            Icon(
+                FeatherIcon.resolve("info"),
+                contentDescription = "Learn more",
+                modifier = Modifier.size(IconSize.sm),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+            )
         }
     }
 }

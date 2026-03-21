@@ -5,7 +5,7 @@
     android:orientation="horizontal"
     android:padding="12dp"
     android:gravity="center_vertical"
-    android:background="?android:attr/colorBackground">
+    android:background="@android:color/transparent">
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
@@ -16,12 +16,14 @@
             android:layout_height="wrap_content"
             android:text="Meditate 100 Hours"
             android:textSize="14sp"
-            android:textStyle="bold" />
+            android:textStyle="bold"
+            android:textColor="?android:attr/textColorPrimary" />
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="1.5 hours today"
             android:textSize="11sp"
+            android:textColor="?android:attr/textColorSecondary"
             android:layout_marginTop="4dp" />
     </LinearLayout>
     <TextView

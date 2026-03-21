@@ -22,9 +22,7 @@ class GoalDetailsWidget : AppWidgetProvider() {
         super.onReceive(context, intent)
         if (intent.action == "com.momentum.app.WIDGET_REFRESH") {
             val manager = AppWidgetManager.getInstance(context)
-            val ids = manager.getAppWidgetIds(
-                android.content.ComponentName(context, GoalDetailsWidget::class.java)
-            )
+            val ids = manager.getAppWidgetIds(android.content.ComponentName(context, GoalDetailsWidget::class.java))
             ids.forEach { id -> updateWidget(context, manager, id) }
         }
     }
@@ -34,16 +32,21 @@ class GoalDetailsWidget : AppWidgetProvider() {
         val goals = WidgetDataProvider.readGoals(context).take(3)
         val timeOfDay = TimeOfDay.current()
 
+        // Apply theme colors
+        val bg = WidgetTheme.backgroundColor(context)
+        val textPrimary = WidgetTheme.textPrimary(context)
+        val textSecondary = WidgetTheme.textSecondary(context)
+        views.setInt(R.id.widget_goals_root, "setBackgroundColor", bg)
+        views.setTextColor(R.id.greeting, textPrimary)
         views.setTextViewText(R.id.greeting, "${timeOfDay.emoji} ${timeOfDay.greeting}")
+        views.setTextColor(R.id.empty_text, textSecondary)
 
-        // Open app on tap
         val openIntent = PendingIntent.getActivity(
             context, 0, Intent(context, MainActivity::class.java),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         views.setOnClickPendingIntent(R.id.widget_goals_root, openIntent)
 
-        // Clear and rebuild goal rows
         views.removeAllViews(R.id.goals_container)
 
         if (goals.isEmpty()) {
@@ -53,21 +56,16 @@ class GoalDetailsWidget : AppWidgetProvider() {
             goals.forEach { goal ->
                 val row = RemoteViews(context.packageName, R.layout.widget_goal_row)
                 row.setTextViewText(R.id.goal_name, goal.name)
+                row.setTextColor(R.id.goal_name, textPrimary)
                 row.setTextViewText(R.id.goal_percent, "${(goal.progress * 100).toInt()}%")
+                row.setTextColor(R.id.goal_percent, textSecondary)
                 row.setProgressBar(R.id.goal_progress, 100, (goal.progress * 100).toInt(), false)
-                // Color dot matches goal color
-                try {
-                    row.setInt(R.id.goal_dot, "setBackgroundColor", android.graphics.Color.parseColor(goal.color))
-                } catch (_: Exception) {}
+                try { row.setInt(R.id.goal_dot, "setBackgroundColor", android.graphics.Color.parseColor(goal.color)) } catch (_: Exception) {}
                 row.setTextViewText(R.id.goal_subtitle, "${formatNum(goal.loggedToday)} ${goal.unit} today")
-                // Tap goal row → open goal detail
-                val goalIntent = Intent(context, MainActivity::class.java).apply {
-                    putExtra("goal_id", goal.id)
-                }
-                val goalPending = PendingIntent.getActivity(
-                    context, goal.id.hashCode(), goalIntent,
-                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-                )
+                row.setTextColor(R.id.goal_subtitle, textSecondary)
+
+                val goalIntent = Intent(context, MainActivity::class.java).apply { putExtra("goal_id", goal.id) }
+                val goalPending = PendingIntent.getActivity(context, goal.id.hashCode(), goalIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
                 row.setOnClickPendingIntent(R.id.goal_name, goalPending)
                 views.addView(R.id.goals_container, row)
             }

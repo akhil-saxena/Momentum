@@ -9,15 +9,13 @@
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Quote"
-        android:textSize="15sp"
-        android:textStyle="bold"
-        android:textColor="?android:attr/textColorPrimary" />
+        android:text="\u201CThe secret of getting ahead is getting started.\u201D"
+        android:textSize="13sp"
+        android:textStyle="italic" />
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Daily motivational quote"
-        android:textSize="12sp"
-        android:textColor="?android:attr/textColorSecondary"
-        android:layout_marginTop="2dp" />
+        android:text="\u2014 Mark Twain"
+        android:textSize="11sp"
+        android:layout_marginTop="4dp" />
 </LinearLayout>

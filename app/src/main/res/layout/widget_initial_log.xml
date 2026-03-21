@@ -2,22 +2,37 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
+    android:orientation="horizontal"
     android:padding="12dp"
     android:gravity="center_vertical"
     android:background="?android:attr/colorBackground">
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Meditate 100 Hours"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="1.5 hours today"
+            android:textSize="11sp"
+            android:layout_marginTop="4dp" />
+    </LinearLayout>
     <TextView
         android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Quick Log"
-        android:textSize="15sp"
+        android:layout_height="36dp"
+        android:gravity="center"
+        android:text="Log"
+        android:textSize="13sp"
         android:textStyle="bold"
-        android:textColor="?android:attr/textColorPrimary" />
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Log progress for a goal"
-        android:textSize="12sp"
-        android:textColor="?android:attr/textColorSecondary"
-        android:layout_marginTop="2dp" />
+        android:textColor="@android:color/white"
+        android:background="@drawable/widget_button_bg"
+        android:paddingHorizontal="16dp"
+        android:layout_marginStart="10dp" />
 </LinearLayout>

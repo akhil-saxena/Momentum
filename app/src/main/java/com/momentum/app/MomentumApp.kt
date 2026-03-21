@@ -1,6 +1,9 @@
 package com.momentum.app
 
 import android.app.Application
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
+import android.content.Intent
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
 import androidx.work.Constraints
@@ -33,6 +36,36 @@ class MomentumApp : Application(), Configuration.Provider {
     override fun onCreate() {
         super.onCreate()
         scheduleDailyBackup()
+        registerWidgetThemeListener()
+    }
+
+    /** Listens for system configuration changes (including dark mode) and refreshes all widgets. */
+    private fun registerWidgetThemeListener() {
+        registerComponentCallbacks(object : android.content.ComponentCallbacks2 {
+            override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+                refreshAllWidgets()
+            }
+            override fun onLowMemory() {}
+            override fun onTrimMemory(level: Int) {}
+        })
+    }
+
+    private fun refreshAllWidgets() {
+        val manager = AppWidgetManager.getInstance(this)
+        listOf(
+            com.momentum.app.widget.GoalDetailsWidget::class.java,
+            com.momentum.app.widget.TasksWidget::class.java,
+            com.momentum.app.widget.LogProgressWidget::class.java,
+        ).forEach { widgetClass ->
+            val ids = manager.getAppWidgetIds(ComponentName(this, widgetClass))
+            if (ids.isNotEmpty()) {
+                sendBroadcast(
+                    Intent(AppWidgetManager.ACTION_APPWIDGET_UPDATE)
+                        .setComponent(ComponentName(this, widgetClass))
+                        .putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids)
+                )
+            }
+        }
     }
 
     /**

@@ -93,10 +93,11 @@ class TasksViewModel @Inject constructor(
                         .thenBy { it.task.dueDate ?: "" }
                 )
                 // Write to SharedPrefs for widget — include completed for strikethrough
-                val widgetTasks = _tasks.value.take(5).map { twg ->
+                val widgetTasks = _tasks.value.map { twg ->
                     com.momentum.app.widget.WidgetTaskData(
                         id = twg.task.id,
                         title = twg.task.title,
+                        goalId = twg.task.goalId,
                         goalColor = twg.goalColor,
                         dueDate = twg.task.dueDate,
                         isCompleted = twg.task.completedAt != null,

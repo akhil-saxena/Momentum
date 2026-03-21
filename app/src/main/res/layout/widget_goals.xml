@@ -13,14 +13,17 @@
         android:layout_height="wrap_content"
         android:textSize="15sp"
         android:textStyle="bold"
-        android:textColor="?android:attr/textColorPrimary" />
+        android:textColor="@color/widget_text_primary" />
 
-    <LinearLayout
-        android:id="@+id/goals_container"
+    <ListView
+        android:id="@+id/goals_list"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:layout_marginTop="8dp" />
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:layout_marginTop="8dp"
+        android:divider="@android:color/transparent"
+        android:dividerHeight="4dp"
+        android:scrollbars="none" />
 
     <TextView
         android:id="@+id/empty_text"
@@ -28,7 +31,7 @@
         android:layout_height="wrap_content"
         android:text="Open Momentum to get started"
         android:textSize="12sp"
-        android:textColor="?android:attr/textColorSecondary"
+        android:textColor="@color/widget_text_secondary"
         android:visibility="gone"
         android:layout_marginTop="8dp" />
 </LinearLayout>

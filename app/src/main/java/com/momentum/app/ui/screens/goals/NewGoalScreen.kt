@@ -370,7 +370,9 @@ fun NewGoalScreen(
 
     // Start date picker
     if (showStartDatePicker) {
-        val state = rememberDatePickerState()
+        val state = rememberDatePickerState(
+            initialSelectedDateMillis = java.time.LocalDate.parse(startDate).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli(),
+        )
         DatePickerDialog(
             onDismissRequest = { showStartDatePicker = false },
             confirmButton = {
@@ -387,7 +389,11 @@ fun NewGoalScreen(
 
     // Deadline picker
     if (showDeadlinePicker) {
-        val state = rememberDatePickerState()
+        val state = rememberDatePickerState(
+            initialSelectedDateMillis = deadline.takeIf { it.isNotBlank() }?.let {
+                java.time.LocalDate.parse(it).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
+            },
+        )
         DatePickerDialog(
             onDismissRequest = { showDeadlinePicker = false },
             confirmButton = {

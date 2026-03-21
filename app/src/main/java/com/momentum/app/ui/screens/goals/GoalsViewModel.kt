@@ -208,6 +208,16 @@ class GoalsViewModel @Inject constructor(
         }
     }
 
+    // Insights v2 state
+    private val _smartInsights = MutableStateFlow<List<InsightCard>>(emptyList())
+    val smartInsights: StateFlow<List<InsightCard>> = _smartInsights.asStateFlow()
+
+    private val _completionRate = MutableStateFlow<List<CompletionRatePoint>>(emptyList())
+    val completionRate: StateFlow<List<CompletionRatePoint>> = _completionRate.asStateFlow()
+
+    private val _goalStrength = MutableStateFlow<GoalStrength?>(null)
+    val goalStrength: StateFlow<GoalStrength?> = _goalStrength.asStateFlow()
+
     // Per-goal insights
     private val _selectedInsightGoal = MutableStateFlow<ProjectDashboardItem?>(null)
     val selectedInsightGoal: StateFlow<ProjectDashboardItem?> = _selectedInsightGoal.asStateFlow()
@@ -235,6 +245,7 @@ class GoalsViewModel @Inject constructor(
         _goalTrendData.value = emptyList()
         _goalHeatmapData.value = emptyList()
         _goalStats.value = null
+        _goalStrength.value = null
     }
 
     private fun loadGoalInsights(goal: ProjectDashboardItem) {
@@ -258,6 +269,7 @@ class GoalsViewModel @Inject constructor(
                 totalTarget = goal.project.totalTarget,
                 totalLogged = goal.totalLogged,
             )
+            _goalStrength.value = AnalyticsEngine.computeGoalStrength(dailyTotals, today, goal.project.startDate)
         }
     }
 
@@ -277,6 +289,22 @@ class GoalsViewModel @Inject constructor(
                 .sortedByDescending { it.streak }
                 .take(3)
                 .map { it.project.name to it.streak }
+
+            _smartInsights.value = AnalyticsEngine.computeSmartInsights(dailyTotals, dashboard, today)
+            // Completion rate needs daily targets — compute a simple approximation
+            val dailyTargets = mutableMapOf<String, Double>()
+            dashboard.forEach { item ->
+                if (item.requiredToday > 0) {
+                    // Use today's target as approximation for historical targets
+                    val start = java.time.LocalDate.parse(today).minusDays(60)
+                    var d = start
+                    while (!d.isAfter(java.time.LocalDate.parse(today))) {
+                        dailyTargets[d.toString()] = (dailyTargets[d.toString()] ?: 0.0) + item.requiredToday
+                        d = d.plusDays(1)
+                    }
+                }
+            }
+            _completionRate.value = AnalyticsEngine.computeCompletionRate(dailyTotals, dailyTargets, todayStr = today)
 
             // Reload per-goal if one was selected
             _selectedInsightGoal.value?.let { loadGoalInsights(it) }

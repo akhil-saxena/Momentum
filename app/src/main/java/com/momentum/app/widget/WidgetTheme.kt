@@ -9,7 +9,11 @@ import android.graphics.Color
  */
 object WidgetTheme {
     fun isDark(context: Context): Boolean {
-        val uiMode = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
+        // Use applicationContext to get fresh configuration (receiver context may be stale)
+        val freshContext = context.applicationContext.createConfigurationContext(
+            android.content.res.Resources.getSystem().configuration
+        )
+        val uiMode = freshContext.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
         return uiMode == Configuration.UI_MODE_NIGHT_YES
     }
 

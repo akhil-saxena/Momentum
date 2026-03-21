@@ -22,10 +22,10 @@ import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
-import androidx.room.Room
+
 import com.momentum.app.MainActivity
 import com.momentum.app.ui.QuickLogActivity
-import com.momentum.app.data.db.MomentumDatabase
+
 import com.momentum.app.engine.DailyTargetEngine
 import com.momentum.app.engine.StreakEngine
 import com.momentum.app.util.DateUtils
@@ -62,10 +62,7 @@ class MomentumWidget : GlanceAppWidget() {
 
     private suspend fun loadWidgetData(context: Context): List<WidgetGoal> {
         try {
-            val db = Room.databaseBuilder(context, MomentumDatabase::class.java, "momentum.db")
-                .addMigrations(MomentumDatabase.MIGRATION_2_3)
-                .fallbackToDestructiveMigration()
-                .build()
+            val db = WidgetDatabase.get(context)
 
             val today = DateUtils.today()
             val projects = db.projectDao().getAllProjects()

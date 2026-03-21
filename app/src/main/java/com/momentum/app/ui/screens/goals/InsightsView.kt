@@ -382,11 +382,15 @@ private fun GoalStrengthCard(strength: GoalStrength, accentColor: Color, onTap: 
                 Text(strength.label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             // Subtle info hint
-            Icon(
-                FeatherIcon.resolve("info"),
-                contentDescription = "Learn more",
-                modifier = Modifier.size(IconSize.sm),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+            Text(
+                "?",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
+                modifier = Modifier
+                    .size(20.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
+                    .wrapContentSize(Alignment.Center),
             )
         }
     }

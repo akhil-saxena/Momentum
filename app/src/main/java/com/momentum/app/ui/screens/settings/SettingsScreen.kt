@@ -104,37 +104,40 @@ fun SettingsScreen(
                 .padding(Spacing.lg),
             verticalArrangement = Arrangement.spacedBy(Spacing.xl),
         ) {
-            // ── Theme ─────────────────────────────────────────────
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceEvenly,
-            ) {
-                ThemeOption(
-                    icon = Icons.Default.LightMode,
-                    label = "Light",
-                    selected = themeMode == "light",
-                    onClick = { HapticUtils.light(context); viewModel.setThemeMode("light") },
-                )
-                ThemeOption(
-                    icon = Icons.Default.PhoneAndroid,
-                    label = "System",
-                    selected = themeMode == "system",
-                    onClick = { HapticUtils.light(context); viewModel.setThemeMode("system") },
-                )
-                ThemeOption(
-                    icon = Icons.Default.DarkMode,
-                    label = "Dark",
-                    selected = themeMode == "dark",
-                    onClick = { HapticUtils.light(context); viewModel.setThemeMode("dark") },
-                )
-            }
-
-            // ── Sound ──────────────────────────────────────────────
-            SectionLabel("Sound")
+            // ── Appearance ────────────────────────────────────────
+            SectionLabel("Appearance")
             SettingsCard {
+                // Theme picker — compact row
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = Spacing.lg, vertical = Spacing.sm),
+                    horizontalArrangement = Arrangement.SpaceEvenly,
+                ) {
+                    ThemeOption(
+                        icon = Icons.Default.LightMode,
+                        label = "Light",
+                        selected = themeMode == "light",
+                        onClick = { HapticUtils.light(context); viewModel.setThemeMode("light") },
+                    )
+                    ThemeOption(
+                        icon = Icons.Default.PhoneAndroid,
+                        label = "System",
+                        selected = themeMode == "system",
+                        onClick = { HapticUtils.light(context); viewModel.setThemeMode("system") },
+                    )
+                    ThemeOption(
+                        icon = Icons.Default.DarkMode,
+                        label = "Dark",
+                        selected = themeMode == "dark",
+                        onClick = { HapticUtils.light(context); viewModel.setThemeMode("dark") },
+                    )
+                }
+                Div()
+                // Sound — condensed: toggle + pack picker on one row, volume inline
                 SettingsRow(
-                    title = "Sound Effects",
-                    subtitle = if (soundEnabled) "On" else "Off",
+                    title = "Sound",
+                    subtitle = if (soundEnabled) soundPack.label else "Off",
                     trailing = {
                         Switch(
                             colors = momentumSwitchColors(),
@@ -144,44 +147,35 @@ fun SettingsScreen(
                     },
                 )
                 if (soundEnabled) {
-                    Div()
-                    SoundPack.entries.forEach { pack ->
-                        SettingsRow(
-                            title = pack.label,
-                            onClick = {
-                                HapticUtils.light(context)
-                                viewModel.setSoundPack(pack)
-                                viewModel.soundManager.play(SoundEvent.TASK_COMPLETE)
-                            },
-                            trailing = {
-                                RadioButton(
-                                    selected = soundPack == pack,
-                                    onClick = {
-                                        HapticUtils.light(context)
-                                        viewModel.setSoundPack(pack)
-                                        viewModel.soundManager.play(SoundEvent.TASK_COMPLETE)
-                                    },
-                                )
-                            },
-                        )
-                    }
-                    Div()
-                    Column(
+                    // Pack picker as single-choice segmented button — compact
+                    SingleChoiceSegmentedButtonRow(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = Spacing.lg, vertical = Spacing.sm),
+                            .padding(horizontal = Spacing.lg, vertical = Spacing.xs),
                     ) {
-                        Text("Volume", style = MaterialTheme.typography.bodyLarge)
-                        Slider(
-                            value = soundVolume,
-                            onValueChange = { viewModel.setSoundVolume(it) },
-                            onValueChangeFinished = {
-                                HapticUtils.light(context)
-                                viewModel.soundManager.play(SoundEvent.TASK_COMPLETE)
-                            },
-                            valueRange = 0f..1f,
-                        )
+                        SoundPack.entries.forEachIndexed { index, pack ->
+                            SegmentedButton(
+                                selected = soundPack == pack,
+                                onClick = {
+                                    HapticUtils.light(context)
+                                    viewModel.setSoundPack(pack)
+                                    viewModel.soundManager.play(SoundEvent.TASK_COMPLETE)
+                                },
+                                shape = SegmentedButtonDefaults.itemShape(index, SoundPack.entries.size),
+                            ) { Text(pack.label, style = MaterialTheme.typography.labelSmall) }
+                        }
                     }
+                    // Volume slider — inline, no label (the slider speaks for itself)
+                    Slider(
+                        value = soundVolume,
+                        onValueChange = { viewModel.setSoundVolume(it) },
+                        onValueChangeFinished = {
+                            HapticUtils.light(context)
+                            viewModel.soundManager.play(SoundEvent.TASK_COMPLETE)
+                        },
+                        valueRange = 0f..1f,
+                        modifier = Modifier.padding(horizontal = Spacing.lg),
+                    )
                 }
             }
 

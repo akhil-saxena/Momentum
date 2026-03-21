@@ -14,7 +14,6 @@ import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.action.ActionCallback
 import androidx.glance.appwidget.action.actionRunCallback
-import androidx.glance.appwidget.cornerRadius
 import androidx.glance.appwidget.provideContent
 import androidx.glance.layout.*
 import androidx.glance.text.FontWeight
@@ -86,7 +85,7 @@ private fun TasksContent(tasks: List<WidgetTask>) {
             .fillMaxSize()
             .padding(14.dp)
             .background(GlanceTheme.colors.surface)
-            .cornerRadius(16.dp),
+,
     ) {
         // Header
         Row(
@@ -103,7 +102,7 @@ private fun TasksContent(tasks: List<WidgetTask>) {
                 modifier = GlanceModifier
                     .size(28.dp)
                     .background(GlanceTheme.colors.primary)
-                    .cornerRadius(14.dp)
+        
                     .clickable(actionStartActivity<MainActivity>()),
                 contentAlignment = Alignment.Center,
             ) {
@@ -134,14 +133,14 @@ private fun TaskRow(task: WidgetTask) {
             .fillMaxWidth()
             .padding(vertical = 4.dp, horizontal = 4.dp)
             .background(GlanceTheme.colors.surfaceVariant)
-            .cornerRadius(10.dp),
+,
         verticalAlignment = Alignment.CenterVertically,
     ) {
         // Checkbox circle — tap to complete
         Box(
             modifier = GlanceModifier
                 .size(24.dp)
-                .cornerRadius(12.dp)
+    
                 .background(
                     if (task.isCompleted) GlanceTheme.colors.primary
                     else GlanceTheme.colors.outline
@@ -163,7 +162,7 @@ private fun TaskRow(task: WidgetTask) {
             Box(
                 modifier = GlanceModifier
                     .size(8.dp)
-                    .cornerRadius(4.dp)
+        
                     .background(ColorProvider(android.graphics.Color.parseColor(task.goalColor))),
             ) {}
             Spacer(GlanceModifier.width(6.dp))

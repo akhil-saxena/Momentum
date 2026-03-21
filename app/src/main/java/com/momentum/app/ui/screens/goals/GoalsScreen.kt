@@ -1,6 +1,8 @@
 package com.momentum.app.ui.screens.goals
 
 import android.widget.Toast
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -158,14 +160,36 @@ fun GoalsScreen(
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { padding ->
-        if (!insightsMode) {
-            LazyColumn(
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding),
+        ) {
+            // Stable toggle — stays fixed at top in both modes
+            SingleChoiceSegmentedButtonRow(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding),
-                contentPadding = PaddingValues(vertical = Spacing.sm),
-                verticalArrangement = Arrangement.spacedBy(Spacing.md),
+                    .fillMaxWidth()
+                    .padding(horizontal = Spacing.lg, vertical = Spacing.xs),
             ) {
+                SegmentedButton(
+                    selected = !insightsMode,
+                    onClick = { HapticUtils.light(context); viewModel.setInsightsMode(false) },
+                    shape = SegmentedButtonDefaults.itemShape(0, 2),
+                ) { Text("Goals") }
+                SegmentedButton(
+                    selected = insightsMode,
+                    onClick = { HapticUtils.light(context); viewModel.setInsightsMode(true) },
+                    shape = SegmentedButtonDefaults.itemShape(1, 2),
+                ) { Text("Insights") }
+            }
+
+            Crossfade(targetState = insightsMode, animationSpec = tween(300), label = "goals_insights") { isInsights ->
+            if (!isInsights) {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(vertical = Spacing.sm),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.md),
+                ) {
                     // Weekly digest card
                     if (weeklyDigest != null) {
                         item {
@@ -175,26 +199,6 @@ fun GoalsScreen(
                                 onDismiss = { viewModel.dismissDigest() },
                                 modifier = Modifier.padding(horizontal = Spacing.lg),
                             )
-                        }
-                    }
-
-                    // Goals / Insights toggle
-                    item {
-                        SingleChoiceSegmentedButtonRow(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = Spacing.lg, vertical = Spacing.xs),
-                        ) {
-                            SegmentedButton(
-                                selected = true,
-                                onClick = {},
-                                shape = SegmentedButtonDefaults.itemShape(0, 2),
-                            ) { Text("Goals") }
-                            SegmentedButton(
-                                selected = false,
-                                onClick = { HapticUtils.light(context); viewModel.setInsightsMode(true) },
-                                shape = SegmentedButtonDefaults.itemShape(1, 2),
-                            ) { Text("Insights") }
                         }
                     }
 
@@ -387,37 +391,16 @@ fun GoalsScreen(
                             }
                         }
                     }
-        } else {
-            // Insights mode
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding),
-            ) {
-                SingleChoiceSegmentedButtonRow(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = Spacing.lg, vertical = Spacing.xs),
-                ) {
-                    SegmentedButton(
-                        selected = false,
-                        onClick = { HapticUtils.light(context); viewModel.setInsightsMode(false) },
-                        shape = SegmentedButtonDefaults.itemShape(0, 2),
-                    ) { Text("Goals") }
-                    SegmentedButton(
-                        selected = true,
-                        onClick = {},
-                        shape = SegmentedButtonDefaults.itemShape(1, 2),
-                    ) { Text("Insights") }
-                }
+            } else {
                 InsightsView(
                     score = productivityScore,
                     weeklyTrend = weeklyTrend,
                     goalDistribution = goalDistribution,
                     dayOfWeek = dayOfWeek,
                     topStreaks = topStreaks,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.fillMaxSize(),
                 )
+            }
             }
         }
     }

@@ -274,6 +274,7 @@ class GoalsViewModel @Inject constructor(
                 dailyTotals = dailyTotals,
                 dailyTarget = if ((goal.project.totalTarget ?: 0.0) > 0 && goal.requiredToday > 0)
                     goal.requiredToday else null,
+                daysBack = 14,
                 todayStr = today,
             )
             _goalHeatmapData.value = dailyTotals

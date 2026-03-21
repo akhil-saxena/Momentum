@@ -101,6 +101,10 @@ interface TaskDao {
     @Query("DELETE FROM tasks WHERE id = :id")
     suspend fun delete(id: String)
 
+    /** Deletes all tasks linked to a project. */
+    @Query("DELETE FROM tasks WHERE goalId = :goalId")
+    suspend fun deleteForGoal(goalId: String)
+
     /**
      * Returns non-archived tasks linked to a specific goal/project.
      *

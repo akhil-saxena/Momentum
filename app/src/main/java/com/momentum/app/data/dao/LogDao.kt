@@ -48,6 +48,10 @@ interface LogDao {
     @Query("DELETE FROM logs WHERE id = :id")
     suspend fun delete(id: String)
 
+    /** Deletes all logs for a project. */
+    @Query("DELETE FROM logs WHERE projectId = :projectId")
+    suspend fun deleteForProject(projectId: String)
+
     /**
      * Returns a page of log entries for a project, ordered by date descending.
      *

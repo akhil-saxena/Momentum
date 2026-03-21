@@ -1,0 +1,4213 @@
+{
+  "version": 1,
+  "timestamp": "2026-03-21",
+  "projects": [
+    {
+      "id": "6af22842-cb3c-4d02-a88d-537f6e87a715",
+      "name": "Run a Marathon",
+      "icon": "activity",
+      "color": "#E88D9B",
+      "totalTarget": 500,
+      "startDate": "2025-10-22",
+      "deadline": "2026-06-19",
+      "planningMode": "flexible",
+      "unit": "km",
+      "dailyTarget": 4.0,
+      "restDays": "[5,6]",
+      "reminderEnabled": 1,
+      "reminderHour": 7,
+      "reminderMinute": 0,
+      "effortEstimate": null,
+      "archived": 0,
+      "confettiShown": 0,
+      "createdAt": "2025-10-22",
+      "updatedAt": "2026-03-21"
+    },
+    {
+      "id": "1b6bb66c-68db-48c6-b88e-2a4429c17a42",
+      "name": "Read 30 Books",
+      "icon": "book",
+      "color": "#F0A8B8",
+      "totalTarget": 30,
+      "startDate": "2025-09-22",
+      "deadline": "2026-07-19",
+      "planningMode": "fixed",
+      "unit": "books",
+      "dailyTarget": 0.2,
+      "restDays": "[6]",
+      "reminderEnabled": 1,
+      "reminderHour": 21,
+      "reminderMinute": 0,
+      "effortEstimate": null,
+      "archived": 0,
+      "confettiShown": 0,
+      "createdAt": "2025-09-22",
+      "updatedAt": "2026-03-21"
+    },
+    {
+      "id": "2c30ee9f-34e8-4553-a9c4-92be0a5d1d3f",
+      "name": "Learn Kotlin",
+      "icon": "code",
+      "color": "#B8A9C9",
+      "totalTarget": 200,
+      "startDate": "2025-11-21",
+      "deadline": "2026-08-18",
+      "planningMode": "flexible",
+      "unit": "hours",
+      "dailyTarget": 1.5,
+      "restDays": "[6]",
+      "reminderEnabled": 1,
+      "reminderHour": 19,
+      "reminderMinute": 30,
+      "effortEstimate": null,
+      "archived": 0,
+      "confettiShown": 0,
+      "createdAt": "2025-11-21",
+      "updatedAt": "2026-03-21"
+    },
+    {
+      "id": "c3bc078c-3732-40c6-b72d-4354f192e8da",
+      "name": "Freelance Projects",
+      "icon": "briefcase",
+      "color": "#89CFF0",
+      "totalTarget": 12,
+      "startDate": "2025-12-21",
+      "deadline": "2026-09-17",
+      "planningMode": "fixed",
+      "unit": "projects",
+      "dailyTarget": 0.1,
+      "restDays": "[5,6]",
+      "reminderEnabled": 1,
+      "reminderHour": 9,
+      "reminderMinute": 0,
+      "effortEstimate": null,
+      "archived": 0,
+      "confettiShown": 0,
+      "createdAt": "2025-12-21",
+      "updatedAt": "2026-03-21"
+    },
+    {
+      "id": "68335138-a73d-46bb-9ba3-b383145f258c",
+      "name": "Daily Meditation",
+      "icon": "heart",
+      "color": "#77DD77",
+      "totalTarget": 365,
+      "startDate": "2025-10-12",
+      "deadline": "2026-09-17",
+      "planningMode": "fixed",
+      "unit": "sessions",
+      "dailyTarget": 1.0,
+      "restDays": "[]",
+      "reminderEnabled": 1,
+      "reminderHour": 6,
+      "reminderMinute": 30,
+      "effortEstimate": null,
+      "archived": 0,
+      "confettiShown": 0,
+      "createdAt": "2025-10-12",
+      "updatedAt": "2026-03-21"
+    },
+    {
+      "id": "9d85e9d8-bdd6-4187-9937-c1464494e662",
+      "name": "Write Research Essays",
+      "icon": "award",
+      "color": "#FFB347",
+      "totalTarget": 15,
+      "startDate": "2025-12-11",
+      "deadline": "2026-06-19",
+      "planningMode": "flexible",
+      "unit": "essays",
+      "dailyTarget": 0.1,
+      "restDays": "[5,6]",
+      "reminderEnabled": 1,
+      "reminderHour": 20,
+      "reminderMinute": 0,
+      "effortEstimate": null,
+      "archived": 0,
+      "confettiShown": 0,
+      "createdAt": "2025-12-11",
+      "updatedAt": "2026-03-21"
+    },
+    {
+      "id": "ba8ab5ec-d9a4-420a-a46b-e5b00fb80903",
+      "name": "Guitar Mastery",
+      "icon": "star",
+      "color": "#E06B63",
+      "totalTarget": 300,
+      "startDate": "2025-11-01",
+      "deadline": "2026-07-19",
+      "planningMode": "flexible",
+      "unit": "hours",
+      "dailyTarget": 1.0,
+      "restDays": "[6]",
+      "reminderEnabled": 1,
+      "reminderHour": 18,
+      "reminderMinute": 0,
+      "effortEstimate": null,
+      "archived": 0,
+      "confettiShown": 0,
+      "createdAt": "2025-11-01",
+      "updatedAt": "2026-03-21"
+    },
+    {
+      "id": "fea208fe-4208-486e-8058-31c04e350117",
+      "name": "Read 2000 Pages",
+      "icon": "zap",
+      "color": "#AEC6CF",
+      "totalTarget": 2000,
+      "startDate": "2026-01-05",
+      "deadline": "2026-05-20",
+      "planningMode": "fixed",
+      "unit": "pages",
+      "dailyTarget": 20.0,
+      "restDays": "[6]",
+      "reminderEnabled": 1,
+      "reminderHour": 22,
+      "reminderMinute": 0,
+      "effortEstimate": null,
+      "archived": 0,
+      "confettiShown": 0,
+      "createdAt": "2026-01-05",
+      "updatedAt": "2026-03-21"
+    },
+    {
+      "id": "035abc79-6b94-43fa-b0ff-f81ae10a5aed",
+      "name": "Paint 50 Pieces",
+      "icon": "globe",
+      "color": "#8B9A8B",
+      "totalTarget": 50,
+      "startDate": "2025-11-11",
+      "deadline": "2026-08-18",
+      "planningMode": "fixed",
+      "unit": "paintings",
+      "dailyTarget": 0.3,
+      "restDays": "[5]",
+      "reminderEnabled": 1,
+      "reminderHour": 17,
+      "reminderMinute": 0,
+      "effortEstimate": null,
+      "archived": 0,
+      "confettiShown": 0,
+      "createdAt": "2025-11-11",
+      "updatedAt": "2026-03-21"
+    },
+    {
+      "id": "03007c68-89da-4282-b0d2-3f5339789def",
+      "name": "Compose 20 Songs",
+      "icon": "target",
+      "color": "#D4A843",
+      "totalTarget": 20,
+      "startDate": "2025-12-01",
+      "deadline": "2026-06-29",
+      "planningMode": "flexible",
+      "unit": "songs",
+      "dailyTarget": 0.1,
+      "restDays": "[5,6]",
+      "reminderEnabled": 1,
+      "reminderHour": 20,
+      "reminderMinute": 30,
+      "effortEstimate": null,
+      "archived": 0,
+      "confettiShown": 0,
+      "createdAt": "2025-12-01",
+      "updatedAt": "2026-03-21"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "2d560459-8ca3-4a8c-a59d-1e5e4d4a56f4",
+      "title": "Morning 5km run",
+      "dueDate": "2026-03-21",
+      "dueTime": "06:30",
+      "goalId": "6af22842-cb3c-4d02-a88d-537f6e87a715",
+      "milestoneId": null,
+      "effortEstimate": 0.5,
+      "recurring": "daily",
+      "completedAt": null,
+      "archivedAt": null,
+      "notes": null,
+      "createdAt": "2026-03-14",
+      "updatedAt": "2026-03-21"
+    },
+    {
+      "id": "3b7b2c8b-8f21-4b9b-86c7-4233e88a7c2f",
+      "title": "Long weekend run (15km)",
+      "dueDate": "2026-03-24",
+      "dueTime": "07:00",
+      "goalId": "6af22842-cb3c-4d02-a88d-537f6e87a715",
+      "milestoneId": null,
+      "effortEstimate": 1.5,
+      "recurring": "weekly",
+      "completedAt": null,
+      "archivedAt": null,
+      "notes": "Route: riverside trail",
+      "createdAt": "2026-03-14",
+      "updatedAt": "2026-03-21"
+    },
+    {
+      "id": "86ea5801-c696-4205-89c2-349f03ad5412",
+      "title": "Buy new running shoes",
+      "dueDate": "2026-03-19",
+      "dueTime": null,
+      "goalId": "6af22842-cb3c-4d02-a88d-537f6e87a715",
+      "milestoneId": null,
+      "effortEstimate": null,
+      "recurring": null,
+      "completedAt": null,
+      "archivedAt": null,
+      "notes": "Nike Pegasus 42 on sale",
+      "createdAt": "2026-03-14",
+      "updatedAt": "2026-03-21"
+    },
+    {
+      "id": "5a7c0f76-4af9-4ba2-8f3f-1dcdcbae2c01",
+      "title": "Finish 'Atomic Habits'",
+      "dueDate": "2026-03-22",
+      "dueTime": null,
+      "goalId": "1b6bb66c-68db-48c6-b88e-2a4429c17a42",
+      "milestoneId": null,
+      "effortEstimate": 2.0,
+      "recurring": null,
+      "completedAt": null,
+      "archivedAt": null,
+      "notes": "Last 3 chapters left",
+      "createdAt": "2026-03-14",
+      "updatedAt": "2026-03-21"
+    },
+    {
+      "id": "c288d282-9943-4fbb-93a6-aab59ddee4bf",
+      "title": "Pick next 5 books",
+      "dueDate": "2026-03-16",
+      "dueTime": null,
+      "goalId": "1b6bb66c-68db-48c6-b88e-2a4429c17a42",
+      "milestoneId": null,
+      "effortEstimate": 0.5,
+      "recurring": null,
+      "completedAt": "2026-03-17",
+      "archivedAt": null,
+      "notes": "Done - added to Goodreads list",
+      "createdAt": "2026-03-14",
+      "updatedAt": "2026-03-21"
+    },
+    {
+      "id": "ee55af69-6a37-4d7f-ba6e-5e80c0c36e0b",
+      "title": "Complete Kotlin coroutines lab",
+      "dueDate": "2026-03-21",
+      "dueTime": "14:00",
+      "goalId": "2c30ee9f-34e8-4553-a9c4-92be0a5d1d3f",
+      "milestoneId": null,
+      "effortEstimate": 3.0,
+      "recurring": null,
+      "completedAt": null,
+      "archivedAt": null,
+      "notes": "JetBrains hands-on tutorial",
+      "createdAt": "2026-03-14",
+      "updatedAt": "2026-03-21"
+    },
+    {
+      "id": "4b5979b2-606b-4ac3-b7e6-ad394245b9cc",
+      "title": "Watch KotlinConf 2025 talks",
+      "dueDate": "2026-03-23",
+      "dueTime": null,
+      "goalId": "2c30ee9f-34e8-4553-a9c4-92be0a5d1d3f",
+      "milestoneId": null,
+      "effortEstimate": 2.0,
+      "recurring": null,
+      "completedAt": null,
+      "archivedAt": null,
+      "notes": null,
+      "createdAt": "2026-03-14",
+      "updatedAt": "2026-03-21"
+    },
+    {
+      "id": "1e9abb17-09c1-43a1-a7b3-b9af9db42611",
+      "title": "Review PR for client project",
+      "dueDate": "2026-03-21",
+      "dueTime": "10:00",
+      "goalId": "c3bc078c-3732-40c6-b72d-4354f192e8da",
+      "milestoneId": null,
+      "effortEstimate": 1.0,
+      "recurring": null,
+      "completedAt": null,
+      "archivedAt": null,
+      "notes": "Focus on API integration module",
+      "createdAt": "2026-03-14",
+      "updatedAt": "2026-03-21"
+    },
+    {
+      "id": "876c8416-3536-4dff-8217-f5978b984d07",
+      "title": "Send weekly invoice",
+      "dueDate": "2026-03-25",
+      "dueTime": "17:00",
+      "goalId": "c3bc078c-3732-40c6-b72d-4354f192e8da",
+      "milestoneId": null,
+      "effortEstimate": 0.25,
+      "recurring": "weekly",
+      "completedAt": null,
+      "archivedAt": null,
+      "notes": null,
+      "createdAt": "2026-03-14",
+      "updatedAt": "2026-03-21"
+    },
+    {
+      "id": "46cb3664-6775-495e-9e16-a93c295fffb9",
+      "title": "Morning meditation",
+      "dueDate": "2026-03-21",
+      "dueTime": "06:00",
+      "goalId": "68335138-a73d-46bb-9ba3-b383145f258c",
+      "milestoneId": null,
+      "effortEstimate": 0.2,
+      "recurring": "daily",
+      "completedAt": null,
+      "archivedAt": null,
+      "notes": null,
+      "createdAt": "2026-03-14",
+      "updatedAt": "2026-03-21"
+    },
+    {
+      "id": "407876cc-8003-46d4-91bc-293bd50d7fca",
+      "title": "Try new guided meditation app",
+      "dueDate": "2026-03-18",
+      "dueTime": null,
+      "goalId": "68335138-a73d-46bb-9ba3-b383145f258c",
+      "milestoneId": null,
+      "effortEstimate": 0.5,
+      "recurring": null,
+      "completedAt": "2026-03-18",
+      "archivedAt": null,
+      "notes": "Tried Waking Up - pretty good",
+      "createdAt": "2026-03-14",
+      "updatedAt": "2026-03-21"
+    },
+    {
+      "id": "c1b8ab8f-884b-4c73-9141-6bbe58b4b0aa",
+      "title": "Draft essay on ML ethics",
+      "dueDate": "2026-03-26",
+      "dueTime": null,
+      "goalId": "9d85e9d8-bdd6-4187-9937-c1464494e662",
+      "milestoneId": null,
+      "effortEstimate": 4.0,
+      "recurring": null,
+      "completedAt": null,
+      "archivedAt": null,
+      "notes": "Due for journal submission",
+      "createdAt": "2026-03-14",
+      "updatedAt": "2026-03-21"
+    },
+    {
+      "id": "9cb87df7-0646-4a4d-b842-9ac77c088567",
+      "title": "Peer review Sarah's essay",
+      "dueDate": "2026-03-20",
+      "dueTime": null,
+      "goalId": "9d85e9d8-bdd6-4187-9937-c1464494e662",
+      "milestoneId": null,
+      "effortEstimate": 1.5,
+      "recurring": null,
+      "completedAt": null,
+      "archivedAt": null,
+      "notes": "She sent the draft last week",
+      "createdAt": "2026-03-14",
+      "updatedAt": "2026-03-21"
+    },
+    {
+      "id": "2742c626-007b-4125-ab69-6622b41d0798",
+      "title": "Practice barre chords",
+      "dueDate": "2026-03-21",
+      "dueTime": "19:00",
+      "goalId": "ba8ab5ec-d9a4-420a-a46b-e5b00fb80903",
+      "milestoneId": null,
+      "effortEstimate": 1.0,
+      "recurring": "daily",
+      "completedAt": null,
+      "archivedAt": null,
+      "notes": null,
+      "createdAt": "2026-03-14",
+      "updatedAt": "2026-03-21"
+    },
+    {
+      "id": "ce5f834a-3fdd-4d03-93cf-db979ab180e7",
+      "title": "Learn 'Stairway to Heaven'",
+      "dueDate": "2026-03-28",
+      "dueTime": null,
+      "goalId": "ba8ab5ec-d9a4-420a-a46b-e5b00fb80903",
+      "milestoneId": null,
+      "effortEstimate": 3.0,
+      "recurring": null,
+      "completedAt": null,
+      "archivedAt": null,
+      "notes": "Intro fingerpicking section",
+      "createdAt": "2026-03-14",
+      "updatedAt": "2026-03-21"
+    },
+    {
+      "id": "a4656068-ca23-4896-b57e-044945fafd09",
+      "title": "Read ML textbook ch. 12",
+      "dueDate": "2026-03-23",
+      "dueTime": null,
+      "goalId": "fea208fe-4208-486e-8058-31c04e350117",
+      "milestoneId": null,
+      "effortEstimate": 2.0,
+      "recurring": null,
+      "completedAt": null,
+      "archivedAt": null,
+      "notes": "Statistical learning theory",
+      "createdAt": "2026-03-14",
+      "updatedAt": "2026-03-21"
+    },
+    {
+      "id": "3f0e9723-fa77-4232-b5dc-76f15bd5ad7c",
+      "title": "Summarize last 3 papers",
+      "dueDate": "2026-03-20",
+      "dueTime": "16:00",
+      "goalId": "fea208fe-4208-486e-8058-31c04e350117",
+      "milestoneId": null,
+      "effortEstimate": 1.5,
+      "recurring": null,
+      "completedAt": null,
+      "archivedAt": null,
+      "notes": null,
+      "createdAt": "2026-03-14",
+      "updatedAt": "2026-03-21"
+    },
+    {
+      "id": "79ad6de4-de05-45d8-be85-b12fc88d8c8d",
+      "title": "Sketch still life composition",
+      "dueDate": "2026-03-21",
+      "dueTime": null,
+      "goalId": "035abc79-6b94-43fa-b0ff-f81ae10a5aed",
+      "milestoneId": null,
+      "effortEstimate": 2.0,
+      "recurring": null,
+      "completedAt": null,
+      "archivedAt": null,
+      "notes": "Use fruit bowl setup",
+      "createdAt": "2026-03-14",
+      "updatedAt": "2026-03-21"
+    },
+    {
+      "id": "c940f828-784e-4b1e-835b-a8e4bd76d36b",
+      "title": "Buy new watercolor set",
+      "dueDate": "2026-03-27",
+      "dueTime": null,
+      "goalId": "035abc79-6b94-43fa-b0ff-f81ae10a5aed",
+      "milestoneId": null,
+      "effortEstimate": null,
+      "recurring": null,
+      "completedAt": null,
+      "archivedAt": null,
+      "notes": "Winsor & Newton Cotman",
+      "createdAt": "2026-03-14",
+      "updatedAt": "2026-03-21"
+    },
+    {
+      "id": "8db79a84-ab9c-46c2-a995-8a408fe4b68a",
+      "title": "Write lyrics for track 8",
+      "dueDate": "2026-03-24",
+      "dueTime": null,
+      "goalId": "03007c68-89da-4282-b0d2-3f5339789def",
+      "milestoneId": null,
+      "effortEstimate": 2.0,
+      "recurring": null,
+      "completedAt": null,
+      "archivedAt": null,
+      "notes": "Theme: nostalgia",
+      "createdAt": "2026-03-14",
+      "updatedAt": "2026-03-21"
+    },
+    {
+      "id": "a1decd33-cfc7-4980-a5f0-b8034727d3d4",
+      "title": "Record demo for new song",
+      "dueDate": "2026-03-17",
+      "dueTime": "20:00",
+      "goalId": "03007c68-89da-4282-b0d2-3f5339789def",
+      "milestoneId": null,
+      "effortEstimate": 1.5,
+      "recurring": null,
+      "completedAt": "2026-03-18",
+      "archivedAt": null,
+      "notes": "Rough demo recorded, needs mixing",
+      "createdAt": "2026-03-14",
+      "updatedAt": "2026-03-21"
+    },
+    {
+      "id": "efa74f3f-85b5-49e2-a732-3529467ee6ef",
+      "title": "Plan next quarter goals",
+      "dueDate": "2026-03-31",
+      "dueTime": null,
+      "goalId": null,
+      "milestoneId": null,
+      "effortEstimate": 1.0,
+      "recurring": null,
+      "completedAt": null,
+      "archivedAt": null,
+      "notes": "Review all projects and reset targets",
+      "createdAt": "2026-03-14",
+      "updatedAt": "2026-03-21"
+    },
+    {
+      "id": "d0608ab2-b846-450c-af02-3eeeef51ea4c",
+      "title": "Organize workspace",
+      "dueDate": "2026-03-14",
+      "dueTime": null,
+      "goalId": null,
+      "milestoneId": null,
+      "effortEstimate": 0.5,
+      "recurring": null,
+      "completedAt": "2026-03-15",
+      "archivedAt": null,
+      "notes": "Cleaned desk, sorted cables",
+      "createdAt": "2026-03-14",
+      "updatedAt": "2026-03-21"
+    },
+    {
+      "id": "c82c9a94-53fb-421f-b0df-fa5920d303bf",
+      "title": "Weekly review",
+      "dueDate": "2026-03-25",
+      "dueTime": "18:00",
+      "goalId": null,
+      "milestoneId": null,
+      "effortEstimate": 0.5,
+      "recurring": "weekly",
+      "completedAt": null,
+      "archivedAt": null,
+      "notes": null,
+      "createdAt": "2026-03-14",
+      "updatedAt": "2026-03-21"
+    },
+    {
+      "id": "9a43f4d9-58ef-4233-be88-7a3382afb222",
+      "title": "Update portfolio website",
+      "dueDate": "2026-03-29",
+      "dueTime": null,
+      "goalId": "c3bc078c-3732-40c6-b72d-4354f192e8da",
+      "milestoneId": null,
+      "effortEstimate": 3.0,
+      "recurring": null,
+      "completedAt": null,
+      "archivedAt": null,
+      "notes": "Add recent freelance projects",
+      "createdAt": "2026-03-14",
+      "updatedAt": "2026-03-21"
+    },
+    {
+      "id": "6377b782-6ae6-4461-86f3-eac400d17c65",
+      "title": "Book yoga class",
+      "dueDate": "2026-03-22",
+      "dueTime": "09:00",
+      "goalId": "68335138-a73d-46bb-9ba3-b383145f258c",
+      "milestoneId": null,
+      "effortEstimate": null,
+      "recurring": null,
+      "completedAt": null,
+      "archivedAt": null,
+      "notes": null,
+      "createdAt": "2026-03-14",
+      "updatedAt": "2026-03-21"
+    },
+    {
+      "id": "a6ecf7da-81ac-4d15-92fe-fc6eaad0e80b",
+      "title": "Research new painting techniques",
+      "dueDate": "2026-03-26",
+      "dueTime": null,
+      "goalId": "035abc79-6b94-43fa-b0ff-f81ae10a5aed",
+      "milestoneId": null,
+      "effortEstimate": 1.0,
+      "recurring": null,
+      "completedAt": null,
+      "archivedAt": null,
+      "notes": "Look into palette knife techniques",
+      "createdAt": "2026-03-14",
+      "updatedAt": "2026-03-21"
+    },
+    {
+      "id": "6c3b62b9-d9b1-4bec-9994-5118ada37b4b",
+      "title": "Backup all project files",
+      "dueDate": "2026-03-21",
+      "dueTime": "21:00",
+      "goalId": null,
+      "milestoneId": null,
+      "effortEstimate": 0.5,
+      "recurring": "monthly",
+      "completedAt": null,
+      "archivedAt": null,
+      "notes": null,
+      "createdAt": "2026-03-14",
+      "updatedAt": "2026-03-21"
+    },
+    {
+      "id": "9598004c-06cd-4a78-8cb2-bc0f9b3201d1",
+      "title": "Submit essay to journal",
+      "dueDate": "2026-03-19",
+      "dueTime": "23:59",
+      "goalId": "9d85e9d8-bdd6-4187-9937-c1464494e662",
+      "milestoneId": null,
+      "effortEstimate": 0.5,
+      "recurring": null,
+      "completedAt": "2026-03-20",
+      "archivedAt": null,
+      "notes": "Submitted to IEEE",
+      "createdAt": "2026-03-14",
+      "updatedAt": "2026-03-21"
+    },
+    {
+      "id": "c4f66e60-aa85-4f79-8d40-78786aaedd18",
+      "title": "Tune guitar and change strings",
+      "dueDate": "2026-03-23",
+      "dueTime": null,
+      "goalId": "ba8ab5ec-d9a4-420a-a46b-e5b00fb80903",
+      "milestoneId": null,
+      "effortEstimate": 0.5,
+      "recurring": null,
+      "completedAt": null,
+      "archivedAt": null,
+      "notes": "D'Addario EJ16 set",
+      "createdAt": "2026-03-14",
+      "updatedAt": "2026-03-21"
+    }
+  ],
+  "logs": [
+    {
+      "id": "24b00688-7938-4c55-861c-55a8a2cf7eec",
+      "projectId": "6af22842-cb3c-4d02-a88d-537f6e87a715",
+      "date": "2026-01-20",
+      "amount": 3.0,
+      "note": "Tempo run",
+      "metric": "",
+      "createdAt": "2026-01-20",
+      "updatedAt": null
+    },
+    {
+      "id": "83ff51d2-df26-4eef-9061-eab8584fa2b9",
+      "projectId": "2c30ee9f-34e8-4553-a9c4-92be0a5d1d3f",
+      "date": "2026-01-20",
+      "amount": 3.0,
+      "note": "Built a sample app",
+      "metric": "",
+      "createdAt": "2026-01-20",
+      "updatedAt": null
+    },
+    {
+      "id": "57509081-45de-418a-af35-152cb71bb211",
+      "projectId": "fea208fe-4208-486e-8058-31c04e350117",
+      "date": "2026-01-20",
+      "amount": 30,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-01-20",
+      "updatedAt": null
+    },
+    {
+      "id": "53f1a9e8-ef95-4ca4-a6aa-bec7fba08246",
+      "projectId": "035abc79-6b94-43fa-b0ff-f81ae10a5aed",
+      "date": "2026-01-20",
+      "amount": 1.0,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-01-20",
+      "updatedAt": null
+    },
+    {
+      "id": "7d18916c-18f3-4c84-ba80-68185b9272c8",
+      "projectId": "6af22842-cb3c-4d02-a88d-537f6e87a715",
+      "date": "2026-01-21",
+      "amount": 3.0,
+      "note": "Easy jog",
+      "metric": "",
+      "createdAt": "2026-01-21",
+      "updatedAt": null
+    },
+    {
+      "id": "d8f5a004-30c2-4fce-817c-127d1c0db0a9",
+      "projectId": "1b6bb66c-68db-48c6-b88e-2a4429c17a42",
+      "date": "2026-01-21",
+      "amount": 0.2,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-01-21",
+      "updatedAt": null
+    },
+    {
+      "id": "8f246165-fa7e-4533-b4e6-f2b536a5ba81",
+      "projectId": "c3bc078c-3732-40c6-b72d-4354f192e8da",
+      "date": "2026-01-21",
+      "amount": 0.1,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-01-21",
+      "updatedAt": null
+    },
+    {
+      "id": "77590f25-ef20-426e-9e3c-cd48aa5bc183",
+      "projectId": "68335138-a73d-46bb-9ba3-b383145f258c",
+      "date": "2026-01-21",
+      "amount": 1.0,
+      "note": "Morning meditation",
+      "metric": "",
+      "createdAt": "2026-01-21",
+      "updatedAt": null
+    },
+    {
+      "id": "7dff11df-b4b5-43d1-b8f0-202080264663",
+      "projectId": "9d85e9d8-bdd6-4187-9937-c1464494e662",
+      "date": "2026-01-21",
+      "amount": 0.5,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-01-21",
+      "updatedAt": null
+    },
+    {
+      "id": "dd491305-10da-4660-8ade-f8ba1b59cf6b",
+      "projectId": "ba8ab5ec-d9a4-420a-a46b-e5b00fb80903",
+      "date": "2026-01-21",
+      "amount": 0.5,
+      "note": "Jam session",
+      "metric": "",
+      "createdAt": "2026-01-21",
+      "updatedAt": null
+    },
+    {
+      "id": "a25f12b1-85ac-4f6f-a184-f2de7d98f817",
+      "projectId": "fea208fe-4208-486e-8058-31c04e350117",
+      "date": "2026-01-21",
+      "amount": 40,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-01-21",
+      "updatedAt": null
+    },
+    {
+      "id": "8696d607-9889-4842-932e-c0bab5f057e0",
+      "projectId": "035abc79-6b94-43fa-b0ff-f81ae10a5aed",
+      "date": "2026-01-21",
+      "amount": 0.75,
+      "note": "Color mixing practice",
+      "metric": "",
+      "createdAt": "2026-01-21",
+      "updatedAt": null
+    },
+    {
+      "id": "fe354fb0-53fa-4673-97ac-d9e113d0e093",
+      "projectId": "03007c68-89da-4282-b0d2-3f5339789def",
+      "date": "2026-01-21",
+      "amount": 0.25,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-01-21",
+      "updatedAt": null
+    },
+    {
+      "id": "e5128ca3-8ebd-45f8-abcd-5ef676b82af9",
+      "projectId": "6af22842-cb3c-4d02-a88d-537f6e87a715",
+      "date": "2026-01-22",
+      "amount": 7.0,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-01-22",
+      "updatedAt": null
+    },
+    {
+      "id": "4b52607b-5c3a-421c-83e6-26957bff5ff8",
+      "projectId": "2c30ee9f-34e8-4553-a9c4-92be0a5d1d3f",
+      "date": "2026-01-22",
+      "amount": 3.0,
+      "note": "Built a sample app",
+      "metric": "",
+      "createdAt": "2026-01-22",
+      "updatedAt": null
+    },
+    {
+      "id": "ed6e9567-edb7-4b4a-a58f-c9b62757be67",
+      "projectId": "68335138-a73d-46bb-9ba3-b383145f258c",
+      "date": "2026-01-22",
+      "amount": 1.0,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-01-22",
+      "updatedAt": null
+    },
+    {
+      "id": "f30f6e6d-2254-4bd3-85cf-a4503f8b45f6",
+      "projectId": "ba8ab5ec-d9a4-420a-a46b-e5b00fb80903",
+      "date": "2026-01-22",
+      "amount": 2.0,
+      "note": "Fingerpicking drills",
+      "metric": "",
+      "createdAt": "2026-01-22",
+      "updatedAt": null
+    },
+    {
+      "id": "a7e6e750-f1a6-4e3a-9f02-b85e08c0236d",
+      "projectId": "fea208fe-4208-486e-8058-31c04e350117",
+      "date": "2026-01-22",
+      "amount": 50,
+      "note": "Read 30 pages",
+      "metric": "",
+      "createdAt": "2026-01-22",
+      "updatedAt": null
+    },
+    {
+      "id": "c9175a53-ef13-4604-969b-e833b45bb8fc",
+      "projectId": "6af22842-cb3c-4d02-a88d-537f6e87a715",
+      "date": "2026-01-23",
+      "amount": 6.0,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-01-23",
+      "updatedAt": null
+    },
+    {
+      "id": "147fa2d4-90f9-4dc9-9042-78a34175547e",
+      "projectId": "1b6bb66c-68db-48c6-b88e-2a4429c17a42",
+      "date": "2026-01-23",
+      "amount": 0.3,
+      "note": "Library afternoon",
+      "metric": "",
+      "createdAt": "2026-01-23",
+      "updatedAt": null
+    },
+    {
+      "id": "beacd052-cc5b-42bb-865f-9381d78a8426",
+      "projectId": "68335138-a73d-46bb-9ba3-b383145f258c",
+      "date": "2026-01-23",
+      "amount": 1.0,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-01-23",
+      "updatedAt": null
+    },
+    {
+      "id": "ecd5a926-656d-4298-af86-ffa3fdfab794",
+      "projectId": "ba8ab5ec-d9a4-420a-a46b-e5b00fb80903",
+      "date": "2026-01-23",
+      "amount": 1.5,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-01-23",
+      "updatedAt": null
+    },
+    {
+      "id": "30a784ca-bea5-4320-9c0e-ebc9d88ff98e",
+      "projectId": "fea208fe-4208-486e-8058-31c04e350117",
+      "date": "2026-01-23",
+      "amount": 30,
+      "note": "Deep focus reading",
+      "metric": "",
+      "createdAt": "2026-01-23",
+      "updatedAt": null
+    },
+    {
+      "id": "5bdf9211-8d1d-46cf-8aca-bc03bce29acd",
+      "projectId": "035abc79-6b94-43fa-b0ff-f81ae10a5aed",
+      "date": "2026-01-23",
+      "amount": 0.5,
+      "note": "Acrylic landscape",
+      "metric": "",
+      "createdAt": "2026-01-23",
+      "updatedAt": null
+    },
+    {
+      "id": "02ca6d0a-c6fd-4033-9716-9c4e32c094cd",
+      "projectId": "03007c68-89da-4282-b0d2-3f5339789def",
+      "date": "2026-01-23",
+      "amount": 0.1,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-01-23",
+      "updatedAt": null
+    },
+    {
+      "id": "b882f7cf-f649-4e3d-af00-c8d901384ce8",
+      "projectId": "2c30ee9f-34e8-4553-a9c4-92be0a5d1d3f",
+      "date": "2026-01-24",
+      "amount": 2.0,
+      "note": "Unit testing practice",
+      "metric": "",
+      "createdAt": "2026-01-24",
+      "updatedAt": null
+    },
+    {
+      "id": "317f559c-e614-4d13-ab48-f7f80c2f08f0",
+      "projectId": "68335138-a73d-46bb-9ba3-b383145f258c",
+      "date": "2026-01-24",
+      "amount": 1.0,
+      "note": "Guided session",
+      "metric": "",
+      "createdAt": "2026-01-24",
+      "updatedAt": null
+    },
+    {
+      "id": "a5c11b54-0e92-4d39-b9e4-d6768a9aba6f",
+      "projectId": "ba8ab5ec-d9a4-420a-a46b-e5b00fb80903",
+      "date": "2026-01-24",
+      "amount": 1.0,
+      "note": "Jam session",
+      "metric": "",
+      "createdAt": "2026-01-24",
+      "updatedAt": null
+    },
+    {
+      "id": "db578cc8-d6f7-46a4-804a-11935fb74428",
+      "projectId": "68335138-a73d-46bb-9ba3-b383145f258c",
+      "date": "2026-01-25",
+      "amount": 1.0,
+      "note": "Mindful walk",
+      "metric": "",
+      "createdAt": "2026-01-25",
+      "updatedAt": null
+    },
+    {
+      "id": "a593c8b5-3cb4-467b-ba83-72332944f6a4",
+      "projectId": "6af22842-cb3c-4d02-a88d-537f6e87a715",
+      "date": "2026-01-26",
+      "amount": 12.0,
+      "note": "Interval training",
+      "metric": "",
+      "createdAt": "2026-01-26",
+      "updatedAt": null
+    },
+    {
+      "id": "9da802df-2cc4-4a3c-8930-b032b9790008",
+      "projectId": "c3bc078c-3732-40c6-b72d-4354f192e8da",
+      "date": "2026-01-26",
+      "amount": 0.2,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-01-26",
+      "updatedAt": null
+    },
+    {
+      "id": "e419f057-6d7e-4de4-9ce7-7b94e5dbf90d",
+      "projectId": "68335138-a73d-46bb-9ba3-b383145f258c",
+      "date": "2026-01-26",
+      "amount": 1.0,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-01-26",
+      "updatedAt": null
+    },
+    {
+      "id": "c2111e0c-3093-40fb-b869-5cc8315697c3",
+      "projectId": "fea208fe-4208-486e-8058-31c04e350117",
+      "date": "2026-01-26",
+      "amount": 50,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-01-26",
+      "updatedAt": null
+    },
+    {
+      "id": "c8127ec9-6b0b-4970-9e9c-47224fbb7d0f",
+      "projectId": "035abc79-6b94-43fa-b0ff-f81ae10a5aed",
+      "date": "2026-01-26",
+      "amount": 0.5,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-01-26",
+      "updatedAt": null
+    },
+    {
+      "id": "3c36fcf2-eb61-4d58-b312-02b5418a201c",
+      "projectId": "03007c68-89da-4282-b0d2-3f5339789def",
+      "date": "2026-01-26",
+      "amount": 0.25,
+      "note": "Arranged bridge section",
+      "metric": "",
+      "createdAt": "2026-01-26",
+      "updatedAt": null
+    },
+    {
+      "id": "069dc43d-7748-4603-aa6a-a08e10be63d0",
+      "projectId": "6af22842-cb3c-4d02-a88d-537f6e87a715",
+      "date": "2026-01-27",
+      "amount": 8.0,
+      "note": "Recovery run",
+      "metric": "",
+      "createdAt": "2026-01-27",
+      "updatedAt": null
+    },
+    {
+      "id": "64237713-52bf-44f4-83f6-815e5871d00e",
+      "projectId": "2c30ee9f-34e8-4553-a9c4-92be0a5d1d3f",
+      "date": "2026-01-27",
+      "amount": 0.5,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-01-27",
+      "updatedAt": null
+    },
+    {
+      "id": "7dc7b8a5-e786-4010-a86c-2f831a656bd0",
+      "projectId": "ba8ab5ec-d9a4-420a-a46b-e5b00fb80903",
+      "date": "2026-01-27",
+      "amount": 0.5,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-01-27",
+      "updatedAt": null
+    },
+    {
+      "id": "4be4cc8c-85ae-468a-9e8d-6592e1d61060",
+      "projectId": "fea208fe-4208-486e-8058-31c04e350117",
+      "date": "2026-01-27",
+      "amount": 15,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-01-27",
+      "updatedAt": null
+    },
+    {
+      "id": "bf2817fe-6cc0-4fa7-bf2f-a6ef1fe2a0cc",
+      "projectId": "6af22842-cb3c-4d02-a88d-537f6e87a715",
+      "date": "2026-01-28",
+      "amount": 6.0,
+      "note": "Tempo run",
+      "metric": "",
+      "createdAt": "2026-01-28",
+      "updatedAt": null
+    },
+    {
+      "id": "33c1c4aa-1370-4f95-8727-fea271511d47",
+      "projectId": "1b6bb66c-68db-48c6-b88e-2a4429c17a42",
+      "date": "2026-01-28",
+      "amount": 0.5,
+      "note": "Started new one",
+      "metric": "",
+      "createdAt": "2026-01-28",
+      "updatedAt": null
+    },
+    {
+      "id": "41668737-53aa-4edc-86dd-b973802a0cda",
+      "projectId": "68335138-a73d-46bb-9ba3-b383145f258c",
+      "date": "2026-01-28",
+      "amount": 1.0,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-01-28",
+      "updatedAt": null
+    },
+    {
+      "id": "fe8fae0d-ec83-4703-828d-c1cc08b2d204",
+      "projectId": "ba8ab5ec-d9a4-420a-a46b-e5b00fb80903",
+      "date": "2026-01-28",
+      "amount": 1.25,
+      "note": "Chord progressions",
+      "metric": "",
+      "createdAt": "2026-01-28",
+      "updatedAt": null
+    },
+    {
+      "id": "16c340fe-11a1-4cfd-98b4-526388c6c382",
+      "projectId": "fea208fe-4208-486e-8058-31c04e350117",
+      "date": "2026-01-28",
+      "amount": 40,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-01-28",
+      "updatedAt": null
+    },
+    {
+      "id": "5b13b48a-7c99-4925-b315-0cd70d5a070a",
+      "projectId": "6af22842-cb3c-4d02-a88d-537f6e87a715",
+      "date": "2026-01-29",
+      "amount": 5.5,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-01-29",
+      "updatedAt": null
+    },
+    {
+      "id": "3f093aa1-70b3-45e5-abfd-b8d69d38f80b",
+      "projectId": "1b6bb66c-68db-48c6-b88e-2a4429c17a42",
+      "date": "2026-01-29",
+      "amount": 0.15,
+      "note": "Audiobook on commute",
+      "metric": "",
+      "createdAt": "2026-01-29",
+      "updatedAt": null
+    },
+    {
+      "id": "875c2d29-4dd2-4cd9-8edd-fd3c52ee20d2",
+      "projectId": "2c30ee9f-34e8-4553-a9c4-92be0a5d1d3f",
+      "date": "2026-01-29",
+      "amount": 0.5,
+      "note": "Built a sample app",
+      "metric": "",
+      "createdAt": "2026-01-29",
+      "updatedAt": null
+    },
+    {
+      "id": "020c09ac-422d-404d-a149-042d67114fba",
+      "projectId": "68335138-a73d-46bb-9ba3-b383145f258c",
+      "date": "2026-01-29",
+      "amount": 1.0,
+      "note": "Body scan",
+      "metric": "",
+      "createdAt": "2026-01-29",
+      "updatedAt": null
+    },
+    {
+      "id": "3fd039c7-b669-47bc-ba64-cf188cc02e05",
+      "projectId": "ba8ab5ec-d9a4-420a-a46b-e5b00fb80903",
+      "date": "2026-01-29",
+      "amount": 0.75,
+      "note": "Chord progressions",
+      "metric": "",
+      "createdAt": "2026-01-29",
+      "updatedAt": null
+    },
+    {
+      "id": "ae69abb6-0cff-44a6-a595-c710fcdfa92a",
+      "projectId": "6af22842-cb3c-4d02-a88d-537f6e87a715",
+      "date": "2026-01-30",
+      "amount": 10.0,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-01-30",
+      "updatedAt": null
+    },
+    {
+      "id": "d8f989ca-60bc-4f96-a084-bf64963db9a9",
+      "projectId": "1b6bb66c-68db-48c6-b88e-2a4429c17a42",
+      "date": "2026-01-30",
+      "amount": 0.5,
+      "note": "Started new one",
+      "metric": "",
+      "createdAt": "2026-01-30",
+      "updatedAt": null
+    },
+    {
+      "id": "606e2795-b8f7-47e0-b668-76b1567668d6",
+      "projectId": "68335138-a73d-46bb-9ba3-b383145f258c",
+      "date": "2026-01-30",
+      "amount": 1.0,
+      "note": "Morning meditation",
+      "metric": "",
+      "createdAt": "2026-01-30",
+      "updatedAt": null
+    },
+    {
+      "id": "4a1b37b1-ce1a-4fec-9086-ee0cb0bedf62",
+      "projectId": "ba8ab5ec-d9a4-420a-a46b-e5b00fb80903",
+      "date": "2026-01-30",
+      "amount": 1.5,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-01-30",
+      "updatedAt": null
+    },
+    {
+      "id": "646f89fb-e5fc-4c5c-be23-c56163177225",
+      "projectId": "fea208fe-4208-486e-8058-31c04e350117",
+      "date": "2026-01-30",
+      "amount": 10,
+      "note": "Long reading session",
+      "metric": "",
+      "createdAt": "2026-01-30",
+      "updatedAt": null
+    },
+    {
+      "id": "4c694fe1-85c0-41ed-b27e-cf3a8c29187b",
+      "projectId": "035abc79-6b94-43fa-b0ff-f81ae10a5aed",
+      "date": "2026-01-30",
+      "amount": 0.5,
+      "note": "Color mixing practice",
+      "metric": "",
+      "createdAt": "2026-01-30",
+      "updatedAt": null
+    },
+    {
+      "id": "dc243725-c1b6-47ec-817d-51fd1634908d",
+      "projectId": "2c30ee9f-34e8-4553-a9c4-92be0a5d1d3f",
+      "date": "2026-01-31",
+      "amount": 1.5,
+      "note": "Watched KotlinConf talk",
+      "metric": "",
+      "createdAt": "2026-01-31",
+      "updatedAt": null
+    },
+    {
+      "id": "f6ca06f8-bfe6-4c90-a3c9-03340722b1c9",
+      "projectId": "68335138-a73d-46bb-9ba3-b383145f258c",
+      "date": "2026-01-31",
+      "amount": 1.0,
+      "note": "Mindful walk",
+      "metric": "",
+      "createdAt": "2026-01-31",
+      "updatedAt": null
+    },
+    {
+      "id": "3c4be820-a378-402c-b74b-d9921bb8be8b",
+      "projectId": "ba8ab5ec-d9a4-420a-a46b-e5b00fb80903",
+      "date": "2026-01-31",
+      "amount": 0.5,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-01-31",
+      "updatedAt": null
+    },
+    {
+      "id": "acf10cba-ae5d-4785-b4c8-bdc45d48ed62",
+      "projectId": "fea208fe-4208-486e-8058-31c04e350117",
+      "date": "2026-01-31",
+      "amount": 30,
+      "note": "Long reading session",
+      "metric": "",
+      "createdAt": "2026-01-31",
+      "updatedAt": null
+    },
+    {
+      "id": "e5fd2d36-73f8-4f8b-b180-def58aeffc72",
+      "projectId": "68335138-a73d-46bb-9ba3-b383145f258c",
+      "date": "2026-02-01",
+      "amount": 1.0,
+      "note": "Morning meditation",
+      "metric": "",
+      "createdAt": "2026-02-01",
+      "updatedAt": null
+    },
+    {
+      "id": "e64ada40-f721-46b3-ae83-7d8bf9d05895",
+      "projectId": "6af22842-cb3c-4d02-a88d-537f6e87a715",
+      "date": "2026-02-02",
+      "amount": 4.0,
+      "note": "Easy jog",
+      "metric": "",
+      "createdAt": "2026-02-02",
+      "updatedAt": null
+    },
+    {
+      "id": "2d6a7548-7efa-497f-a5f2-a40496367749",
+      "projectId": "2c30ee9f-34e8-4553-a9c4-92be0a5d1d3f",
+      "date": "2026-02-02",
+      "amount": 3.0,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-02-02",
+      "updatedAt": null
+    },
+    {
+      "id": "83d8de4b-1685-4811-90d6-f7e96869344f",
+      "projectId": "68335138-a73d-46bb-9ba3-b383145f258c",
+      "date": "2026-02-02",
+      "amount": 1.0,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-02-02",
+      "updatedAt": null
+    },
+    {
+      "id": "dde4d28c-8799-4f31-89ea-10b7abd61302",
+      "projectId": "9d85e9d8-bdd6-4187-9937-c1464494e662",
+      "date": "2026-02-02",
+      "amount": 0.1,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-02-02",
+      "updatedAt": null
+    },
+    {
+      "id": "b6e288cc-9833-4935-a4b9-7eb89dedb20d",
+      "projectId": "ba8ab5ec-d9a4-420a-a46b-e5b00fb80903",
+      "date": "2026-02-02",
+      "amount": 1.0,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-02-02",
+      "updatedAt": null
+    },
+    {
+      "id": "8e4830d7-88ca-4dd5-94c6-07da3cfc64bc",
+      "projectId": "fea208fe-4208-486e-8058-31c04e350117",
+      "date": "2026-02-02",
+      "amount": 15,
+      "note": "Finished section",
+      "metric": "",
+      "createdAt": "2026-02-02",
+      "updatedAt": null
+    },
+    {
+      "id": "fae6a599-715e-42ba-80a3-c76b1e1de7ac",
+      "projectId": "6af22842-cb3c-4d02-a88d-537f6e87a715",
+      "date": "2026-02-03",
+      "amount": 12.0,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-02-03",
+      "updatedAt": null
+    },
+    {
+      "id": "9fb9d235-5c21-4d4b-9da0-a450185e010c",
+      "projectId": "2c30ee9f-34e8-4553-a9c4-92be0a5d1d3f",
+      "date": "2026-02-03",
+      "amount": 1.0,
+      "note": "Room DB exercises",
+      "metric": "",
+      "createdAt": "2026-02-03",
+      "updatedAt": null
+    },
+    {
+      "id": "bfda34ab-fdfe-46f5-9dba-385c89cbf913",
+      "projectId": "68335138-a73d-46bb-9ba3-b383145f258c",
+      "date": "2026-02-03",
+      "amount": 1.0,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-02-03",
+      "updatedAt": null
+    },
+    {
+      "id": "208d4eaa-41fb-4efe-9b70-c5c30e3358df",
+      "projectId": "ba8ab5ec-d9a4-420a-a46b-e5b00fb80903",
+      "date": "2026-02-03",
+      "amount": 0.5,
+      "note": "Fingerpicking drills",
+      "metric": "",
+      "createdAt": "2026-02-03",
+      "updatedAt": null
+    },
+    {
+      "id": "584255e8-5882-42e6-829a-b18e6ae10b9e",
+      "projectId": "fea208fe-4208-486e-8058-31c04e350117",
+      "date": "2026-02-03",
+      "amount": 40,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-02-03",
+      "updatedAt": null
+    },
+    {
+      "id": "3be68a73-f3ab-4002-a68f-9c59cf4efbb5",
+      "projectId": "035abc79-6b94-43fa-b0ff-f81ae10a5aed",
+      "date": "2026-02-03",
+      "amount": 1.0,
+      "note": "Still life sketch",
+      "metric": "",
+      "createdAt": "2026-02-03",
+      "updatedAt": null
+    },
+    {
+      "id": "f606b705-4b4d-4751-b15b-cb122685e570",
+      "projectId": "03007c68-89da-4282-b0d2-3f5339789def",
+      "date": "2026-02-03",
+      "amount": 0.15,
+      "note": "Beat production",
+      "metric": "",
+      "createdAt": "2026-02-03",
+      "updatedAt": null
+    },
+    {
+      "id": "66ad552a-5163-4081-b21c-9c49fe0aedf8",
+      "projectId": "6af22842-cb3c-4d02-a88d-537f6e87a715",
+      "date": "2026-02-04",
+      "amount": 3.0,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-02-04",
+      "updatedAt": null
+    },
+    {
+      "id": "f64f2d21-9a9f-4977-88e3-f2a556d587f9",
+      "projectId": "1b6bb66c-68db-48c6-b88e-2a4429c17a42",
+      "date": "2026-02-04",
+      "amount": 1.0,
+      "note": "Coffee shop session",
+      "metric": "",
+      "createdAt": "2026-02-04",
+      "updatedAt": null
+    },
+    {
+      "id": "08b12a5b-ae69-4505-a2b4-ddc249d84112",
+      "projectId": "c3bc078c-3732-40c6-b72d-4354f192e8da",
+      "date": "2026-02-04",
+      "amount": 0.1,
+      "note": "Client call + deliverable",
+      "metric": "",
+      "createdAt": "2026-02-04",
+      "updatedAt": null
+    },
+    {
+      "id": "1ed7caaf-f99d-47a4-8e25-113292ffa58d",
+      "projectId": "68335138-a73d-46bb-9ba3-b383145f258c",
+      "date": "2026-02-04",
+      "amount": 1.0,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-02-04",
+      "updatedAt": null
+    },
+    {
+      "id": "b5947821-ca65-4808-9324-b2a1fd3b62b7",
+      "projectId": "9d85e9d8-bdd6-4187-9937-c1464494e662",
+      "date": "2026-02-04",
+      "amount": 0.2,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-02-04",
+      "updatedAt": null
+    },
+    {
+      "id": "7c59fc1b-3ab6-4241-b66b-e514df488de1",
+      "projectId": "ba8ab5ec-d9a4-420a-a46b-e5b00fb80903",
+      "date": "2026-02-04",
+      "amount": 0.75,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-02-04",
+      "updatedAt": null
+    },
+    {
+      "id": "2071aa98-7049-4ee2-a29e-03fbe529320e",
+      "projectId": "fea208fe-4208-486e-8058-31c04e350117",
+      "date": "2026-02-04",
+      "amount": 25,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-02-04",
+      "updatedAt": null
+    },
+    {
+      "id": "629fa114-bd84-4f88-a3ba-e2ee6e2bf3b9",
+      "projectId": "035abc79-6b94-43fa-b0ff-f81ae10a5aed",
+      "date": "2026-02-04",
+      "amount": 0.75,
+      "note": "Abstract piece",
+      "metric": "",
+      "createdAt": "2026-02-04",
+      "updatedAt": null
+    },
+    {
+      "id": "e16b9b8c-06ae-43d3-9f0c-55240bd8905b",
+      "projectId": "03007c68-89da-4282-b0d2-3f5339789def",
+      "date": "2026-02-04",
+      "amount": 0.5,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-02-04",
+      "updatedAt": null
+    },
+    {
+      "id": "5f4be80f-9e00-453b-b930-c1ca46b33b0b",
+      "projectId": "1b6bb66c-68db-48c6-b88e-2a4429c17a42",
+      "date": "2026-02-05",
+      "amount": 0.2,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-02-05",
+      "updatedAt": null
+    },
+    {
+      "id": "c94489ac-b084-4bde-83ca-ce4d80ea55f4",
+      "projectId": "2c30ee9f-34e8-4553-a9c4-92be0a5d1d3f",
+      "date": "2026-02-05",
+      "amount": 1.5,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-02-05",
+      "updatedAt": null
+    },
+    {
+      "id": "08312856-750e-40ca-909c-f506d8f7cc6d",
+      "projectId": "68335138-a73d-46bb-9ba3-b383145f258c",
+      "date": "2026-02-05",
+      "amount": 1.0,
+      "note": "Guided session",
+      "metric": "",
+      "createdAt": "2026-02-05",
+      "updatedAt": null
+    },
+    {
+      "id": "24630bc2-8ed3-4948-9b86-dea41b8f5d5c",
+      "projectId": "ba8ab5ec-d9a4-420a-a46b-e5b00fb80903",
+      "date": "2026-02-05",
+      "amount": 1.0,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-02-05",
+      "updatedAt": null
+    },
+    {
+      "id": "6651eb86-9ab6-4b3f-9d89-a5a6ac8f57b2",
+      "projectId": "fea208fe-4208-486e-8058-31c04e350117",
+      "date": "2026-02-05",
+      "amount": 30,
+      "note": "Deep focus reading",
+      "metric": "",
+      "createdAt": "2026-02-05",
+      "updatedAt": null
+    },
+    {
+      "id": "deb8ce28-51a8-4d18-b2ec-598e5a2c3ded",
+      "projectId": "6af22842-cb3c-4d02-a88d-537f6e87a715",
+      "date": "2026-02-06",
+      "amount": 7.0,
+      "note": "Park run 5km",
+      "metric": "",
+      "createdAt": "2026-02-06",
+      "updatedAt": null
+    },
+    {
+      "id": "4f58b8be-056c-49c7-910c-527c22b199a0",
+      "projectId": "1b6bb66c-68db-48c6-b88e-2a4429c17a42",
+      "date": "2026-02-06",
+      "amount": 0.2,
+      "note": "Finished the book!",
+      "metric": "",
+      "createdAt": "2026-02-06",
+      "updatedAt": null
+    },
+    {
+      "id": "20c2c67d-2666-461b-aff6-d36e8cbc4b03",
+      "projectId": "2c30ee9f-34e8-4553-a9c4-92be0a5d1d3f",
+      "date": "2026-02-06",
+      "amount": 3.0,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-02-06",
+      "updatedAt": null
+    },
+    {
+      "id": "271601e5-4120-4b52-9f22-2997c7bd4bc3",
+      "projectId": "68335138-a73d-46bb-9ba3-b383145f258c",
+      "date": "2026-02-06",
+      "amount": 1.0,
+      "note": "Breathing exercise",
+      "metric": "",
+      "createdAt": "2026-02-06",
+      "updatedAt": null
+    },
+    {
+      "id": "0413ac31-5452-40b5-87d2-ac862d06c8a6",
+      "projectId": "9d85e9d8-bdd6-4187-9937-c1464494e662",
+      "date": "2026-02-06",
+      "amount": 0.2,
+      "note": "Outline drafted",
+      "metric": "",
+      "createdAt": "2026-02-06",
+      "updatedAt": null
+    },
+    {
+      "id": "0274630d-df9e-4b98-ba58-9354b832afa5",
+      "projectId": "ba8ab5ec-d9a4-420a-a46b-e5b00fb80903",
+      "date": "2026-02-06",
+      "amount": 0.75,
+      "note": "Jam session",
+      "metric": "",
+      "createdAt": "2026-02-06",
+      "updatedAt": null
+    },
+    {
+      "id": "2fb39ac8-46a5-4736-bba3-ed52e9a85e3d",
+      "projectId": "fea208fe-4208-486e-8058-31c04e350117",
+      "date": "2026-02-06",
+      "amount": 25,
+      "note": "Light reading",
+      "metric": "",
+      "createdAt": "2026-02-06",
+      "updatedAt": null
+    },
+    {
+      "id": "ebe69a48-db53-4a23-8e53-1a7e062d6d09",
+      "projectId": "035abc79-6b94-43fa-b0ff-f81ae10a5aed",
+      "date": "2026-02-06",
+      "amount": 0.5,
+      "note": "Portrait attempt",
+      "metric": "",
+      "createdAt": "2026-02-06",
+      "updatedAt": null
+    },
+    {
+      "id": "5e3d4879-1819-4a4b-bffc-c9f32bbdb3b2",
+      "projectId": "2c30ee9f-34e8-4553-a9c4-92be0a5d1d3f",
+      "date": "2026-02-07",
+      "amount": 1.0,
+      "note": "Watched KotlinConf talk",
+      "metric": "",
+      "createdAt": "2026-02-07",
+      "updatedAt": null
+    },
+    {
+      "id": "ff7809df-819f-4d83-8987-6e8dc2bea2a6",
+      "projectId": "68335138-a73d-46bb-9ba3-b383145f258c",
+      "date": "2026-02-07",
+      "amount": 1.0,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-02-07",
+      "updatedAt": null
+    },
+    {
+      "id": "9703f949-20ac-4470-bde2-fc93c303ceb1",
+      "projectId": "ba8ab5ec-d9a4-420a-a46b-e5b00fb80903",
+      "date": "2026-02-07",
+      "amount": 0.5,
+      "note": "Fingerpicking drills",
+      "metric": "",
+      "createdAt": "2026-02-07",
+      "updatedAt": null
+    },
+    {
+      "id": "29681065-3296-4da5-8e27-dcf2d6e96d13",
+      "projectId": "fea208fe-4208-486e-8058-31c04e350117",
+      "date": "2026-02-07",
+      "amount": 25,
+      "note": "Deep focus reading",
+      "metric": "",
+      "createdAt": "2026-02-07",
+      "updatedAt": null
+    },
+    {
+      "id": "dbed3984-fe49-4be5-99b6-af3384a3c593",
+      "projectId": "68335138-a73d-46bb-9ba3-b383145f258c",
+      "date": "2026-02-08",
+      "amount": 1.0,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-02-08",
+      "updatedAt": null
+    },
+    {
+      "id": "f3677737-b584-419b-9308-b7e00d71ba8b",
+      "projectId": "035abc79-6b94-43fa-b0ff-f81ae10a5aed",
+      "date": "2026-02-08",
+      "amount": 0.75,
+      "note": "Detailed work",
+      "metric": "",
+      "createdAt": "2026-02-08",
+      "updatedAt": null
+    },
+    {
+      "id": "68ad61e7-62c9-47bd-8616-c14753e45f17",
+      "projectId": "6af22842-cb3c-4d02-a88d-537f6e87a715",
+      "date": "2026-02-09",
+      "amount": 12.0,
+      "note": "Trail run",
+      "metric": "",
+      "createdAt": "2026-02-09",
+      "updatedAt": null
+    },
+    {
+      "id": "5f0cd411-9b06-414b-9126-0d1d306102b1",
+      "projectId": "c3bc078c-3732-40c6-b72d-4354f192e8da",
+      "date": "2026-02-09",
+      "amount": 0.25,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-02-09",
+      "updatedAt": null
+    },
+    {
+      "id": "1a71721c-e652-4cdf-826b-fcd0f37010cc",
+      "projectId": "68335138-a73d-46bb-9ba3-b383145f258c",
+      "date": "2026-02-09",
+      "amount": 1.0,
+      "note": "Gratitude practice",
+      "metric": "",
+      "createdAt": "2026-02-09",
+      "updatedAt": null
+    },
+    {
+      "id": "5563e580-83b2-4b26-a34c-6ba73943448f",
+      "projectId": "9d85e9d8-bdd6-4187-9937-c1464494e662",
+      "date": "2026-02-09",
+      "amount": 0.2,
+      "note": "Peer review edits",
+      "metric": "",
+      "createdAt": "2026-02-09",
+      "updatedAt": null
+    },
+    {
+      "id": "1aca4b5e-1ed9-4ab1-ae94-5fd7093385ec",
+      "projectId": "fea208fe-4208-486e-8058-31c04e350117",
+      "date": "2026-02-09",
+      "amount": 30,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-02-09",
+      "updatedAt": null
+    },
+    {
+      "id": "5721fa5e-aa6e-4479-9dbd-94d45db75b86",
+      "projectId": "2c30ee9f-34e8-4553-a9c4-92be0a5d1d3f",
+      "date": "2026-02-10",
+      "amount": 1.5,
+      "note": "Flow operators study",
+      "metric": "",
+      "createdAt": "2026-02-10",
+      "updatedAt": null
+    },
+    {
+      "id": "4cd92570-97dd-47d8-87ad-49e7fe578911",
+      "projectId": "68335138-a73d-46bb-9ba3-b383145f258c",
+      "date": "2026-02-10",
+      "amount": 1.0,
+      "note": "Morning meditation",
+      "metric": "",
+      "createdAt": "2026-02-10",
+      "updatedAt": null
+    },
+    {
+      "id": "a9acaafe-cd1f-4fdb-bb4e-ba93f9d6e574",
+      "projectId": "9d85e9d8-bdd6-4187-9937-c1464494e662",
+      "date": "2026-02-10",
+      "amount": 0.5,
+      "note": "Outline drafted",
+      "metric": "",
+      "createdAt": "2026-02-10",
+      "updatedAt": null
+    },
+    {
+      "id": "a5012276-f399-4906-996d-6476f38aed49",
+      "projectId": "ba8ab5ec-d9a4-420a-a46b-e5b00fb80903",
+      "date": "2026-02-10",
+      "amount": 1.0,
+      "note": "Recording practice",
+      "metric": "",
+      "createdAt": "2026-02-10",
+      "updatedAt": null
+    },
+    {
+      "id": "adc05081-bb99-423e-ac58-d7e842698320",
+      "projectId": "fea208fe-4208-486e-8058-31c04e350117",
+      "date": "2026-02-10",
+      "amount": 40,
+      "note": "Deep focus reading",
+      "metric": "",
+      "createdAt": "2026-02-10",
+      "updatedAt": null
+    },
+    {
+      "id": "c7c68730-0104-431d-a3d5-3ef2a56b5bfc",
+      "projectId": "6af22842-cb3c-4d02-a88d-537f6e87a715",
+      "date": "2026-02-11",
+      "amount": 8.0,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-02-11",
+      "updatedAt": null
+    },
+    {
+      "id": "535b54e5-b6ad-4cea-8a08-e61b59c86f5f",
+      "projectId": "1b6bb66c-68db-48c6-b88e-2a4429c17a42",
+      "date": "2026-02-11",
+      "amount": 0.25,
+      "note": "Started new one",
+      "metric": "",
+      "createdAt": "2026-02-11",
+      "updatedAt": null
+    },
+    {
+      "id": "d8e717c4-fdb9-419f-b88c-27e4bd38e6b4",
+      "projectId": "2c30ee9f-34e8-4553-a9c4-92be0a5d1d3f",
+      "date": "2026-02-11",
+      "amount": 2.5,
+      "note": "Flow operators study",
+      "metric": "",
+      "createdAt": "2026-02-11",
+      "updatedAt": null
+    },
+    {
+      "id": "88fd7713-4240-4c8d-a6bb-dee1359a10a0",
+      "projectId": "68335138-a73d-46bb-9ba3-b383145f258c",
+      "date": "2026-02-11",
+      "amount": 1.0,
+      "note": "Breathing exercise",
+      "metric": "",
+      "createdAt": "2026-02-11",
+      "updatedAt": null
+    },
+    {
+      "id": "90f49773-5e96-4580-bec2-7214bae714df",
+      "projectId": "9d85e9d8-bdd6-4187-9937-c1464494e662",
+      "date": "2026-02-11",
+      "amount": 0.15,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-02-11",
+      "updatedAt": null
+    },
+    {
+      "id": "15f176a9-24ca-4f57-8852-2f018804be02",
+      "projectId": "ba8ab5ec-d9a4-420a-a46b-e5b00fb80903",
+      "date": "2026-02-11",
+      "amount": 0.75,
+      "note": "Jam session",
+      "metric": "",
+      "createdAt": "2026-02-11",
+      "updatedAt": null
+    },
+    {
+      "id": "3da094b9-ba60-4a08-b782-ef68b62f7192",
+      "projectId": "fea208fe-4208-486e-8058-31c04e350117",
+      "date": "2026-02-11",
+      "amount": 25,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-02-11",
+      "updatedAt": null
+    },
+    {
+      "id": "350d82b6-137e-46d4-bf82-026c62b7b0e4",
+      "projectId": "035abc79-6b94-43fa-b0ff-f81ae10a5aed",
+      "date": "2026-02-11",
+      "amount": 1.0,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-02-11",
+      "updatedAt": null
+    },
+    {
+      "id": "98248fad-f746-44bd-b2b4-595a52f03d50",
+      "projectId": "1b6bb66c-68db-48c6-b88e-2a4429c17a42",
+      "date": "2026-02-12",
+      "amount": 0.2,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-02-12",
+      "updatedAt": null
+    },
+    {
+      "id": "f1187f49-4587-414b-b181-7c047222a18f",
+      "projectId": "c3bc078c-3732-40c6-b72d-4354f192e8da",
+      "date": "2026-02-12",
+      "amount": 0.1,
+      "note": "Shipped feature",
+      "metric": "",
+      "createdAt": "2026-02-12",
+      "updatedAt": null
+    },
+    {
+      "id": "0cc60abe-b8f5-4cb7-94b6-67b208e7a514",
+      "projectId": "68335138-a73d-46bb-9ba3-b383145f258c",
+      "date": "2026-02-12",
+      "amount": 1.0,
+      "note": "Body scan",
+      "metric": "",
+      "createdAt": "2026-02-12",
+      "updatedAt": null
+    },
+    {
+      "id": "2ace4ddc-5ede-4f99-823d-2229027599f8",
+      "projectId": "ba8ab5ec-d9a4-420a-a46b-e5b00fb80903",
+      "date": "2026-02-12",
+      "amount": 1.5,
+      "note": "Strumming patterns",
+      "metric": "",
+      "createdAt": "2026-02-12",
+      "updatedAt": null
+    },
+    {
+      "id": "8ae39ed6-ed99-4704-bfa0-793f3f0e9065",
+      "projectId": "fea208fe-4208-486e-8058-31c04e350117",
+      "date": "2026-02-12",
+      "amount": 50,
+      "note": "Long reading session",
+      "metric": "",
+      "createdAt": "2026-02-12",
+      "updatedAt": null
+    },
+    {
+      "id": "8dba714a-775a-471a-9702-9af300e4ddb3",
+      "projectId": "035abc79-6b94-43fa-b0ff-f81ae10a5aed",
+      "date": "2026-02-12",
+      "amount": 0.5,
+      "note": "Acrylic landscape",
+      "metric": "",
+      "createdAt": "2026-02-12",
+      "updatedAt": null
+    },
+    {
+      "id": "dd923502-c893-4071-aeb3-2cb39ce11cb8",
+      "projectId": "6af22842-cb3c-4d02-a88d-537f6e87a715",
+      "date": "2026-02-13",
+      "amount": 8.0,
+      "note": "Tempo run",
+      "metric": "",
+      "createdAt": "2026-02-13",
+      "updatedAt": null
+    },
+    {
+      "id": "44be203b-3937-4bdb-a4f4-61fce8666332",
+      "projectId": "2c30ee9f-34e8-4553-a9c4-92be0a5d1d3f",
+      "date": "2026-02-13",
+      "amount": 3.0,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-02-13",
+      "updatedAt": null
+    },
+    {
+      "id": "ecdd7c90-cd97-4fe0-a2f0-b3028f0e34ee",
+      "projectId": "68335138-a73d-46bb-9ba3-b383145f258c",
+      "date": "2026-02-13",
+      "amount": 1.0,
+      "note": "Morning meditation",
+      "metric": "",
+      "createdAt": "2026-02-13",
+      "updatedAt": null
+    },
+    {
+      "id": "1c3ead02-defa-4d0e-87df-7c2976b91e99",
+      "projectId": "ba8ab5ec-d9a4-420a-a46b-e5b00fb80903",
+      "date": "2026-02-13",
+      "amount": 1.0,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-02-13",
+      "updatedAt": null
+    },
+    {
+      "id": "ac786f67-e3bd-46e9-ad76-32a8b7840275",
+      "projectId": "fea208fe-4208-486e-8058-31c04e350117",
+      "date": "2026-02-13",
+      "amount": 10,
+      "note": "Light reading",
+      "metric": "",
+      "createdAt": "2026-02-13",
+      "updatedAt": null
+    },
+    {
+      "id": "6cb80fc1-496d-4e64-a01c-b8b55004058a",
+      "projectId": "03007c68-89da-4282-b0d2-3f5339789def",
+      "date": "2026-02-13",
+      "amount": 0.25,
+      "note": "Harmonic experiment",
+      "metric": "",
+      "createdAt": "2026-02-13",
+      "updatedAt": null
+    },
+    {
+      "id": "8a1b211e-948a-47d3-8c23-9e696a1961d4",
+      "projectId": "2c30ee9f-34e8-4553-a9c4-92be0a5d1d3f",
+      "date": "2026-02-14",
+      "amount": 2.5,
+      "note": "Unit testing practice",
+      "metric": "",
+      "createdAt": "2026-02-14",
+      "updatedAt": null
+    },
+    {
+      "id": "5bfdf01c-9364-45b9-aa7f-c6825cab9248",
+      "projectId": "68335138-a73d-46bb-9ba3-b383145f258c",
+      "date": "2026-02-14",
+      "amount": 1.0,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-02-14",
+      "updatedAt": null
+    },
+    {
+      "id": "8db96b29-e1fa-413c-bcac-7df6e962078c",
+      "projectId": "ba8ab5ec-d9a4-420a-a46b-e5b00fb80903",
+      "date": "2026-02-14",
+      "amount": 1.0,
+      "note": "Fingerpicking drills",
+      "metric": "",
+      "createdAt": "2026-02-14",
+      "updatedAt": null
+    },
+    {
+      "id": "1f7aeb22-7968-4611-8b36-6487187b63ad",
+      "projectId": "fea208fe-4208-486e-8058-31c04e350117",
+      "date": "2026-02-14",
+      "amount": 30,
+      "note": "Textbook chapter",
+      "metric": "",
+      "createdAt": "2026-02-14",
+      "updatedAt": null
+    },
+    {
+      "id": "32bf3c65-d55e-40d4-9461-8ef17cd12640",
+      "projectId": "68335138-a73d-46bb-9ba3-b383145f258c",
+      "date": "2026-02-15",
+      "amount": 1.0,
+      "note": "Body scan",
+      "metric": "",
+      "createdAt": "2026-02-15",
+      "updatedAt": null
+    },
+    {
+      "id": "24e2e4f2-7ab1-415c-8cc8-5c928ea056d7",
+      "projectId": "6af22842-cb3c-4d02-a88d-537f6e87a715",
+      "date": "2026-02-16",
+      "amount": 3.0,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-02-16",
+      "updatedAt": null
+    },
+    {
+      "id": "34749f5c-e573-4a78-ba6f-b7fb2635a0db",
+      "projectId": "2c30ee9f-34e8-4553-a9c4-92be0a5d1d3f",
+      "date": "2026-02-16",
+      "amount": 1.5,
+      "note": "Room DB exercises",
+      "metric": "",
+      "createdAt": "2026-02-16",
+      "updatedAt": null
+    },
+    {
+      "id": "14a2d0eb-1109-4289-9310-6e4d8c489a67",
+      "projectId": "68335138-a73d-46bb-9ba3-b383145f258c",
+      "date": "2026-02-16",
+      "amount": 1.0,
+      "note": "Evening wind-down",
+      "metric": "",
+      "createdAt": "2026-02-16",
+      "updatedAt": null
+    },
+    {
+      "id": "f54ad63a-4bee-4737-b3eb-c3f223548a5c",
+      "projectId": "ba8ab5ec-d9a4-420a-a46b-e5b00fb80903",
+      "date": "2026-02-16",
+      "amount": 1.0,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-02-16",
+      "updatedAt": null
+    },
+    {
+      "id": "1ddcb543-8019-47ba-a326-c49f98511264",
+      "projectId": "6af22842-cb3c-4d02-a88d-537f6e87a715",
+      "date": "2026-02-17",
+      "amount": 5.0,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-02-17",
+      "updatedAt": null
+    },
+    {
+      "id": "cdea007f-0b77-408d-a874-d6649fa89a5e",
+      "projectId": "1b6bb66c-68db-48c6-b88e-2a4429c17a42",
+      "date": "2026-02-17",
+      "amount": 0.2,
+      "note": "Audiobook on commute",
+      "metric": "",
+      "createdAt": "2026-02-17",
+      "updatedAt": null
+    },
+    {
+      "id": "29e2ca78-a30e-4b1b-895a-41b05d2e0900",
+      "projectId": "2c30ee9f-34e8-4553-a9c4-92be0a5d1d3f",
+      "date": "2026-02-17",
+      "amount": 1.0,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-02-17",
+      "updatedAt": null
+    },
+    {
+      "id": "d3b260c3-679b-4301-bd30-8398a0664b83",
+      "projectId": "68335138-a73d-46bb-9ba3-b383145f258c",
+      "date": "2026-02-17",
+      "amount": 1.0,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-02-17",
+      "updatedAt": null
+    },
+    {
+      "id": "6b3ef5c5-f0fa-4cb7-b53a-3464e5c8b362",
+      "projectId": "9d85e9d8-bdd6-4187-9937-c1464494e662",
+      "date": "2026-02-17",
+      "amount": 0.5,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-02-17",
+      "updatedAt": null
+    },
+    {
+      "id": "ccaf1e47-fd7d-4a1f-addd-0ccbdefdb369",
+      "projectId": "ba8ab5ec-d9a4-420a-a46b-e5b00fb80903",
+      "date": "2026-02-17",
+      "amount": 2.0,
+      "note": "Strumming patterns",
+      "metric": "",
+      "createdAt": "2026-02-17",
+      "updatedAt": null
+    },
+    {
+      "id": "7bdf8685-b822-4923-bfbc-20e05325b43c",
+      "projectId": "6af22842-cb3c-4d02-a88d-537f6e87a715",
+      "date": "2026-02-18",
+      "amount": 7.0,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-02-18",
+      "updatedAt": null
+    },
+    {
+      "id": "99451529-d73c-4bce-bd71-ae028b972d25",
+      "projectId": "2c30ee9f-34e8-4553-a9c4-92be0a5d1d3f",
+      "date": "2026-02-18",
+      "amount": 2.0,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-02-18",
+      "updatedAt": null
+    },
+    {
+      "id": "07d86d16-4cdc-4ddb-8ac8-df3e23f75e0d",
+      "projectId": "68335138-a73d-46bb-9ba3-b383145f258c",
+      "date": "2026-02-18",
+      "amount": 1.0,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-02-18",
+      "updatedAt": null
+    },
+    {
+      "id": "68dd575f-092d-498c-acb7-1bca60a8d60b",
+      "projectId": "9d85e9d8-bdd6-4187-9937-c1464494e662",
+      "date": "2026-02-18",
+      "amount": 0.2,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-02-18",
+      "updatedAt": null
+    },
+    {
+      "id": "12df56b7-4509-4485-9285-2562f454f250",
+      "projectId": "fea208fe-4208-486e-8058-31c04e350117",
+      "date": "2026-02-18",
+      "amount": 25,
+      "note": "Deep focus reading",
+      "metric": "",
+      "createdAt": "2026-02-18",
+      "updatedAt": null
+    },
+    {
+      "id": "55e8f78f-3ddf-406a-9adf-a62ee623d4a8",
+      "projectId": "035abc79-6b94-43fa-b0ff-f81ae10a5aed",
+      "date": "2026-02-18",
+      "amount": 1.0,
+      "note": "Detailed work",
+      "metric": "",
+      "createdAt": "2026-02-18",
+      "updatedAt": null
+    },
+    {
+      "id": "8548cb0b-b355-430a-9348-8c80b6d2396d",
+      "projectId": "6af22842-cb3c-4d02-a88d-537f6e87a715",
+      "date": "2026-02-19",
+      "amount": 8.0,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-02-19",
+      "updatedAt": null
+    },
+    {
+      "id": "736bcd0a-7fe5-4720-baab-9570ba7b2a15",
+      "projectId": "1b6bb66c-68db-48c6-b88e-2a4429c17a42",
+      "date": "2026-02-19",
+      "amount": 0.3,
+      "note": "Read before bed",
+      "metric": "",
+      "createdAt": "2026-02-19",
+      "updatedAt": null
+    },
+    {
+      "id": "84ab73e1-d68d-4653-8321-4944e4d28aa8",
+      "projectId": "2c30ee9f-34e8-4553-a9c4-92be0a5d1d3f",
+      "date": "2026-02-19",
+      "amount": 1.0,
+      "note": "Refactored side project",
+      "metric": "",
+      "createdAt": "2026-02-19",
+      "updatedAt": null
+    },
+    {
+      "id": "0c1184f5-3e69-4c4d-ba1a-7ade07802159",
+      "projectId": "68335138-a73d-46bb-9ba3-b383145f258c",
+      "date": "2026-02-19",
+      "amount": 1.0,
+      "note": "Breathing exercise",
+      "metric": "",
+      "createdAt": "2026-02-19",
+      "updatedAt": null
+    },
+    {
+      "id": "3af8003e-97c7-4aad-83ba-0f4b732e3647",
+      "projectId": "ba8ab5ec-d9a4-420a-a46b-e5b00fb80903",
+      "date": "2026-02-19",
+      "amount": 1.5,
+      "note": "Chord progressions",
+      "metric": "",
+      "createdAt": "2026-02-19",
+      "updatedAt": null
+    },
+    {
+      "id": "bac4dd3e-d832-4f2e-9344-eef11a0389e8",
+      "projectId": "035abc79-6b94-43fa-b0ff-f81ae10a5aed",
+      "date": "2026-02-19",
+      "amount": 1.0,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-02-19",
+      "updatedAt": null
+    },
+    {
+      "id": "74dc7102-0e1f-4fef-92ff-8f5bedd91639",
+      "projectId": "6af22842-cb3c-4d02-a88d-537f6e87a715",
+      "date": "2026-02-20",
+      "amount": 5.5,
+      "note": "Trail run",
+      "metric": "",
+      "createdAt": "2026-02-20",
+      "updatedAt": null
+    },
+    {
+      "id": "7f5db390-9b87-46ce-89c7-aa2b6ea5ef41",
+      "projectId": "68335138-a73d-46bb-9ba3-b383145f258c",
+      "date": "2026-02-20",
+      "amount": 1.0,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-02-20",
+      "updatedAt": null
+    },
+    {
+      "id": "210da391-7658-4447-9517-9134cc392714",
+      "projectId": "ba8ab5ec-d9a4-420a-a46b-e5b00fb80903",
+      "date": "2026-02-20",
+      "amount": 1.5,
+      "note": "Strumming patterns",
+      "metric": "",
+      "createdAt": "2026-02-20",
+      "updatedAt": null
+    },
+    {
+      "id": "6bc2df87-b5b1-4b3f-bedc-cb081d476389",
+      "projectId": "035abc79-6b94-43fa-b0ff-f81ae10a5aed",
+      "date": "2026-02-20",
+      "amount": 1.0,
+      "note": "Detailed work",
+      "metric": "",
+      "createdAt": "2026-02-20",
+      "updatedAt": null
+    },
+    {
+      "id": "1a2d501c-4f5c-4e92-9eb3-ab9c0aa73e9f",
+      "projectId": "1b6bb66c-68db-48c6-b88e-2a4429c17a42",
+      "date": "2026-02-21",
+      "amount": 0.5,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-02-21",
+      "updatedAt": null
+    },
+    {
+      "id": "ff713101-f889-4c22-b528-7c70c42a110a",
+      "projectId": "c3bc078c-3732-40c6-b72d-4354f192e8da",
+      "date": "2026-02-21",
+      "amount": 0.5,
+      "note": "Client call + deliverable",
+      "metric": "",
+      "createdAt": "2026-02-21",
+      "updatedAt": null
+    },
+    {
+      "id": "9f90a3ea-ac78-4c0f-b61d-b5ac51e7bc4a",
+      "projectId": "68335138-a73d-46bb-9ba3-b383145f258c",
+      "date": "2026-02-21",
+      "amount": 1.0,
+      "note": "Breathing exercise",
+      "metric": "",
+      "createdAt": "2026-02-21",
+      "updatedAt": null
+    },
+    {
+      "id": "368d34a9-bef7-47c4-8449-2ed23e17cf20",
+      "projectId": "ba8ab5ec-d9a4-420a-a46b-e5b00fb80903",
+      "date": "2026-02-21",
+      "amount": 1.0,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-02-21",
+      "updatedAt": null
+    },
+    {
+      "id": "ec2fb900-8d62-4dd3-b4ab-518e15d61adb",
+      "projectId": "fea208fe-4208-486e-8058-31c04e350117",
+      "date": "2026-02-21",
+      "amount": 40,
+      "note": "Long reading session",
+      "metric": "",
+      "createdAt": "2026-02-21",
+      "updatedAt": null
+    },
+    {
+      "id": "728d280f-b5cd-4257-a0af-0fa923e70ec9",
+      "projectId": "68335138-a73d-46bb-9ba3-b383145f258c",
+      "date": "2026-02-22",
+      "amount": 1.0,
+      "note": "Morning meditation",
+      "metric": "",
+      "createdAt": "2026-02-22",
+      "updatedAt": null
+    },
+    {
+      "id": "fef88284-0823-4101-87ad-c5757d1ab70c",
+      "projectId": "035abc79-6b94-43fa-b0ff-f81ae10a5aed",
+      "date": "2026-02-22",
+      "amount": 1.0,
+      "note": "Watercolor study",
+      "metric": "",
+      "createdAt": "2026-02-22",
+      "updatedAt": null
+    },
+    {
+      "id": "837140c6-9b0c-4e28-aca9-0efd62c1ff92",
+      "projectId": "6af22842-cb3c-4d02-a88d-537f6e87a715",
+      "date": "2026-02-23",
+      "amount": 8.0,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-02-23",
+      "updatedAt": null
+    },
+    {
+      "id": "54204a1f-9263-4ca7-bea8-340f931a02f8",
+      "projectId": "1b6bb66c-68db-48c6-b88e-2a4429c17a42",
+      "date": "2026-02-23",
+      "amount": 0.3,
+      "note": "Started new one",
+      "metric": "",
+      "createdAt": "2026-02-23",
+      "updatedAt": null
+    },
+    {
+      "id": "5e5c3f7b-d09e-47f7-aab6-642aebbbd631",
+      "projectId": "2c30ee9f-34e8-4553-a9c4-92be0a5d1d3f",
+      "date": "2026-02-23",
+      "amount": 1.0,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-02-23",
+      "updatedAt": null
+    },
+    {
+      "id": "ab15d860-7ebf-4bfd-8cc6-e1f1704c1d1e",
+      "projectId": "68335138-a73d-46bb-9ba3-b383145f258c",
+      "date": "2026-02-23",
+      "amount": 1.0,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-02-23",
+      "updatedAt": null
+    },
+    {
+      "id": "9eeac81f-0374-4a24-bb42-ef24eec8674b",
+      "projectId": "9d85e9d8-bdd6-4187-9937-c1464494e662",
+      "date": "2026-02-23",
+      "amount": 0.5,
+      "note": "First draft done",
+      "metric": "",
+      "createdAt": "2026-02-23",
+      "updatedAt": null
+    },
+    {
+      "id": "ad77e8bc-3d79-48cb-b95f-b838834873a0",
+      "projectId": "ba8ab5ec-d9a4-420a-a46b-e5b00fb80903",
+      "date": "2026-02-23",
+      "amount": 0.5,
+      "note": "Scales practice",
+      "metric": "",
+      "createdAt": "2026-02-23",
+      "updatedAt": null
+    },
+    {
+      "id": "d1551d04-3f5b-4778-b4e7-68ff5f3276d8",
+      "projectId": "035abc79-6b94-43fa-b0ff-f81ae10a5aed",
+      "date": "2026-02-23",
+      "amount": 0.25,
+      "note": "Acrylic landscape",
+      "metric": "",
+      "createdAt": "2026-02-23",
+      "updatedAt": null
+    },
+    {
+      "id": "28ee7415-f5de-4fdd-8e98-3ed9eaec9a4b",
+      "projectId": "1b6bb66c-68db-48c6-b88e-2a4429c17a42",
+      "date": "2026-02-24",
+      "amount": 0.2,
+      "note": "Audiobook on commute",
+      "metric": "",
+      "createdAt": "2026-02-24",
+      "updatedAt": null
+    },
+    {
+      "id": "008a3469-6c6d-4a1c-8830-97c919b8f265",
+      "projectId": "2c30ee9f-34e8-4553-a9c4-92be0a5d1d3f",
+      "date": "2026-02-24",
+      "amount": 2.0,
+      "note": "Watched KotlinConf talk",
+      "metric": "",
+      "createdAt": "2026-02-24",
+      "updatedAt": null
+    },
+    {
+      "id": "e6d9e748-d6de-451d-82f2-e3a653abd51a",
+      "projectId": "68335138-a73d-46bb-9ba3-b383145f258c",
+      "date": "2026-02-24",
+      "amount": 1.0,
+      "note": "Breathing exercise",
+      "metric": "",
+      "createdAt": "2026-02-24",
+      "updatedAt": null
+    },
+    {
+      "id": "5bea0133-4045-4056-977c-5dcdaa512363",
+      "projectId": "9d85e9d8-bdd6-4187-9937-c1464494e662",
+      "date": "2026-02-24",
+      "amount": 0.2,
+      "note": "Submitted essay",
+      "metric": "",
+      "createdAt": "2026-02-24",
+      "updatedAt": null
+    },
+    {
+      "id": "df4a13a2-7c4c-40ba-9f36-585b5acb9556",
+      "projectId": "ba8ab5ec-d9a4-420a-a46b-e5b00fb80903",
+      "date": "2026-02-24",
+      "amount": 1.5,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-02-24",
+      "updatedAt": null
+    },
+    {
+      "id": "0999db93-46e4-4f11-b334-9fe2e4a06926",
+      "projectId": "035abc79-6b94-43fa-b0ff-f81ae10a5aed",
+      "date": "2026-02-24",
+      "amount": 1.0,
+      "note": "Detailed work",
+      "metric": "",
+      "createdAt": "2026-02-24",
+      "updatedAt": null
+    },
+    {
+      "id": "8f02b45d-1d87-47f5-a15c-b8196f8f7047",
+      "projectId": "6af22842-cb3c-4d02-a88d-537f6e87a715",
+      "date": "2026-02-25",
+      "amount": 12.0,
+      "note": "Hill sprints",
+      "metric": "",
+      "createdAt": "2026-02-25",
+      "updatedAt": null
+    },
+    {
+      "id": "085ffb95-5894-4907-a310-db480570517f",
+      "projectId": "2c30ee9f-34e8-4553-a9c4-92be0a5d1d3f",
+      "date": "2026-02-25",
+      "amount": 1.0,
+      "note": "Watched KotlinConf talk",
+      "metric": "",
+      "createdAt": "2026-02-25",
+      "updatedAt": null
+    },
+    {
+      "id": "c2cabf0f-23a5-4e6f-8ef8-6d15a48b49a1",
+      "projectId": "68335138-a73d-46bb-9ba3-b383145f258c",
+      "date": "2026-02-25",
+      "amount": 1.0,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-02-25",
+      "updatedAt": null
+    },
+    {
+      "id": "0e46c8bf-d397-4df0-b7eb-847e3cd2209e",
+      "projectId": "9d85e9d8-bdd6-4187-9937-c1464494e662",
+      "date": "2026-02-25",
+      "amount": 1.0,
+      "note": "Submitted essay",
+      "metric": "",
+      "createdAt": "2026-02-25",
+      "updatedAt": null
+    },
+    {
+      "id": "6fd0b69f-7a5d-4bc2-b45c-0bcbbbea70b5",
+      "projectId": "ba8ab5ec-d9a4-420a-a46b-e5b00fb80903",
+      "date": "2026-02-25",
+      "amount": 2.0,
+      "note": "Learned new song",
+      "metric": "",
+      "createdAt": "2026-02-25",
+      "updatedAt": null
+    },
+    {
+      "id": "9f691d68-8236-43a7-be20-b2d2e17cb71c",
+      "projectId": "fea208fe-4208-486e-8058-31c04e350117",
+      "date": "2026-02-25",
+      "amount": 10,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-02-25",
+      "updatedAt": null
+    },
+    {
+      "id": "d16a1152-753c-4069-b30b-5482fea5b52f",
+      "projectId": "035abc79-6b94-43fa-b0ff-f81ae10a5aed",
+      "date": "2026-02-25",
+      "amount": 0.75,
+      "note": "Detailed work",
+      "metric": "",
+      "createdAt": "2026-02-25",
+      "updatedAt": null
+    },
+    {
+      "id": "da0595f2-7c82-4a3f-b217-9499898d25fd",
+      "projectId": "6af22842-cb3c-4d02-a88d-537f6e87a715",
+      "date": "2026-02-26",
+      "amount": 3.0,
+      "note": "Hill sprints",
+      "metric": "",
+      "createdAt": "2026-02-26",
+      "updatedAt": null
+    },
+    {
+      "id": "23cf07fd-25c0-4a2a-825c-224cf3b27fc6",
+      "projectId": "1b6bb66c-68db-48c6-b88e-2a4429c17a42",
+      "date": "2026-02-26",
+      "amount": 0.15,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-02-26",
+      "updatedAt": null
+    },
+    {
+      "id": "18727d30-2146-4d87-88ab-616f5d385073",
+      "projectId": "2c30ee9f-34e8-4553-a9c4-92be0a5d1d3f",
+      "date": "2026-02-26",
+      "amount": 1.5,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-02-26",
+      "updatedAt": null
+    },
+    {
+      "id": "2fc6ec8d-e623-4ed9-929e-067bcc017601",
+      "projectId": "68335138-a73d-46bb-9ba3-b383145f258c",
+      "date": "2026-02-26",
+      "amount": 1.0,
+      "note": "10-min focus",
+      "metric": "",
+      "createdAt": "2026-02-26",
+      "updatedAt": null
+    },
+    {
+      "id": "93f2610f-ba20-4117-b142-7da3e4711fbd",
+      "projectId": "9d85e9d8-bdd6-4187-9937-c1464494e662",
+      "date": "2026-02-26",
+      "amount": 1.0,
+      "note": "Literature review",
+      "metric": "",
+      "createdAt": "2026-02-26",
+      "updatedAt": null
+    },
+    {
+      "id": "228bac58-6352-4385-888c-33d00df43843",
+      "projectId": "ba8ab5ec-d9a4-420a-a46b-e5b00fb80903",
+      "date": "2026-02-26",
+      "amount": 0.5,
+      "note": "Fingerpicking drills",
+      "metric": "",
+      "createdAt": "2026-02-26",
+      "updatedAt": null
+    },
+    {
+      "id": "d893b858-a0d8-47be-b8e1-d0a31002a7df",
+      "projectId": "fea208fe-4208-486e-8058-31c04e350117",
+      "date": "2026-02-26",
+      "amount": 20,
+      "note": "Long reading session",
+      "metric": "",
+      "createdAt": "2026-02-26",
+      "updatedAt": null
+    },
+    {
+      "id": "4d33b273-3820-4318-90b7-df2cea268abf",
+      "projectId": "6af22842-cb3c-4d02-a88d-537f6e87a715",
+      "date": "2026-02-27",
+      "amount": 4.0,
+      "note": "Long run weekend",
+      "metric": "",
+      "createdAt": "2026-02-27",
+      "updatedAt": null
+    },
+    {
+      "id": "5d60a771-1d0f-412a-935b-e5e2cee1a1df",
+      "projectId": "1b6bb66c-68db-48c6-b88e-2a4429c17a42",
+      "date": "2026-02-27",
+      "amount": 0.1,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-02-27",
+      "updatedAt": null
+    },
+    {
+      "id": "e0ff2ea2-e988-4791-ad24-5a3aa484a51e",
+      "projectId": "68335138-a73d-46bb-9ba3-b383145f258c",
+      "date": "2026-02-27",
+      "amount": 1.0,
+      "note": "Breathing exercise",
+      "metric": "",
+      "createdAt": "2026-02-27",
+      "updatedAt": null
+    },
+    {
+      "id": "1739ddf6-2bb1-478e-b486-4916e0b94444",
+      "projectId": "fea208fe-4208-486e-8058-31c04e350117",
+      "date": "2026-02-27",
+      "amount": 30,
+      "note": "Light reading",
+      "metric": "",
+      "createdAt": "2026-02-27",
+      "updatedAt": null
+    },
+    {
+      "id": "101f3674-9903-4235-8769-baac03d46d75",
+      "projectId": "035abc79-6b94-43fa-b0ff-f81ae10a5aed",
+      "date": "2026-02-27",
+      "amount": 0.5,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-02-27",
+      "updatedAt": null
+    },
+    {
+      "id": "ff14088a-0361-4570-9dd8-5dd1c2b11093",
+      "projectId": "2c30ee9f-34e8-4553-a9c4-92be0a5d1d3f",
+      "date": "2026-02-28",
+      "amount": 2.0,
+      "note": "Compose UI practice",
+      "metric": "",
+      "createdAt": "2026-02-28",
+      "updatedAt": null
+    },
+    {
+      "id": "dcb190ae-9325-4cfa-bc0b-0203ad4b980c",
+      "projectId": "c3bc078c-3732-40c6-b72d-4354f192e8da",
+      "date": "2026-02-28",
+      "amount": 0.5,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-02-28",
+      "updatedAt": null
+    },
+    {
+      "id": "96e1f5f4-4720-45e6-a21b-a6534367b80a",
+      "projectId": "68335138-a73d-46bb-9ba3-b383145f258c",
+      "date": "2026-02-28",
+      "amount": 1.0,
+      "note": "Mindful walk",
+      "metric": "",
+      "createdAt": "2026-02-28",
+      "updatedAt": null
+    },
+    {
+      "id": "ddc5dd4b-3d64-46dd-9d63-2968e39facb5",
+      "projectId": "68335138-a73d-46bb-9ba3-b383145f258c",
+      "date": "2026-03-01",
+      "amount": 1.0,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-03-01",
+      "updatedAt": null
+    },
+    {
+      "id": "a67f2489-f3f4-4541-8695-fe77868fd55f",
+      "projectId": "035abc79-6b94-43fa-b0ff-f81ae10a5aed",
+      "date": "2026-03-01",
+      "amount": 1.0,
+      "note": "Portrait attempt",
+      "metric": "",
+      "createdAt": "2026-03-01",
+      "updatedAt": null
+    },
+    {
+      "id": "43d8aef5-a5f8-4de2-91e5-955309250c66",
+      "projectId": "6af22842-cb3c-4d02-a88d-537f6e87a715",
+      "date": "2026-03-02",
+      "amount": 7.0,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-03-02",
+      "updatedAt": null
+    },
+    {
+      "id": "826afc63-8b75-409a-b230-9ecbb1eadc03",
+      "projectId": "c3bc078c-3732-40c6-b72d-4354f192e8da",
+      "date": "2026-03-02",
+      "amount": 0.15,
+      "note": "Bug fix session",
+      "metric": "",
+      "createdAt": "2026-03-02",
+      "updatedAt": null
+    },
+    {
+      "id": "6b5a193b-5ec2-43de-94ef-616573835a7b",
+      "projectId": "68335138-a73d-46bb-9ba3-b383145f258c",
+      "date": "2026-03-02",
+      "amount": 1.0,
+      "note": "Morning meditation",
+      "metric": "",
+      "createdAt": "2026-03-02",
+      "updatedAt": null
+    },
+    {
+      "id": "5e73f538-996d-40d2-bd9f-0fa811d8088d",
+      "projectId": "ba8ab5ec-d9a4-420a-a46b-e5b00fb80903",
+      "date": "2026-03-02",
+      "amount": 0.5,
+      "note": "Jam session",
+      "metric": "",
+      "createdAt": "2026-03-02",
+      "updatedAt": null
+    },
+    {
+      "id": "c730a788-2a85-45c8-9a26-95beb4f968e1",
+      "projectId": "fea208fe-4208-486e-8058-31c04e350117",
+      "date": "2026-03-02",
+      "amount": 15,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-03-02",
+      "updatedAt": null
+    },
+    {
+      "id": "1589b535-0a4e-44bd-bf11-97e40fe4405b",
+      "projectId": "035abc79-6b94-43fa-b0ff-f81ae10a5aed",
+      "date": "2026-03-02",
+      "amount": 0.75,
+      "note": "Portrait attempt",
+      "metric": "",
+      "createdAt": "2026-03-02",
+      "updatedAt": null
+    },
+    {
+      "id": "95825912-e099-47c3-9ef7-69bfb421fe34",
+      "projectId": "03007c68-89da-4282-b0d2-3f5339789def",
+      "date": "2026-03-02",
+      "amount": 0.2,
+      "note": "Quick songwriting sprint",
+      "metric": "",
+      "createdAt": "2026-03-02",
+      "updatedAt": null
+    },
+    {
+      "id": "2b842f31-513d-4b1c-89e6-7f42114139cf",
+      "projectId": "6af22842-cb3c-4d02-a88d-537f6e87a715",
+      "date": "2026-03-03",
+      "amount": 6.0,
+      "note": "Recovery run",
+      "metric": "",
+      "createdAt": "2026-03-03",
+      "updatedAt": null
+    },
+    {
+      "id": "bc47f6f9-8310-424d-8e1e-a4be56effaf9",
+      "projectId": "1b6bb66c-68db-48c6-b88e-2a4429c17a42",
+      "date": "2026-03-03",
+      "amount": 0.25,
+      "note": "Lunchtime reading",
+      "metric": "",
+      "createdAt": "2026-03-03",
+      "updatedAt": null
+    },
+    {
+      "id": "606ac967-abb6-4636-a2a3-8fdcb94d02a8",
+      "projectId": "2c30ee9f-34e8-4553-a9c4-92be0a5d1d3f",
+      "date": "2026-03-03",
+      "amount": 1.0,
+      "note": "Flow operators study",
+      "metric": "",
+      "createdAt": "2026-03-03",
+      "updatedAt": null
+    },
+    {
+      "id": "b9d620e0-a084-4a3d-b794-2340a2e06729",
+      "projectId": "c3bc078c-3732-40c6-b72d-4354f192e8da",
+      "date": "2026-03-03",
+      "amount": 0.5,
+      "note": "Project milestone hit",
+      "metric": "",
+      "createdAt": "2026-03-03",
+      "updatedAt": null
+    },
+    {
+      "id": "75139bd3-fccf-4b1f-a3ca-db54ec69d192",
+      "projectId": "ba8ab5ec-d9a4-420a-a46b-e5b00fb80903",
+      "date": "2026-03-03",
+      "amount": 2.0,
+      "note": "Music theory study",
+      "metric": "",
+      "createdAt": "2026-03-03",
+      "updatedAt": null
+    },
+    {
+      "id": "329d23ee-39a1-4b0b-8222-4cb6ca76dd16",
+      "projectId": "fea208fe-4208-486e-8058-31c04e350117",
+      "date": "2026-03-03",
+      "amount": 50,
+      "note": "Research paper",
+      "metric": "",
+      "createdAt": "2026-03-03",
+      "updatedAt": null
+    },
+    {
+      "id": "56cba5b8-5041-431f-933d-332f27decdee",
+      "projectId": "1b6bb66c-68db-48c6-b88e-2a4429c17a42",
+      "date": "2026-03-04",
+      "amount": 0.3,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-03-04",
+      "updatedAt": null
+    },
+    {
+      "id": "3078c963-7a61-41f4-a0a3-150647097e0d",
+      "projectId": "2c30ee9f-34e8-4553-a9c4-92be0a5d1d3f",
+      "date": "2026-03-04",
+      "amount": 3.0,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-03-04",
+      "updatedAt": null
+    },
+    {
+      "id": "6079649e-25da-47bc-9159-588d2601f56d",
+      "projectId": "c3bc078c-3732-40c6-b72d-4354f192e8da",
+      "date": "2026-03-04",
+      "amount": 0.2,
+      "note": "Client call + deliverable",
+      "metric": "",
+      "createdAt": "2026-03-04",
+      "updatedAt": null
+    },
+    {
+      "id": "5c30ad77-7f2d-4db8-90b6-080129a114a1",
+      "projectId": "68335138-a73d-46bb-9ba3-b383145f258c",
+      "date": "2026-03-04",
+      "amount": 1.0,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-03-04",
+      "updatedAt": null
+    },
+    {
+      "id": "f5d643f5-4b76-4ac4-9a81-23c3ce04b3a9",
+      "projectId": "fea208fe-4208-486e-8058-31c04e350117",
+      "date": "2026-03-04",
+      "amount": 15,
+      "note": "Research paper",
+      "metric": "",
+      "createdAt": "2026-03-04",
+      "updatedAt": null
+    },
+    {
+      "id": "66389911-46fc-4b6f-b7d3-1df7dafb9a40",
+      "projectId": "035abc79-6b94-43fa-b0ff-f81ae10a5aed",
+      "date": "2026-03-04",
+      "amount": 1.0,
+      "note": "Still life sketch",
+      "metric": "",
+      "createdAt": "2026-03-04",
+      "updatedAt": null
+    },
+    {
+      "id": "c89d5be4-c659-4e3e-9eae-24fafe87f60b",
+      "projectId": "03007c68-89da-4282-b0d2-3f5339789def",
+      "date": "2026-03-04",
+      "amount": 0.1,
+      "note": "Harmonic experiment",
+      "metric": "",
+      "createdAt": "2026-03-04",
+      "updatedAt": null
+    },
+    {
+      "id": "ee8a91bd-1bed-49dc-b852-86139c855bfb",
+      "projectId": "6af22842-cb3c-4d02-a88d-537f6e87a715",
+      "date": "2026-03-05",
+      "amount": 6.0,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-03-05",
+      "updatedAt": null
+    },
+    {
+      "id": "2a2fe005-178d-4ec3-80c5-f82d28ec44d9",
+      "projectId": "2c30ee9f-34e8-4553-a9c4-92be0a5d1d3f",
+      "date": "2026-03-05",
+      "amount": 1.0,
+      "note": "Built a sample app",
+      "metric": "",
+      "createdAt": "2026-03-05",
+      "updatedAt": null
+    },
+    {
+      "id": "8e9c162a-8d10-4a6b-b6d4-f9e1203d982d",
+      "projectId": "c3bc078c-3732-40c6-b72d-4354f192e8da",
+      "date": "2026-03-05",
+      "amount": 0.2,
+      "note": "Bug fix session",
+      "metric": "",
+      "createdAt": "2026-03-05",
+      "updatedAt": null
+    },
+    {
+      "id": "3f9a7df2-ed72-4e56-98f1-ed017c506e27",
+      "projectId": "68335138-a73d-46bb-9ba3-b383145f258c",
+      "date": "2026-03-05",
+      "amount": 1.0,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-03-05",
+      "updatedAt": null
+    },
+    {
+      "id": "b5b0d5ae-df2c-454b-825e-540d3cb30026",
+      "projectId": "9d85e9d8-bdd6-4187-9937-c1464494e662",
+      "date": "2026-03-05",
+      "amount": 0.3,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-03-05",
+      "updatedAt": null
+    },
+    {
+      "id": "5175d474-b4d1-4f64-9049-50a6124713ae",
+      "projectId": "fea208fe-4208-486e-8058-31c04e350117",
+      "date": "2026-03-05",
+      "amount": 10,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-03-05",
+      "updatedAt": null
+    },
+    {
+      "id": "33d9c09b-f2cb-4554-adfe-eecae8ad2cca",
+      "projectId": "03007c68-89da-4282-b0d2-3f5339789def",
+      "date": "2026-03-05",
+      "amount": 0.5,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-03-05",
+      "updatedAt": null
+    },
+    {
+      "id": "c382d07a-0315-4702-9581-a2ad715825f1",
+      "projectId": "6af22842-cb3c-4d02-a88d-537f6e87a715",
+      "date": "2026-03-06",
+      "amount": 12.0,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-03-06",
+      "updatedAt": null
+    },
+    {
+      "id": "9ca85f2e-95d0-48b1-87f9-3430feda3fd8",
+      "projectId": "2c30ee9f-34e8-4553-a9c4-92be0a5d1d3f",
+      "date": "2026-03-06",
+      "amount": 1.5,
+      "note": "Kotlin coroutines deep dive",
+      "metric": "",
+      "createdAt": "2026-03-06",
+      "updatedAt": null
+    },
+    {
+      "id": "2bda7b47-a4de-4403-bda5-6bedc65d0f81",
+      "projectId": "68335138-a73d-46bb-9ba3-b383145f258c",
+      "date": "2026-03-06",
+      "amount": 1.0,
+      "note": "Breathing exercise",
+      "metric": "",
+      "createdAt": "2026-03-06",
+      "updatedAt": null
+    },
+    {
+      "id": "02114095-a39f-41c2-b457-109acdf57d2c",
+      "projectId": "ba8ab5ec-d9a4-420a-a46b-e5b00fb80903",
+      "date": "2026-03-06",
+      "amount": 0.75,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-03-06",
+      "updatedAt": null
+    },
+    {
+      "id": "ca668144-b5f8-43f3-a222-03c991d2d551",
+      "projectId": "fea208fe-4208-486e-8058-31c04e350117",
+      "date": "2026-03-06",
+      "amount": 15,
+      "note": "Read 30 pages",
+      "metric": "",
+      "createdAt": "2026-03-06",
+      "updatedAt": null
+    },
+    {
+      "id": "971d6cc8-ee4e-4ea4-af68-258386c36794",
+      "projectId": "2c30ee9f-34e8-4553-a9c4-92be0a5d1d3f",
+      "date": "2026-03-07",
+      "amount": 2.0,
+      "note": "Room DB exercises",
+      "metric": "",
+      "createdAt": "2026-03-07",
+      "updatedAt": null
+    },
+    {
+      "id": "cdb09053-0ab4-4309-b8a4-de67c1a3e085",
+      "projectId": "68335138-a73d-46bb-9ba3-b383145f258c",
+      "date": "2026-03-07",
+      "amount": 1.0,
+      "note": "Morning meditation",
+      "metric": "",
+      "createdAt": "2026-03-07",
+      "updatedAt": null
+    },
+    {
+      "id": "7bae26d2-ad12-4a0e-934b-c03aa31bc6f7",
+      "projectId": "ba8ab5ec-d9a4-420a-a46b-e5b00fb80903",
+      "date": "2026-03-07",
+      "amount": 2.0,
+      "note": "Strumming patterns",
+      "metric": "",
+      "createdAt": "2026-03-07",
+      "updatedAt": null
+    },
+    {
+      "id": "cc913e22-0168-4ca8-9c71-96be862efada",
+      "projectId": "fea208fe-4208-486e-8058-31c04e350117",
+      "date": "2026-03-07",
+      "amount": 10,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-03-07",
+      "updatedAt": null
+    },
+    {
+      "id": "44165b28-731a-4c4c-a4b7-4634b6c6ad69",
+      "projectId": "68335138-a73d-46bb-9ba3-b383145f258c",
+      "date": "2026-03-08",
+      "amount": 1.0,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-03-08",
+      "updatedAt": null
+    },
+    {
+      "id": "4e84dc92-a8a4-42a6-9ccf-2e61e4d2abe4",
+      "projectId": "6af22842-cb3c-4d02-a88d-537f6e87a715",
+      "date": "2026-03-09",
+      "amount": 12.0,
+      "note": "Park run 5km",
+      "metric": "",
+      "createdAt": "2026-03-09",
+      "updatedAt": null
+    },
+    {
+      "id": "4b1b5822-0f8e-4368-ae26-3fb11eb58e56",
+      "projectId": "1b6bb66c-68db-48c6-b88e-2a4429c17a42",
+      "date": "2026-03-09",
+      "amount": 0.1,
+      "note": "Coffee shop session",
+      "metric": "",
+      "createdAt": "2026-03-09",
+      "updatedAt": null
+    },
+    {
+      "id": "a2d2a517-692b-4fe8-89b1-7dd4610550f9",
+      "projectId": "2c30ee9f-34e8-4553-a9c4-92be0a5d1d3f",
+      "date": "2026-03-09",
+      "amount": 1.0,
+      "note": "Unit testing practice",
+      "metric": "",
+      "createdAt": "2026-03-09",
+      "updatedAt": null
+    },
+    {
+      "id": "3dec09da-d0b1-4e9c-a005-f85a74096da7",
+      "projectId": "68335138-a73d-46bb-9ba3-b383145f258c",
+      "date": "2026-03-09",
+      "amount": 1.0,
+      "note": "Mindful walk",
+      "metric": "",
+      "createdAt": "2026-03-09",
+      "updatedAt": null
+    },
+    {
+      "id": "a1d07115-37cb-4d52-9f99-1ad8eea487da",
+      "projectId": "fea208fe-4208-486e-8058-31c04e350117",
+      "date": "2026-03-09",
+      "amount": 10,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-03-09",
+      "updatedAt": null
+    },
+    {
+      "id": "52698e82-65f1-488e-acd7-c65e5d8de029",
+      "projectId": "6af22842-cb3c-4d02-a88d-537f6e87a715",
+      "date": "2026-03-10",
+      "amount": 7.0,
+      "note": "Trail run",
+      "metric": "",
+      "createdAt": "2026-03-10",
+      "updatedAt": null
+    },
+    {
+      "id": "20eea391-e5e6-41c6-8fba-fe577df48f18",
+      "projectId": "2c30ee9f-34e8-4553-a9c4-92be0a5d1d3f",
+      "date": "2026-03-10",
+      "amount": 2.5,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-03-10",
+      "updatedAt": null
+    },
+    {
+      "id": "ac321e6d-8d13-418b-bdcc-09e27652a4d0",
+      "projectId": "68335138-a73d-46bb-9ba3-b383145f258c",
+      "date": "2026-03-10",
+      "amount": 1.0,
+      "note": "Morning meditation",
+      "metric": "",
+      "createdAt": "2026-03-10",
+      "updatedAt": null
+    },
+    {
+      "id": "bc142015-9930-4fc7-ad2c-20145f550090",
+      "projectId": "9d85e9d8-bdd6-4187-9937-c1464494e662",
+      "date": "2026-03-10",
+      "amount": 0.5,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-03-10",
+      "updatedAt": null
+    },
+    {
+      "id": "6acea185-6fac-429b-bd2a-3999d192a5e6",
+      "projectId": "fea208fe-4208-486e-8058-31c04e350117",
+      "date": "2026-03-10",
+      "amount": 15,
+      "note": "Deep focus reading",
+      "metric": "",
+      "createdAt": "2026-03-10",
+      "updatedAt": null
+    },
+    {
+      "id": "433d86c5-f55a-43cf-8128-bb83cb8cce7a",
+      "projectId": "035abc79-6b94-43fa-b0ff-f81ae10a5aed",
+      "date": "2026-03-10",
+      "amount": 0.75,
+      "note": "Plein air session",
+      "metric": "",
+      "createdAt": "2026-03-10",
+      "updatedAt": null
+    },
+    {
+      "id": "5cec76c3-5bd1-46c1-af8e-0befc9b11649",
+      "projectId": "6af22842-cb3c-4d02-a88d-537f6e87a715",
+      "date": "2026-03-11",
+      "amount": 5.5,
+      "note": "Trail run",
+      "metric": "",
+      "createdAt": "2026-03-11",
+      "updatedAt": null
+    },
+    {
+      "id": "fe0ae3ce-22c0-4b48-9c5e-7c1469776a10",
+      "projectId": "1b6bb66c-68db-48c6-b88e-2a4429c17a42",
+      "date": "2026-03-11",
+      "amount": 1.0,
+      "note": "Finished chapter",
+      "metric": "",
+      "createdAt": "2026-03-11",
+      "updatedAt": null
+    },
+    {
+      "id": "9dc7be9d-28d7-4e46-b9db-47a60fbcf7c1",
+      "projectId": "2c30ee9f-34e8-4553-a9c4-92be0a5d1d3f",
+      "date": "2026-03-11",
+      "amount": 3.0,
+      "note": "Refactored side project",
+      "metric": "",
+      "createdAt": "2026-03-11",
+      "updatedAt": null
+    },
+    {
+      "id": "d2b2faa9-c07f-4f22-b4ab-de49614d19a2",
+      "projectId": "68335138-a73d-46bb-9ba3-b383145f258c",
+      "date": "2026-03-11",
+      "amount": 1.0,
+      "note": "Evening wind-down",
+      "metric": "",
+      "createdAt": "2026-03-11",
+      "updatedAt": null
+    },
+    {
+      "id": "8bf48483-bd56-470e-a285-4cc90557bc07",
+      "projectId": "ba8ab5ec-d9a4-420a-a46b-e5b00fb80903",
+      "date": "2026-03-11",
+      "amount": 1.5,
+      "note": "Scales practice",
+      "metric": "",
+      "createdAt": "2026-03-11",
+      "updatedAt": null
+    },
+    {
+      "id": "8c2ed515-5cdf-44f0-8894-2ff343528156",
+      "projectId": "035abc79-6b94-43fa-b0ff-f81ae10a5aed",
+      "date": "2026-03-11",
+      "amount": 0.25,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-03-11",
+      "updatedAt": null
+    },
+    {
+      "id": "003ee639-ba3c-49f8-b986-48aa82e0fdb8",
+      "projectId": "6af22842-cb3c-4d02-a88d-537f6e87a715",
+      "date": "2026-03-12",
+      "amount": 10.0,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-03-12",
+      "updatedAt": null
+    },
+    {
+      "id": "7ddcff51-9d7a-4221-b509-f62ade3c25df",
+      "projectId": "2c30ee9f-34e8-4553-a9c4-92be0a5d1d3f",
+      "date": "2026-03-12",
+      "amount": 2.5,
+      "note": "Kotlin coroutines deep dive",
+      "metric": "",
+      "createdAt": "2026-03-12",
+      "updatedAt": null
+    },
+    {
+      "id": "63b600e9-6e25-4f08-b501-7d6ac932c25f",
+      "projectId": "68335138-a73d-46bb-9ba3-b383145f258c",
+      "date": "2026-03-12",
+      "amount": 1.0,
+      "note": "Mindful walk",
+      "metric": "",
+      "createdAt": "2026-03-12",
+      "updatedAt": null
+    },
+    {
+      "id": "0c71bc8a-ae38-432e-9e89-8beaf0d05086",
+      "projectId": "ba8ab5ec-d9a4-420a-a46b-e5b00fb80903",
+      "date": "2026-03-12",
+      "amount": 1.5,
+      "note": "Music theory study",
+      "metric": "",
+      "createdAt": "2026-03-12",
+      "updatedAt": null
+    },
+    {
+      "id": "ee46fe33-07c7-4319-81d6-ec8fb215b3b9",
+      "projectId": "1b6bb66c-68db-48c6-b88e-2a4429c17a42",
+      "date": "2026-03-13",
+      "amount": 0.3,
+      "note": "Audiobook on commute",
+      "metric": "",
+      "createdAt": "2026-03-13",
+      "updatedAt": null
+    },
+    {
+      "id": "21e8ec01-06ae-4d3d-b4ca-fcf507729827",
+      "projectId": "68335138-a73d-46bb-9ba3-b383145f258c",
+      "date": "2026-03-13",
+      "amount": 1.0,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-03-13",
+      "updatedAt": null
+    },
+    {
+      "id": "66883380-596f-4e75-abcd-6acbd69c80a0",
+      "projectId": "9d85e9d8-bdd6-4187-9937-c1464494e662",
+      "date": "2026-03-13",
+      "amount": 0.15,
+      "note": "Peer review edits",
+      "metric": "",
+      "createdAt": "2026-03-13",
+      "updatedAt": null
+    },
+    {
+      "id": "9c702e48-fb93-409a-ab8a-d129c61de747",
+      "projectId": "ba8ab5ec-d9a4-420a-a46b-e5b00fb80903",
+      "date": "2026-03-13",
+      "amount": 0.5,
+      "note": "Recording practice",
+      "metric": "",
+      "createdAt": "2026-03-13",
+      "updatedAt": null
+    },
+    {
+      "id": "3d1b6681-9247-4309-8549-c4a715880278",
+      "projectId": "03007c68-89da-4282-b0d2-3f5339789def",
+      "date": "2026-03-13",
+      "amount": 0.5,
+      "note": "Recorded demo",
+      "metric": "",
+      "createdAt": "2026-03-13",
+      "updatedAt": null
+    },
+    {
+      "id": "98282b7c-3cd9-4b95-99e7-06591ba3cc38",
+      "projectId": "6af22842-cb3c-4d02-a88d-537f6e87a715",
+      "date": "2026-03-14",
+      "amount": 3.0,
+      "note": "Track session",
+      "metric": "",
+      "createdAt": "2026-03-14",
+      "updatedAt": null
+    },
+    {
+      "id": "2d67f50d-6bed-4ae9-abd8-5304d1a3c609",
+      "projectId": "1b6bb66c-68db-48c6-b88e-2a4429c17a42",
+      "date": "2026-03-14",
+      "amount": 1.0,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-03-14",
+      "updatedAt": null
+    },
+    {
+      "id": "d4b24647-6711-40af-8f97-35c92b500aa5",
+      "projectId": "68335138-a73d-46bb-9ba3-b383145f258c",
+      "date": "2026-03-14",
+      "amount": 1.0,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-03-14",
+      "updatedAt": null
+    },
+    {
+      "id": "b9fd7482-32e1-4497-924e-51e2056d267b",
+      "projectId": "ba8ab5ec-d9a4-420a-a46b-e5b00fb80903",
+      "date": "2026-03-14",
+      "amount": 1.5,
+      "note": "Jam session",
+      "metric": "",
+      "createdAt": "2026-03-14",
+      "updatedAt": null
+    },
+    {
+      "id": "59cfa69e-b5bb-4d95-b595-df4ab6d74803",
+      "projectId": "68335138-a73d-46bb-9ba3-b383145f258c",
+      "date": "2026-03-15",
+      "amount": 1.0,
+      "note": "Guided session",
+      "metric": "",
+      "createdAt": "2026-03-15",
+      "updatedAt": null
+    },
+    {
+      "id": "70411342-9183-451d-ab71-654113e3d80d",
+      "projectId": "ba8ab5ec-d9a4-420a-a46b-e5b00fb80903",
+      "date": "2026-03-15",
+      "amount": 1.0,
+      "note": "Learned new song",
+      "metric": "",
+      "createdAt": "2026-03-15",
+      "updatedAt": null
+    },
+    {
+      "id": "34ad3e0a-24c2-43c2-a78b-d43d5f001801",
+      "projectId": "6af22842-cb3c-4d02-a88d-537f6e87a715",
+      "date": "2026-03-16",
+      "amount": 4.0,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-03-16",
+      "updatedAt": null
+    },
+    {
+      "id": "6efdf221-3e50-4112-ad52-ae994ef6ff03",
+      "projectId": "1b6bb66c-68db-48c6-b88e-2a4429c17a42",
+      "date": "2026-03-16",
+      "amount": 0.25,
+      "note": "Started new one",
+      "metric": "",
+      "createdAt": "2026-03-16",
+      "updatedAt": null
+    },
+    {
+      "id": "2143f102-71c7-4d4a-bfbd-c6c8ec325d7f",
+      "projectId": "2c30ee9f-34e8-4553-a9c4-92be0a5d1d3f",
+      "date": "2026-03-16",
+      "amount": 2.5,
+      "note": "Room DB exercises",
+      "metric": "",
+      "createdAt": "2026-03-16",
+      "updatedAt": null
+    },
+    {
+      "id": "6acd4edc-8947-4edc-8870-dcf49464b5d7",
+      "projectId": "c3bc078c-3732-40c6-b72d-4354f192e8da",
+      "date": "2026-03-16",
+      "amount": 0.2,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-03-16",
+      "updatedAt": null
+    },
+    {
+      "id": "c2c69b5d-2f79-4e0d-99f1-9ea019d503fa",
+      "projectId": "ba8ab5ec-d9a4-420a-a46b-e5b00fb80903",
+      "date": "2026-03-16",
+      "amount": 1.0,
+      "note": "Jam session",
+      "metric": "",
+      "createdAt": "2026-03-16",
+      "updatedAt": null
+    },
+    {
+      "id": "bbebe614-f927-4e82-a23a-27afc1d478ea",
+      "projectId": "fea208fe-4208-486e-8058-31c04e350117",
+      "date": "2026-03-16",
+      "amount": 20,
+      "note": "Read 30 pages",
+      "metric": "",
+      "createdAt": "2026-03-16",
+      "updatedAt": null
+    },
+    {
+      "id": "fff3259e-b27f-403a-a973-655e61fcee93",
+      "projectId": "03007c68-89da-4282-b0d2-3f5339789def",
+      "date": "2026-03-16",
+      "amount": 0.1,
+      "note": "Lyrics brainstorm",
+      "metric": "",
+      "createdAt": "2026-03-16",
+      "updatedAt": null
+    },
+    {
+      "id": "dd3c331a-8cfd-4af8-bd6f-59325d86f408",
+      "projectId": "6af22842-cb3c-4d02-a88d-537f6e87a715",
+      "date": "2026-03-17",
+      "amount": 12.0,
+      "note": "Interval training",
+      "metric": "",
+      "createdAt": "2026-03-17",
+      "updatedAt": null
+    },
+    {
+      "id": "8c3b87cc-4b09-40da-82c2-18ee4e743d16",
+      "projectId": "1b6bb66c-68db-48c6-b88e-2a4429c17a42",
+      "date": "2026-03-17",
+      "amount": 1.0,
+      "note": "Finished chapter",
+      "metric": "",
+      "createdAt": "2026-03-17",
+      "updatedAt": null
+    },
+    {
+      "id": "0c304d14-d6fb-415f-9b80-045bc4762a09",
+      "projectId": "2c30ee9f-34e8-4553-a9c4-92be0a5d1d3f",
+      "date": "2026-03-17",
+      "amount": 2.5,
+      "note": "Room DB exercises",
+      "metric": "",
+      "createdAt": "2026-03-17",
+      "updatedAt": null
+    },
+    {
+      "id": "0f641a1a-8a6f-4152-ab2d-df9fb509d4ae",
+      "projectId": "68335138-a73d-46bb-9ba3-b383145f258c",
+      "date": "2026-03-17",
+      "amount": 1.0,
+      "note": "Evening wind-down",
+      "metric": "",
+      "createdAt": "2026-03-17",
+      "updatedAt": null
+    },
+    {
+      "id": "903e5d10-8cfd-4661-9961-b0836af0cb9d",
+      "projectId": "9d85e9d8-bdd6-4187-9937-c1464494e662",
+      "date": "2026-03-17",
+      "amount": 0.1,
+      "note": "First draft done",
+      "metric": "",
+      "createdAt": "2026-03-17",
+      "updatedAt": null
+    },
+    {
+      "id": "5d7103ca-e08e-4a3e-8fec-c6a3f4ca95c6",
+      "projectId": "fea208fe-4208-486e-8058-31c04e350117",
+      "date": "2026-03-17",
+      "amount": 25,
+      "note": "Quick chapter",
+      "metric": "",
+      "createdAt": "2026-03-17",
+      "updatedAt": null
+    },
+    {
+      "id": "4494c75a-ec4d-447e-940a-c7cbe01e3c37",
+      "projectId": "03007c68-89da-4282-b0d2-3f5339789def",
+      "date": "2026-03-17",
+      "amount": 0.25,
+      "note": "Recorded demo",
+      "metric": "",
+      "createdAt": "2026-03-17",
+      "updatedAt": null
+    },
+    {
+      "id": "8bc7e7a3-0ae3-4e85-bc5f-e349d9e4f744",
+      "projectId": "6af22842-cb3c-4d02-a88d-537f6e87a715",
+      "date": "2026-03-18",
+      "amount": 3.0,
+      "note": "Recovery run",
+      "metric": "",
+      "createdAt": "2026-03-18",
+      "updatedAt": null
+    },
+    {
+      "id": "e1d50d73-04a2-49eb-b978-b31d6f625c94",
+      "projectId": "68335138-a73d-46bb-9ba3-b383145f258c",
+      "date": "2026-03-18",
+      "amount": 1.0,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-03-18",
+      "updatedAt": null
+    },
+    {
+      "id": "aa9d9229-dddf-42c8-a886-6b99b31362c5",
+      "projectId": "fea208fe-4208-486e-8058-31c04e350117",
+      "date": "2026-03-18",
+      "amount": 40,
+      "note": "Textbook chapter",
+      "metric": "",
+      "createdAt": "2026-03-18",
+      "updatedAt": null
+    },
+    {
+      "id": "15d0be5c-e707-43bb-b87f-3bda392c7567",
+      "projectId": "03007c68-89da-4282-b0d2-3f5339789def",
+      "date": "2026-03-18",
+      "amount": 0.1,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-03-18",
+      "updatedAt": null
+    },
+    {
+      "id": "ed1e6e59-2658-462c-bf52-2f9a63fa5d7d",
+      "projectId": "6af22842-cb3c-4d02-a88d-537f6e87a715",
+      "date": "2026-03-19",
+      "amount": 7.0,
+      "note": "Trail run",
+      "metric": "",
+      "createdAt": "2026-03-19",
+      "updatedAt": null
+    },
+    {
+      "id": "cdf574cd-42c0-4770-803c-f0547401770d",
+      "projectId": "2c30ee9f-34e8-4553-a9c4-92be0a5d1d3f",
+      "date": "2026-03-19",
+      "amount": 2.5,
+      "note": "Room DB exercises",
+      "metric": "",
+      "createdAt": "2026-03-19",
+      "updatedAt": null
+    },
+    {
+      "id": "615b6580-ba11-42c2-91de-572257da46af",
+      "projectId": "68335138-a73d-46bb-9ba3-b383145f258c",
+      "date": "2026-03-19",
+      "amount": 1.0,
+      "note": "Gratitude practice",
+      "metric": "",
+      "createdAt": "2026-03-19",
+      "updatedAt": null
+    },
+    {
+      "id": "47da04cd-407f-4242-929f-62b30ee6a9d7",
+      "projectId": "ba8ab5ec-d9a4-420a-a46b-e5b00fb80903",
+      "date": "2026-03-19",
+      "amount": 0.75,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-03-19",
+      "updatedAt": null
+    },
+    {
+      "id": "3b78fc29-ade3-49aa-a488-678c9c3a3d8e",
+      "projectId": "fea208fe-4208-486e-8058-31c04e350117",
+      "date": "2026-03-19",
+      "amount": 10,
+      "note": "Read 30 pages",
+      "metric": "",
+      "createdAt": "2026-03-19",
+      "updatedAt": null
+    },
+    {
+      "id": "48e489c9-8fe6-4640-80cd-fe8c834abe30",
+      "projectId": "035abc79-6b94-43fa-b0ff-f81ae10a5aed",
+      "date": "2026-03-19",
+      "amount": 0.5,
+      "note": "Still life sketch",
+      "metric": "",
+      "createdAt": "2026-03-19",
+      "updatedAt": null
+    },
+    {
+      "id": "0c5e99eb-1de7-475e-943b-6af0615aae36",
+      "projectId": "6af22842-cb3c-4d02-a88d-537f6e87a715",
+      "date": "2026-03-20",
+      "amount": 5.0,
+      "note": "Morning run",
+      "metric": "",
+      "createdAt": "2026-03-20",
+      "updatedAt": null
+    },
+    {
+      "id": "de0af2ba-aeb4-4326-8460-9b785da169fa",
+      "projectId": "2c30ee9f-34e8-4553-a9c4-92be0a5d1d3f",
+      "date": "2026-03-20",
+      "amount": 1.0,
+      "note": "Refactored side project",
+      "metric": "",
+      "createdAt": "2026-03-20",
+      "updatedAt": null
+    },
+    {
+      "id": "693d8b31-2c58-4954-af84-3fe0173d1ff9",
+      "projectId": "c3bc078c-3732-40c6-b72d-4354f192e8da",
+      "date": "2026-03-20",
+      "amount": 0.25,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-03-20",
+      "updatedAt": null
+    },
+    {
+      "id": "2ce7878e-ddb8-439f-8271-b1f57f901634",
+      "projectId": "68335138-a73d-46bb-9ba3-b383145f258c",
+      "date": "2026-03-20",
+      "amount": 1.0,
+      "note": "Body scan",
+      "metric": "",
+      "createdAt": "2026-03-20",
+      "updatedAt": null
+    },
+    {
+      "id": "b58dfd93-ab5b-42c9-a7a7-632517939e4f",
+      "projectId": "ba8ab5ec-d9a4-420a-a46b-e5b00fb80903",
+      "date": "2026-03-20",
+      "amount": 1.25,
+      "note": "Music theory study",
+      "metric": "",
+      "createdAt": "2026-03-20",
+      "updatedAt": null
+    },
+    {
+      "id": "66609f8f-4761-4de2-a7aa-75a826094741",
+      "projectId": "fea208fe-4208-486e-8058-31c04e350117",
+      "date": "2026-03-20",
+      "amount": 30,
+      "note": "Quick chapter",
+      "metric": "",
+      "createdAt": "2026-03-20",
+      "updatedAt": null
+    },
+    {
+      "id": "5125cc89-7952-43d2-8951-70280decd26a",
+      "projectId": "035abc79-6b94-43fa-b0ff-f81ae10a5aed",
+      "date": "2026-03-20",
+      "amount": 0.5,
+      "note": "Watercolor study",
+      "metric": "",
+      "createdAt": "2026-03-20",
+      "updatedAt": null
+    },
+    {
+      "id": "09d186a1-4278-4325-b942-d01cc5264a72",
+      "projectId": "68335138-a73d-46bb-9ba3-b383145f258c",
+      "date": "2026-03-21",
+      "amount": 1.0,
+      "note": "",
+      "metric": "",
+      "createdAt": "2026-03-21",
+      "updatedAt": null
+    },
+    {
+      "id": "c2b73696-8184-49c5-b461-c9473541c3d7",
+      "projectId": "fea208fe-4208-486e-8058-31c04e350117",
+      "date": "2026-03-21",
+      "amount": 50,
+      "note": "Deep focus reading",
+      "metric": "",
+      "createdAt": "2026-03-21",
+      "updatedAt": null
+    }
+  ],
+  "milestones": [
+    {
+      "id": "8c313801-5b9b-4870-a510-7537dcf23664",
+      "projectId": "6af22842-cb3c-4d02-a88d-537f6e87a715",
+      "name": "First 100km",
+      "date": "2025-12-01",
+      "targetPercent": 20,
+      "targetUnits": 100,
+      "status": "completed"
+    },
+    {
+      "id": "8053f9dd-7725-4565-be19-976f80645e5e",
+      "projectId": "6af22842-cb3c-4d02-a88d-537f6e87a715",
+      "name": "Half distance (250km)",
+      "date": "2026-01-20",
+      "targetPercent": 50,
+      "targetUnits": 250,
+      "status": "completed"
+    },
+    {
+      "id": "213e4204-7088-466b-8cb7-a7539217751a",
+      "projectId": "6af22842-cb3c-4d02-a88d-537f6e87a715",
+      "name": "Race-ready (400km)",
+      "date": "2026-03-01",
+      "targetPercent": 80,
+      "targetUnits": 400,
+      "status": "pending"
+    },
+    {
+      "id": "6282be61-32d9-4ac4-a53d-67048c3bc757",
+      "projectId": "1b6bb66c-68db-48c6-b88e-2a4429c17a42",
+      "name": "10 Books Done",
+      "date": "2025-11-21",
+      "targetPercent": 33,
+      "targetUnits": 10,
+      "status": "completed"
+    },
+    {
+      "id": "1c28dfcd-5006-4e38-b4da-59e8fbf2d28b",
+      "projectId": "1b6bb66c-68db-48c6-b88e-2a4429c17a42",
+      "name": "20 Books Done",
+      "date": "2026-01-20",
+      "targetPercent": 66,
+      "targetUnits": 20,
+      "status": "pending"
+    },
+    {
+      "id": "b0c0b36f-026c-44ce-a8c8-d15fa0c7b038",
+      "projectId": "2c30ee9f-34e8-4553-a9c4-92be0a5d1d3f",
+      "name": "Kotlin Basics (50h)",
+      "date": "2025-12-31",
+      "targetPercent": 25,
+      "targetUnits": 50,
+      "status": "completed"
+    },
+    {
+      "id": "aeb46ff3-7781-402b-8e49-a25c50d0e30a",
+      "projectId": "2c30ee9f-34e8-4553-a9c4-92be0a5d1d3f",
+      "name": "Intermediate (120h)",
+      "date": "2026-02-09",
+      "targetPercent": 60,
+      "targetUnits": 120,
+      "status": "pending"
+    },
+    {
+      "id": "fd0b2f87-5f0e-43cc-b70f-17de4e512ce2",
+      "projectId": "c3bc078c-3732-40c6-b72d-4354f192e8da",
+      "name": "3 Projects Delivered",
+      "date": "2026-01-20",
+      "targetPercent": 25,
+      "targetUnits": 3,
+      "status": "completed"
+    },
+    {
+      "id": "5a3f6f8f-36f3-4e0f-90f6-b01ed3cf8f35",
+      "projectId": "c3bc078c-3732-40c6-b72d-4354f192e8da",
+      "name": "6 Projects Delivered",
+      "date": "2026-02-19",
+      "targetPercent": 50,
+      "targetUnits": 6,
+      "status": "pending"
+    },
+    {
+      "id": "d4ecf9e0-552d-45cd-b1d6-9151280e6616",
+      "projectId": "68335138-a73d-46bb-9ba3-b383145f258c",
+      "name": "30-Day Streak",
+      "date": "2025-11-11",
+      "targetPercent": 8,
+      "targetUnits": 30,
+      "status": "completed"
+    },
+    {
+      "id": "1df3d09d-8a31-46e8-ad42-ed7a3f05b097",
+      "projectId": "68335138-a73d-46bb-9ba3-b383145f258c",
+      "name": "100-Day Streak",
+      "date": "2026-01-20",
+      "targetPercent": 27,
+      "targetUnits": 100,
+      "status": "completed"
+    },
+    {
+      "id": "5a0da737-4dc5-4263-a408-866f8e277147",
+      "projectId": "9d85e9d8-bdd6-4187-9937-c1464494e662",
+      "name": "5 Essays Submitted",
+      "date": "2026-01-30",
+      "targetPercent": 33,
+      "targetUnits": 5,
+      "status": "completed"
+    },
+    {
+      "id": "d25120d7-40a7-42ad-b255-acd03e838362",
+      "projectId": "ba8ab5ec-d9a4-420a-a46b-e5b00fb80903",
+      "name": "100 Hours Practice",
+      "date": "2025-12-31",
+      "targetPercent": 33,
+      "targetUnits": 100,
+      "status": "completed"
+    },
+    {
+      "id": "303a97ee-3b60-49d9-b124-e61c27b150cc",
+      "projectId": "ba8ab5ec-d9a4-420a-a46b-e5b00fb80903",
+      "name": "200 Hours Practice",
+      "date": "2026-03-01",
+      "targetPercent": 66,
+      "targetUnits": 200,
+      "status": "pending"
+    },
+    {
+      "id": "0c463f37-48a2-4e93-8287-a731e8737211",
+      "projectId": "035abc79-6b94-43fa-b0ff-f81ae10a5aed",
+      "name": "First 15 Paintings",
+      "date": "2026-01-10",
+      "targetPercent": 30,
+      "targetUnits": 15,
+      "status": "missed"
+    }
+  ],
+  "tags": [
+    {
+      "id": "a1ba68fd-7cd1-4b71-a67f-50cabfd696e7",
+      "name": "Fitness",
+      "color": "#EF4444",
+      "createdAt": "2025-12-01"
+    },
+    {
+      "id": "9ab032cc-4e32-4044-b311-5240285a42f5",
+      "name": "Learning",
+      "color": "#3B82F6",
+      "createdAt": "2025-12-01"
+    },
+    {
+      "id": "0d8454cf-9567-4680-8764-937b0a2efc6e",
+      "name": "Creative",
+      "color": "#A855F7",
+      "createdAt": "2025-12-01"
+    },
+    {
+      "id": "44498fad-1f59-4399-bade-4d7da7f1e2ae",
+      "name": "Career",
+      "color": "#F59E0B",
+      "createdAt": "2025-12-01"
+    },
+    {
+      "id": "075ea3da-6bd5-428c-b9e8-dfd4a41c9ba6",
+      "name": "Mindfulness",
+      "color": "#10B981",
+      "createdAt": "2025-12-01"
+    }
+  ],
+  "tagMappings": [
+    {
+      "projectId": "6af22842-cb3c-4d02-a88d-537f6e87a715",
+      "tagId": "a1ba68fd-7cd1-4b71-a67f-50cabfd696e7"
+    },
+    {
+      "projectId": "1b6bb66c-68db-48c6-b88e-2a4429c17a42",
+      "tagId": "9ab032cc-4e32-4044-b311-5240285a42f5"
+    },
+    {
+      "projectId": "2c30ee9f-34e8-4553-a9c4-92be0a5d1d3f",
+      "tagId": "9ab032cc-4e32-4044-b311-5240285a42f5"
+    },
+    {
+      "projectId": "2c30ee9f-34e8-4553-a9c4-92be0a5d1d3f",
+      "tagId": "44498fad-1f59-4399-bade-4d7da7f1e2ae"
+    },
+    {
+      "projectId": "c3bc078c-3732-40c6-b72d-4354f192e8da",
+      "tagId": "44498fad-1f59-4399-bade-4d7da7f1e2ae"
+    },
+    {
+      "projectId": "68335138-a73d-46bb-9ba3-b383145f258c",
+      "tagId": "075ea3da-6bd5-428c-b9e8-dfd4a41c9ba6"
+    },
+    {
+      "projectId": "68335138-a73d-46bb-9ba3-b383145f258c",
+      "tagId": "a1ba68fd-7cd1-4b71-a67f-50cabfd696e7"
+    },
+    {
+      "projectId": "9d85e9d8-bdd6-4187-9937-c1464494e662",
+      "tagId": "9ab032cc-4e32-4044-b311-5240285a42f5"
+    },
+    {
+      "projectId": "9d85e9d8-bdd6-4187-9937-c1464494e662",
+      "tagId": "44498fad-1f59-4399-bade-4d7da7f1e2ae"
+    },
+    {
+      "projectId": "ba8ab5ec-d9a4-420a-a46b-e5b00fb80903",
+      "tagId": "0d8454cf-9567-4680-8764-937b0a2efc6e"
+    },
+    {
+      "projectId": "fea208fe-4208-486e-8058-31c04e350117",
+      "tagId": "9ab032cc-4e32-4044-b311-5240285a42f5"
+    },
+    {
+      "projectId": "035abc79-6b94-43fa-b0ff-f81ae10a5aed",
+      "tagId": "0d8454cf-9567-4680-8764-937b0a2efc6e"
+    },
+    {
+      "projectId": "035abc79-6b94-43fa-b0ff-f81ae10a5aed",
+      "tagId": "075ea3da-6bd5-428c-b9e8-dfd4a41c9ba6"
+    },
+    {
+      "projectId": "03007c68-89da-4282-b0d2-3f5339789def",
+      "tagId": "0d8454cf-9567-4680-8764-937b0a2efc6e"
+    }
+  ],
+  "timerSessions": [
+    {
+      "id": "77923d71-a147-4afc-943a-50cd6c912b44",
+      "projectId": "2c30ee9f-34e8-4553-a9c4-92be0a5d1d3f",
+      "startTime": "2026-02-19T09:00:00",
+      "endTime": "2026-02-19T10:15:00",
+      "durationMinutes": 75.0,
+      "date": "2026-02-19"
+    },
+    {
+      "id": "e4df8618-159a-474e-9fa4-7014689848f9",
+      "projectId": "2c30ee9f-34e8-4553-a9c4-92be0a5d1d3f",
+      "startTime": "2026-02-23T14:00:00",
+      "endTime": "2026-02-23T15:00:00",
+      "durationMinutes": 60.0,
+      "date": "2026-02-23"
+    },
+    {
+      "id": "7c805e04-6963-4f3c-8aff-1a3372b47e91",
+      "projectId": "ba8ab5ec-d9a4-420a-a46b-e5b00fb80903",
+      "startTime": "2026-02-24T14:00:00",
+      "endTime": "2026-02-24T16:00:00",
+      "durationMinutes": 120.0,
+      "date": "2026-02-24"
+    },
+    {
+      "id": "c197db00-6940-4c76-a470-01d6d5f73481",
+      "projectId": "2c30ee9f-34e8-4553-a9c4-92be0a5d1d3f",
+      "startTime": "2026-02-25T20:00:00",
+      "endTime": "2026-02-25T21:15:00",
+      "durationMinutes": 75.0,
+      "date": "2026-02-25"
+    },
+    {
+      "id": "630fb780-3a01-4288-b58b-cb56f3f38f2b",
+      "projectId": "ba8ab5ec-d9a4-420a-a46b-e5b00fb80903",
+      "startTime": "2026-02-25T09:00:00",
+      "endTime": "2026-02-25T09:30:00",
+      "durationMinutes": 30.0,
+      "date": "2026-02-25"
+    },
+    {
+      "id": "ecf402cf-fec6-466f-afd3-3b019fa58597",
+      "projectId": "ba8ab5ec-d9a4-420a-a46b-e5b00fb80903",
+      "startTime": "2026-02-26T19:00:00",
+      "endTime": "2026-02-26T20:30:00",
+      "durationMinutes": 90.0,
+      "date": "2026-02-26"
+    },
+    {
+      "id": "e678ebba-10ae-4a30-9a02-d9548f6e712e",
+      "projectId": "ba8ab5ec-d9a4-420a-a46b-e5b00fb80903",
+      "startTime": "2026-03-02T09:00:00",
+      "endTime": "2026-03-02T10:30:00",
+      "durationMinutes": 90.0,
+      "date": "2026-03-02"
+    },
+    {
+      "id": "6b238a18-6970-47a7-ab60-74d9c6f2c7f6",
+      "projectId": "2c30ee9f-34e8-4553-a9c4-92be0a5d1d3f",
+      "startTime": "2026-03-03T15:00:00",
+      "endTime": "2026-03-03T16:30:00",
+      "durationMinutes": 90.0,
+      "date": "2026-03-03"
+    },
+    {
+      "id": "96868227-8038-4f35-99c1-ca6b1393594b",
+      "projectId": "ba8ab5ec-d9a4-420a-a46b-e5b00fb80903",
+      "startTime": "2026-03-03T19:00:00",
+      "endTime": "2026-03-03T20:00:00",
+      "durationMinutes": 60.0,
+      "date": "2026-03-03"
+    },
+    {
+      "id": "1f9c8e01-5cba-4be0-8c8e-b3e53481a84f",
+      "projectId": "2c30ee9f-34e8-4553-a9c4-92be0a5d1d3f",
+      "startTime": "2026-03-05T10:00:00",
+      "endTime": "2026-03-05T10:45:00",
+      "durationMinutes": 45.0,
+      "date": "2026-03-05"
+    },
+    {
+      "id": "2a9fc8e7-75b5-43c5-b70e-8edd398947b8",
+      "projectId": "ba8ab5ec-d9a4-420a-a46b-e5b00fb80903",
+      "startTime": "2026-03-05T10:00:00",
+      "endTime": "2026-03-05T11:00:00",
+      "durationMinutes": 60.0,
+      "date": "2026-03-05"
+    },
+    {
+      "id": "209e558d-4e40-4cec-9381-9896e1ff8ae2",
+      "projectId": "2c30ee9f-34e8-4553-a9c4-92be0a5d1d3f",
+      "startTime": "2026-03-06T09:00:00",
+      "endTime": "2026-03-06T10:30:00",
+      "durationMinutes": 90.0,
+      "date": "2026-03-06"
+    },
+    {
+      "id": "2f25b6f7-c5e0-47a8-afb0-2069bfa1c374",
+      "projectId": "2c30ee9f-34e8-4553-a9c4-92be0a5d1d3f",
+      "startTime": "2026-03-07T16:00:00",
+      "endTime": "2026-03-07T17:00:00",
+      "durationMinutes": 60.0,
+      "date": "2026-03-07"
+    },
+    {
+      "id": "467c0c0b-7db4-4002-bf55-cde331c211ad",
+      "projectId": "2c30ee9f-34e8-4553-a9c4-92be0a5d1d3f",
+      "startTime": "2026-03-09T18:00:00",
+      "endTime": "2026-03-09T18:30:00",
+      "durationMinutes": 30.0,
+      "date": "2026-03-09"
+    },
+    {
+      "id": "d3433bd9-2f1b-4400-96c3-0285ba667af4",
+      "projectId": "2c30ee9f-34e8-4553-a9c4-92be0a5d1d3f",
+      "startTime": "2026-03-11T20:00:00",
+      "endTime": "2026-03-11T22:00:00",
+      "durationMinutes": 120.0,
+      "date": "2026-03-11"
+    },
+    {
+      "id": "2d429634-6c79-4acc-8b9f-760b08c123ea",
+      "projectId": "ba8ab5ec-d9a4-420a-a46b-e5b00fb80903",
+      "startTime": "2026-03-11T14:00:00",
+      "endTime": "2026-03-11T15:15:00",
+      "durationMinutes": 75.0,
+      "date": "2026-03-11"
+    },
+    {
+      "id": "531f05e9-9735-4318-8d66-c830963c26b2",
+      "projectId": "2c30ee9f-34e8-4553-a9c4-92be0a5d1d3f",
+      "startTime": "2026-03-12T20:00:00",
+      "endTime": "2026-03-12T20:30:00",
+      "durationMinutes": 30.0,
+      "date": "2026-03-12"
+    },
+    {
+      "id": "0886c220-383c-4c95-be26-f70a13ed6788",
+      "projectId": "ba8ab5ec-d9a4-420a-a46b-e5b00fb80903",
+      "startTime": "2026-03-13T18:00:00",
+      "endTime": "2026-03-13T18:30:00",
+      "durationMinutes": 30.0,
+      "date": "2026-03-13"
+    },
+    {
+      "id": "d0b03e40-531d-476d-8bd0-e9d8bb7924d9",
+      "projectId": "2c30ee9f-34e8-4553-a9c4-92be0a5d1d3f",
+      "startTime": "2026-03-14T20:00:00",
+      "endTime": "2026-03-14T21:30:00",
+      "durationMinutes": 90.0,
+      "date": "2026-03-14"
+    },
+    {
+      "id": "cdd9d46c-9490-434b-a4ab-c1e7e704bb85",
+      "projectId": "2c30ee9f-34e8-4553-a9c4-92be0a5d1d3f",
+      "startTime": "2026-03-16T18:00:00",
+      "endTime": "2026-03-16T20:00:00",
+      "durationMinutes": 120.0,
+      "date": "2026-03-16"
+    },
+    {
+      "id": "4d28a1f4-10a8-4b1c-a695-7a41825241e0",
+      "projectId": "2c30ee9f-34e8-4553-a9c4-92be0a5d1d3f",
+      "startTime": "2026-03-17T19:00:00",
+      "endTime": "2026-03-17T20:15:00",
+      "durationMinutes": 75.0,
+      "date": "2026-03-17"
+    },
+    {
+      "id": "b4d7ba89-9562-416c-9fbd-ba051bd85927",
+      "projectId": "ba8ab5ec-d9a4-420a-a46b-e5b00fb80903",
+      "startTime": "2026-03-17T18:00:00",
+      "endTime": "2026-03-17T19:15:00",
+      "durationMinutes": 75.0,
+      "date": "2026-03-17"
+    },
+    {
+      "id": "9cdbe31b-3876-4691-b987-56ac4769e6a9",
+      "projectId": "2c30ee9f-34e8-4553-a9c4-92be0a5d1d3f",
+      "startTime": "2026-03-18T20:00:00",
+      "endTime": "2026-03-18T21:15:00",
+      "durationMinutes": 75.0,
+      "date": "2026-03-18"
+    },
+    {
+      "id": "0afa4f6b-e53d-4ac8-b55b-4bef1586d7cc",
+      "projectId": "2c30ee9f-34e8-4553-a9c4-92be0a5d1d3f",
+      "startTime": "2026-03-19T10:00:00",
+      "endTime": "2026-03-19T11:00:00",
+      "durationMinutes": 60.0,
+      "date": "2026-03-19"
+    },
+    {
+      "id": "9db4bf44-9679-43fb-82b7-7920e0576735",
+      "projectId": "ba8ab5ec-d9a4-420a-a46b-e5b00fb80903",
+      "startTime": "2026-03-19T19:00:00",
+      "endTime": "2026-03-19T19:30:00",
+      "durationMinutes": 30.0,
+      "date": "2026-03-19"
+    },
+    {
+      "id": "b0db79f7-531a-4b91-95fa-0dcc13dd513f",
+      "projectId": "2c30ee9f-34e8-4553-a9c4-92be0a5d1d3f",
+      "startTime": "2026-03-20T16:00:00",
+      "endTime": "2026-03-20T16:45:00",
+      "durationMinutes": 45.0,
+      "date": "2026-03-20"
+    }
+  ],
+  "settings": [
+    {
+      "key": "theme_mode",
+      "value": "system"
+    },
+    {
+      "key": "notifications_enabled",
+      "value": "true"
+    },
+    {
+      "key": "task_alerts_enabled",
+      "value": "true"
+    },
+    {
+      "key": "sound_enabled",
+      "value": "true"
+    },
+    {
+      "key": "sound_pack",
+      "value": "SOFT"
+    },
+    {
+      "key": "onboarding_complete",
+      "value": "true"
+    }
+  ]
+}

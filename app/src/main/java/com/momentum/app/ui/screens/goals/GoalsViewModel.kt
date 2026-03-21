@@ -208,9 +208,54 @@ class GoalsViewModel @Inject constructor(
         }
     }
 
+    // Per-goal insights
+    private val _selectedInsightGoal = MutableStateFlow<ProjectDashboardItem?>(null)
+    val selectedInsightGoal: StateFlow<ProjectDashboardItem?> = _selectedInsightGoal.asStateFlow()
+
+    private val _goalTrendData = MutableStateFlow<List<DailyTrendPoint>>(emptyList())
+    val goalTrendData: StateFlow<List<DailyTrendPoint>> = _goalTrendData.asStateFlow()
+
+    private val _goalHeatmapData = MutableStateFlow<List<com.momentum.app.data.dao.DailyTotal>>(emptyList())
+    val goalHeatmapData: StateFlow<List<com.momentum.app.data.dao.DailyTotal>> = _goalHeatmapData.asStateFlow()
+
+    private val _goalStats = MutableStateFlow<GoalStats?>(null)
+    val goalStats: StateFlow<GoalStats?> = _goalStats.asStateFlow()
+
     fun setInsightsMode(enabled: Boolean) {
         _insightsMode.value = enabled
         if (enabled) loadInsights()
+    }
+
+    fun selectInsightGoal(goal: ProjectDashboardItem?) {
+        _selectedInsightGoal.value = goal
+        if (goal != null) loadGoalInsights(goal) else clearGoalInsights()
+    }
+
+    private fun clearGoalInsights() {
+        _goalTrendData.value = emptyList()
+        _goalHeatmapData.value = emptyList()
+        _goalStats.value = null
+    }
+
+    private fun loadGoalInsights(goal: ProjectDashboardItem) {
+        viewModelScope.launch {
+            val today = DateUtils.today()
+            val startDate = java.time.LocalDate.parse(today).minusDays(90).toString()
+            val dailyTotals = projectRepo.getGoalDailyTotals(goal.project.id, startDate, today)
+
+            _goalTrendData.value = AnalyticsEngine.computeDailyTrend(
+                dailyTotals = dailyTotals,
+                dailyTarget = if ((goal.project.totalTarget ?: 0.0) > 0 && goal.requiredToday > 0)
+                    goal.requiredToday else null,
+                todayStr = today,
+            )
+            _goalHeatmapData.value = dailyTotals
+            _goalStats.value = AnalyticsEngine.computeGoalStats(
+                dailyTotals = dailyTotals,
+                todayStr = today,
+                startDate = goal.project.startDate,
+            )
+        }
     }
 
     private fun loadInsights() {
@@ -229,6 +274,9 @@ class GoalsViewModel @Inject constructor(
                 .sortedByDescending { it.streak }
                 .take(3)
                 .map { it.project.name to it.streak }
+
+            // Reload per-goal if one was selected
+            _selectedInsightGoal.value?.let { loadGoalInsights(it) }
         }
     }
 

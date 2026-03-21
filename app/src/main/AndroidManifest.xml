@@ -57,26 +57,25 @@
             android:exported="false" />
 
         <receiver
-            android:name=".widget.DailyDashboardWidgetReceiver"
+            android:name=".widget.GoalDetailsWidgetReceiver"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <action android:name="com.momentum.app.WIDGET_REFRESH" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
-                android:resource="@xml/daily_dashboard_widget_info" />
+                android:resource="@xml/goal_details_widget_info" />
         </receiver>
 
         <receiver
-            android:name=".widget.GoalFocusWidgetReceiver"
+            android:name=".widget.TasksWidgetReceiver"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
-                android:resource="@xml/goal_focus_widget_info" />
+                android:resource="@xml/tasks_widget_info" />
         </receiver>
 
         <receiver
@@ -91,14 +90,14 @@
         </receiver>
 
         <receiver
-            android:name=".widget.TasksWidgetReceiver"
+            android:name=".widget.LogProgressWidgetReceiver"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
-                android:resource="@xml/tasks_widget_info" />
+                android:resource="@xml/log_progress_widget_info" />
         </receiver>
     </application>
 </manifest>

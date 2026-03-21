@@ -30,6 +30,7 @@ class TasksViewModel @Inject constructor(
     private val projectRepo: ProjectRepository,
     val soundManager: SoundManager,
     private val settingsDao: SettingsDao,
+    @dagger.hilt.android.qualifiers.ApplicationContext private val context: android.content.Context,
 ) : ViewModel() {
 
     private val _goals = MutableStateFlow<List<ProjectEntity>>(emptyList())
@@ -91,6 +92,17 @@ class TasksViewModel @Inject constructor(
                         }
                         .thenBy { it.task.dueDate ?: "" }
                 )
+                // Write to SharedPrefs for widget
+                val widgetTasks = _tasks.value.filter { it.task.completedAt == null }.take(5).map { twg ->
+                    com.momentum.app.widget.WidgetTaskData(
+                        id = twg.task.id,
+                        title = twg.task.title,
+                        goalColor = twg.goalColor,
+                        dueDate = twg.task.dueDate,
+                        isCompleted = twg.task.completedAt != null,
+                    )
+                }
+                com.momentum.app.widget.WidgetDataProvider.writeTasks(context, widgetTasks)
             }
         }
         archivedJob = viewModelScope.launch {

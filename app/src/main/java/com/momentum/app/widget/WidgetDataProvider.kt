@@ -1,0 +1,63 @@
+package com.momentum.app.widget
+
+import android.content.Context
+import android.content.SharedPreferences
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
+
+/**
+ * Writes widget data from the app process to SharedPreferences.
+ * Widgets read from these prefs — no Room in the widget process.
+ */
+object WidgetDataProvider {
+
+    private const val PREFS_NAME = "momentum_widget_data"
+    private val json = Json { ignoreUnknownKeys = true }
+
+    private fun prefs(context: Context): SharedPreferences =
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+
+    // ── Write (called from app process) ──
+
+    fun writeGoals(context: Context, goals: List<WidgetGoalData>) {
+        prefs(context).edit().putString("goals", json.encodeToString(goals)).apply()
+    }
+
+    fun writeTasks(context: Context, tasks: List<WidgetTaskData>) {
+        prefs(context).edit().putString("tasks", json.encodeToString(tasks)).apply()
+    }
+
+    // ── Read (called from widget process) ──
+
+    fun readGoals(context: Context): List<WidgetGoalData> {
+        val raw = prefs(context).getString("goals", null) ?: return emptyList()
+        return try { json.decodeFromString(raw) } catch (_: Exception) { emptyList() }
+    }
+
+    fun readTasks(context: Context): List<WidgetTaskData> {
+        val raw = prefs(context).getString("tasks", null) ?: return emptyList()
+        return try { json.decodeFromString(raw) } catch (_: Exception) { emptyList() }
+    }
+}
+
+@Serializable
+data class WidgetGoalData(
+    val id: String,
+    val name: String,
+    val color: String,
+    val unit: String,
+    val progress: Float,
+    val loggedToday: Double,
+    val totalLogged: Double,
+    val totalTarget: Double,
+)
+
+@Serializable
+data class WidgetTaskData(
+    val id: String,
+    val title: String,
+    val goalColor: String?,
+    val dueDate: String?,
+    val isCompleted: Boolean,
+)

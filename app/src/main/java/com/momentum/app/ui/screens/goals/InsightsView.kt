@@ -253,8 +253,8 @@ fun InsightsView(
                     HeatmapGrid(
                         dailyTotals = goalHeatmapData,
                         accentColor = goalColor,
-                        startDate = selectedGoal.project.startDate,
-                        endDate = selectedGoal.project.deadline,
+                        startDate = java.time.LocalDate.now().minusMonths(6).toString(),
+                        endDate = null,
                         todayStr = DateUtils.today(),
                     )
                 }

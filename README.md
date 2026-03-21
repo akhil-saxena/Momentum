@@ -2,7 +2,7 @@
 
 A native Android app for tracking long-term goals with adaptive daily targets, streaks, milestones, and badges.
 
-**[Download APK v1.0.1](https://github.com/akhil-saxena/momentum-android/releases/download/v1.0.1/momentum-v1.0.1-signed.apk)**
+**[Download APK v2.0.0](https://github.com/akhil-saxena/momentum-android/releases/download/v2.0.0/momentum-v2.0.0.apk)**
 
 ## What it does
 
@@ -16,36 +16,34 @@ Momentum helps you break down big goals into daily action. Set a target like "Re
 - **Streaks** — Track consecutive days of activity with rest day support
 - **Milestones** — Set intermediate checkpoints with percentage or unit-based targets
 - **Badges** — Earn 12 achievements for consistency, volume, and streaks
-- **Tasks** — Manage tasks linked to goals with due dates, times, and recurrence
-- **Calendar View** — Visualize daily progress across goals and tasks
-- **Home Screen Widget** — View top goals and log progress without opening the app
+- **Tasks** — Manage tasks linked to goals with due dates, times, recurrence, and long-press context menu
+- **Calendar View** — Visualize daily progress across goals and tasks with goal-color heatmap
+- **Insights** — Goal Strength, smart insight cards, 7-day bar charts, activity heatmap, per-goal analytics
+- **Weekly Digest** — Week-in-review card with stats and encouragement
+- **Onboarding** — Guided first-launch experience with goal templates
+- **Home Screen Widgets** — 4 widgets: Goals, Tasks, Quote, Quick Log (with dark mode support)
+- **Sound Packs** — 3 curated audio packs (Soft, Playful, Mechanical) with volume control
+- **Micro-animations** — Staggered card entry, bounce-on-click, spring progress bars, smooth transitions
+- **Celebrations** — Confetti on achievements, personal best callouts
+- **Time-of-Day UI** — Greeting changes with time, contextual motivational hints
 - **Cloud Sync** — Google Drive backup and restore
 - **Local Backup** — Export/import data as JSON
+- **Share** — Share goal progress card
+- **Midnight Theme** — Secret AMOLED theme (triple-tap version to unlock)
+- **300 Local Quotes** — Curated motivational quotes, no API dependency
 
 ## Architecture
 
 Momentum uses **MVVM** with a clean layered architecture and a pure Kotlin engine layer:
 
 ```
-┌───────────────────────────────────────────────┐
-│             UI (Jetpack Compose)               │
-│        Screens · Components · Theme            │
-└────────────────────┬──────────────────────────┘
-                     │ StateFlow
-┌────────────────────▼──────────────────────────┐
-│              ViewModels (Hilt)                  │
-└──────┬─────────────────────────────┬──────────┘
-       │                             │
-┌──────▼──────────┐     ┌───────────▼───────────┐
-│  Repositories   │────▶│    Engine Layer        │
-│  (data access)  │     │  (pure Kotlin, no      │
-└──────┬──────────┘     │   Android deps)        │
-       │                │  DailyTarget · Streak   │
-┌──────▼──────────┐     │  Badge · Milestone      │
-│   Room (SQLite) │     └───────────────────────┘
-│   8 entities    │
-│   7 DAOs        │
-└─────────────────┘
+UI (Jetpack Compose)
+  ↓ StateFlow
+ViewModels (Hilt)
+  ↓
+Repositories
+  ↓          ↘
+Room (SQLite)  Engine Layer (pure Kotlin, no Android deps)
 ```
 
 The engine layer contains all core business logic as stateless pure functions,
@@ -63,83 +61,19 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for full details.
 | Database | Room (SQLite) |
 | DI | Hilt |
 | Background | WorkManager |
-| Widget | Glance |
+| Widgets | RemoteViews (Goals, Tasks, Log) + Glance (Quote) |
 | Icons | Feather Icons |
 | Cloud | Google Drive API + Google Sign-In |
 | Serialization | kotlinx-serialization + Gson |
 | Build | Gradle (KTS) |
 
-## Project Structure
+## Getting Started
 
-```
-app/src/main/java/com/momentum/app/
-├── data/
-│   ├── dao/            # Room DAOs (Project, Task, Log, Milestone, Tag, Timer, Settings)
-│   ├── db/             # Database class and migrations
-│   ├── model/          # Room entities and domain models
-│   └── repository/     # Repository layer (6 repositories)
-├── di/                 # Hilt modules (Database, Backup)
-├── engine/             # Pure business logic (DailyTarget, Streak, Badge, Milestone)
-├── service/            # Foreground timer service
-├── ui/
-│   ├── components/     # 16 reusable composables
-│   ├── screens/
-│   │   ├── goals/      # Goal CRUD, detail, milestones, timer, progress ring
-│   │   ├── tasks/      # Task list, quick-create, detail
-│   │   ├── calendar/   # Monthly grid, day detail
-│   │   ├── logs/       # Log history, edit modal
-│   │   └── settings/   # Settings, backup, restore, cloud sync
-│   └── theme/          # Colors, typography, spacing tokens, icon mapping
-├── util/               # Date, notification, export, haptic, quote utilities
-└── widget/             # Glance home screen widget
-```
-
-## Building
-
-Requires JDK 17 and Android SDK 35.
-
-```bash
-# Debug build
-./gradlew assembleDebug
-
-# Release build (requires signing config)
-./gradlew assembleRelease
-
-# Run unit tests
-./gradlew testDebugUnitTest
-
-# Install on connected device/emulator
-./gradlew installDebug
-```
-
-## Testing
-
-The engine layer is heavily unit-tested with pure JVM tests (no Android emulator needed):
-
-```bash
-./gradlew testDebugUnitTest
-```
-
-Tests cover:
-- Adaptive daily target computation with lag/lead scenarios
-- Streak calculation with rest day support
-- Badge earning conditions and progress tracking
-- Milestone achievement detection
-- Task recurrence scheduling
-- Icon name resolution
-
-## Requirements
-
-- Android Studio Hedgehog or later
-- JDK 17
-- Android SDK 35 (compile), min SDK 26 (Android 8.0+)
-
-## Download
-
-| Version | Date | Download |
-|---------|------|----------|
-| v1.0.1 | 2025-03-15 | [momentum-v1.0.1-signed.apk](https://github.com/akhil-saxena/momentum-android/releases/download/v1.0.1/momentum-v1.0.1-signed.apk) |
+1. Clone the repo
+2. Open in Android Studio
+3. Build and run on a device/emulator (API 26+)
+4. Import `sample_data.json` via Settings → Import for demo data
 
 ## License
 
-Private project. All rights reserved.
+MIT

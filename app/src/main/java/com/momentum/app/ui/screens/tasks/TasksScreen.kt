@@ -159,11 +159,21 @@ fun TasksScreen(
             }
         },
     ) { padding ->
-        if (filteredTasks.isEmpty() && filteredArchivedTasks.isEmpty() && selectedGoalFilter == null && tasks.isEmpty()) {
+        if (tasks.isEmpty() && selectedGoalFilter == null) {
             Box(modifier = Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
                 EmptyState(
                     title = "No tasks yet",
                     subtitle = "Add your first task to stay organized",
+                    ctaText = "Add Task",
+                    onCta = { showQuickTask = true },
+                    icon = FeatherIcon.resolve("check-circle"),
+                )
+            }
+        } else if (filteredTasks.isEmpty() && filteredArchivedTasks.isEmpty() && selectedGoalFilter != null) {
+            Box(modifier = Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
+                EmptyState(
+                    title = "No tasks for this goal",
+                    subtitle = "Add a task or select a different goal",
                     ctaText = "Add Task",
                     onCta = { showQuickTask = true },
                     icon = FeatherIcon.resolve("check-circle"),

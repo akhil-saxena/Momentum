@@ -24,6 +24,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.momentum.app.ui.components.MomentumDialog
@@ -89,6 +90,16 @@ fun SettingsScreen(
     // Easter egg: triple-tap version to unlock Midnight theme
     var tapCount by remember { mutableIntStateOf(0) }
     var lastTapTime by remember { mutableLongStateOf(0L) }
+
+    // Notification permission launcher (Android 13+)
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        contract = androidx.activity.result.contract.ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        viewModel.setNotificationsEnabled(granted)
+        if (!granted) {
+            Toast.makeText(context, "Notification permission required for reminders", Toast.LENGTH_LONG).show()
+        }
+    }
 
     // Local JSON import launcher
     val importLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
@@ -209,7 +220,18 @@ fun SettingsScreen(
                         Switch(
                             colors = momentumSwitchColors(),
                             checked = notificationsEnabled,
-                            onCheckedChange = { HapticUtils.light(context); viewModel.setNotificationsEnabled(it) },
+                            onCheckedChange = { enabled ->
+                                HapticUtils.light(context)
+                                if (enabled) {
+                                    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+                                        notificationPermissionLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+                                    } else {
+                                        viewModel.setNotificationsEnabled(true)
+                                    }
+                                } else {
+                                    viewModel.setNotificationsEnabled(false)
+                                }
+                            },
                         )
                     },
                 )

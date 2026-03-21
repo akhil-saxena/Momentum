@@ -3,6 +3,7 @@ package com.momentum.app.util
 import android.content.Context
 import android.content.Intent
 import androidx.core.content.FileProvider
+import androidx.room.withTransaction
 import com.google.gson.Gson
 import com.momentum.app.data.db.MomentumDatabase
 import com.momentum.app.data.model.*
@@ -98,17 +99,19 @@ object ExportUtils {
      * @param data the backup data to restore
      */
     suspend fun restoreBackupData(db: MomentumDatabase, data: BackupData) {
-        // Clear all tables first to avoid conflicts
-        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { db.clearAllTables() }
-        // Restore data
-        data.projects.forEach { db.projectDao().upsert(it) }
-        data.tasks.forEach { db.taskDao().upsert(it) }
-        data.logs.forEach { db.logDao().upsert(it) }
-        data.milestones.forEach { db.milestoneDao().upsert(it) }
-        data.tags.forEach { db.tagDao().upsert(it) }
-        data.tagMappings.forEach { db.tagDao().addTagMapping(it) }
-        data.timerSessions.forEach { db.timerDao().insert(it) }
-        data.settings.forEach { db.settingsDao().set(it) }
+        db.withTransaction {
+            // Clear all tables first to avoid conflicts
+            db.clearAllTables()
+            // Restore data — if any insert fails, the entire transaction rolls back
+            data.projects.forEach { db.projectDao().upsert(it) }
+            data.tasks.forEach { db.taskDao().upsert(it) }
+            data.logs.forEach { db.logDao().upsert(it) }
+            data.milestones.forEach { db.milestoneDao().upsert(it) }
+            data.tags.forEach { db.tagDao().upsert(it) }
+            data.tagMappings.forEach { db.tagDao().addTagMapping(it) }
+            data.timerSessions.forEach { db.timerDao().insert(it) }
+            data.settings.forEach { db.settingsDao().set(it) }
+        }
     }
 
     /**

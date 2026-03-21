@@ -227,3 +227,23 @@ data class WeeklyDigestData(
     val streakCallout: String?,
     val encouragement: String,
 )
+
+/** Goal strength score using exponential smoothing — resilient to occasional misses. */
+data class GoalStrength(
+    val strengthPercent: Int,  // 0-100
+    val trend: ScoreTrend,     // UP, DOWN, STABLE vs last week
+    val label: String,         // "Strong", "Building", "Fading", "New"
+)
+
+/** A natural-language insight card. */
+data class InsightCard(
+    val emoji: String,
+    val title: String,
+    val subtitle: String,
+)
+
+/** Weekly completion rate data point — % of daily targets hit. */
+data class CompletionRatePoint(
+    val weekLabel: String,
+    val hitRate: Float,  // 0-1
+)

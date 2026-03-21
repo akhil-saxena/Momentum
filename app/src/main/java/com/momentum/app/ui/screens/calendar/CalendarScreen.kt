@@ -116,12 +116,12 @@ fun CalendarScreen(
             ) {
                 SegmentedButton(
                     selected = calendarMode == "progress",
-                    onClick = { viewModel.setMode("progress") },
+                    onClick = { HapticUtils.light(context); viewModel.setMode("progress") },
                     shape = SegmentedButtonDefaults.itemShape(0, 2),
                 ) { Text("Goals") }
                 SegmentedButton(
                     selected = calendarMode == "tasks",
-                    onClick = { viewModel.setMode("tasks") },
+                    onClick = { HapticUtils.light(context); viewModel.setMode("tasks") },
                     shape = SegmentedButtonDefaults.itemShape(1, 2),
                 ) { Text("Tasks") }
             }
@@ -140,7 +140,7 @@ fun CalendarScreen(
                         } catch (_: Exception) { null }
                         MomentumChip(
                             selected = selectedProject?.id == project.id,
-                            onClick = { viewModel.selectProject(project) },
+                            onClick = { HapticUtils.light(context); viewModel.selectProject(project) },
                             label = project.name,
                             leadingIcon = FeatherIcon.resolve(project.icon),
                             accentColor = chipColor,

@@ -192,7 +192,7 @@ fun GoalsScreen(
                             ) { Text("Goals") }
                             SegmentedButton(
                                 selected = false,
-                                onClick = { viewModel.setInsightsMode(true) },
+                                onClick = { HapticUtils.light(context); viewModel.setInsightsMode(true) },
                                 shape = SegmentedButtonDefaults.itemShape(1, 2),
                             ) { Text("Insights") }
                         }
@@ -401,7 +401,7 @@ fun GoalsScreen(
                 ) {
                     SegmentedButton(
                         selected = false,
-                        onClick = { viewModel.setInsightsMode(false) },
+                        onClick = { HapticUtils.light(context); viewModel.setInsightsMode(false) },
                         shape = SegmentedButtonDefaults.itemShape(0, 2),
                     ) { Text("Goals") }
                     SegmentedButton(

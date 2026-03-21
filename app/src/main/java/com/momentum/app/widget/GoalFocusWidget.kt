@@ -19,10 +19,10 @@ import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
+import androidx.room.Room
 import com.momentum.app.MainActivity
+import com.momentum.app.data.db.MomentumDatabase
 import com.momentum.app.ui.QuickLogActivity
-import com.momentum.app.engine.DailyTargetEngine
-import com.momentum.app.engine.StreakEngine
 import com.momentum.app.util.DateUtils
 import com.momentum.app.util.formatNum
 import kotlinx.coroutines.Dispatchers
@@ -31,61 +31,33 @@ import kotlinx.coroutines.withContext
 class GoalFocusWidget : GlanceAppWidget() {
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        var data: FocusGoalData? = null
-        try {
-            data = withContext(Dispatchers.IO) { loadData(context) }
-        } catch (e: Exception) {
-            Log.e("GoalFocusWidget", "Failed to load", e)
+        val data = withContext(Dispatchers.IO) {
+            try { loadData(context) } catch (e: Exception) {
+                Log.e("GoalFocus", "Load failed", e); null
+            }
         }
-        provideContent {
-            GlanceTheme { FocusContent(data) }
-        }
+        provideContent { GlanceTheme { FocusContent(data) } }
     }
 
-    private suspend fun loadData(context: Context): FocusGoalData? {
-        val db = WidgetDatabase.get(context)
-        val today = DateUtils.today()
-        val project = db.projectDao().getAllProjects()
-            .filter { it.archived == 0 }
-            .firstOrNull() ?: return null
-
-        val totalLogged = db.logDao().getTotalLogged(project.id)
-        val loggedToday = db.logDao().getLoggedForDate(project.id, today)
-        val milestones = db.milestoneDao().getForProject(project.id)
-        val daily = DailyTargetEngine.compute(project, totalLogged, loggedToday, milestones, todayStr = today)
-        val progress = if ((project.totalTarget ?: 0.0) > 0) {
-            (totalLogged / project.totalTarget!!).toFloat().coerceIn(0f, 1f)
-        } else 0f
-        val streak = StreakEngine.computeStreak(project.id, db.logDao(), project.restDays ?: "[]", today)
-
-        return FocusGoalData(
-            id = project.id,
-            name = project.name,
-            color = project.color,
-            progress = progress,
-            streak = streak,
-            todayTarget = "${formatNum(daily.finalRequired)} ${project.unit} today",
-        )
+    private suspend fun loadData(context: Context): FocusData? {
+        val db = Room.databaseBuilder(context.applicationContext, MomentumDatabase::class.java, "momentum.db")
+            .fallbackToDestructiveMigration().build()
+        val project = db.projectDao().getAllProjects().filter { it.archived == 0 }.firstOrNull() ?: run { db.close(); return null }
+        val logged = db.logDao().getTotalLogged(project.id)
+        val loggedToday = db.logDao().getLoggedForDate(project.id, DateUtils.today())
+        val progress = if ((project.totalTarget ?: 0.0) > 0) (logged / project.totalTarget!!).toFloat().coerceIn(0f, 1f) else 0f
+        db.close()
+        return FocusData(project.id, project.name, project.color, progress, "${formatNum(loggedToday)} ${project.unit} today")
     }
 }
 
-private data class FocusGoalData(
-    val id: String,
-    val name: String,
-    val color: String,
-    val progress: Float,
-    val streak: Int,
-    val todayTarget: String,
-)
-
+private data class FocusData(val id: String, val name: String, val color: String, val progress: Float, val todayLabel: String)
 private val GOAL_ID_KEY = ActionParameters.Key<String>("goal_id")
 
 @Composable
-private fun FocusContent(data: FocusGoalData?) {
+private fun FocusContent(data: FocusData?) {
     Row(
-        modifier = GlanceModifier
-            .fillMaxSize()
-            .padding(14.dp)
+        modifier = GlanceModifier.fillMaxSize().padding(14.dp)
             .background(GlanceTheme.colors.surface)
             .clickable(actionStartActivity<MainActivity>()),
         verticalAlignment = Alignment.CenterVertically,
@@ -94,40 +66,19 @@ private fun FocusContent(data: FocusGoalData?) {
             Text("No goals yet", style = TextStyle(fontSize = 12.sp, color = GlanceTheme.colors.onSurfaceVariant))
         } else {
             Column(modifier = GlanceModifier.defaultWeight()) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        data.name,
-                        style = TextStyle(fontWeight = FontWeight.Bold, fontSize = 14.sp, color = GlanceTheme.colors.onSurface),
-                        maxLines = 1,
-                    )
-                    if (data.streak > 0) {
-                        Spacer(GlanceModifier.width(6.dp))
-                        Text("\uD83D\uDD25${data.streak}", style = TextStyle(fontSize = 11.sp, color = GlanceTheme.colors.onSurfaceVariant))
-                    }
-                }
+                Text(data.name, style = TextStyle(fontWeight = FontWeight.Bold, fontSize = 14.sp, color = GlanceTheme.colors.onSurface), maxLines = 1)
                 Spacer(GlanceModifier.height(4.dp))
-                LinearProgressIndicator(
-                    progress = data.progress,
-                    modifier = GlanceModifier.fillMaxWidth().height(6.dp),
-                    color = ColorProvider(android.graphics.Color.parseColor(data.color)),
-                    backgroundColor = GlanceTheme.colors.surfaceVariant,
-                )
+                LinearProgressIndicator(progress = data.progress, modifier = GlanceModifier.fillMaxWidth().height(6.dp), color = ColorProvider(android.graphics.Color.parseColor(data.color)), backgroundColor = GlanceTheme.colors.surfaceVariant)
                 Spacer(GlanceModifier.height(3.dp))
-                Text(data.todayTarget, style = TextStyle(fontSize = 11.sp, color = GlanceTheme.colors.onSurfaceVariant))
+                Text(data.todayLabel, style = TextStyle(fontSize = 11.sp, color = GlanceTheme.colors.onSurfaceVariant))
             }
-
             Spacer(GlanceModifier.width(10.dp))
-
             Box(
-                modifier = GlanceModifier
-                    .height(36.dp)
-                    .padding(horizontal = 12.dp)
+                modifier = GlanceModifier.height(36.dp).padding(horizontal = 12.dp)
                     .background(GlanceTheme.colors.primary)
                     .clickable(actionStartActivity<QuickLogActivity>(actionParametersOf(GOAL_ID_KEY to data.id))),
                 contentAlignment = Alignment.Center,
-            ) {
-                Text("Log", style = TextStyle(fontWeight = FontWeight.Bold, fontSize = 13.sp, color = GlanceTheme.colors.onPrimary))
-            }
+            ) { Text("Log", style = TextStyle(fontWeight = FontWeight.Bold, fontSize = 13.sp, color = GlanceTheme.colors.onPrimary)) }
         }
     }
 }

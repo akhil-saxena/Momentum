@@ -107,6 +107,8 @@ fun InsightsView(
     } ?: MaterialTheme.colorScheme.primary
 
     var showingExplanation by remember { mutableStateOf<String?>(null) }
+    var dismissedInsights by remember { mutableStateOf(setOf<String>()) }
+    val visibleInsights = smartInsights.filter { it.title !in dismissedInsights }
 
     if (showingExplanation != null) {
         AlertDialog(
@@ -176,9 +178,12 @@ fun InsightsView(
         if (selectedGoal == null) {
             // ── Overview mode — only cross-goal insight cards ──
 
-            if (smartInsights.isNotEmpty()) {
-                items(smartInsights, key = { it.title }) { card ->
-                    SwipeDismissInsightCard(card = card)
+            if (visibleInsights.isNotEmpty()) {
+                items(visibleInsights, key = { it.title }) { card ->
+                    SwipeDismissInsightCard(
+                        card = card,
+                        onDismissed = { dismissedInsights = dismissedInsights + card.title },
+                    )
                 }
             }
 
@@ -275,30 +280,27 @@ fun InsightsView(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun SwipeDismissInsightCard(card: InsightCard) {
-    var dismissed by remember { mutableStateOf(false) }
+private fun SwipeDismissInsightCard(card: InsightCard, onDismissed: () -> Unit) {
     val dismissState = rememberSwipeToDismissBoxState(
         confirmValueChange = { value ->
             if (value != SwipeToDismissBoxValue.Settled) {
-                dismissed = true
-                true
-            } else false
+                onDismissed()
+            }
+            false // don't actually dismiss the box — we remove it from the list
         },
     )
 
-    AnimatedVisibility(visible = !dismissed, exit = shrinkVertically() + fadeOut()) {
-        SwipeToDismissBox(
-            state = dismissState,
-            backgroundContent = {},
-        ) {
-            MomentumCard {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(card.emoji, fontSize = 24.sp)
-                    Spacer(Modifier.width(Spacing.md))
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(card.title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
-                        Text(card.subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
+    SwipeToDismissBox(
+        state = dismissState,
+        backgroundContent = {},
+    ) {
+        MomentumCard {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(card.emoji, fontSize = 24.sp)
+                Spacer(Modifier.width(Spacing.md))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(card.title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                    Text(card.subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }

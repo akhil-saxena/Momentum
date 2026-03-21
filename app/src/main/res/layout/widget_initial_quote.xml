@@ -12,12 +12,12 @@
         android:text="\u201CThe secret of getting ahead is getting started.\u201D"
         android:textSize="13sp"
         android:textStyle="italic"
-        android:textColor="?android:attr/textColorPrimary" />
+        />
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="\u2014 Mark Twain"
         android:textSize="11sp"
-        android:textColor="?android:attr/textColorSecondary"
+       
         android:layout_marginTop="4dp" />
 </LinearLayout>

@@ -106,7 +106,7 @@ fun TasksScreen(
         if (openNewTask) { showQuickTask = true; onNewTaskConsumed() }
     }
 
-    // Show toast after DB toggle completes — avoids stale UI race condition
+    // Show toast after DB toggle completes
     LaunchedEffect(Unit) {
         viewModel.toggleEvent.collect { result ->
             if (result.completed) {
@@ -117,6 +117,13 @@ fun TasksScreen(
                 HapticUtils.light(context)
                 Toast.makeText(context, "Task restored", Toast.LENGTH_SHORT).show()
             }
+        }
+    }
+    // Show toast after archive
+    LaunchedEffect(Unit) {
+        viewModel.archiveEvent.collect {
+            HapticUtils.light(context)
+            Toast.makeText(context, "Task archived", Toast.LENGTH_SHORT).show()
         }
     }
 

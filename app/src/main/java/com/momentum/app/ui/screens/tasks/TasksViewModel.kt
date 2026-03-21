@@ -173,8 +173,14 @@ class TasksViewModel @Inject constructor(
         }
     }
 
+    private val _archiveEvent = MutableSharedFlow<Unit>()
+    val archiveEvent: SharedFlow<Unit> = _archiveEvent.asSharedFlow()
+
     fun archiveTask(id: String) {
-        viewModelScope.launch { taskRepo.archive(id) }
+        viewModelScope.launch {
+            taskRepo.archive(id)
+            _archiveEvent.emit(Unit)
+        }
     }
 
     fun unarchiveTask(id: String) {

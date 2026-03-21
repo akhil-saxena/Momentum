@@ -204,12 +204,16 @@ data class DailyTrendPoint(
     val targetPace: Double?,
 )
 
-/** Per-goal summary statistics. */
+/** Per-goal summary statistics — adapts labels based on unit type. */
 data class GoalStats(
     val consistencyPercent: Int,
     val bestDay: String?,
     val avgPerDay: Double,
     val totalDaysActive: Int,
+    val isTimeBased: Boolean = true,
+    val avgFrequencyDays: Double = 0.0,
+    val progressPercent: Int = 0,
+    val paceStatus: String? = null,
 )
 
 /** Aggregated data for the weekly digest card on the Goals screen. */

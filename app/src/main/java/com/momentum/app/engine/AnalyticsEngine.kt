@@ -170,15 +170,21 @@ object AnalyticsEngine {
     /**
      * Per-goal summary statistics.
      */
+    private val TIME_UNITS = setOf("hours", "hour", "hrs", "hr", "minutes", "minute", "mins", "min")
+
     fun computeGoalStats(
         dailyTotals: List<DailyTotal>,
         todayStr: String,
         startDate: String?,
+        unit: String = "",
+        totalTarget: Double? = null,
+        totalLogged: Double = 0.0,
     ): GoalStats {
         if (dailyTotals.isEmpty()) {
             return GoalStats(0, null, 0.0, 0)
         }
 
+        val isTimeBased = unit.lowercase() in TIME_UNITS
         val effectiveStart = if (startDate != null) {
             LocalDate.parse(startDate)
         } else {
@@ -199,11 +205,41 @@ object AnalyticsEngine {
 
         val avgPerDay = if (activeDays > 0) dailyTotals.sumOf { it.total } / activeDays else 0.0
 
+        // Frequency: average days between logs (for count-based goals)
+        val logDates = dailyTotals.filter { it.total > 0 }.map { LocalDate.parse(it.date) }.sorted()
+        val avgFrequency = if (logDates.size >= 2) {
+            val gaps = logDates.zipWithNext { a, b -> ChronoUnit.DAYS.between(a, b).toDouble() }
+            gaps.average()
+        } else 0.0
+
+        // Progress percent
+        val progressPercent = if (totalTarget != null && totalTarget > 0) {
+            ((totalLogged / totalTarget) * 100).toInt().coerceIn(0, 100)
+        } else 0
+
+        // Pace status for count-based
+        val paceStatus = if (!isTimeBased && totalTarget != null && totalTarget > 0 && totalDays > 0) {
+            val expectedByNow = totalTarget * totalDays / totalDays.toDouble() // simplified
+            val remaining = totalTarget - totalLogged
+            when {
+                remaining <= 0 -> "Complete!"
+                avgFrequency > 0 && remaining > 0 -> {
+                    val daysNeeded = (remaining * avgFrequency).toInt()
+                    "~$daysNeeded days to go at current pace"
+                }
+                else -> null
+            }
+        } else null
+
         return GoalStats(
             consistencyPercent = consistency.coerceIn(0, 100),
             bestDay = bestDay,
             avgPerDay = avgPerDay,
             totalDaysActive = activeDays,
+            isTimeBased = isTimeBased,
+            avgFrequencyDays = avgFrequency,
+            progressPercent = progressPercent,
+            paceStatus = paceStatus,
         )
     }
 

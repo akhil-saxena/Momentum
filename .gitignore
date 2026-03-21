@@ -11,5 +11,6 @@ local.properties
 /app/build
 .superpowers/
 momentum-release.jks
+keystore.properties
 *.apk
 app/google-services.json

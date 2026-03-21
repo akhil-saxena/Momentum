@@ -44,6 +44,7 @@ class MainActivity : ComponentActivity() {
         }
 
         val goalId = intent?.getStringExtra("goal_id")
+        val openTab = intent?.getIntExtra("open_tab", -1)?.takeIf { it >= 0 }
         val showOnboarding = runBlocking(Dispatchers.IO) {
             settingsDao.get("onboarding_complete") == null
         }
@@ -56,6 +57,7 @@ class MainActivity : ComponentActivity() {
             MomentumTheme(themeMode = themeMode) {
                 MomentumApp(
                     deepLinkGoalId = goalId,
+                    initialTab = openTab,
                     showOnboarding = showOnboarding,
                     onOnboardingComplete = {
                         CoroutineScope(Dispatchers.IO).launch {

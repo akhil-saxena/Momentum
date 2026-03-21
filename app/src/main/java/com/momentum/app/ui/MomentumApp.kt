@@ -51,6 +51,7 @@ enum class Tab(val route: String, val label: String, val iconName: String) {
 @Composable
 fun MomentumApp(
     deepLinkGoalId: String? = null,
+    initialTab: Int? = null,
     showOnboarding: Boolean = false,
     onOnboardingComplete: () -> Unit = {},
 ) {
@@ -66,6 +67,13 @@ fun MomentumApp(
     LaunchedEffect(deepLinkGoalId) {
         if (!deepLinkGoalId.isNullOrEmpty()) {
             navController.navigate("goal/$deepLinkGoalId")
+        }
+    }
+
+    // Handle initial tab from widget
+    LaunchedEffect(initialTab) {
+        if (initialTab != null && initialTab in Tab.entries.indices) {
+            pagerState.scrollToPage(initialTab)
         }
     }
 

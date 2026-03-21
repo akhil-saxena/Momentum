@@ -138,8 +138,12 @@ class TasksViewModel @Inject constructor(
     /** Toggles a task between completed and incomplete, handling recurrence on completion. */
     fun toggleTask(id: String, isCompleted: Boolean) {
         viewModelScope.launch {
-            if (isCompleted) taskRepo.uncomplete(id)
-            else {
+            // Read current state from DB to avoid race with stale UI
+            val task = taskRepo.getById(id) ?: return@launch
+            val actuallyCompleted = task.completedAt != null
+            if (actuallyCompleted) {
+                taskRepo.uncomplete(id)
+            } else {
                 taskRepo.completeWithRecurrence(id)
                 Analytics.taskCompleted()
             }

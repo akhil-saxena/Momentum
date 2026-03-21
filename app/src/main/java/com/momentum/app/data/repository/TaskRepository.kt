@@ -37,6 +37,9 @@ class TaskRepository @Inject constructor(
     fun getActiveAndCompletedToday(today: String): Flow<List<TaskEntity>> =
         taskDao.getActiveAndCompletedToday(today)
 
+    /** Retrieves a task by ID. */
+    suspend fun getById(id: String): TaskEntity? = taskDao.getById(id)
+
     /** Creates a new task. */
     suspend fun create(task: TaskEntity) = taskDao.upsert(task)
 

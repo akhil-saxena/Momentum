@@ -2,7 +2,9 @@ package com.momentum.app.ui.screens.tasks
 
 import android.widget.Toast
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -23,6 +25,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.momentum.app.data.model.TaskEntity
 import com.momentum.app.data.model.TaskWithGoal
 import com.momentum.app.ui.components.EmptyState
+import com.momentum.app.ui.components.MomentumChip
 import com.momentum.app.ui.components.MomentumIconButton
 import com.momentum.app.ui.components.OnboardingTip
 import com.momentum.app.ui.components.TaskCard
@@ -51,6 +54,8 @@ fun TasksScreen(
     onNavigateToSettings: () -> Unit = {},
     openNewTask: Boolean = false,
     onNewTaskConsumed: () -> Unit = {},
+    pendingGoalFilter: String? = null,
+    onGoalFilterConsumed: () -> Unit = {},
     viewModel: TasksViewModel = hiltViewModel(),
 ) {
     val context = LocalContext.current
@@ -60,6 +65,22 @@ fun TasksScreen(
     val archivedTasks by viewModel.archivedTasks.collectAsState()
     val goals by viewModel.goals.collectAsState()
     val tipDismissed by viewModel.tipDismissed.collectAsState()
+    var selectedGoalFilter by remember { mutableStateOf<String?>(null) }
+
+    // Handle deep-link goal filter
+    LaunchedEffect(pendingGoalFilter) {
+        val goalId = pendingGoalFilter ?: return@LaunchedEffect
+        selectedGoalFilter = goalId
+        onGoalFilterConsumed()
+    }
+
+    // Filter tasks by selected goal
+    val filteredTasks = if (selectedGoalFilter != null) {
+        tasks.filter { it.task.goalId == selectedGoalFilter }
+    } else tasks
+    val filteredArchivedTasks = if (selectedGoalFilter != null) {
+        archivedTasks.filter { it.task.goalId == selectedGoalFilter }
+    } else archivedTasks
 
     // Refresh on resume
     val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
@@ -107,7 +128,7 @@ fun TasksScreen(
             }
         },
     ) { padding ->
-        if (tasks.isEmpty() && archivedTasks.isEmpty()) {
+        if (filteredTasks.isEmpty() && filteredArchivedTasks.isEmpty() && selectedGoalFilter == null && tasks.isEmpty()) {
             Box(modifier = Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
                 EmptyState(
                     title = "No tasks yet",
@@ -123,6 +144,33 @@ fun TasksScreen(
                     .fillMaxSize()
                     .padding(padding),
             ) {
+                // Goal filter chips
+                if (goals.isNotEmpty()) {
+                    Row(
+                        modifier = Modifier
+                            .padding(horizontal = Spacing.lg, vertical = Spacing.xs)
+                            .horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                    ) {
+                        MomentumChip(
+                            selected = selectedGoalFilter == null,
+                            onClick = { selectedGoalFilter = null },
+                            label = "All",
+                        )
+                        goals.forEach { goal ->
+                            val chipColor = try {
+                                androidx.compose.ui.graphics.Color(android.graphics.Color.parseColor(goal.color))
+                            } catch (_: Exception) { null }
+                            MomentumChip(
+                                selected = selectedGoalFilter == goal.id,
+                                onClick = { selectedGoalFilter = if (selectedGoalFilter == goal.id) null else goal.id },
+                                label = goal.name,
+                                leadingIcon = FeatherIcon.resolve(goal.icon),
+                                accentColor = chipColor,
+                            )
+                        }
+                    }
+                }
                 LazyColumn(
                     modifier = Modifier.weight(1f),
                     contentPadding = PaddingValues(vertical = Spacing.sm),
@@ -136,7 +184,7 @@ fun TasksScreen(
                             onDismiss = { viewModel.dismissTip() },
                         )
                     }
-                    itemsIndexed(tasks, key = { _, it -> it.task.id }) { index, twg ->
+                    itemsIndexed(filteredTasks, key = { _, it -> it.task.id }) { index, twg ->
                         val today = DateUtils.today()
                         val isOverdue = twg.task.dueDate != null && twg.task.completedAt == null &&
                             DateUtils.isBefore(twg.task.dueDate, today)
@@ -177,8 +225,8 @@ fun TasksScreen(
                     }
 
                     // Archived expanded list (inside scroll)
-                    if (showArchived && archivedTasks.isNotEmpty()) {
-                        items(archivedTasks, key = { "archived_${it.task.id}" }) { twg ->
+                    if (showArchived && filteredArchivedTasks.isNotEmpty()) {
+                        items(filteredArchivedTasks, key = { "archived_${it.task.id}" }) { twg ->
                             ArchivedTaskCard(
                                 twg = twg,
                                 onRestore = { viewModel.unarchiveTask(twg.task.id) },
@@ -191,7 +239,7 @@ fun TasksScreen(
                 }
 
                 // Sticky footer — Archived button
-                if (archivedTasks.isNotEmpty()) {
+                if (filteredArchivedTasks.isNotEmpty()) {
                     TextButton(
                         onClick = { showArchived = !showArchived },
                         modifier = Modifier
@@ -199,7 +247,7 @@ fun TasksScreen(
                             .padding(horizontal = Spacing.lg, vertical = Spacing.xs),
                     ) {
                         Text(
-                            "${if (showArchived) "Hide archived" else "Archived"} (${archivedTasks.size})",
+                            "${if (showArchived) "Hide archived" else "Archived"} (${filteredArchivedTasks.size})",
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             style = MaterialTheme.typography.bodySmall,
                         )

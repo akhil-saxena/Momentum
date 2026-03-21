@@ -81,9 +81,21 @@ fun GoalsScreen(
     onNavigateToGoal: (String) -> Unit = {},
     onNavigateToNewGoal: (String) -> Unit = {},
     onNavigateToSettings: () -> Unit = {},
+    pendingInsightsGoalId: String? = null,
+    onInsightsGoalConsumed: () -> Unit = {},
     viewModel: GoalsViewModel = hiltViewModel(),
 ) {
     val context = LocalContext.current
+
+    // Handle deep-link to Insights for a specific goal
+    LaunchedEffect(pendingInsightsGoalId) {
+        val goalId = pendingInsightsGoalId ?: return@LaunchedEffect
+        viewModel.setInsightsMode(true)
+        // Find the matching goal and select it
+        val goal = viewModel.projects.value.find { it.project.id == goalId }
+        if (goal != null) viewModel.selectInsightGoal(goal)
+        onInsightsGoalConsumed()
+    }
     LaunchedEffect(Unit) { Analytics.screenView("GoalsScreen") }
 
     val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current

@@ -131,7 +131,7 @@ fun TasksScreen(
     var viewArchivedTask by remember { mutableStateOf(false) }
     var showArchived by remember { mutableStateOf(false) }
     var longPressedTask by remember { mutableStateOf<TaskEntity?>(null) }
-    val hasCompleted = tasks.any { it.task.completedAt != null }
+    val hasCompleted = filteredTasks.any { it.task.completedAt != null }
 
     Scaffold(
         topBar = {
@@ -309,7 +309,7 @@ fun TasksScreen(
                     if (hasCompleted) {
                         item {
                             TextButton(
-                                onClick = { viewModel.archiveCompleted() },
+                                onClick = { viewModel.archiveCompleted(selectedGoalFilter) },
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(horizontal = Spacing.lg, vertical = Spacing.sm),

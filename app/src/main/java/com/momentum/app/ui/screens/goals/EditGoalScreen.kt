@@ -354,7 +354,7 @@ fun EditGoalScreen(
                         dismissText = "Cancel",
                         onConfirm = {
                             HapticUtils.error(context)
-                            Toast.makeText(context, "Goal deleted", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, "Goal deleted permanently", Toast.LENGTH_SHORT).show()
                             viewModel.deleteGoal()
                             onNavigateBack()
                         },

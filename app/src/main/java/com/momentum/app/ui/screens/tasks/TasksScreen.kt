@@ -410,7 +410,7 @@ private fun SwipeToDismissTaskCard(
     key(swipeKey) {
     val density = LocalDensity.current
     val dismissState = rememberSwipeToDismissBoxState(
-        positionalThreshold = { with(density) { 48.dp.toPx() } },
+        positionalThreshold = { it * 0.5f },
         confirmValueChange = { value ->
             if (value == SwipeToDismissBoxValue.StartToEnd) {
                 onToggle()

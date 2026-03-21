@@ -151,6 +151,11 @@ class GoalsViewModel @Inject constructor(
             projectRepo.archive(id)
             Analytics.goalArchived()
             refresh()
+            if (_insightsMode.value) loadInsights()
+            if (_selectedInsightGoal.value?.project?.id == id) {
+                _selectedInsightGoal.value = null
+                clearGoalInsights()
+            }
         }
     }
 
@@ -159,6 +164,7 @@ class GoalsViewModel @Inject constructor(
         viewModelScope.launch {
             projectRepo.unarchive(id)
             refresh()
+            if (_insightsMode.value) loadInsights()
         }
     }
 
@@ -168,6 +174,13 @@ class GoalsViewModel @Inject constructor(
             projectRepo.delete(id)
             Analytics.goalDeleted()
             refresh()
+            // Reload insights since data changed
+            if (_insightsMode.value) loadInsights()
+            // Clear per-goal insights if the deleted goal was selected
+            if (_selectedInsightGoal.value?.project?.id == id) {
+                _selectedInsightGoal.value = null
+                clearGoalInsights()
+            }
         }
     }
 
@@ -325,6 +338,8 @@ class GoalsViewModel @Inject constructor(
                 _quote.value = quoteRepo.getDailyQuote()
             }
             loadDigest()
+            // Refresh insights if active
+            if (_insightsMode.value) loadInsights()
             // Write widget data to SharedPreferences for widget process
             writeWidgetData()
         }

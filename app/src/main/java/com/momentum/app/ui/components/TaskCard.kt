@@ -202,7 +202,7 @@ fun TaskCard(
                         modifier = Modifier
                             .fillMaxSize()
                             .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.outlineVariant),
+                            .background(MaterialTheme.colorScheme.outline),
                     ) {
                         Box(
                             modifier = Modifier

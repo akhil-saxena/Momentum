@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="14dp"
+    android:background="@android:color/white">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="☀️ Good Morning"
+        android:textSize="15sp"
+        android:textStyle="bold"
+        android:textColor="#1A1A1A" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="8dp" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Meditate 100 Hours"
+        android:textSize="13sp"
+        android:textColor="#1A1A1A" />
+
+    <ProgressBar
+        android:layout_width="match_parent"
+        android:layout_height="4dp"
+        android:layout_marginTop="3dp"
+        style="@android:style/Widget.ProgressBar.Horizontal"
+        android:progress="60"
+        android:max="100"
+        android:progressTint="#E88D9B" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="1.5 hours today"
+        android:textSize="10sp"
+        android:textColor="#6B6B6B"
+        android:layout_marginTop="2dp" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="6dp" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Run 200km"
+        android:textSize="13sp"
+        android:textColor="#1A1A1A" />
+
+    <ProgressBar
+        android:layout_width="match_parent"
+        android:layout_height="4dp"
+        android:layout_marginTop="3dp"
+        style="@android:style/Widget.ProgressBar.Horizontal"
+        android:progress="30"
+        android:max="100"
+        android:progressTint="#77DD77" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="3 km today"
+        android:textSize="10sp"
+        android:textColor="#6B6B6B"
+        android:layout_marginTop="2dp" />
+</LinearLayout>

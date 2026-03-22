@@ -144,43 +144,36 @@ class CalendarViewModel @Inject constructor(
             val endDate = days.last()
             val map = mutableMapOf<String, DayInfo>()
 
-            when (_calendarMode.value) {
-                "progress" -> {
-                    val project = _selectedProject.value ?: return@launch
-                    val milestones = milestoneDao.getForProject(project.id)
-                    days.forEach { date ->
-                        val logged = logDao.getLoggedForDate(project.id, date)
+            // Unified view: load both progress and tasks for each day
+            val project = _selectedProject.value
+            val milestones = if (project != null) milestoneDao.getForProject(project.id) else emptyList()
+            val tasks = taskDao.getTasksForRange(startDate, endDate)
+            val tasksByDate = tasks.groupBy { it.dueDate }
+            val goalColorMap = _projects.value.associate { it.id to it.color }
+
+            run {
+                days.forEach { date ->
+                    val logged = if (project != null) logDao.getLoggedForDate(project.id, date) else 0.0
+                    val required = if (project != null) {
                         val totalLogged = logDao.getTotalLogged(project.id)
-                        val daily = DailyTargetEngine.compute(
-                            project, totalLogged, logged, milestones, todayStr = date,
-                        )
-                        map[date] = DayInfo(
-                            date = date,
-                            logged = logged,
-                            required = daily.finalRequired,
-                            hasLog = logged > 0,
-                            goalActivityCount = if (logged > 0) 1 else 0,
-                        )
-                    }
-                }
-                "tasks" -> {
-                    val tasks = taskDao.getTasksForRange(startDate, endDate)
-                    val tasksByDate = tasks.groupBy { it.dueDate }
-                    // Build a lookup of goalId → color
-                    val goalColorMap = _projects.value.associate { it.id to it.color }
-                    days.forEach { date ->
-                        val dayTasks = tasksByDate[date] ?: emptyList()
-                        // Collect unique goal colors for tasks on this day
-                        val colors = dayTasks
-                            .mapNotNull { it.goalId?.let { gid -> goalColorMap[gid] } }
-                            .distinct()
-                        map[date] = DayInfo(
-                            date = date,
-                            taskCount = dayTasks.size,
-                            completedTaskCount = dayTasks.count { it.completedAt != null },
-                            goalColors = colors,
-                        )
-                    }
+                        DailyTargetEngine.compute(project, totalLogged, logged, milestones, todayStr = date).finalRequired
+                    } else 0.0
+
+                    val dayTasks = tasksByDate[date] ?: emptyList()
+                    val colors = dayTasks
+                        .mapNotNull { it.goalId?.let { gid -> goalColorMap[gid] } }
+                        .distinct()
+
+                    map[date] = DayInfo(
+                        date = date,
+                        logged = logged,
+                        required = required,
+                        hasLog = logged > 0,
+                        goalActivityCount = if (logged > 0) 1 else 0,
+                        taskCount = dayTasks.size,
+                        completedTaskCount = dayTasks.count { it.completedAt != null },
+                        goalColors = if (project != null) listOf(project.color) else colors,
+                    )
                 }
             }
 

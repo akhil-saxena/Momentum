@@ -54,22 +54,16 @@ fun CalendarScreen(
     val dayData by viewModel.dayData.collectAsState()
     val selectedDay by viewModel.selectedDay.collectAsState()
     val dayDetail by viewModel.dayDetail.collectAsState()
-    val calendarMode by viewModel.calendarMode.collectAsState()
     val projects by viewModel.projects.collectAsState()
     val selectedProject by viewModel.selectedProject.collectAsState()
-    val tipDismissed by viewModel.tipDismissed.collectAsState()
 
     val scope = rememberCoroutineScope()
     val monthName = Month.of(month).getDisplayName(TextStyle.FULL, Locale.getDefault())
 
-    // Accent color: goal color in progress mode, default primary in tasks mode
-    val goalAccentColor = if (calendarMode == "progress") {
-        selectedProject?.color?.let {
-            try { androidx.compose.ui.graphics.Color(android.graphics.Color.parseColor(it)) } catch (_: Exception) { null }
-        } ?: MaterialTheme.colorScheme.primary
-    } else {
-        MaterialTheme.colorScheme.primary
-    }
+    // Accent color: selected goal color or default primary
+    val goalAccentColor = selectedProject?.color?.let {
+        try { androidx.compose.ui.graphics.Color(android.graphics.Color.parseColor(it)) } catch (_: Exception) { null }
+    } ?: MaterialTheme.colorScheme.primary
 
     val pagerState = rememberPagerState(initialPage = 100, pageCount = { 201 })
     var lastPage by remember { mutableIntStateOf(100) }
@@ -102,34 +96,8 @@ fun CalendarScreen(
                 .fillMaxSize()
                 .padding(padding),
         ) {
-            // Onboarding tip
-            OnboardingTip(
-                text = "Switch between Goals and Tasks views to see different data",
-                settingsKey = "tip_calendar_shown",
-                dismissed = tipDismissed,
-                onDismiss = { viewModel.dismissTip() },
-            )
-
-            // Progress / Tasks toggle — segmented button style matching GoalsScreen
-            SingleChoiceSegmentedButtonRow(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = Spacing.lg, vertical = Spacing.xs),
-            ) {
-                SegmentedButton(
-                    selected = calendarMode == "progress",
-                    onClick = { HapticUtils.light(context); viewModel.setMode("progress") },
-                    shape = SegmentedButtonDefaults.itemShape(0, 2),
-                ) { Text("Goals") }
-                SegmentedButton(
-                    selected = calendarMode == "tasks",
-                    onClick = { HapticUtils.light(context); viewModel.setMode("tasks") },
-                    shape = SegmentedButtonDefaults.itemShape(1, 2),
-                ) { Text("Tasks") }
-            }
-
-            // Goal picker — only in progress mode
-            if (calendarMode == "progress" && projects.isNotEmpty()) {
+            // Goal filter chips
+            if (projects.isNotEmpty()) {
                 val chipListState = rememberLazyListState()
                 val selectedChipIndex = projects.indexOfFirst { it.id == selectedProject?.id }
                 LaunchedEffect(selectedChipIndex) {

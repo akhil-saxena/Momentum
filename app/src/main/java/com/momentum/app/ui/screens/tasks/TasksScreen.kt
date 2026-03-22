@@ -264,7 +264,7 @@ fun TasksScreen(
                 }
                 LazyColumn(
                     modifier = Modifier.weight(1f),
-                    contentPadding = PaddingValues(vertical = Spacing.sm),
+                    contentPadding = PaddingValues(top = Spacing.sm, bottom = 72.dp),
                     verticalArrangement = Arrangement.spacedBy(Spacing.sm),
                 ) {
                     item {

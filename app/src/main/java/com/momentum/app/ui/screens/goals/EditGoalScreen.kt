@@ -4,6 +4,7 @@ import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -27,6 +28,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.momentum.app.data.model.TagEntity
 import com.momentum.app.ui.components.MomentumChip
 import com.momentum.app.ui.components.MomentumDialog
 import com.momentum.app.ui.components.MomentumDivider
@@ -92,6 +94,24 @@ fun EditGoalScreen(
             .mapNotNull { it.trim().toIntOrNull() }
         mutableStateListOf<Int>().apply { addAll(parsed) }
     }
+
+    // Tags
+    val allTags by viewModel.allTags.collectAsState()
+    val currentTagIds by viewModel.currentTagIds.collectAsState()
+    val selectedTagIds = remember(p.id) { mutableStateListOf<String>() }
+    var tagsInitialized by remember(p.id) { mutableStateOf(false) }
+    LaunchedEffect(currentTagIds) {
+        if (!tagsInitialized && currentTagIds.isNotEmpty()) {
+            selectedTagIds.clear()
+            selectedTagIds.addAll(currentTagIds)
+            tagsInitialized = true
+        } else if (!tagsInitialized && currentTagIds.isEmpty()) {
+            // Also mark initialized when confirmed empty so we don't re-run
+            tagsInitialized = true
+        }
+    }
+    var showNewTagField by remember { mutableStateOf(false) }
+    var newTagName by remember { mutableStateOf("") }
 
     val selectedColor = try {
         Color(android.graphics.Color.parseColor(color))
@@ -291,11 +311,82 @@ fun EditGoalScreen(
             }
             }
 
+            // 7. Tags section
+            Text("Tags", style = MaterialTheme.typography.labelMedium)
+            Row(
+                modifier = Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                allTags.forEach { tag ->
+                    val tagColor = try {
+                        Color(android.graphics.Color.parseColor(tag.color))
+                    } catch (_: Exception) { null }
+                    MomentumChip(
+                        selected = tag.id in selectedTagIds,
+                        onClick = {
+                            if (tag.id in selectedTagIds) selectedTagIds.remove(tag.id)
+                            else selectedTagIds.add(tag.id)
+                            hasChanges = true
+                        },
+                        label = tag.name,
+                        accentColor = tagColor,
+                    )
+                }
+                MomentumChip(
+                    selected = false,
+                    onClick = { showNewTagField = !showNewTagField },
+                    label = "+",
+                )
+            }
+            if (showNewTagField) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    MomentumTextField(
+                        value = newTagName,
+                        onValueChange = { newTagName = it },
+                        label = "New tag name",
+                        modifier = Modifier.weight(1f),
+                        keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Done),
+                        keyboardActions = KeyboardActions(
+                            onDone = {
+                                if (newTagName.isNotBlank()) {
+                                    viewModel.createTag(newTagName) { tag ->
+                                        selectedTagIds.add(tag.id)
+                                    }
+                                    newTagName = ""
+                                    showNewTagField = false
+                                    hasChanges = true
+                                }
+                            },
+                        ),
+                    )
+                    OutlinedButton(
+                        onClick = {
+                            if (newTagName.isNotBlank()) {
+                                viewModel.createTag(newTagName) { tag ->
+                                    selectedTagIds.add(tag.id)
+                                }
+                                newTagName = ""
+                                showNewTagField = false
+                                hasChanges = true
+                            }
+                        },
+                        shape = RoundedCornerShape(Radius.md),
+                    ) {
+                        Text("Add")
+                    }
+                }
+            }
+
             // Save button
             Button(
                 onClick = {
                     if (!saveEnabled) return@Button
-                    viewModel.updateGoal(
+                    viewModel.updateGoalWithTags(
                         p.copy(
                             name = name,
                             icon = icon,
@@ -307,6 +398,7 @@ fun EditGoalScreen(
                             restDays = restDays,
                             updatedAt = DateUtils.today(),
                         ),
+                        selectedTagIds.toSet(),
                     )
                     HapticUtils.success(context)
                     Toast.makeText(context, "Changes saved", Toast.LENGTH_SHORT).show()

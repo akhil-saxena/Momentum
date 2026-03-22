@@ -192,7 +192,31 @@ fun InsightsView(
         }
 
         if (selectedGoal == null) {
-            // ── Overview mode — only cross-goal insight cards ──
+            // ── Overview mode ──
+
+            if (visibleInsights.isEmpty() && goals.isEmpty()) {
+                item {
+                    Box(modifier = Modifier.fillMaxWidth().padding(top = Spacing.xxxl), contentAlignment = Alignment.Center) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Icon(FeatherIcon.resolve("trending-up"), contentDescription = null, modifier = Modifier.size(IconSize.xxl), tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f))
+                            Spacer(Modifier.height(Spacing.md))
+                            Text("No insights yet", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                            Text("Create a goal and log progress to see insights", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                }
+            } else if (visibleInsights.isEmpty() && goals.isNotEmpty()) {
+                item {
+                    Box(modifier = Modifier.fillMaxWidth().padding(top = Spacing.xxxl), contentAlignment = Alignment.Center) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Icon(FeatherIcon.resolve("trending-up"), contentDescription = null, modifier = Modifier.size(IconSize.xxl), tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f))
+                            Spacer(Modifier.height(Spacing.md))
+                            Text("Keep logging", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                            Text("Log a few more sessions to unlock insights", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                }
+            }
 
             if (visibleInsights.isNotEmpty()) {
                 items(visibleInsights, key = { it.title }) { card ->
@@ -205,6 +229,20 @@ fun InsightsView(
 
         } else {
             // ── Per-goal mode ──
+
+            // Empty state if no data for this goal
+            if (goalStrength == null && goalStats == null && goalTrendData.isEmpty() && goalHeatmapData.isEmpty()) {
+                item {
+                    Box(modifier = Modifier.fillMaxWidth().padding(top = Spacing.xxxl), contentAlignment = Alignment.Center) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Icon(FeatherIcon.resolve("activity"), contentDescription = null, modifier = Modifier.size(IconSize.xxl), tint = goalColor.copy(alpha = 0.5f))
+                            Spacer(Modifier.height(Spacing.md))
+                            Text("No data yet", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                            Text("Log progress on this goal to see analytics", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                }
+            }
 
             // 1. Goal Strength card — tappable with explanation
             if (goalStrength != null) {

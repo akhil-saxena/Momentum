@@ -1,6 +1,7 @@
 package com.momentum.app.ui.screens.calendar
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.*
@@ -36,9 +37,11 @@ fun DayDetailSheet(
     dayDetail: DayDetail?,
     selectedGoalUnit: String?,
     selectedGoalColor: Color,
+    selectedGoalId: String? = null,
     goalColorMap: Map<String, String> = emptyMap(),
     onDismiss: () -> Unit,
     onViewTasksForDate: ((String) -> Unit)? = null,
+    onToggleTask: ((String) -> Unit)? = null,
 ) {
     MomentumBottomSheet(visible = dayDetail != null, onDismiss = onDismiss) {
         val detail = dayDetail ?: return@MomentumBottomSheet
@@ -118,8 +121,12 @@ fun DayDetailSheet(
                 }
             }
 
-            // Tasks
-            if (detail.tasks.isNotEmpty()) {
+            // Tasks — filtered by selected goal if one is active
+            val filteredTasks = if (selectedGoalId != null) {
+                detail.tasks.filter { it.goalId == selectedGoalId }
+            } else detail.tasks
+
+            if (filteredTasks.isNotEmpty()) {
                 Spacer(Modifier.height(Spacing.xs))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -133,30 +140,44 @@ fun DayDetailSheet(
                         }
                     }
                 }
-                detail.tasks.forEach { task ->
+                filteredTasks.forEach { task ->
                     val isCompleted = task.completedAt != null
                     val isOverdue = !isCompleted && task.dueDate != null && task.dueDate < DateUtils.today()
-                    // Dot color: goal color if linked, else default
                     val dotColor = task.goalId?.let { gid ->
                         goalColorMap[gid]?.let { hex ->
                             try { Color(android.graphics.Color.parseColor(hex)) } catch (_: Exception) { null }
                         }
                     } ?: MaterialTheme.colorScheme.onSurface
-                    // Text color: green completed, red overdue, default rest
                     val textColor = when {
                         isCompleted -> Color(0xFF4CAF50)
                         isOverdue -> Color(0xFFE05252)
                         else -> MaterialTheme.colorScheme.onSurface
                     }
+                    val checkboxColor = if (isCompleted) Color(0xFF4CAF50) else MaterialTheme.colorScheme.outline
                     MomentumMiniCard {
                         Row(verticalAlignment = Alignment.CenterVertically) {
+                            // Checkbox
                             Box(
                                 modifier = Modifier
-                                    .size(8.dp)
+                                    .size(20.dp)
+                                    .clip(CircleShape)
+                                    .background(checkboxColor)
+                                    .clickable { onToggleTask?.invoke(task.id) },
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                if (isCompleted) {
+                                    Text("\u2713", color = Color.White, style = MaterialTheme.typography.labelSmall)
+                                }
+                            }
+                            Spacer(Modifier.width(Spacing.sm))
+                            // Goal color dot
+                            Box(
+                                modifier = Modifier
+                                    .size(6.dp)
                                     .clip(CircleShape)
                                     .background(dotColor),
                             )
-                            Spacer(Modifier.width(Spacing.sm))
+                            Spacer(Modifier.width(Spacing.xs))
                             Text(
                                 text = task.title,
                                 style = MaterialTheme.typography.bodyMedium,

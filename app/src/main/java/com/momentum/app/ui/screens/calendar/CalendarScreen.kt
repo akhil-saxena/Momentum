@@ -194,11 +194,13 @@ fun CalendarScreen(
         dayDetail = dayDetail,
         selectedGoalUnit = selectedProject?.unit,
         selectedGoalColor = goalAccentColor,
+        selectedGoalId = selectedProject?.id,
         goalColorMap = projects.associate { it.id to it.color },
         onDismiss = { viewModel.dismissDayDetail() },
         onViewTasksForDate = { date ->
             viewModel.dismissDayDetail()
             onNavigateToTasksForDate(date)
         },
+        onToggleTask = { taskId -> viewModel.toggleTask(taskId) },
     )
 }

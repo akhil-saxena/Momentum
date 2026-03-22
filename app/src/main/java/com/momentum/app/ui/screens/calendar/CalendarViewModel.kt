@@ -64,9 +64,6 @@ class CalendarViewModel @Inject constructor(
         viewModelScope.launch {
             projectRepo.getActiveProjects().collect { projects ->
                 _projects.value = projects
-                if (_selectedProject.value == null && projects.isNotEmpty()) {
-                    _selectedProject.value = projects.first()
-                }
                 loadMonthData()
             }
         }

@@ -36,7 +36,7 @@ class GoalDetailsWidget : AppWidgetProvider() {
         val timeOfDay = TimeOfDay.current()
 
         views.setInt(R.id.widget_goals_root, "setBackgroundColor", WidgetTheme.backgroundColor(context))
-        views.setTextViewText(R.id.greeting, "${timeOfDay.emoji} ${timeOfDay.greeting}")
+        views.setTextViewText(R.id.greeting, "Goals")
         views.setTextColor(R.id.greeting, WidgetTheme.textPrimary(context))
 
         // Open app on header tap

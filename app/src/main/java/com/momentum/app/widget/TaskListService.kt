@@ -68,9 +68,9 @@ private class TaskListFactory(
         views.setTextViewText(R.id.task_date, formatDate(task.dueDate))
         views.setTextColor(R.id.task_date, textSecondary)
 
-        // Fill intent for checkbox click
+        // Fill intent for entire row click (checks/unchecks task)
         val fillIntent = Intent().putExtra("task_id", task.id)
-        views.setOnClickFillInIntent(R.id.task_checkbox, fillIntent)
+        views.setOnClickFillInIntent(R.id.task_row_root, fillIntent)
 
         return views
     }

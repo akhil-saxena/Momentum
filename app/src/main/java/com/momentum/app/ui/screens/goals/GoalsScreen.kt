@@ -359,18 +359,37 @@ fun GoalsScreen(
                             }
                         }
 
-                        // Archived button
-                        if (archivedProjects.isNotEmpty()) {
+                        // Single row: Archive completed (left) + Archived count/toggle (right)
+                        val completedGoals = projects.filter {
+                            val target = it.project.totalTarget ?: 0.0
+                            target > 0 && it.totalLogged >= target
+                        }
+                        if (completedGoals.isNotEmpty() || archivedProjects.isNotEmpty()) {
                             item {
-                                TextButton(
-                                    onClick = { showArchived = !showArchived },
+                                Row(
                                     modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.lg, vertical = Spacing.xs),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically,
                                 ) {
-                                    Text(
-                                        "${if (showArchived) "Hide archived" else "Archived"} (${archivedProjects.size})",
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        style = MaterialTheme.typography.bodySmall,
-                                    )
+                                    if (completedGoals.isNotEmpty()) {
+                                        TextButton(onClick = {
+                                            completedGoals.forEach { viewModel.archiveProject(it.project.id) }
+                                            Toast.makeText(context, "${completedGoals.size} completed ${if (completedGoals.size == 1) "goal" else "goals"} archived", Toast.LENGTH_SHORT).show()
+                                        }) {
+                                            Text("Archive completed", style = MaterialTheme.typography.labelSmall)
+                                        }
+                                    } else {
+                                        Spacer(Modifier)
+                                    }
+                                    if (archivedProjects.isNotEmpty()) {
+                                        TextButton(onClick = { showArchived = !showArchived }) {
+                                            Text(
+                                                if (showArchived) "Hide archived (${archivedProjects.size})" else "Archived (${archivedProjects.size})",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            )
+                                        }
+                                    }
                                 }
                             }
                         }

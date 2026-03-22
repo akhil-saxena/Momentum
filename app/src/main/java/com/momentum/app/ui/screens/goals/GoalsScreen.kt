@@ -227,22 +227,6 @@ fun GoalsScreen(
                             }
                         }
 
-                        // Smart insight cards (inline)
-                        if (smartInsights.isNotEmpty()) {
-                            items(smartInsights.take(2), key = { "insight_${it.title}" }) { card ->
-                                MomentumCard(modifier = Modifier.padding(horizontal = Spacing.lg)) {
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Text(card.emoji, fontSize = 20.sp)
-                                        Spacer(Modifier.width(Spacing.md))
-                                        Column(modifier = Modifier.weight(1f)) {
-                                            Text(card.title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
-                                            Text(card.subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                        }
-                                    }
-                                }
-                            }
-                        }
-
                         // Tag filter
                         if (tags.isNotEmpty()) {
                             item {

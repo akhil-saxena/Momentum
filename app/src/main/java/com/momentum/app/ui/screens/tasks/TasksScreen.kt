@@ -395,6 +395,15 @@ fun TasksScreen(
                                 modifier = Modifier.padding(horizontal = Spacing.lg).animateItem(),
                             )
                         }
+                        // Repeat hide button at end of archived list
+                        item {
+                            TextButton(
+                                onClick = { showArchived = false },
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.lg, vertical = Spacing.xs),
+                            ) {
+                                Text("Hide archived", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                            }
+                        }
                     }
                 }
 

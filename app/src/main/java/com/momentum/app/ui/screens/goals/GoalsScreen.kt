@@ -26,6 +26,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.momentum.app.data.model.ProjectDashboardItem
 import com.momentum.app.data.model.ProjectEntity
@@ -146,18 +147,16 @@ fun GoalsScreen(
             TopAppBar(
                 colors = momentumTopAppBarColors(),
                 title = {
-                    val timeOfDay = remember { TimeOfDay.current() }
+                    val today = remember {
+                        java.time.LocalDate.now().format(
+                            java.time.format.DateTimeFormatter.ofPattern("EEEE, d MMMM", java.util.Locale.getDefault())
+                        )
+                    }
                     Column {
                         Text(
-                            text = "${timeOfDay.emoji} ${timeOfDay.greeting}",
+                            text = today,
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.SemiBold,
-                        )
-                        Spacer(Modifier.height(2.dp))
-                        Text(
-                            text = "${DateUtils.formatDisplay(DateUtils.today())} · ${timeOfDay.motivationalHint}",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 },
@@ -171,7 +170,6 @@ fun GoalsScreen(
             )
         },
         floatingActionButton = {
-            if (!insightsMode) {
                 FloatingActionButton(
                     onClick = { onNavigateToNewGoal("goal/new") },
                     containerColor = MaterialTheme.colorScheme.primary,
@@ -179,40 +177,16 @@ fun GoalsScreen(
                 ) {
                     Icon(FeatherIcon.resolve("plus"), contentDescription = "New Goal")
                 }
-            }
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { padding ->
-        Column(
+        LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding),
+            contentPadding = PaddingValues(vertical = Spacing.sm),
+            verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
-            // Stable toggle — stays fixed at top in both modes
-            SingleChoiceSegmentedButtonRow(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = Spacing.lg, vertical = Spacing.xs),
-            ) {
-                SegmentedButton(
-                    selected = !insightsMode,
-                    onClick = { HapticUtils.light(context); viewModel.setInsightsMode(false) },
-                    shape = SegmentedButtonDefaults.itemShape(0, 2),
-                ) { Text("Goals") }
-                SegmentedButton(
-                    selected = insightsMode,
-                    onClick = { HapticUtils.light(context); viewModel.setInsightsMode(true) },
-                    shape = SegmentedButtonDefaults.itemShape(1, 2),
-                ) { Text("Insights") }
-            }
-
-            Crossfade(targetState = insightsMode, animationSpec = tween(300), label = "goals_insights") { isInsights ->
-            if (!isInsights) {
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(vertical = Spacing.sm),
-                    verticalArrangement = Arrangement.spacedBy(Spacing.md),
-                ) {
                     // Weekly digest card
                     if (weeklyDigest != null) {
                         item {
@@ -249,6 +223,22 @@ fun GoalsScreen(
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.md),
                                     )
+                                }
+                            }
+                        }
+
+                        // Smart insight cards (inline)
+                        if (smartInsights.isNotEmpty()) {
+                            items(smartInsights.take(2), key = { "insight_${it.title}" }) { card ->
+                                MomentumCard(modifier = Modifier.padding(horizontal = Spacing.lg)) {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Text(card.emoji, fontSize = 20.sp)
+                                        Spacer(Modifier.width(Spacing.md))
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text(card.title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                                            Text(card.subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -403,28 +393,7 @@ fun GoalsScreen(
                             }
                         }
                     }
-            } else {
-                InsightsView(
-                    score = productivityScore,
-                    weeklyTrend = weeklyTrend,
-                    goalDistribution = goalDistribution,
-                    dayOfWeek = dayOfWeek,
-                    topStreaks = topStreaks,
-                    goals = allProjects,
-                    selectedGoal = selectedInsightGoal,
-                    onGoalSelected = { viewModel.selectInsightGoal(it) },
-                    goalTrendData = goalTrendData,
-                    goalHeatmapData = goalHeatmapData,
-                    goalStats = goalStats,
-                    smartInsights = smartInsights,
-                    completionRate = completionRate,
-                    goalStrength = goalStrength,
-                    modifier = Modifier.fillMaxSize(),
-                )
-            }
-            }
         }
-    }
 
     // Delete confirmation dialog — offers archive or full delete
     if (showDeleteDialog && (projectToDelete != null || archivedProjectToDelete != null)) {

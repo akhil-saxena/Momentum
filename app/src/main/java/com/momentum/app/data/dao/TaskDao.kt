@@ -31,7 +31,7 @@ interface TaskDao {
      *
      * @param today ISO date string for the current day.
      */
-    @Query("SELECT * FROM tasks WHERE archivedAt IS NULL AND (completedAt IS NULL OR completedAt = :today) ORDER BY completedAt IS NOT NULL, dueDate ASC, createdAt DESC")
+    @Query("SELECT * FROM tasks WHERE archivedAt IS NULL AND (completedAt IS NULL OR completedAt = :today) ORDER BY dueDate ASC, createdAt DESC")
     fun getActiveAndCompletedToday(today: String): Flow<List<TaskEntity>>
 
     /** Observes all archived tasks, most recently archived first. */

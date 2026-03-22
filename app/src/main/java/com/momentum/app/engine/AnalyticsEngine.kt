@@ -273,8 +273,11 @@ object AnalyticsEngine {
         }
         val lastWeekSum = lastWeekTotals.sumOf { it.total }
 
-        // Week-over-week change
-        val change = if (lastWeekSum > 0) ((thisWeekSum - lastWeekSum) / lastWeekSum).toFloat() else 0f
+        // Week-over-week change — normalize by days to fairly compare partial current week
+        val daysElapsedThisWeek = ChronoUnit.DAYS.between(thisMonday, today).toInt() + 1
+        val thisWeekAvg = if (daysElapsedThisWeek > 0) thisWeekSum / daysElapsedThisWeek else 0.0
+        val lastWeekAvg = lastWeekSum / 7.0
+        val change = if (lastWeekAvg > 0) ((thisWeekAvg - lastWeekAvg) / lastWeekAvg).toFloat() else 0f
 
         // Best day this week
         val bestDay = thisWeekTotals.maxByOrNull { it.total }
@@ -377,12 +380,14 @@ object AnalyticsEngine {
         val activeLast7 = last7.count { (lookup[it] ?: 0.0) > 0 }
         val missedLast7 = 7 - activeLast7
 
+        val daysActive = ChronoUnit.DAYS.between(start, today).toInt()
         val reason = when {
+            daysActive <= 3 -> "Just getting started — log your first few sessions to build strength"
             activeLast7 == 7 -> "You logged every day this week — perfect consistency"
             activeLast7 >= 5 -> "Active $activeLast7 of 7 days — strong week"
             activeLast7 >= 3 -> "Active $activeLast7 of 7 days — room to improve"
             activeLast7 >= 1 -> "Only $activeLast7 of 7 days active — try to log more consistently"
-            else -> "No activity in the last 7 days — your strength is declining"
+            else -> "No activity in the last 7 days — your strength is fading"
         }
 
         return GoalStrength(percent, trend, label, activeLast7, missedLast7, reason)

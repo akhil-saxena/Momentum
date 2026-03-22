@@ -1,5 +1,7 @@
 package com.momentum.app.ui.screens.settings
 
+import android.content.Intent
+import android.net.Uri
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -344,6 +346,28 @@ fun SettingsScreen(
                 SettingsRow(
                     title = "Privacy Policy",
                     onClick = onNavigateToPrivacy,
+                    showChevron = true,
+                )
+                Div()
+                SettingsRow(
+                    title = "Rate this app",
+                    onClick = {
+                        context.startActivity(
+                            Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=com.momentum.app"))
+                        )
+                    },
+                    showChevron = true,
+                )
+                Div()
+                SettingsRow(
+                    title = "Send Feedback",
+                    onClick = {
+                        val emailIntent = Intent(Intent.ACTION_SENDTO).apply {
+                            data = Uri.parse("mailto:feedback@momentum-app.com")
+                            putExtra(Intent.EXTRA_SUBJECT, "Momentum App Feedback")
+                        }
+                        context.startActivity(Intent.createChooser(emailIntent, "Send Feedback"))
+                    },
                     showChevron = true,
                 )
             }

@@ -1,5 +1,6 @@
 package com.momentum.app.ui.screens.goals
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -7,6 +8,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.graphics.StrokeCap
+import com.momentum.app.ui.components.charts.TrendLineChart
+import com.momentum.app.ui.components.charts.HeatmapGrid
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -104,6 +108,7 @@ fun GoalDetailScreen(
     val trendData by viewModel.trendData.collectAsState()
     val heatmapData by viewModel.heatmapData.collectAsState()
     val goalStats by viewModel.goalStats.collectAsState()
+    val goalStrength by viewModel.goalStrength.collectAsState()
     val personalBest by viewModel.personalBestAmount.collectAsState()
     val maxAllowable by viewModel.maxAllowable.collectAsState()
     val streak by viewModel.streak.collectAsState()
@@ -314,17 +319,6 @@ fun GoalDetailScreen(
                         horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
                     ) {
                         OutlinedButton(
-                            onClick = { onNavigateToInsights(p.id) },
-                            modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(Radius.xl),
-                            colors = ButtonDefaults.outlinedButtonColors(contentColor = projectColor),
-                            border = ButtonDefaults.outlinedButtonBorder(enabled = true),
-                        ) {
-                            Icon(FeatherIcon.resolve("trending-up"), contentDescription = null, modifier = Modifier.size(IconSize.sm))
-                            Spacer(Modifier.width(Spacing.xs))
-                            Text("Insights", style = MaterialTheme.typography.labelMedium)
-                        }
-                        OutlinedButton(
                             onClick = { onNavigateToTasksFiltered(p.id) },
                             modifier = Modifier.weight(1f),
                             shape = RoundedCornerShape(Radius.xl),
@@ -438,6 +432,68 @@ fun GoalDetailScreen(
                             title = "No logs yet",
                             subtitle = "Start logging to track progress",
                             icon = FeatherIcon.resolve("clock"),
+                        )
+                    }
+                }
+
+                // 6. Insights — inline
+                if (goalStats != null || goalStrength != null || trendData.isNotEmpty()) {
+                    item {
+                        MomentumSectionHeader(title = "Insights")
+                    }
+                }
+                if (goalStrength != null) {
+                    item {
+                        MomentumCard {
+                            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                Box(modifier = Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+                                    Canvas(Modifier.fillMaxSize()) {
+                                        val sw = 5.dp.toPx()
+                                        val arcSize = androidx.compose.ui.geometry.Size(size.width - sw, size.height - sw)
+                                        val tl = androidx.compose.ui.geometry.Offset(sw / 2, sw / 2)
+                                        drawArc(projectColor.copy(alpha = 0.12f), -90f, 360f, false, tl, arcSize, style = androidx.compose.ui.graphics.drawscope.Stroke(sw, cap = StrokeCap.Round))
+                                        drawArc(projectColor, -90f, 360f * goalStrength!!.strengthPercent / 100f, false, tl, arcSize, style = androidx.compose.ui.graphics.drawscope.Stroke(sw, cap = StrokeCap.Round))
+                                    }
+                                    Text("${goalStrength!!.strengthPercent}%", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = projectColor)
+                                }
+                                Spacer(Modifier.width(Spacing.md))
+                                Column {
+                                    Text("Goal Strength · ${goalStrength!!.label}", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+                                    Text(goalStrength!!.reason, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                            }
+                        }
+                    }
+                }
+                if (goalStats != null) {
+                    item {
+                        val gs = goalStats!!
+                        MomentumCard {
+                            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                                if (gs.isTimeBased) {
+                                    StatBadge("Consistency", "${gs.consistencyPercent}%", projectColor, Modifier.weight(1f))
+                                    gs.bestDay?.let { StatBadge("Best Day", it, projectColor, Modifier.weight(1f)) }
+                                    StatBadge("Avg/Session", String.format("%.1f", gs.avgPerDay) + " ${p.unit}", projectColor, Modifier.weight(1f))
+                                } else {
+                                    if (gs.progressPercent > 0) StatBadge("Progress", "${gs.progressPercent}%", projectColor, Modifier.weight(1f))
+                                    StatBadge("Active Days", "${gs.totalDaysActive}", projectColor, Modifier.weight(1f))
+                                    gs.bestDay?.let { StatBadge("Best Day", it, projectColor, Modifier.weight(1f)) }
+                                }
+                            }
+                        }
+                    }
+                }
+                if (trendData.isNotEmpty()) {
+                    item { TrendLineChart(data = trendData, accentColor = projectColor) }
+                }
+                if (heatmapData.isNotEmpty()) {
+                    item {
+                        HeatmapGrid(
+                            dailyTotals = heatmapData,
+                            accentColor = projectColor,
+                            startDate = p.startDate,
+                            endDate = p.deadline,
+                            todayStr = DateUtils.today(),
                         )
                     }
                 }
@@ -621,3 +677,18 @@ private fun EditMilestoneDialog(
     }
 }
 
+
+
+@Composable
+private fun StatBadge(label: String, value: String, accentColor: Color, modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(8.dp))
+            .background(accentColor.copy(alpha = 0.08f), RoundedCornerShape(8.dp))
+            .padding(horizontal = Spacing.sm, vertical = Spacing.sm),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(value, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = accentColor)
+        Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}

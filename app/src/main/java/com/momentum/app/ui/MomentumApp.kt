@@ -215,7 +215,10 @@ fun MomentumApp(
                 popEnterTransition = { ScreenTransitions.fadeEnter },
                 popExitTransition = { ScreenTransitions.goalDetailExit },
             ) {
-                EditGoalScreen(onNavigateBack = { navController.popBackStack() })
+                EditGoalScreen(
+                    onNavigateBack = { navController.popBackStack() },
+                    onGoalDeleted = { navController.popBackStack("home", inclusive = false) },
+                )
             }
             composable(
                 route = "milestone/add/{projectId}/{unit}",

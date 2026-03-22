@@ -124,6 +124,20 @@ class CalendarViewModel @Inject constructor(
         _dayDetail.value = null
     }
 
+    /** Toggles a task's completion status and refreshes the day detail. */
+    fun toggleTask(taskId: String) {
+        viewModelScope.launch {
+            val task = taskDao.getById(taskId) ?: return@launch
+            if (task.completedAt != null) {
+                taskDao.setCompleted(taskId, null)
+            } else {
+                taskDao.setCompleted(taskId, com.momentum.app.util.DateUtils.today())
+            }
+            // Refresh day detail
+            _selectedDay.value?.let { selectDay(it) }
+        }
+    }
+
     /** Logs progress for a specific date and refreshes the calendar data. */
     fun logProgress(date: String, amount: Double, note: String, projectId: String, unit: String) {
         viewModelScope.launch {

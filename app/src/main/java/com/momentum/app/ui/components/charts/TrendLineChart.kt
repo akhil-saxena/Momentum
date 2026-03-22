@@ -95,9 +95,10 @@ fun TrendLineChart(
 
         // Chart with Y-axis
         val leftPad = 30.dp
-        val bottomPad = if (days > 7) 28.dp else 18.dp
+        val bottomPad = if (days > 7) 44.dp else 20.dp
+        val chartTotalHeight = if (days > 7) 150.dp else 120.dp
 
-        Canvas(modifier = Modifier.fillMaxWidth().height(120.dp)) {
+        Canvas(modifier = Modifier.fillMaxWidth().height(chartTotalHeight)) {
             val leftPadPx = leftPad.toPx()
             val bottomPadPx = bottomPad.toPx()
             val chartWidth = size.width - leftPadPx
@@ -171,11 +172,12 @@ fun TrendLineChart(
                 )
                 val measured = textMeasurer.measure(label, style)
                 if (days > 7) {
-                    rotate(-45f, pivot = Offset(cx, chartHeight + 4.dp.toPx())) {
-                        drawText(measured, topLeft = Offset(cx - measured.size.width / 2, chartHeight + 2.dp.toPx()))
+                    val labelY = chartHeight + 8.dp.toPx()
+                    rotate(-45f, pivot = Offset(cx, labelY)) {
+                        drawText(measured, topLeft = Offset(cx - measured.size.width / 2, labelY))
                     }
                 } else {
-                    drawText(measured, topLeft = Offset(cx - measured.size.width / 2, chartHeight + 2.dp.toPx()))
+                    drawText(measured, topLeft = Offset(cx - measured.size.width / 2, chartHeight + 4.dp.toPx()))
                 }
             }
         }

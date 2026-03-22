@@ -37,6 +37,50 @@ class SettingsViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
 ) : ViewModel() {
 
+    // Dev stats easter egg
+    data class DevStats(
+        val totalGoals: Int = 0,
+        val activeGoals: Int = 0,
+        val archivedGoals: Int = 0,
+        val totalTasks: Int = 0,
+        val completedTasks: Int = 0,
+        val totalLogs: Int = 0,
+        val totalAmount: Double = 0.0,
+        val firstLogDate: String? = null,
+        val daysActive: Int = 0,
+        val milestonesCompleted: Int = 0,
+        val installDate: String = "",
+    )
+
+    private val _devStats = MutableStateFlow<DevStats?>(null)
+    val devStats: StateFlow<DevStats?> = _devStats.asStateFlow()
+
+    fun loadDevStats() {
+        viewModelScope.launch {
+            val projects = database.projectDao().getAllProjects()
+            val logs = database.logDao().getAll()
+            val tasks = database.taskDao().getAll()
+            val milestones = database.milestoneDao().getAll()
+            val distinctDays = logs.map { it.date }.distinct().size
+            val firstLog = logs.minByOrNull { it.date }?.date
+            val installDate = settingsDao.get("onboarding_complete")?.let { "Since launch" } ?: "Unknown"
+
+            _devStats.value = DevStats(
+                totalGoals = projects.size,
+                activeGoals = projects.count { it.archived == 0 },
+                archivedGoals = projects.count { it.archived != 0 },
+                totalTasks = tasks.size,
+                completedTasks = tasks.count { it.completedAt != null },
+                totalLogs = logs.size,
+                totalAmount = logs.sumOf { it.amount },
+                firstLogDate = firstLog,
+                daysActive = distinctDays,
+                milestonesCompleted = milestones.count { it.status == "completed" },
+                installDate = installDate,
+            )
+        }
+    }
+
     // Theme state (system / light / dark)
     private val _themeMode = MutableStateFlow("system")
     val themeMode: StateFlow<String> = _themeMode.asStateFlow()

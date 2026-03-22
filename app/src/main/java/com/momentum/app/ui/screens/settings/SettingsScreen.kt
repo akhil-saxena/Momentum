@@ -89,9 +89,11 @@ fun SettingsScreen(
     var showDriveSheet by remember { mutableStateOf(false) }
     var showRestoreSheet by remember { mutableStateOf(false) }
 
-    // Easter egg: triple-tap version to unlock Midnight theme
+    // Easter eggs: 3 taps → Midnight theme, 5 taps → dev stats
     var tapCount by remember { mutableIntStateOf(0) }
     var lastTapTime by remember { mutableLongStateOf(0L) }
+    var showDevStats by remember { mutableStateOf(false) }
+    val devStats by viewModel.devStats.collectAsStateWithLifecycle()
 
     // Notification permission launcher (Android 13+)
     val notificationPermissionLauncher = rememberLauncherForActivityResult(
@@ -328,8 +330,12 @@ fun SettingsScreen(
                             tapCount = 1
                         }
                         lastTapTime = now
-                        if (tapCount >= 3 && !midnightUnlocked) {
+                        if (tapCount >= 5) {
                             tapCount = 0
+                            HapticUtils.success(context)
+                            viewModel.loadDevStats()
+                            showDevStats = true
+                        } else if (tapCount >= 3 && !midnightUnlocked) {
                             HapticUtils.success(context)
                             viewModel.unlockMidnight()
                             Toast.makeText(context, "\uD83C\uDF19 Midnight theme unlocked!", Toast.LENGTH_LONG).show()
@@ -406,6 +412,32 @@ fun SettingsScreen(
         )
     }
 
+    // ── Dev Stats easter egg ────────────────────────────────────────────
+    if (showDevStats && devStats != null) {
+        AlertDialog(
+            onDismissRequest = { showDevStats = false },
+            confirmButton = { TextButton(onClick = { showDevStats = false }) { Text("Nice") } },
+            title = { Text("\uD83D\uDEE0\uFE0F Dev Stats") },
+            text = {
+                val s = devStats!!
+                Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                    DevStatRow("Total Goals", "${s.totalGoals}")
+                    DevStatRow("Active Goals", "${s.activeGoals}")
+                    DevStatRow("Archived Goals", "${s.archivedGoals}")
+                    DevStatRow("Total Tasks", "${s.totalTasks}")
+                    DevStatRow("Completed Tasks", "${s.completedTasks}")
+                    DevStatRow("Total Logs", "${s.totalLogs}")
+                    DevStatRow("Total Logged", "${com.momentum.app.util.formatNum(s.totalAmount)}")
+                    DevStatRow("First Log Date", s.firstLogDate ?: "—")
+                    DevStatRow("Days Active", "${s.daysActive}")
+                    DevStatRow("Milestones Hit", "${s.milestonesCompleted}")
+                    DevStatRow("App Installed", s.installDate)
+                    DevStatRow("DB Version", "v4")
+                }
+            },
+        )
+    }
+
     // ── Two-step delete ───────────────────────────────────────────────
     if (deleteStep == 1) {
         MomentumDialog(
@@ -462,6 +494,14 @@ fun SettingsScreen(
             Toast.makeText(context, "Data restored", Toast.LENGTH_SHORT).show()
         },
     )
+}
+
+@Composable
+private fun DevStatRow(label: String, value: String) {
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(value, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium)
+    }
 }
 
 // ── Components ────────────────────────────────────────────────────────

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import com.momentum.app.ui.animation.fadingEdges
 import com.momentum.app.ui.animation.staggeredFadeIn
 import com.momentum.app.ui.animation.bounceOnClick
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -183,7 +184,8 @@ fun GoalsScreen(
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(padding),
+                .padding(padding)
+                .fadingEdges(),
             contentPadding = PaddingValues(top = Spacing.sm, bottom = 72.dp),
             verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {

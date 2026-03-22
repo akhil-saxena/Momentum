@@ -51,6 +51,7 @@ import com.momentum.app.ui.theme.IconSize
 import com.momentum.app.ui.theme.Radius
 import com.momentum.app.ui.theme.Spacing
 import com.momentum.app.ui.animation.animateCountUp
+import com.momentum.app.ui.animation.fadingEdges
 import com.momentum.app.ui.animation.bounceOnClick
 import com.momentum.app.ui.sound.SoundEvent
 import com.momentum.app.util.Analytics
@@ -232,7 +233,8 @@ fun GoalDetailScreen(
             LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(padding),
+                    .padding(padding)
+                    .fadingEdges(),
                 contentPadding = PaddingValues(Spacing.lg),
                 verticalArrangement = Arrangement.spacedBy(Spacing.lg),
             ) {

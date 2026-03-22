@@ -74,6 +74,7 @@ fun TasksScreen(
     val tipDismissed by viewModel.tipDismissed.collectAsState()
     var selectedGoalFilter by remember { mutableStateOf<String?>(null) }
     var selectedDateFilter by remember { mutableStateOf<String?>(null) }
+    var showArchived by remember { mutableStateOf(false) }
 
     // Handle deep-link goal filter
     LaunchedEffect(pendingGoalFilter) {
@@ -101,7 +102,12 @@ fun TasksScreen(
     }
 
     // Filter tasks by selected goal and/or date
-    val filteredTasks = if (selectedDateFilter != null) {
+    val filteredTasks = if (showArchived) {
+        // Archived mode — show only archived tasks
+        var result = archivedTasks
+        if (selectedGoalFilter != null) result = result.filter { it.task.goalId == selectedGoalFilter }
+        result
+    } else if (selectedDateFilter != null) {
         var result = tasksForDate
         if (selectedGoalFilter != null) result = result.filter { it.task.goalId == selectedGoalFilter }
         result
@@ -152,7 +158,6 @@ fun TasksScreen(
 
     var selectedTask by remember { mutableStateOf<TaskEntity?>(null) }
     var viewArchivedTask by remember { mutableStateOf(false) }
-    var showArchived by remember { mutableStateOf(false) }
     var longPressedTask by remember { mutableStateOf<TaskEntity?>(null) }
     val hasCompleted = filteredTasks.any { it.task.completedAt != null }
 
@@ -381,8 +386,8 @@ fun TasksScreen(
                         }
                     }
 
-                    // Archived expanded list (inside scroll)
-                    if (showArchived && filteredArchivedTasks.isNotEmpty()) {
+                    // Archived tasks shown inline when archived chip is active — no separate section needed
+                    if (false) {
                         items(filteredArchivedTasks, key = { "archived_${it.task.id}" }) { twg ->
                             ArchivedTaskCard(
                                 twg = twg,

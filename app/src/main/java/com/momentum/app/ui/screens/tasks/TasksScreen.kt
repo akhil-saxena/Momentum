@@ -370,18 +370,25 @@ fun TasksScreen(
                         }
                     }
 
-                    // Archived toggle — show when archived tasks exist
+                    // Archived — count label + show/hide toggle on one line
                     if (filteredArchivedTasks.isNotEmpty()) {
                         item {
-                            TextButton(
-                                onClick = { showArchived = !showArchived },
+                            Row(
                                 modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.lg, vertical = Spacing.xs),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Text(
-                                    "${if (showArchived) "Hide archived" else "Archived"} (${filteredArchivedTasks.size})",
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    "Archived (${filteredArchivedTasks.size})",
                                     style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
+                                TextButton(onClick = { showArchived = !showArchived }) {
+                                    Text(
+                                        if (showArchived) "Hide" else "Show",
+                                        style = MaterialTheme.typography.labelSmall,
+                                    )
+                                }
                             }
                         }
                     }
@@ -394,15 +401,6 @@ fun TasksScreen(
                                 onClick = { selectedTask = twg.task; viewArchivedTask = true },
                                 modifier = Modifier.padding(horizontal = Spacing.lg).animateItem(),
                             )
-                        }
-                        // Repeat hide button at end of archived list
-                        item {
-                            TextButton(
-                                onClick = { showArchived = false },
-                                modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.lg, vertical = Spacing.xs),
-                            ) {
-                                Text("Hide archived", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
-                            }
                         }
                     }
                 }

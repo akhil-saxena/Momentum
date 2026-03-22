@@ -184,7 +184,7 @@ fun GoalsScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding),
-            contentPadding = PaddingValues(vertical = Spacing.sm),
+            contentPadding = PaddingValues(top = Spacing.sm, bottom = 72.dp),
             verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
                     // Weekly digest card

@@ -42,6 +42,17 @@ class TasksViewModel @Inject constructor(
     private val _archivedTasks = MutableStateFlow<List<TaskWithGoal>>(emptyList())
     val archivedTasks: StateFlow<List<TaskWithGoal>> = _archivedTasks.asStateFlow()
 
+    private val _tasksForDate = MutableStateFlow<List<TaskWithGoal>>(emptyList())
+    val tasksForDate: StateFlow<List<TaskWithGoal>> = _tasksForDate.asStateFlow()
+
+    fun loadTasksForDate(date: String?) {
+        if (date == null) { _tasksForDate.value = emptyList(); return }
+        viewModelScope.launch {
+            val dateTasks = taskRepo.getTasksDueOn(date)
+            _tasksForDate.value = dateTasks.map { it.toTaskWithGoal() }
+        }
+    }
+
     private var projectMap: Map<String, ProjectEntity> = emptyMap()
     private var tasksJob: kotlinx.coroutines.Job? = null
     private var archivedJob: kotlinx.coroutines.Job? = null

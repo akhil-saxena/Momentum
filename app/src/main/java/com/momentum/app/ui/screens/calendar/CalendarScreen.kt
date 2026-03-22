@@ -1,5 +1,6 @@
 package com.momentum.app.ui.screens.calendar
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -151,6 +152,11 @@ fun CalendarScreen(
                     "$monthName $year",
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.clickable {
+                        viewModel.goToToday()
+                        scope.launch { pagerState.scrollToPage(100) }
+                        lastPage = 100
+                    },
                 )
                 MomentumIconButton(
                     icon = Icons.AutoMirrored.Filled.KeyboardArrowRight,
@@ -180,16 +186,6 @@ fun CalendarScreen(
                 )
             }
 
-            // Today button — just below calendar, not pushed to bottom
-            MomentumTextButton(
-                text = "Today",
-                onClick = {
-                    viewModel.goToToday()
-                    scope.launch { pagerState.scrollToPage(100) }
-                    lastPage = 100
-                },
-                modifier = Modifier.align(Alignment.CenterHorizontally).padding(vertical = Spacing.xs),
-            )
         }
     }
 

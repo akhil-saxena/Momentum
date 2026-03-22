@@ -227,15 +227,32 @@ fun GoalsScreen(
                             }
                         }
 
-                        // Tag filter
-                        if (tags.isNotEmpty()) {
+                        // Tag filter + archived chip
+                        if (tags.isNotEmpty() || archivedProjects.isNotEmpty()) {
                             item {
-                                ChipRow(
-                                    chips = tags.map { ChipItem(it.id, it.name) },
-                                    selectedId = selectedTagId,
-                                    onSelect = { HapticUtils.light(context); viewModel.selectTag(it) },
-                                    modifier = Modifier.animateItem(),
-                                )
+                                Row(
+                                    modifier = Modifier.padding(horizontal = Spacing.lg).animateItem(),
+                                    horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                                ) {
+                                    if (tags.isNotEmpty()) {
+                                        ChipRow(
+                                            chips = tags.map { ChipItem(it.id, it.name) },
+                                            selectedId = selectedTagId,
+                                            onSelect = { HapticUtils.light(context); viewModel.selectTag(it) },
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                        if (archivedProjects.isNotEmpty()) {
+                            item {
+                                Row(modifier = Modifier.padding(horizontal = Spacing.lg)) {
+                                    MomentumChip(
+                                        selected = showArchived,
+                                        onClick = { showArchived = !showArchived },
+                                        label = "Archived (${archivedProjects.size})",
+                                    )
+                                }
                             }
                         }
 
@@ -359,23 +376,6 @@ fun GoalsScreen(
                             }
                         }
 
-                        // Archived button (inside LazyColumn so pull-to-refresh works from anywhere)
-                        if (archivedProjects.isNotEmpty()) {
-                            item {
-                                TextButton(
-                                    onClick = { showArchived = !showArchived },
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(horizontal = Spacing.lg, vertical = Spacing.xs),
-                                ) {
-                                    Text(
-                                        "${if (showArchived) "Hide archived" else "Archived"} (${archivedProjects.size})",
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        style = MaterialTheme.typography.bodySmall,
-                                    )
-                                }
-                            }
-                        }
                     }
         }
 

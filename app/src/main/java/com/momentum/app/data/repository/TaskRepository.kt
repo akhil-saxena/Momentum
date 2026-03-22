@@ -88,6 +88,9 @@ class TaskRepository @Inject constructor(
     suspend fun getTasksForGoal(goalId: String): List<TaskEntity> =
         taskDao.getTasksForGoal(goalId)
 
+    suspend fun getTasksDueOn(date: String): List<TaskEntity> =
+        taskDao.getTasksDueOn(date)
+
     /**
      * Returns tasks due within a number of days from the given date.
      *

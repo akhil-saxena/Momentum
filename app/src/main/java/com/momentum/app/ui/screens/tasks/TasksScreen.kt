@@ -358,36 +358,29 @@ fun TasksScreen(
                         }
                     }
 
-                    // Archive completed button — only when there are completed non-archived tasks
-                    if (hasCompletedToArchive) {
-                        item {
-                            TextButton(
-                                onClick = { viewModel.archiveCompleted(selectedGoalFilter) },
-                                modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.lg, vertical = Spacing.xs),
-                            ) {
-                                Text("Archive completed tasks", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
-                            }
-                        }
-                    }
-
-                    // Archived — count label + show/hide toggle on one line
-                    if (filteredArchivedTasks.isNotEmpty()) {
+                    // Single row: Archive completed (left) | Archived count + Show/Hide (right)
+                    if (hasCompletedToArchive || filteredArchivedTasks.isNotEmpty()) {
                         item {
                             Row(
                                 modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.lg, vertical = Spacing.xs),
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                Text(
-                                    "Archived (${filteredArchivedTasks.size})",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                                TextButton(onClick = { showArchived = !showArchived }) {
-                                    Text(
-                                        if (showArchived) "Hide" else "Show",
-                                        style = MaterialTheme.typography.labelSmall,
-                                    )
+                                if (hasCompletedToArchive) {
+                                    TextButton(onClick = { viewModel.archiveCompleted(selectedGoalFilter) }) {
+                                        Text("Archive completed", style = MaterialTheme.typography.labelSmall)
+                                    }
+                                } else {
+                                    Spacer(Modifier)
+                                }
+                                if (filteredArchivedTasks.isNotEmpty()) {
+                                    TextButton(onClick = { showArchived = !showArchived }) {
+                                        Text(
+                                            if (showArchived) "Hide archived (${filteredArchivedTasks.size})" else "Archived (${filteredArchivedTasks.size})",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
                                 }
                             }
                         }

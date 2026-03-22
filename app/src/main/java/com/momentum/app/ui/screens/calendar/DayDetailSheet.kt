@@ -36,6 +36,7 @@ fun DayDetailSheet(
     dayDetail: DayDetail?,
     selectedGoalUnit: String?,
     selectedGoalColor: Color,
+    goalColorMap: Map<String, String> = emptyMap(),
     onDismiss: () -> Unit,
     onViewTasksForDate: ((String) -> Unit)? = null,
 ) {
@@ -135,11 +136,13 @@ fun DayDetailSheet(
                 detail.tasks.forEach { task ->
                     val isCompleted = task.completedAt != null
                     val isOverdue = !isCompleted && task.dueDate != null && task.dueDate < DateUtils.today()
-                    val dotColor = when {
-                        isCompleted -> Color(0xFF4CAF50) // green
-                        isOverdue -> Color(0xFFE05252) // red
-                        else -> MaterialTheme.colorScheme.onSurface
-                    }
+                    // Dot color: goal color if linked, else default
+                    val dotColor = task.goalId?.let { gid ->
+                        goalColorMap[gid]?.let { hex ->
+                            try { Color(android.graphics.Color.parseColor(hex)) } catch (_: Exception) { null }
+                        }
+                    } ?: MaterialTheme.colorScheme.onSurface
+                    // Text color: green completed, red overdue, default rest
                     val textColor = when {
                         isCompleted -> Color(0xFF4CAF50)
                         isOverdue -> Color(0xFFE05252)

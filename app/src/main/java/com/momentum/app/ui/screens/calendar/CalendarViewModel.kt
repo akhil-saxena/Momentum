@@ -151,6 +151,20 @@ class CalendarViewModel @Inject constructor(
             val tasksByDate = tasks.groupBy { it.dueDate }
             val goalColorMap = _projects.value.associate { it.id to it.color }
 
+            // Pre-fetch all logs for each goal in the range (avoids N*M queries)
+            val allProjects = _projects.value
+            val logsByDateAndGoal: Map<String, List<String>> = if (project == null) {
+                // For each date, collect goal colors that have logs
+                val result = mutableMapOf<String, MutableList<String>>()
+                allProjects.forEach { p ->
+                    val goalLogs = logDao.getDailyTotalsForRange(p.id, startDate, endDate)
+                    goalLogs.filter { it.total > 0 }.forEach { dt ->
+                        result.getOrPut(dt.date) { mutableListOf() }.add(p.color)
+                    }
+                }
+                result
+            } else emptyMap()
+
             run {
                 days.forEach { date ->
                     val logged = if (project != null) logDao.getLoggedForDate(project.id, date) else 0.0
@@ -160,19 +174,26 @@ class CalendarViewModel @Inject constructor(
                     } else 0.0
 
                     val dayTasks = tasksByDate[date] ?: emptyList()
-                    val colors = dayTasks
-                        .mapNotNull { it.goalId?.let { gid -> goalColorMap[gid] } }
-                        .distinct()
+
+                    val dayColors = if (project != null) {
+                        if (logged > 0) listOf(project.color) else emptyList()
+                    } else {
+                        val logColors = logsByDateAndGoal[date] ?: emptyList()
+                        val taskColors = dayTasks.mapNotNull { it.goalId?.let { gid -> goalColorMap[gid] } }
+                        (logColors + taskColors).distinct()
+                    }
+
+                    val hasLog = if (project != null) logged > 0 else dayColors.isNotEmpty() || dayTasks.isNotEmpty()
 
                     map[date] = DayInfo(
                         date = date,
                         logged = logged,
                         required = required,
-                        hasLog = logged > 0,
-                        goalActivityCount = if (logged > 0) 1 else 0,
+                        hasLog = hasLog,
+                        goalActivityCount = dayColors.size,
                         taskCount = dayTasks.size,
                         completedTaskCount = dayTasks.count { it.completedAt != null },
-                        goalColors = if (project != null) listOf(project.color) else colors,
+                        goalColors = dayColors,
                     )
                 }
             }

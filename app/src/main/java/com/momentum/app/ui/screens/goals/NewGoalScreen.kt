@@ -29,6 +29,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.momentum.app.data.model.ProjectEntity
+import com.momentum.app.data.model.TagEntity
 import com.momentum.app.ui.components.MomentumChip
 import com.momentum.app.ui.components.MomentumDialog
 import com.momentum.app.ui.components.MomentumIconButton
@@ -98,6 +99,12 @@ fun NewGoalScreen(
     // Rest days preset tracking
     var restPreset by remember { mutableStateOf("every_day") }
     val selectedDays = remember { mutableStateListOf<Int>() }
+
+    // Tags
+    val allTags by viewModel.allTags.collectAsState()
+    val selectedTagIds = remember { mutableStateListOf<String>() }
+    var showNewTagField by remember { mutableStateOf(false) }
+    var newTagName by remember { mutableStateOf("") }
 
     val isCustomUnit = unit !in standardUnits
     val selectedColor = try {
@@ -322,12 +329,81 @@ fun NewGoalScreen(
                 }
             }
 
+            // 8. Tags section
+            Text("Tags", style = MaterialTheme.typography.labelMedium)
+            Row(
+                modifier = Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                allTags.forEach { tag ->
+                    val tagColor = try {
+                        Color(android.graphics.Color.parseColor(tag.color))
+                    } catch (_: Exception) { null }
+                    MomentumChip(
+                        selected = tag.id in selectedTagIds,
+                        onClick = {
+                            if (tag.id in selectedTagIds) selectedTagIds.remove(tag.id)
+                            else selectedTagIds.add(tag.id)
+                        },
+                        label = tag.name,
+                        accentColor = tagColor,
+                    )
+                }
+                // "+" button to add a new tag
+                MomentumChip(
+                    selected = false,
+                    onClick = { showNewTagField = !showNewTagField },
+                    label = "+",
+                )
+            }
+            if (showNewTagField) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    MomentumTextField(
+                        value = newTagName,
+                        onValueChange = { newTagName = it },
+                        label = "New tag name",
+                        modifier = Modifier.weight(1f),
+                        keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Done),
+                        keyboardActions = KeyboardActions(
+                            onDone = {
+                                if (newTagName.isNotBlank()) {
+                                    viewModel.createTag(newTagName) { tag ->
+                                        selectedTagIds.add(tag.id)
+                                    }
+                                    newTagName = ""
+                                    showNewTagField = false
+                                }
+                            },
+                        ),
+                    )
+                    OutlinedButton(
+                        onClick = {
+                            if (newTagName.isNotBlank()) {
+                                viewModel.createTag(newTagName) { tag ->
+                                    selectedTagIds.add(tag.id)
+                                }
+                                newTagName = ""
+                                showNewTagField = false
+                            }
+                        },
+                        shape = RoundedCornerShape(Radius.md),
+                    ) {
+                        Text("Add")
+                    }
+                }
+            }
+
             // Create button
             Button(
                 onClick = {
                     if (!createEnabled) return@Button
                     val effectiveUnit = unit.ifBlank { "units" }
-                    viewModel.createGoal(
+                    viewModel.createGoalWithTags(
                         ProjectEntity(
                             id = UUID.randomUUID().toString(),
                             name = name,
@@ -341,6 +417,7 @@ fun NewGoalScreen(
                             restDays = restDays,
                             createdAt = DateUtils.today(),
                         ),
+                        selectedTagIds.toSet(),
                     )
                     HapticUtils.success(context)
                     Toast.makeText(context, "Goal created", Toast.LENGTH_SHORT).show()

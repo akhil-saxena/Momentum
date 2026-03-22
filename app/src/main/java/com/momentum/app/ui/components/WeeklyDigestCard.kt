@@ -46,36 +46,28 @@ fun WeeklyDigestCard(
 
                 Spacer(Modifier.height(Spacing.xs))
 
-                // Stats grid — 2 columns
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
-                ) {
-                    DigestStatCell("Logged", formatNum(data.totalLogged) + " " + data.totalUnit, Modifier.weight(1f))
-                    if (data.bestDayName != null) {
-                        DigestStatCell("Best Day", data.bestDayName, Modifier.weight(1f))
-                    }
-                }
-
-                // Per-unit breakdown
+                // Per-unit breakdown — the core of the digest
                 if (data.perUnitBreakdown.isNotEmpty()) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
-                    ) {
-                        data.perUnitBreakdown.take(3).forEach { (unit, amount) ->
-                            DigestStatCell(unit, amount, Modifier.weight(1f))
+                    data.perUnitBreakdown.chunked(2).forEach { row ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                        ) {
+                            row.forEach { (unit, amount) ->
+                                DigestStatCell(unit, amount, Modifier.weight(1f))
+                            }
+                            if (row.size == 1) Spacer(Modifier.weight(1f))
                         }
                     }
                 }
 
-                // Tasks + streak
+                // Bottom row: Best Day + Goals
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
                 ) {
-                    if (data.totalTasks > 0) {
-                        DigestStatCell("Tasks Done", "${data.tasksCompleted}/${data.totalTasks}", Modifier.weight(1f))
+                    if (data.bestDayName != null) {
+                        DigestStatCell("Best Day", data.bestDayName, Modifier.weight(1f))
                     }
                     DigestStatCell("Goals", "${data.activeGoals} active", Modifier.weight(1f))
                 }

@@ -302,17 +302,17 @@ object AnalyticsEngine {
             else -> "Every step counts. This week is a fresh start."
         }
 
-        // Per-unit breakdown
-        val perUnit = projects.map { item ->
-            val weekLogs = dailyTotals.filter { it.total > 0 } // simplified — use project-specific if available
-            item.project.unit to formatNum(item.loggedToday * daysElapsedThisWeek) // approximate
-        }.groupBy({ it.first }, { it.second })
-        // Better: compute from actual logged per project this week
+        // Per-goal breakdown with unit — show each goal's progress
         val breakdown = projects.map { item ->
-            item.project.unit to formatNum(item.totalLogged)
-        }.distinctBy { it.first }
+            val pct = if ((item.project.totalTarget ?: 0.0) > 0) {
+                "${((item.totalLogged / item.project.totalTarget!!) * 100).toInt()}%"
+            } else {
+                formatNum(item.totalLogged)
+            }
+            item.project.name to "$pct ${item.project.unit}"
+        }
 
-        val unit = if (projects.size == 1) projects.first().project.unit else "units"
+        val unit = if (projects.size == 1) projects.first().project.unit else "goals"
 
         return WeeklyDigestData(
             totalLogged = thisWeekSum,

@@ -43,6 +43,7 @@ import java.util.Locale
 fun CalendarScreen(
     onNavigateToSettings: () -> Unit = {},
     onNavigateToLogHistory: (String) -> Unit = {},
+    onNavigateToTasksForDate: (String) -> Unit = {},
     viewModel: CalendarViewModel = hiltViewModel(),
 ) {
     val context = LocalContext.current
@@ -222,5 +223,9 @@ fun CalendarScreen(
         selectedGoalUnit = selectedProject?.unit,
         selectedGoalColor = goalAccentColor,
         onDismiss = { viewModel.dismissDayDetail() },
+        onViewTasksForDate = { date ->
+            viewModel.dismissDayDetail()
+            onNavigateToTasksForDate(date)
+        },
     )
 }

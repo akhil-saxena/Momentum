@@ -60,6 +60,8 @@ fun TasksScreen(
     onNewTaskConsumed: () -> Unit = {},
     pendingGoalFilter: String? = null,
     onGoalFilterConsumed: () -> Unit = {},
+    pendingDateFilter: String? = null,
+    onDateFilterConsumed: () -> Unit = {},
     onActiveTaskCountChanged: (Int) -> Unit = {},
     viewModel: TasksViewModel = hiltViewModel(),
 ) {
@@ -71,6 +73,7 @@ fun TasksScreen(
     val goals by viewModel.goals.collectAsState()
     val tipDismissed by viewModel.tipDismissed.collectAsState()
     var selectedGoalFilter by remember { mutableStateOf<String?>(null) }
+    var selectedDateFilter by remember { mutableStateOf<String?>(null) }
 
     // Handle deep-link goal filter
     LaunchedEffect(pendingGoalFilter) {
@@ -79,14 +82,25 @@ fun TasksScreen(
         onGoalFilterConsumed()
     }
 
+    // Handle deep-link date filter from calendar
+    LaunchedEffect(pendingDateFilter) {
+        val date = pendingDateFilter ?: return@LaunchedEffect
+        selectedDateFilter = date
+        selectedGoalFilter = null // clear goal filter when date filter is set
+        onDateFilterConsumed()
+    }
+
     // Report active task count to parent for badge
     val activeCount = tasks.count { it.task.completedAt == null }
     LaunchedEffect(activeCount) { onActiveTaskCountChanged(activeCount) }
 
-    // Filter tasks by selected goal
-    val filteredTasks = if (selectedGoalFilter != null) {
-        tasks.filter { it.task.goalId == selectedGoalFilter }
-    } else tasks
+    // Filter tasks by selected goal and/or date
+    val filteredTasks = tasks.let { list ->
+        var result = list
+        if (selectedGoalFilter != null) result = result.filter { it.task.goalId == selectedGoalFilter }
+        if (selectedDateFilter != null) result = result.filter { it.task.dueDate == selectedDateFilter }
+        result
+    }
     val filteredArchivedTasks = if (selectedGoalFilter != null) {
         archivedTasks.filter { it.task.goalId == selectedGoalFilter }
     } else archivedTasks
@@ -185,6 +199,22 @@ fun TasksScreen(
                     .fillMaxSize()
                     .padding(padding),
             ) {
+                // Active date filter banner
+                if (selectedDateFilter != null) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.lg, vertical = Spacing.xs),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        val dateLabel = try {
+                            java.time.LocalDate.parse(selectedDateFilter).format(
+                                java.time.format.DateTimeFormatter.ofPattern("d MMMM yyyy", java.util.Locale.getDefault())
+                            )
+                        } catch (_: Exception) { selectedDateFilter ?: "" }
+                        Text("Tasks for $dateLabel", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary, modifier = Modifier.weight(1f))
+                        TextButton(onClick = { selectedDateFilter = null }) { Text("Clear", style = MaterialTheme.typography.labelSmall) }
+                    }
+                }
+
                 // Goal filter chips
                 if (goals.isNotEmpty()) {
                     val chipListState = rememberLazyListState()

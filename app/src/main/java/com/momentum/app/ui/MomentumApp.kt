@@ -61,6 +61,7 @@ fun MomentumApp(
     var pendingNewTask by remember { mutableStateOf(false) }
     var pendingInsightsGoalId by remember { mutableStateOf<String?>(null) }
     var pendingTasksGoalId by remember { mutableStateOf<String?>(null) }
+    var pendingTasksDateFilter by remember { mutableStateOf<String?>(null) }
     var activeTaskCount by remember { mutableIntStateOf(0) }
 
     // Handle deep link from widget
@@ -142,11 +143,17 @@ fun MomentumApp(
                             onNewTaskConsumed = { pendingNewTask = false },
                             pendingGoalFilter = pendingTasksGoalId,
                             onGoalFilterConsumed = { pendingTasksGoalId = null },
+                            pendingDateFilter = pendingTasksDateFilter,
+                            onDateFilterConsumed = { pendingTasksDateFilter = null },
                             onActiveTaskCountChanged = { activeTaskCount = it },
                         )
                         Tab.Calendar -> CalendarScreen(
                             onNavigateToSettings = { navController.navigate("settings") },
                             onNavigateToLogHistory = { projectId -> navController.navigate("logs/$projectId") },
+                            onNavigateToTasksForDate = { date ->
+                                pendingTasksDateFilter = date
+                                coroutineScope.launch { pagerState.animateScrollToPage(Tab.Tasks.ordinal) }
+                            },
                         )
                     }
                 }

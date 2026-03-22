@@ -58,6 +58,7 @@ import java.time.ZoneId
 @Composable
 fun EditGoalScreen(
     onNavigateBack: () -> Unit = {},
+    onGoalDeleted: () -> Unit = {},
     viewModel: EditGoalViewModel = hiltViewModel(),
 ) {
     val context = LocalContext.current
@@ -448,7 +449,7 @@ fun EditGoalScreen(
                             HapticUtils.error(context)
                             Toast.makeText(context, "Goal deleted permanently", Toast.LENGTH_SHORT).show()
                             viewModel.deleteGoal()
-                            onNavigateBack()
+                            onGoalDeleted()
                         },
                         onDismiss = { showDeleteDialog = false },
                         isDanger = true,

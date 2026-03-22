@@ -101,20 +101,19 @@ fun TasksScreen(
         viewModel.loadTasksForDate(selectedDateFilter)
     }
 
-    // Filter tasks by selected goal and/or date
-    val filteredTasks = if (showArchived) {
-        // Archived mode — show only archived tasks
-        var result = archivedTasks
-        if (selectedGoalFilter != null) result = result.filter { it.task.goalId == selectedGoalFilter }
-        result
-    } else if (selectedDateFilter != null) {
+    // Filter tasks by selected goal and/or date — always include archived at the end
+    val filteredTasks = if (selectedDateFilter != null) {
         var result = tasksForDate
         if (selectedGoalFilter != null) result = result.filter { it.task.goalId == selectedGoalFilter }
         result
     } else {
-        var result = tasks
-        if (selectedGoalFilter != null) result = result.filter { it.task.goalId == selectedGoalFilter }
-        result
+        var active = tasks
+        var archived = archivedTasks
+        if (selectedGoalFilter != null) {
+            active = active.filter { it.task.goalId == selectedGoalFilter }
+            archived = archived.filter { it.task.goalId == selectedGoalFilter }
+        }
+        active + archived
     }
     val filteredArchivedTasks = if (selectedGoalFilter != null) {
         archivedTasks.filter { it.task.goalId == selectedGoalFilter }
@@ -260,15 +259,6 @@ fun TasksScreen(
                                 leadingIcon = FeatherIcon.resolve(goal.icon),
                                 accentColor = chipColor,
                             )
-                        }
-                        if (archivedTasks.isNotEmpty()) {
-                            item {
-                                MomentumChip(
-                                    selected = showArchived,
-                                    onClick = { showArchived = !showArchived },
-                                    label = "Archived (${filteredArchivedTasks.size})",
-                                )
-                            }
                         }
                     }
                 }

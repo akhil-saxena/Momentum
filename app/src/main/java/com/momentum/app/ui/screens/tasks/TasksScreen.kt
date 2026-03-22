@@ -94,11 +94,20 @@ fun TasksScreen(
     val activeCount = tasks.count { it.task.completedAt == null }
     LaunchedEffect(activeCount) { onActiveTaskCountChanged(activeCount) }
 
+    // Tasks for a specific date (includes completed/past tasks not in main list)
+    val tasksForDate by viewModel.tasksForDate.collectAsState()
+    LaunchedEffect(selectedDateFilter) {
+        viewModel.loadTasksForDate(selectedDateFilter)
+    }
+
     // Filter tasks by selected goal and/or date
-    val filteredTasks = tasks.let { list ->
-        var result = list
+    val filteredTasks = if (selectedDateFilter != null) {
+        var result = tasksForDate
         if (selectedGoalFilter != null) result = result.filter { it.task.goalId == selectedGoalFilter }
-        if (selectedDateFilter != null) result = result.filter { it.task.dueDate == selectedDateFilter }
+        result
+    } else {
+        var result = tasks
+        if (selectedGoalFilter != null) result = result.filter { it.task.goalId == selectedGoalFilter }
         result
     }
     val filteredArchivedTasks = if (selectedGoalFilter != null) {
@@ -247,6 +256,15 @@ fun TasksScreen(
                                 accentColor = chipColor,
                             )
                         }
+                        if (archivedTasks.isNotEmpty()) {
+                            item {
+                                MomentumChip(
+                                    selected = showArchived,
+                                    onClick = { showArchived = !showArchived },
+                                    label = "Archived (${filteredArchivedTasks.size})",
+                                )
+                            }
+                        }
                     }
                 }
                 LazyColumn(
@@ -377,21 +395,6 @@ fun TasksScreen(
                     }
                 }
 
-                // Pinned bottom — Archived button
-                if (filteredArchivedTasks.isNotEmpty()) {
-                    TextButton(
-                        onClick = { showArchived = !showArchived },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(bottom = Spacing.xs),
-                    ) {
-                        Text(
-                            "${if (showArchived) "Hide archived" else "Archived"} (${filteredArchivedTasks.size})",
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            style = MaterialTheme.typography.labelSmall,
-                        )
-                    }
-                }
             }
         }
     }

@@ -32,7 +32,7 @@ private class TaskListFactory(
         if (goalFilter != null) {
             all = all.filter { it.goalId == goalFilter }
         }
-        tasks = all.sortedBy { it.isCompleted }
+        tasks = all // keep original order — don't sort by completion
     }
 
     override fun getCount(): Int = tasks.size

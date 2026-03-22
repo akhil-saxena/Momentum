@@ -288,14 +288,8 @@ fun InsightsView(
             // 4. Heatmap (existing)
             if (goalHeatmapData.isNotEmpty()) {
                 item {
-                    val heatmapStart = maxOf(
-                        java.time.LocalDate.parse(selectedGoal.project.startDate),
-                        java.time.LocalDate.now().minusMonths(6),
-                    ).toString()
-                    val heatmapEnd = minOf(
-                        selectedGoal.project.deadline?.let { java.time.LocalDate.parse(it) } ?: java.time.LocalDate.now(),
-                        java.time.LocalDate.now(),
-                    ).toString()
+                    val heatmapStart = selectedGoal.project.startDate
+                    val heatmapEnd = (selectedGoal.project.deadline ?: java.time.LocalDate.now().toString())
                     HeatmapGrid(
                         dailyTotals = goalHeatmapData,
                         accentColor = goalColor,

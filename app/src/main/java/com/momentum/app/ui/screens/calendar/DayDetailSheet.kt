@@ -37,6 +37,7 @@ fun DayDetailSheet(
     selectedGoalUnit: String?,
     selectedGoalColor: Color,
     onDismiss: () -> Unit,
+    onViewTasksForDate: ((String) -> Unit)? = null,
 ) {
     MomentumBottomSheet(visible = dayDetail != null, onDismiss = onDismiss) {
         val detail = dayDetail ?: return@MomentumBottomSheet
@@ -119,7 +120,18 @@ fun DayDetailSheet(
             // Tasks
             if (detail.tasks.isNotEmpty()) {
                 Spacer(Modifier.height(Spacing.xs))
-                Text("Tasks", style = MaterialTheme.typography.labelMedium)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text("Tasks", style = MaterialTheme.typography.labelMedium)
+                    if (onViewTasksForDate != null) {
+                        TextButton(onClick = { onViewTasksForDate(detail.date) }) {
+                            Text("View All", style = MaterialTheme.typography.labelSmall)
+                        }
+                    }
+                }
                 detail.tasks.forEach { task ->
                     MomentumMiniCard {
                         Text(

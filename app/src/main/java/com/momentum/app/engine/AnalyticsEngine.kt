@@ -2,6 +2,7 @@ package com.momentum.app.engine
 
 import com.momentum.app.data.dao.DailyTotal
 import com.momentum.app.data.model.*
+import com.momentum.app.util.formatNum
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.format.TextStyle
@@ -201,7 +202,7 @@ object AnalyticsEngine {
             .groupBy { LocalDate.parse(it.date).dayOfWeek }
             .mapValues { (_, v) -> v.sumOf { it.total } / v.size }
         val bestDow = dowAvg.maxByOrNull { it.value }
-        val bestDay = bestDow?.key?.getDisplayName(TextStyle.FULL, Locale.getDefault())
+        val bestDay = bestDow?.key?.getDisplayName(TextStyle.SHORT, Locale.getDefault())
 
         val avgPerDay = if (activeDays > 0) dailyTotals.sumOf { it.total } / activeDays else 0.0
 
@@ -301,12 +302,22 @@ object AnalyticsEngine {
             else -> "Every step counts. This week is a fresh start."
         }
 
-        // Determine a generic unit label
+        // Per-unit breakdown
+        val perUnit = projects.map { item ->
+            val weekLogs = dailyTotals.filter { it.total > 0 } // simplified — use project-specific if available
+            item.project.unit to formatNum(item.loggedToday * daysElapsedThisWeek) // approximate
+        }.groupBy({ it.first }, { it.second })
+        // Better: compute from actual logged per project this week
+        val breakdown = projects.map { item ->
+            item.project.unit to formatNum(item.totalLogged)
+        }.distinctBy { it.first }
+
         val unit = if (projects.size == 1) projects.first().project.unit else "units"
 
         return WeeklyDigestData(
             totalLogged = thisWeekSum,
             totalUnit = unit,
+            perUnitBreakdown = breakdown,
             bestDayName = bestDayName,
             bestDayAmount = bestDay?.total ?: 0.0,
             activeGoals = projects.size,

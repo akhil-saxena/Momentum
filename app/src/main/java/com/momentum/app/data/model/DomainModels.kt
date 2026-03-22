@@ -220,6 +220,9 @@ data class GoalStats(
 data class WeeklyDigestData(
     val totalLogged: Double,
     val totalUnit: String,
+    val perUnitBreakdown: List<Pair<String, String>> = emptyList(), // unit → formatted amount
+    val tasksCompleted: Int = 0,
+    val totalTasks: Int = 0,
     val bestDayName: String?,
     val bestDayAmount: Double,
     val activeGoals: Int,

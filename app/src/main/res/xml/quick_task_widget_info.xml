@@ -7,5 +7,6 @@
     android:resizeMode="horizontal|vertical"
     android:widgetCategory="home_screen"
     android:updatePeriodMillis="1800000"
-    android:initialLayout="@layout/widget_quick_task"
+    android:initialLayout="@layout/widget_initial_quick_task"
+    android:previewLayout="@layout/widget_initial_quick_task"
     android:description="@string/quick_task_widget_description" />

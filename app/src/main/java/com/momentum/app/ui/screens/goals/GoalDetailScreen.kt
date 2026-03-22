@@ -115,6 +115,7 @@ fun GoalDetailScreen(
     val streakMilestone by viewModel.streakMilestone.collectAsState()
 
     var showLogModal by remember { mutableStateOf(false) }
+    var showingExplanation by remember { mutableStateOf<String?>(null) }
     var prefilledLogAmount by remember { mutableStateOf<Double?>(null) }
     var editingLog by remember { mutableStateOf<LogEntity?>(null) }
     var editingMilestone by remember { mutableStateOf<MilestoneEntity?>(null) }
@@ -345,7 +346,7 @@ fun GoalDetailScreen(
                 }
                 if (goalStrength != null) {
                     item {
-                        MomentumCard {
+                        MomentumCard(modifier = Modifier.clickable { showingExplanation = "Goal Strength" }) {
                             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                 Box(modifier = Modifier.size(48.dp), contentAlignment = Alignment.Center) {
                                     Canvas(Modifier.fillMaxSize()) {
@@ -372,13 +373,13 @@ fun GoalDetailScreen(
                         MomentumCard {
                             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                                 if (gs.isTimeBased) {
-                                    StatBadge("Consistency", "${gs.consistencyPercent}%", projectColor, Modifier.weight(1f))
-                                    gs.bestDay?.let { StatBadge("Best Day", it, projectColor, Modifier.weight(1f)) }
-                                    StatBadge("Avg/Session", String.format("%.1f", gs.avgPerDay) + " ${p.unit}", projectColor, Modifier.weight(1f))
+                                    StatBadge("Consistency", "${gs.consistencyPercent}%", projectColor, Modifier.weight(1f)) { showingExplanation = "Consistency" }
+                                    gs.bestDay?.let { StatBadge("Best Day", it, projectColor, Modifier.weight(1f)) { showingExplanation = "Best Day" } }
+                                    StatBadge("Avg/Session", String.format("%.1f", gs.avgPerDay) + " ${p.unit}", projectColor, Modifier.weight(1f)) { showingExplanation = "Avg/Session" }
                                 } else {
-                                    if (gs.progressPercent > 0) StatBadge("Progress", "${gs.progressPercent}%", projectColor, Modifier.weight(1f))
-                                    StatBadge("Active Days", "${gs.totalDaysActive}", projectColor, Modifier.weight(1f))
-                                    gs.bestDay?.let { StatBadge("Best Day", it, projectColor, Modifier.weight(1f)) }
+                                    if (gs.progressPercent > 0) StatBadge("Progress", "${gs.progressPercent}%", projectColor, Modifier.weight(1f)) { showingExplanation = "Progress" }
+                                    StatBadge("Active Days", "${gs.totalDaysActive}", projectColor, Modifier.weight(1f)) { showingExplanation = "Active Days" }
+                                    gs.bestDay?.let { StatBadge("Best Day", it, projectColor, Modifier.weight(1f)) { showingExplanation = "Best Day" } }
                                 }
                             }
                         }
@@ -497,6 +498,32 @@ fun GoalDetailScreen(
                 }
 
             }
+        }
+
+        // Stat explanation dialog
+        if (showingExplanation != null) {
+            AlertDialog(
+                onDismissRequest = { showingExplanation = null },
+                confirmButton = { TextButton(onClick = { showingExplanation = null }) { Text("Got it") } },
+                title = { Text(showingExplanation!!) },
+                text = {
+                    Text(when (showingExplanation) {
+                        "Goal Strength" -> buildString {
+                            append("Measures how consistently you work on this goal using exponential smoothing.\n\n")
+                            append("Each day you log, strength grows. Each day you miss, it shrinks slowly.\n\n")
+                            append("70%+ = Strong · 40-69% = Building · 10-39% = Fading · <10% = New\n\n")
+                            if (goalStrength != null) append("This week: ${goalStrength!!.activeLast7}/7 days active\n${goalStrength!!.reason}")
+                        }
+                        "Consistency" -> "Percentage of days you logged progress since starting this goal."
+                        "Best Day" -> "The day of the week where you tend to log the most."
+                        "Avg/Session" -> "Your average amount logged per active day."
+                        "Progress" -> "How far along you are toward your total target."
+                        "Active Days" -> "Total number of days where you logged at least one entry."
+                        else -> ""
+                    })
+                },
+                containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.95f),
+            )
         }
 
         // Confetti overlay
@@ -678,10 +705,11 @@ private fun EditMilestoneDialog(
 
 
 @Composable
-private fun StatBadge(label: String, value: String, accentColor: Color, modifier: Modifier = Modifier) {
+private fun StatBadge(label: String, value: String, accentColor: Color, modifier: Modifier = Modifier, onClick: () -> Unit = {}) {
     Column(
         modifier = modifier
             .clip(RoundedCornerShape(8.dp))
+            .clickable(onClick = onClick)
             .background(accentColor.copy(alpha = 0.08f), RoundedCornerShape(8.dp))
             .padding(horizontal = Spacing.sm, vertical = Spacing.sm),
         horizontalAlignment = Alignment.CenterHorizontally,

@@ -53,35 +53,36 @@ fun WeeklyDigestCard(
                 ) {
                     DigestStatCell("Logged", formatNum(data.totalLogged) + " " + data.totalUnit, Modifier.weight(1f))
                     if (data.bestDayName != null) {
-                        DigestStatCell("Best Day", "${data.bestDayName} · ${formatNum(data.bestDayAmount)}", Modifier.weight(1f))
+                        DigestStatCell("Best Day", data.bestDayName, Modifier.weight(1f))
                     }
                 }
 
+                // Per-unit breakdown
+                if (data.perUnitBreakdown.isNotEmpty()) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                    ) {
+                        data.perUnitBreakdown.take(3).forEach { (unit, amount) ->
+                            DigestStatCell(unit, amount, Modifier.weight(1f))
+                        }
+                    }
+                }
+
+                // Tasks + streak
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
                 ) {
-                    DigestStatCell("Active Goals", "${data.activeGoals}", Modifier.weight(1f))
-
-                    val changeText = when {
-                        data.weekOverWeekChange > 0.02f -> "Up ${(data.weekOverWeekChange * 100).toInt()}%"
-                        data.weekOverWeekChange < -0.02f -> "Down ${(-data.weekOverWeekChange * 100).toInt()}%"
-                        else -> "Same"
+                    if (data.totalTasks > 0) {
+                        DigestStatCell("Tasks Done", "${data.tasksCompleted}/${data.totalTasks}", Modifier.weight(1f))
                     }
-                    val changeColor = when {
-                        data.weekOverWeekChange > 0.02f -> MomentumColors.Success
-                        data.weekOverWeekChange < -0.02f -> MaterialTheme.colorScheme.error
-                        else -> MaterialTheme.colorScheme.onSurfaceVariant
-                    }
-                    DigestStatCell("vs Last Week", changeText, Modifier.weight(1f), valueColor = changeColor)
+                    DigestStatCell("Goals", "${data.activeGoals} active", Modifier.weight(1f))
                 }
 
-                // Streak + encouragement
                 if (data.streakCallout != null) {
                     Text(data.streakCallout, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium)
                 }
-
-                Text(data.encouragement, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
                 // Dismiss
                 TextButton(

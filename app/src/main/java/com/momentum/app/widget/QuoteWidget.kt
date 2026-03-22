@@ -22,31 +22,18 @@ import com.momentum.app.util.QuoteRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/**
- * Home screen widget (4x1) that displays a daily motivational quote.
- *
- * Uses [QuoteRepository] to fetch the quote of the day (with network fallback).
- * Tapping opens [MainActivity].
- */
 class QuoteWidget : GlanceAppWidget() {
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val quote = withContext(Dispatchers.IO) { loadQuote() }
-
+        val quote = withContext(Dispatchers.IO) { loadQuote(context) }
         provideContent {
-            GlanceTheme {
-                Content(quote)
-            }
+            GlanceTheme { Content(quote) }
         }
     }
 
-    private suspend fun loadQuote(): Quote {
-        try {
-            return QuoteRepository().getDailyQuote()
-        } catch (e: Exception) {
-            Log.e("QuoteWidget", "Failed to load quote", e)
-            return Quote("Keep going.", "Momentum")
-        }
+    private fun loadQuote(context: Context): Quote {
+        // Read persisted quote (same as app)
+        return QuoteRepository.readPersistedQuote(context) ?: Quote("Keep going.", "Momentum")
     }
 }
 
@@ -69,9 +56,7 @@ private fun Content(quote: Quote) {
             ),
             maxLines = 3,
         )
-
         Spacer(GlanceModifier.height(4.dp))
-
         Text(
             text = "\u2014 ${quote.author}",
             style = TextStyle(
@@ -83,7 +68,6 @@ private fun Content(quote: Quote) {
     }
 }
 
-/** Broadcast receiver for [QuoteWidget]. */
 class QuoteWidgetReceiver : GlanceAppWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = QuoteWidget()
 }

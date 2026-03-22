@@ -120,11 +120,19 @@ class GoalsViewModel @Inject constructor(
         }
     }
 
-    /** Loads the weekly digest if the user hasn't dismissed it this week. */
+    /** Loads the weekly digest — shown on Sundays only, once per week until dismissed. */
     private fun loadDigest() {
         viewModelScope.launch {
             val today = DateUtils.today()
-            val weekId = LocalDate.parse(today).with(DayOfWeek.MONDAY).toString()
+            val todayDate = LocalDate.parse(today)
+
+            // Only show on Sunday
+            if (todayDate.dayOfWeek != DayOfWeek.SUNDAY) {
+                _showDigest.value = false
+                return@launch
+            }
+
+            val weekId = todayDate.with(DayOfWeek.MONDAY).toString()
             val lastDismissed = settingsDao.get("last_digest_dismissed_week")
             if (lastDismissed == weekId) {
                 _showDigest.value = false

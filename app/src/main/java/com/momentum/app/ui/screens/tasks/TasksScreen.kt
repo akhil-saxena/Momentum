@@ -101,19 +101,15 @@ fun TasksScreen(
         viewModel.loadTasksForDate(selectedDateFilter)
     }
 
-    // Filter tasks by selected goal and/or date — always include archived at the end
+    // Filter active tasks by selected goal and/or date
     val filteredTasks = if (selectedDateFilter != null) {
         var result = tasksForDate
         if (selectedGoalFilter != null) result = result.filter { it.task.goalId == selectedGoalFilter }
         result
     } else {
-        var active = tasks
-        var archived = archivedTasks
-        if (selectedGoalFilter != null) {
-            active = active.filter { it.task.goalId == selectedGoalFilter }
-            archived = archived.filter { it.task.goalId == selectedGoalFilter }
-        }
-        active + archived
+        var result = tasks
+        if (selectedGoalFilter != null) result = result.filter { it.task.goalId == selectedGoalFilter }
+        result
     }
     val filteredArchivedTasks = if (selectedGoalFilter != null) {
         archivedTasks.filter { it.task.goalId == selectedGoalFilter }
@@ -158,7 +154,11 @@ fun TasksScreen(
     var selectedTask by remember { mutableStateOf<TaskEntity?>(null) }
     var viewArchivedTask by remember { mutableStateOf(false) }
     var longPressedTask by remember { mutableStateOf<TaskEntity?>(null) }
-    val hasCompleted = filteredTasks.any { it.task.completedAt != null }
+    // Only count completed tasks that are NOT archived
+    val completedNotArchived = tasks.filter { it.task.completedAt != null && it.task.archivedAt == null }
+    val hasCompletedToArchive = if (selectedGoalFilter != null) {
+        completedNotArchived.any { it.task.goalId == selectedGoalFilter }
+    } else completedNotArchived.isNotEmpty()
 
     Scaffold(
         topBar = {
@@ -358,26 +358,34 @@ fun TasksScreen(
                         }
                     }
 
-                    // Archive completed button
-                    if (hasCompleted) {
+                    // Archive completed button — only when there are completed non-archived tasks
+                    if (hasCompletedToArchive) {
                         item {
                             TextButton(
                                 onClick = { viewModel.archiveCompleted(selectedGoalFilter) },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = Spacing.lg, vertical = Spacing.sm),
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.lg, vertical = Spacing.xs),
+                            ) {
+                                Text("Archive completed tasks", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                            }
+                        }
+                    }
+
+                    // Archived toggle — show when archived tasks exist
+                    if (filteredArchivedTasks.isNotEmpty()) {
+                        item {
+                            TextButton(
+                                onClick = { showArchived = !showArchived },
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.lg, vertical = Spacing.xs),
                             ) {
                                 Text(
-                                    "Archive completed tasks",
+                                    "${if (showArchived) "Hide archived" else "Archived"} (${filteredArchivedTasks.size})",
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     style = MaterialTheme.typography.bodySmall,
                                 )
                             }
                         }
                     }
-
-                    // Archived tasks shown inline when archived chip is active — no separate section needed
-                    if (false) {
+                    if (showArchived) {
                         items(filteredArchivedTasks, key = { "archived_${it.task.id}" }) { twg ->
                             ArchivedTaskCard(
                                 twg = twg,

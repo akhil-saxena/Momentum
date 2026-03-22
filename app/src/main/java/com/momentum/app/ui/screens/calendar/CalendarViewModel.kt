@@ -90,9 +90,8 @@ class CalendarViewModel @Inject constructor(
     }
 
     /** Selects a goal for the progress heatmap and reloads month data. */
-    fun selectProject(project: ProjectEntity) {
+    fun selectProject(project: ProjectEntity?) {
         _selectedProject.value = project
-        _calendarMode.value = "progress"
         loadMonthData()
     }
 

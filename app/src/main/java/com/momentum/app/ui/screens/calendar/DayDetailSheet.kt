@@ -133,16 +133,36 @@ fun DayDetailSheet(
                     }
                 }
                 detail.tasks.forEach { task ->
+                    val isCompleted = task.completedAt != null
+                    val isOverdue = !isCompleted && task.dueDate != null && task.dueDate < DateUtils.today()
+                    val dotColor = when {
+                        isCompleted -> Color(0xFF4CAF50) // green
+                        isOverdue -> Color(0xFFE05252) // red
+                        else -> MaterialTheme.colorScheme.onSurface
+                    }
+                    val textColor = when {
+                        isCompleted -> Color(0xFF4CAF50)
+                        isOverdue -> Color(0xFFE05252)
+                        else -> MaterialTheme.colorScheme.onSurface
+                    }
                     MomentumMiniCard {
-                        Text(
-                            text = task.title,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = if (task.completedAt != null) MaterialTheme.colorScheme.onSurfaceVariant
-                            else MaterialTheme.colorScheme.onSurface,
-                            textDecoration = if (task.completedAt != null)
-                                androidx.compose.ui.text.style.TextDecoration.LineThrough
-                            else null,
-                        )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Box(
+                                modifier = Modifier
+                                    .size(8.dp)
+                                    .clip(CircleShape)
+                                    .background(dotColor),
+                            )
+                            Spacer(Modifier.width(Spacing.sm))
+                            Text(
+                                text = task.title,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = textColor,
+                                textDecoration = if (isCompleted)
+                                    androidx.compose.ui.text.style.TextDecoration.LineThrough
+                                else null,
+                            )
+                        }
                     }
                 }
             }

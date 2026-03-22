@@ -30,7 +30,7 @@ class LogProgressWidget : AppWidgetProvider() {
         val views = RemoteViews(context.packageName, R.layout.widget_log)
         val selectedGoalId = WidgetDataProvider.readWidgetGoalId(context, id)
         val allGoals = WidgetDataProvider.readGoals(context)
-        val goal = if (selectedGoalId != null) allGoals.find { it.id == selectedGoalId } ?: allGoals.firstOrNull() else allGoals.firstOrNull()
+        val goal = if (selectedGoalId != null) allGoals.find { it.id == selectedGoalId } else null
 
         val bg = WidgetTheme.backgroundColor(context)
         val textPrimary = WidgetTheme.textPrimary(context)

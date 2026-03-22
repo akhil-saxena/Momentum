@@ -31,15 +31,19 @@ class TasksWidget : AppWidgetProvider() {
             }
             ACTION_COMPLETE_TASK -> {
                 val taskId = intent.getStringExtra("task_id") ?: return
-                val tasks = WidgetDataProvider.readTasks(context).map {
-                    if (it.id == taskId) it.copy(isCompleted = true) else it
+                val allTasks = WidgetDataProvider.readTasks(context)
+                val wasCompleted = allTasks.find { it.id == taskId }?.isCompleted == true
+                val tasks = allTasks.map {
+                    if (it.id == taskId) it.copy(isCompleted = !wasCompleted) else it
                 }
                 WidgetDataProvider.writeTasks(context, tasks)
                 // Write to Room DB
                 Thread {
                     try {
                         val db = androidx.room.Room.databaseBuilder(context.applicationContext, com.momentum.app.data.db.MomentumDatabase::class.java, "momentum.db").fallbackToDestructiveMigration().build()
-                        kotlinx.coroutines.runBlocking { db.taskDao().setCompleted(taskId, DateUtils.today()) }
+                        kotlinx.coroutines.runBlocking {
+                            db.taskDao().setCompleted(taskId, if (wasCompleted) null else DateUtils.today())
+                        }
                         db.close()
                     } catch (_: Exception) {}
                 }.start()

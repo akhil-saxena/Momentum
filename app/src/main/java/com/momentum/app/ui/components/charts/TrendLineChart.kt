@@ -163,7 +163,7 @@ fun TrendLineChart(
                 val label = if (days <= 7) {
                     parsed?.dayOfWeek?.getDisplayName(JavaTextStyle.SHORT, Locale.getDefault()) ?: ""
                 } else {
-                    parsed?.format(dateFormat) ?: ""
+                    parsed?.format(monthFormat) ?: ""
                 }
                 val style = axisStyle.copy(
                     fontWeight = if (isToday) FontWeight.Bold else FontWeight.Normal,

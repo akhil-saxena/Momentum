@@ -99,15 +99,23 @@ fun CalendarScreen(
             // Goal filter chips
             if (projects.isNotEmpty()) {
                 val chipListState = rememberLazyListState()
-                val selectedChipIndex = projects.indexOfFirst { it.id == selectedProject?.id }
+                val selectedChipIndex = if (selectedProject == null) 0
+                    else projects.indexOfFirst { it.id == selectedProject?.id } + 1
                 LaunchedEffect(selectedChipIndex) {
-                    if (selectedChipIndex >= 0) chipListState.animateScrollToItem(selectedChipIndex)
+                    chipListState.animateScrollToItem(selectedChipIndex.coerceAtLeast(0))
                 }
                 LazyRow(
                     state = chipListState,
                     modifier = Modifier.padding(horizontal = Spacing.lg),
                     horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
                 ) {
+                    item {
+                        MomentumChip(
+                            selected = selectedProject == null,
+                            onClick = { HapticUtils.light(context); viewModel.selectProject(null) },
+                            label = "All",
+                        )
+                    }
                     items(projects, key = { it.id }) { project ->
                         val chipColor = try {
                             androidx.compose.ui.graphics.Color(android.graphics.Color.parseColor(project.color))

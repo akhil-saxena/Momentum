@@ -4,4 +4,5 @@
     <string name="tasks_widget_description">Upcoming tasks with status</string>
     <string name="quote_widget_description">Daily motivational quote</string>
     <string name="log_progress_widget_description">Quick log progress for a goal</string>
+    <string name="quick_task_widget_description">Tap to quickly add a new task</string>
 </resources>

@@ -52,13 +52,14 @@ enum class Tab(val route: String, val label: String, val iconName: String) {
 fun MomentumApp(
     deepLinkGoalId: String? = null,
     initialTab: Int? = null,
+    openNewTask: Boolean = false,
     showOnboarding: Boolean = false,
     onOnboardingComplete: () -> Unit = {},
 ) {
     val navController = rememberNavController()
     val pagerState = rememberPagerState(pageCount = { Tab.entries.size })
     val coroutineScope = rememberCoroutineScope()
-    var pendingNewTask by remember { mutableStateOf(false) }
+    var pendingNewTask by remember { mutableStateOf(openNewTask) }
     var pendingInsightsGoalId by remember { mutableStateOf<String?>(null) }
     var pendingTasksGoalId by remember { mutableStateOf<String?>(null) }
     var pendingTasksDateFilter by remember { mutableStateOf<String?>(null) }

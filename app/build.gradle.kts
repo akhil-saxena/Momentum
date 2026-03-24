@@ -22,11 +22,11 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.momentum.app"
+        applicationId = "com.momentum.goals"
         minSdk = 26
         targetSdk = 35
-        versionCode = 22
-        versionName = "2.1.1"
+        versionCode = 1
+        versionName = "1.0.0"
     }
 
     buildTypes {
@@ -34,6 +34,7 @@ android {
             isMinifyEnabled = true
             signingConfig = signingConfigs.getByName("release")
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            ndk { debugSymbolLevel = "FULL" }
         }
     }
 

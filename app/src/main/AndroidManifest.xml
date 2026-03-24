@@ -4,8 +4,6 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <application
         android:name=".MomentumApp"
         android:allowBackup="true"
@@ -69,18 +67,13 @@
                 tools:node="remove" />
         </provider>
 
-        <service
-            android:name=".service.TimerService"
-            android:foregroundServiceType="specialUse"
-            android:exported="false" />
-
-        <receiver
+<receiver
             android:name=".widget.GoalDetailsWidget"
             android:label="Goals"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <action android:name="com.momentum.app.WIDGET_REFRESH" />
+                <action android:name="com.momentum.goals.WIDGET_REFRESH" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
@@ -93,8 +86,8 @@
             android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <action android:name="com.momentum.app.WIDGET_REFRESH" />
-                <action android:name="com.momentum.app.COMPLETE_TASK" />
+                <action android:name="com.momentum.goals.WIDGET_REFRESH" />
+                <action android:name="com.momentum.goals.COMPLETE_TASK" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
@@ -119,7 +112,7 @@
             android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <action android:name="com.momentum.app.WIDGET_REFRESH" />
+                <action android:name="com.momentum.goals.WIDGET_REFRESH" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"

@@ -104,17 +104,6 @@ data class ProjectProjection(
 /** Whether a project is projected to finish early, on time, or late. */
 enum class ProjectionStatus { EARLY, ON_TIME, DELAYED }
 
-/** Available timer modes. Currently only stopwatch is supported. */
-enum class TimerMode { STOPWATCH }
-
-/** In-memory state of the running or idle stopwatch timer. */
-data class TimerState(
-    val isRunning: Boolean = false,
-    val mode: TimerMode = TimerMode.STOPWATCH,
-    val startTimeMillis: Long = 0L,
-    val elapsedSeconds: Long = 0L,
-)
-
 /** UI state combining earned badges and progress toward the next badge. */
 data class BadgeState(
     val earned: List<Badge> = emptyList(),

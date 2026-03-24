@@ -19,7 +19,7 @@ class LogProgressWidget : AppWidgetProvider() {
 
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
-        if (intent.action == "com.momentum.app.WIDGET_REFRESH") {
+        if (intent.action == "com.momentum.goals.WIDGET_REFRESH") {
             val manager = AppWidgetManager.getInstance(context)
             val ids = manager.getAppWidgetIds(android.content.ComponentName(context, LogProgressWidget::class.java))
             ids.forEach { id -> updateWidget(context, manager, id) }

@@ -386,7 +386,7 @@ class GoalsViewModel @Inject constructor(
             }
             com.momentum.app.widget.WidgetDataProvider.writeTasks(context, widgetTasks)
             // Notify widgets to refresh
-            context.sendBroadcast(android.content.Intent("com.momentum.app.WIDGET_REFRESH")
+            context.sendBroadcast(android.content.Intent("com.momentum.goals.WIDGET_REFRESH")
                 .setPackage(context.packageName))
         } catch (_: Exception) {}
     }

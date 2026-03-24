@@ -175,7 +175,7 @@ class SettingsViewModel @Inject constructor(
             settingsDao.set(SettingsEntity("theme_mode", mode))
         }
         // Refresh widgets so they pick up the new theme
-        context.sendBroadcast(android.content.Intent("com.momentum.app.WIDGET_REFRESH")
+        context.sendBroadcast(android.content.Intent("com.momentum.goals.WIDGET_REFRESH")
             .setPackage(context.packageName))
     }
 

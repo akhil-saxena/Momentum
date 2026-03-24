@@ -21,7 +21,7 @@ class TasksWidget : AppWidgetProvider() {
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
         when (intent.action) {
-            "com.momentum.app.WIDGET_REFRESH" -> {
+            "com.momentum.goals.WIDGET_REFRESH" -> {
                 val manager = AppWidgetManager.getInstance(context)
                 val ids = manager.getAppWidgetIds(android.content.ComponentName(context, TasksWidget::class.java))
                 ids.forEach { id ->
@@ -108,6 +108,6 @@ class TasksWidget : AppWidgetProvider() {
     }
 
     companion object {
-        const val ACTION_COMPLETE_TASK = "com.momentum.app.COMPLETE_TASK"
+        const val ACTION_COMPLETE_TASK = "com.momentum.goals.COMPLETE_TASK"
     }
 }

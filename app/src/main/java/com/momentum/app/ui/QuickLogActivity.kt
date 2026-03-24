@@ -44,7 +44,7 @@ class QuickLogActivity : ComponentActivity() {
                     onDismiss = { finish() },
                     onLogged = {
                         Toast.makeText(this, "Logged!", Toast.LENGTH_SHORT).show()
-                        sendBroadcast(Intent("com.momentum.app.WIDGET_REFRESH"))
+                        sendBroadcast(Intent("com.momentum.goals.WIDGET_REFRESH"))
                         finish()
                     },
                 )

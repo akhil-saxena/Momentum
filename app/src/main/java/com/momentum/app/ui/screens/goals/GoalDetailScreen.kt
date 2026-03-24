@@ -102,10 +102,8 @@ fun GoalDetailScreen(
     val recentLogs by viewModel.recentLogs.collectAsState()
     val milestones by viewModel.milestones.collectAsState()
     val tasks by viewModel.tasks.collectAsState()
-    val timerState by viewModel.timerState.collectAsState()
     val showConfetti by viewModel.showConfetti.collectAsState()
     val lastLogResult by viewModel.lastLogResult.collectAsState()
-    val timerLogAmount by viewModel.timerLogAmount.collectAsState()
     val trendData by viewModel.trendData.collectAsState()
     val heatmapData by viewModel.heatmapData.collectAsState()
     val goalStats by viewModel.goalStats.collectAsState()
@@ -123,14 +121,6 @@ fun GoalDetailScreen(
     // showCreateTaskDialog removed — navigates to Tasks tab instead
 
     val snackbarHostState = remember { SnackbarHostState() }
-
-    // When timer stops with elapsed time, auto-open log modal with pre-filled amount
-    LaunchedEffect(timerLogAmount) {
-        val amount = timerLogAmount ?: return@LaunchedEffect
-        prefilledLogAmount = amount
-        showLogModal = true
-        viewModel.clearTimerLogAmount()
-    }
 
     // Snackbar + haptic on log result
     LaunchedEffect(lastLogResult) {

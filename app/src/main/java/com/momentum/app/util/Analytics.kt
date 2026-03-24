@@ -42,13 +42,6 @@ object Analytics {
     fun logEdited() { fa.logEvent("log_edited", null) }
     fun logDeleted() { fa.logEvent("log_deleted", null) }
 
-    // Timer events
-    fun timerStarted() { fa.logEvent("timer_started", null) }
-    fun timerStopped(durationSeconds: Long) {
-        fa.logEvent("timer_stopped", Bundle().apply {
-            putLong("duration_seconds", durationSeconds)
-        })
-    }
 
     // Task events
     fun taskCreated(hasGoal: Boolean, isRecurring: Boolean) {

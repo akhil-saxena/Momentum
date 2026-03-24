@@ -17,7 +17,6 @@ import com.momentum.app.engine.BadgeEngine
 import com.momentum.app.engine.DailyTargetEngine
 import com.momentum.app.engine.MilestoneEngine
 import com.momentum.app.engine.StreakEngine
-import com.momentum.app.service.TimerService
 import com.momentum.app.ui.sound.SoundManager
 import com.momentum.app.util.Analytics
 import com.momentum.app.util.DateUtils
@@ -25,8 +24,6 @@ import android.content.Context
 import android.content.Intent
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -75,9 +72,6 @@ class GoalDetailViewModel @Inject constructor(
     private val _badges = MutableStateFlow(BadgeState())
     val badges: StateFlow<BadgeState> = _badges.asStateFlow()
 
-    private val _timerState = MutableStateFlow(TimerState())
-    val timerState: StateFlow<TimerState> = _timerState.asStateFlow()
-
     private val _trendData = MutableStateFlow<List<DailyTrendPoint>>(emptyList())
     val trendData: StateFlow<List<DailyTrendPoint>> = _trendData.asStateFlow()
 
@@ -95,12 +89,6 @@ class GoalDetailViewModel @Inject constructor(
 
     private val _showConfetti = MutableStateFlow(false)
     val showConfetti: StateFlow<Boolean> = _showConfetti.asStateFlow()
-
-    /** Non-null when the timer was just stopped and the log modal should open with a pre-filled amount. */
-    private val _timerLogAmount = MutableStateFlow<Double?>(null)
-    val timerLogAmount: StateFlow<Double?> = _timerLogAmount.asStateFlow()
-
-    fun clearTimerLogAmount() { _timerLogAmount.value = null }
 
     /** Non-null when today's logged amount is a personal best (highest single-day total). */
     private val _personalBestAmount = MutableStateFlow<Double?>(null)
@@ -121,29 +109,8 @@ class GoalDetailViewModel @Inject constructor(
 
     fun clearStreakMilestone() { _streakMilestone.value = null }
 
-    private var timerJob: Job? = null
-
     init {
-        restoreTimerFromService()
         loadAll()
-    }
-
-    /**
-     * If the foreground service is still running (user navigated away and came back),
-     * restore the local timer state from SharedPreferences.
-     */
-    private fun restoreTimerFromService() {
-        if (TimerService.isRunning(appContext) && TimerService.getProjectId(appContext) == projectId) {
-            val startTime = TimerService.getStartTime(appContext)
-            val elapsed = (System.currentTimeMillis() - startTime) / 1000
-            _timerState.value = TimerState(
-                isRunning = true,
-                mode = TimerMode.STOPWATCH,
-                startTimeMillis = startTime,
-                elapsedSeconds = elapsed,
-            )
-            startTickerJob(startTime)
-        }
     }
 
     fun refresh() { loadAll() }
@@ -295,55 +262,9 @@ class GoalDetailViewModel @Inject constructor(
             }
 
             // Refresh home screen widget
-            appContext.sendBroadcast(Intent("com.momentum.app.WIDGET_REFRESH"))
+            appContext.sendBroadcast(Intent("com.momentum.goals.WIDGET_REFRESH"))
 
             loadAll()
-        }
-    }
-
-    /** Starts a foreground timer for tracking time-based progress. */
-    fun startTimer(mode: TimerMode) {
-        val startTime = System.currentTimeMillis()
-        _timerState.value = TimerState(
-            isRunning = true,
-            mode = mode,
-            startTimeMillis = startTime,
-            elapsedSeconds = 0,
-        )
-        startTickerJob(startTime)
-        Analytics.timerStarted()
-
-        // Start foreground service
-        TimerService.start(appContext, projectId, startTime)
-    }
-
-    private fun startTickerJob(startTime: Long) {
-        timerJob?.cancel()
-        timerJob = viewModelScope.launch {
-            while (true) {
-                delay(1000)
-                val elapsed = (System.currentTimeMillis() - startTime) / 1000
-                _timerState.value = _timerState.value.copy(elapsedSeconds = elapsed)
-            }
-        }
-    }
-
-    /** Stops the running timer and converts elapsed time to a pre-filled log amount. */
-    fun stopTimer() {
-        timerJob?.cancel()
-        val elapsed = _timerState.value.elapsedSeconds
-        _timerState.value = TimerState()
-        Analytics.timerStopped(elapsed)
-
-        // Stop foreground service
-        TimerService.stop(appContext)
-
-        // Convert elapsed time to the project's unit and expose it so the UI can open the log modal
-        if (elapsed > 0) {
-            val unit = _project.value?.unit ?: "hours"
-            val minutes = elapsed / 60.0
-            val amount = if (unit == "hours") minutes / 60.0 else minutes
-            _timerLogAmount.value = amount
         }
     }
 

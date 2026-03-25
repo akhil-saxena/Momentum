@@ -99,7 +99,11 @@ fun TaskCard(
                 onLongClick = onLongPress,
             ),
         shape = RoundedCornerShape(Radius.lg),
-        elevation = CardDefaults.cardElevation(defaultElevation = if (dimmed) 0.dp else Elevation.card),
+        elevation = CardDefaults.cardElevation(defaultElevation = Elevation.none),
+        border = androidx.compose.foundation.BorderStroke(
+            0.5.dp,
+            MaterialTheme.colorScheme.outlineVariant.copy(alpha = if (dimmed) 0.3f else 0.5f),
+        ),
         colors = CardDefaults.cardColors(
             containerColor = if (dimmed) MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
                 else MaterialTheme.colorScheme.surface,

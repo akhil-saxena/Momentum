@@ -11,6 +11,7 @@ plugins {
 android {
     namespace = "com.momentum.app"
     compileSdk = 35
+    ndkVersion = "30.0.14904198"
 
     signingConfigs {
         create("release") {
@@ -25,7 +26,7 @@ android {
         applicationId = "com.momentum.goals"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
+        versionCode = 7
         versionName = "1.0.0"
     }
 

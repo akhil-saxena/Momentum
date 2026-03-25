@@ -319,7 +319,7 @@ fun SettingsScreen(
             SettingsCard {
                 SettingsRow(
                     title = "Version",
-                    subtitle = "v2.1.1",
+                    subtitle = "v${com.momentum.app.BuildConfig.VERSION_NAME}",
                     onClick = {
                         val now = System.currentTimeMillis()
                         if (now - lastTapTime < 500) {

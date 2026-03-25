@@ -12,6 +12,7 @@ import com.momentum.app.data.repository.ProjectRepository
 import com.momentum.app.engine.DailyTargetEngine
 import com.momentum.app.util.DateUtils
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import java.time.LocalDate
@@ -46,6 +47,9 @@ class CalendarViewModel @Inject constructor(
 
     private val _dayData = MutableStateFlow<Map<String, DayInfo>>(emptyMap())
     val dayData: StateFlow<Map<String, DayInfo>> = _dayData.asStateFlow()
+
+    private var loadMonthJob: Job? = null
+    private var loadDayJob: Job? = null
 
     private val _selectedDay = MutableStateFlow<String?>(null)
     val selectedDay: StateFlow<String?> = _selectedDay.asStateFlow()
@@ -138,7 +142,8 @@ class CalendarViewModel @Inject constructor(
     }
 
     private fun loadMonthData() {
-        viewModelScope.launch {
+        loadMonthJob?.cancel()
+        loadMonthJob = viewModelScope.launch {
             val days = DateUtils.getDaysInMonth(_year.value, _month.value)
             val startDate = days.first()
             val endDate = days.last()
@@ -168,12 +173,18 @@ class CalendarViewModel @Inject constructor(
                 result
             } else emptyMap()
 
+            // Pre-fetch single-goal daily totals to avoid per-day queries
+            val singleGoalDailyTotals: Map<String, Double> = if (project != null) {
+                logDao.getDailyTotalsForRange(project.id, startDate, endDate)
+                    .associate { it.date to it.total }
+            } else emptyMap()
+
             days.forEach { date ->
                 val dayTasks = tasksByDate[date] ?: emptyList()
 
                 if (project != null) {
                     // ── Single goal selected ──
-                    val logged = logDao.getLoggedForDate(project.id, date)
+                    val logged = singleGoalDailyTotals[date] ?: 0.0
                     val totalLogged = totalLoggedByGoal[project.id] ?: 0.0
                     val ms = milestonesByGoal[project.id] ?: emptyList()
                     val required = DailyTargetEngine.compute(
@@ -258,7 +269,8 @@ class CalendarViewModel @Inject constructor(
     }
 
     private fun loadDayDetail(date: String) {
-        viewModelScope.launch {
+        loadDayJob?.cancel()
+        loadDayJob = viewModelScope.launch {
             val selectedProject = _selectedProject.value
 
             // When a project is selected, show only that project's data

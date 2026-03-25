@@ -26,7 +26,7 @@ import com.momentum.app.data.model.*
         TimerSessionEntity::class,
         SettingsEntity::class,
     ],
-    version = 4,
+    version = 5,
     exportSchema = false,
 )
 abstract class MomentumDatabase : RoomDatabase() {
@@ -43,6 +43,15 @@ abstract class MomentumDatabase : RoomDatabase() {
         val MIGRATION_2_3 = object : Migration(2, 3) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("ALTER TABLE projects ADD COLUMN confettiShown INTEGER NOT NULL DEFAULT 0")
+            }
+        }
+
+        /** Migration from v4 to v5: adds performance indices on logs and tasks. */
+        val MIGRATION_4_5 = object : Migration(4, 5) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_logs_projectId_date ON logs (projectId, date)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_tasks_goalId ON tasks (goalId)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_tasks_dueDate ON tasks (dueDate)")
             }
         }
     }

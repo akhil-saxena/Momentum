@@ -161,7 +161,7 @@ fun GoalDetailScreen(
     }
 
     val progress = if ((p.totalTarget ?: 0.0) > 0) {
-        (totalLogged / p.totalTarget!!).toFloat().coerceIn(0f, 1f)
+        (totalLogged / (p.totalTarget ?: 0.0)).toFloat().coerceIn(0f, 1f)
     } else 0f
 
     Box(modifier = Modifier.fillMaxSize()) {
@@ -177,7 +177,7 @@ fun GoalDetailScreen(
                             } catch (_: Exception) { MaterialTheme.colorScheme.primary }
                             Icon(
                                 imageVector = FeatherIcon.resolve(p.icon),
-                                contentDescription = null,
+                                contentDescription = "${p.name} icon",
                                 tint = iconColor,
                                 modifier = Modifier.size(IconSize.lg),
                             )
@@ -241,7 +241,7 @@ fun GoalDetailScreen(
                                 val animatedPercent = animateCountUp(progress * 100f)
                                 "${animatedPercent.toInt()}%"
                             } else formatNum(totalLogged),
-                            centerSubtext = if ((p.totalTarget ?: 0.0) > 0) "${formatNum(totalLogged)} / ${formatNum(p.totalTarget!!)} ${p.unit}" else "${p.unit} logged",
+                            centerSubtext = if ((p.totalTarget ?: 0.0) > 0) "${formatNum(totalLogged)} / ${formatNum((p.totalTarget ?: 0.0))} ${p.unit}" else "${p.unit} logged",
                         )
                     }
                 }
@@ -318,7 +318,7 @@ fun GoalDetailScreen(
                             colors = ButtonDefaults.outlinedButtonColors(contentColor = projectColor),
                             border = ButtonDefaults.outlinedButtonBorder(enabled = true),
                         ) {
-                            Icon(FeatherIcon.resolve("check-circle"), contentDescription = null, modifier = Modifier.size(IconSize.sm))
+                            Icon(FeatherIcon.resolve("check-circle"), contentDescription = "Target met", modifier = Modifier.size(IconSize.sm))
                             Spacer(Modifier.width(Spacing.xs))
                             Text(
                                 when (activeTaskCount) {
@@ -410,12 +410,21 @@ fun GoalDetailScreen(
                         LazyRow(
                             horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
                         ) {
-                            items(milestones) { m ->
+                            items(milestones, key = { it.id }) { m ->
+                                val milestoneProgress = when {
+                                    m.status == "completed" -> 1f
+                                    m.targetPercent != null && (p.totalTarget ?: 0.0) > 0 ->
+                                        ((totalLogged / (p.totalTarget ?: 1.0)) / (m.targetPercent / 100.0)).toFloat().coerceIn(0f, 1f)
+                                    m.targetUnits != null && m.targetUnits > 0 ->
+                                        (totalLogged / m.targetUnits).toFloat().coerceIn(0f, 1f)
+                                    else -> 0f
+                                }
                                 MilestoneChip(
                                     name = m.name,
                                     status = m.status,
                                     date = m.date,
                                     color = projectColor,
+                                    progress = milestoneProgress,
                                     onClick = { editingMilestone = m },
                                 )
                             }
@@ -444,7 +453,7 @@ fun GoalDetailScreen(
                     )
                 }
                 if (recentLogs.isNotEmpty()) {
-                    items(recentLogs.take(3)) { log ->
+                    items(recentLogs.take(3), key = { it.id }) { log ->
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -580,6 +589,7 @@ private fun MilestoneChip(
     status: String,
     date: String,
     color: Color,
+    progress: Float = 0f,
     onClick: () -> Unit = {},
 ) {
     val statusColor = when (status) {
@@ -595,8 +605,26 @@ private fun MilestoneChip(
     ) {
         Column(modifier = Modifier.padding(horizontal = Spacing.md, vertical = Spacing.sm)) {
             Text(name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+            Spacer(Modifier.height(4.dp))
+            // Progress bar
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(3.dp)
+                    .clip(RoundedCornerShape(2.dp))
+                    .background(MaterialTheme.colorScheme.surfaceVariant),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxHeight()
+                        .fillMaxWidth(progress)
+                        .background(if (status == "completed") color else color.copy(alpha = 0.7f), RoundedCornerShape(2.dp)),
+                )
+            }
+            Spacer(Modifier.height(4.dp))
             val subtitle = buildList {
                 if (date.isNotBlank()) add(DateUtils.formatShort(date))
+                if (status != "completed") add("${(progress * 100).toInt()}%")
                 add(status.replaceFirstChar { it.uppercase() })
             }.joinToString(" · ")
             Text(subtitle, style = MaterialTheme.typography.labelSmall, color = statusColor)

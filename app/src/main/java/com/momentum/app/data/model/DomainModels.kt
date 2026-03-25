@@ -117,8 +117,18 @@ data class TaskWithGoal(
     val goalColor: String?,
 )
 
-/** Toggles between task-centric and project-centric calendar views. */
-enum class CalendarViewMode { TASKS, PROJECT }
+/** A single vertical stripe in the calendar day cell background. */
+data class GoalStripe(
+    val color: String,    // goal color hex e.g. "#E88D9B"
+    val intensity: Int,   // 0=none, 1=partial, 2=full
+)
+
+/** A task indicator dot rendered at the bottom of a calendar day cell. */
+data class TaskDot(
+    val color: String?,   // goal color hex, or null for unlinked/overflow
+    val completed: Boolean,
+    val isOverflow: Boolean = false,
+)
 
 /** Summary metrics for a single calendar day, used to render day cells. */
 data class DayInfo(
@@ -129,7 +139,8 @@ data class DayInfo(
     val completedTaskCount: Int = 0,
     val hasLog: Boolean = false,
     val goalActivityCount: Int = 0,
-    val goalColors: List<String> = emptyList(),
+    val goalStripes: List<GoalStripe> = emptyList(),
+    val taskDots: List<TaskDot> = emptyList(),
 )
 
 /** Per-goal breakdown of logged work for a single day. */

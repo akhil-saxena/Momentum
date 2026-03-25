@@ -19,8 +19,8 @@ import javax.inject.Inject
 
 /**
  * ViewModel for the Calendar screen.
- * Manages month navigation, mode switching (progress vs. tasks), per-day data loading,
- * project selection for progress heatmaps, and day detail computation.
+ * Manages month navigation, per-day data loading with intensity tiers and task dots,
+ * project selection for filtered heatmaps, and day detail computation.
  */
 @HiltViewModel
 class CalendarViewModel @Inject constructor(
@@ -37,10 +37,6 @@ class CalendarViewModel @Inject constructor(
 
     private val _month = MutableStateFlow(LocalDate.now().monthValue)
     val month: StateFlow<Int> = _month.asStateFlow()
-
-    // "progress" or "tasks"
-    private val _calendarMode = MutableStateFlow("progress")
-    val calendarMode: StateFlow<String> = _calendarMode.asStateFlow()
 
     private val _projects = MutableStateFlow<List<ProjectEntity>>(emptyList())
     val projects: StateFlow<List<ProjectEntity>> = _projects.asStateFlow()
@@ -78,12 +74,6 @@ class CalendarViewModel @Inject constructor(
         viewModelScope.launch {
             settingsDao.set(SettingsEntity("tip_calendar_shown", "true"))
         }
-    }
-
-    /** Switches between "progress" and "tasks" calendar modes. */
-    fun setMode(mode: String) {
-        _calendarMode.value = mode
-        loadMonthData()
     }
 
     /** Selects a goal for the progress heatmap and reloads month data. */
@@ -154,56 +144,97 @@ class CalendarViewModel @Inject constructor(
             val endDate = days.last()
             val map = mutableMapOf<String, DayInfo>()
 
-            // Unified view: load both progress and tasks for each day
             val project = _selectedProject.value
-            val milestones = if (project != null) milestoneDao.getForProject(project.id) else emptyList()
+            val allProjects = _projects.value
             val tasks = taskDao.getTasksForRange(startDate, endDate)
             val tasksByDate = tasks.groupBy { it.dueDate }
-            val goalColorMap = _projects.value.associate { it.id to it.color }
+            val goalColorMap = allProjects.associate { it.id to it.color }
 
-            // Pre-fetch all logs for each goal in the range (avoids N*M queries)
-            val allProjects = _projects.value
-            val logsByDateAndGoal: Map<String, List<String>> = if (project == null) {
-                // For each date, collect goal colors that have logs
-                val result = mutableMapOf<String, MutableList<String>>()
+            // Pre-fetch per-goal totals and milestones once (not per-day)
+            val totalLoggedByGoal = allProjects.associate { it.id to logDao.getTotalLogged(it.id) }
+            val milestonesByGoal = allProjects.associate { it.id to milestoneDao.getForProject(it.id) }
+
+            // Pre-fetch daily log totals per goal for the month range
+            data class GoalDayLog(val projectId: String, val color: String, val logged: Double)
+            val logsByDate: Map<String, List<GoalDayLog>> = if (project == null) {
+                val result = mutableMapOf<String, MutableList<GoalDayLog>>()
                 allProjects.forEach { p ->
                     val goalLogs = logDao.getDailyTotalsForRange(p.id, startDate, endDate)
                     goalLogs.filter { it.total > 0 }.forEach { dt ->
-                        result.getOrPut(dt.date) { mutableListOf() }.add(p.color)
+                        result.getOrPut(dt.date) { mutableListOf() }
+                            .add(GoalDayLog(p.id, p.color, dt.total))
                     }
                 }
                 result
             } else emptyMap()
 
-            run {
-                days.forEach { date ->
-                    val logged = if (project != null) logDao.getLoggedForDate(project.id, date) else 0.0
-                    val required = if (project != null) {
-                        val totalLogged = logDao.getTotalLogged(project.id)
-                        DailyTargetEngine.compute(project, totalLogged, logged, milestones, todayStr = date).finalRequired
-                    } else 0.0
+            days.forEach { date ->
+                val dayTasks = tasksByDate[date] ?: emptyList()
 
-                    val dayTasks = tasksByDate[date] ?: emptyList()
+                if (project != null) {
+                    // ── Single goal selected ──
+                    val logged = logDao.getLoggedForDate(project.id, date)
+                    val totalLogged = totalLoggedByGoal[project.id] ?: 0.0
+                    val ms = milestonesByGoal[project.id] ?: emptyList()
+                    val required = DailyTargetEngine.compute(
+                        project, totalLogged, logged, ms, todayStr = date
+                    ).finalRequired
 
-                    val dayColors = if (project != null) {
-                        if (logged > 0) listOf(project.color) else emptyList()
-                    } else {
-                        val logColors = logsByDateAndGoal[date] ?: emptyList()
-                        val taskColors = dayTasks.mapNotNull { it.goalId?.let { gid -> goalColorMap[gid] } }
-                        (logColors + taskColors).distinct()
+                    val intensity = when {
+                        logged <= 0 -> 0
+                        required > 0 && logged >= required -> 2
+                        required > 0 -> 1
+                        else -> 2 // no target set, any log = full
                     }
+                    val stripes = if (logged > 0) listOf(GoalStripe(project.color, intensity)) else emptyList()
 
-                    val hasLog = if (project != null) logged > 0 else dayColors.isNotEmpty() || dayTasks.isNotEmpty()
+                    // Task dots filtered to this goal
+                    val filteredTasks = dayTasks.filter { it.goalId == project.id }
+                    val dots = buildTaskDots(filteredTasks, goalColorMap)
 
                     map[date] = DayInfo(
                         date = date,
                         logged = logged,
                         required = required,
-                        hasLog = hasLog,
-                        goalActivityCount = dayColors.size,
+                        hasLog = logged > 0,
+                        goalActivityCount = if (logged > 0) 1 else 0,
+                        taskCount = filteredTasks.size,
+                        completedTaskCount = filteredTasks.count { it.completedAt != null },
+                        goalStripes = stripes,
+                        taskDots = dots,
+                    )
+                } else {
+                    // ── "All" mode ──
+                    val dayLogs = logsByDate[date] ?: emptyList()
+
+                    val stripes = dayLogs.mapNotNull { gl ->
+                        val p = allProjects.find { it.id == gl.projectId } ?: return@mapNotNull null
+                        val tl = totalLoggedByGoal[gl.projectId] ?: 0.0
+                        val ms = milestonesByGoal[gl.projectId] ?: emptyList()
+                        val required = DailyTargetEngine.compute(
+                            p, tl, gl.logged, ms, todayStr = date
+                        ).finalRequired
+                        val intensity = when {
+                            gl.logged <= 0 -> 0
+                            required > 0 && gl.logged >= required -> 2
+                            required > 0 -> 1
+                            else -> 2
+                        }
+                        GoalStripe(gl.color, intensity)
+                    }.take(5) // cap at 5 stripes
+
+                    val dots = buildTaskDots(dayTasks, goalColorMap)
+
+                    map[date] = DayInfo(
+                        date = date,
+                        logged = dayLogs.sumOf { it.logged },
+                        required = 0.0,
+                        hasLog = dayLogs.isNotEmpty(),
+                        goalActivityCount = dayLogs.size,
                         taskCount = dayTasks.size,
                         completedTaskCount = dayTasks.count { it.completedAt != null },
-                        goalColors = dayColors,
+                        goalStripes = stripes,
+                        taskDots = dots,
                     )
                 }
             }
@@ -212,13 +243,26 @@ class CalendarViewModel @Inject constructor(
         }
     }
 
+    private fun buildTaskDots(tasks: List<TaskEntity>, goalColorMap: Map<String, String>): List<TaskDot> {
+        if (tasks.isEmpty()) return emptyList()
+        val sorted = tasks.sortedBy { if (it.completedAt != null) 1 else 0 } // pending first
+        if (sorted.size <= 3) {
+            return sorted.map { t ->
+                TaskDot(color = t.goalId?.let { goalColorMap[it] }, completed = t.completedAt != null)
+            }
+        }
+        val first2 = sorted.take(2).map { t ->
+            TaskDot(color = t.goalId?.let { goalColorMap[it] }, completed = t.completedAt != null)
+        }
+        return first2 + TaskDot(color = null, completed = false, isOverflow = true)
+    }
+
     private fun loadDayDetail(date: String) {
         viewModelScope.launch {
             val selectedProject = _selectedProject.value
-            val isProgressMode = _calendarMode.value == "progress"
 
-            // In progress mode with a selected project, show only that project's data
-            val projectsToShow = if (isProgressMode && selectedProject != null) {
+            // When a project is selected, show only that project's data
+            val projectsToShow = if (selectedProject != null) {
                 listOf(selectedProject)
             } else {
                 _projects.value
@@ -244,23 +288,21 @@ class CalendarViewModel @Inject constructor(
             val tasks = taskDao.getTasksForRange(date, date)
             val totalLogged = allLogs.sumOf { it.amount }
 
-            // Get required for selected project if in progress mode
-            val project = _selectedProject.value
-            val required = if (project != null && _calendarMode.value == "progress") {
-                val total = logDao.getTotalLogged(project.id)
-                val milestones = milestoneDao.getForProject(project.id)
-                val logged = logDao.getLoggedForDate(project.id, date)
-                DailyTargetEngine.compute(project, total, logged, milestones, todayStr = date).finalRequired
+            val required = if (selectedProject != null) {
+                val total = logDao.getTotalLogged(selectedProject.id)
+                val milestones = milestoneDao.getForProject(selectedProject.id)
+                val logged = logDao.getLoggedForDate(selectedProject.id, date)
+                DailyTargetEngine.compute(selectedProject, total, logged, milestones, todayStr = date).finalRequired
             } else 0.0
 
             _dayDetail.value = DayDetail(
                 date = date,
                 required = required,
-                logged = if (project != null && _calendarMode.value == "progress")
-                    logDao.getLoggedForDate(project.id, date) else totalLogged,
-                remaining = if (required > 0) (required - (logDao.getLoggedForDate(project?.id ?: "", date))).coerceAtLeast(0.0) else 0.0,
-                logs = if (project != null && _calendarMode.value == "progress")
-                    logDao.getLogsForDate(project.id, date) else allLogs,
+                logged = if (selectedProject != null)
+                    logDao.getLoggedForDate(selectedProject.id, date) else totalLogged,
+                remaining = if (required > 0) (required - (logDao.getLoggedForDate(selectedProject?.id ?: "", date))).coerceAtLeast(0.0) else 0.0,
+                logs = if (selectedProject != null)
+                    logDao.getLogsForDate(selectedProject.id, date) else allLogs,
                 tasks = tasks,
                 goalSummaries = goalSummaries,
             )

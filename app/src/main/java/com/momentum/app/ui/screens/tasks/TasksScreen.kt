@@ -10,7 +10,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import com.momentum.app.ui.animation.fadingEdges
 import com.momentum.app.ui.animation.staggeredFadeIn
@@ -197,16 +196,6 @@ fun TasksScreen(
                     icon = FeatherIcon.resolve("check-circle"),
                 )
             }
-        } else if (filteredTasks.isEmpty() && filteredArchivedTasks.isEmpty() && selectedGoalFilter != null) {
-            Box(modifier = Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
-                EmptyState(
-                    title = "No tasks for this goal",
-                    subtitle = "Add a task or select a different goal",
-                    ctaText = "Add Task",
-                    onCta = { showQuickTask = true },
-                    icon = FeatherIcon.resolve("check-circle"),
-                )
-            }
         } else {
             Column(
                 modifier = Modifier
@@ -229,7 +218,7 @@ fun TasksScreen(
                     }
                 }
 
-                // Goal filter chips
+                // Goal filter chips — always visible so user can switch goals
                 if (goals.isNotEmpty()) {
                     val chipListState = rememberLazyListState()
                     val selectedChipIndex = if (selectedGoalFilter == null) 0
@@ -263,6 +252,18 @@ fun TasksScreen(
                         }
                     }
                 }
+
+                if (filteredTasks.isEmpty() && filteredArchivedTasks.isEmpty() && selectedGoalFilter != null) {
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        EmptyState(
+                            title = "No tasks for this goal",
+                            subtitle = "Tap another goal or add a task",
+                            ctaText = "Add Task",
+                            onCta = { showQuickTask = true },
+                            icon = FeatherIcon.resolve("check-circle"),
+                        )
+                    }
+                } else {
                 LazyColumn(
                     modifier = Modifier.weight(1f).fadingEdges(),
                     contentPadding = PaddingValues(top = Spacing.sm, bottom = 72.dp),
@@ -398,6 +399,7 @@ fun TasksScreen(
                         }
                     }
                 }
+                } // end else (has tasks)
 
             }
         }

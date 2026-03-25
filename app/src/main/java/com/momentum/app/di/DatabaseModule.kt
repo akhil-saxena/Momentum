@@ -35,7 +35,7 @@ object DatabaseModule {
             MomentumDatabase::class.java,
             "momentum.db",
         )
-            .addMigrations(MomentumDatabase.MIGRATION_2_3)
+            .addMigrations(MomentumDatabase.MIGRATION_2_3, MomentumDatabase.MIGRATION_4_5)
             .fallbackToDestructiveMigration()
             .build()
     }

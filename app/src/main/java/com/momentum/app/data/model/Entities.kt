@@ -40,7 +40,10 @@ data class ProjectEntity(
  *
  * Tasks can be one-off or recurring, and may have a due date, effort estimate, and notes.
  */
-@Entity(tableName = "tasks")
+@Entity(
+    tableName = "tasks",
+    indices = [Index(value = ["goalId"]), Index(value = ["dueDate"])],
+)
 data class TaskEntity(
     @PrimaryKey val id: String,
     val title: String,
@@ -66,7 +69,10 @@ data class TaskEntity(
  * Each log records the amount of work done on a specific date, driving all progress
  * and streak calculations.
  */
-@Entity(tableName = "logs")
+@Entity(
+    tableName = "logs",
+    indices = [Index(value = ["projectId", "date"])],
+)
 data class LogEntity(
     @PrimaryKey val id: String,
     val projectId: String,

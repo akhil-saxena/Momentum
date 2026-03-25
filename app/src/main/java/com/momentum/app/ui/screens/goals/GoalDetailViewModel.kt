@@ -118,6 +118,7 @@ class GoalDetailViewModel @Inject constructor(
     private fun loadAll() {
         viewModelScope.launch {
             _isLoading.value = true
+            try {
             val p = projectRepo.getById(projectId) ?: run {
                 _isLoading.value = false
                 return@launch
@@ -165,6 +166,9 @@ class GoalDetailViewModel @Inject constructor(
 
             _isLoading.value = false
             loadAnalytics()
+            } catch (e: Exception) {
+                _isLoading.value = false
+            }
         }
     }
 
@@ -179,7 +183,7 @@ class GoalDetailViewModel @Inject constructor(
                 dailyTotals = dailyTotals,
                 dailyTarget = if ((projectEntity.totalTarget ?: 0.0) > 0) {
                     val daysLeft = DateUtils.daysFromNow(projectEntity.deadline ?: today)
-                    if (daysLeft > 0) (projectEntity.totalTarget!! - _totalLogged.value) / daysLeft else null
+                    if (daysLeft > 0) ((projectEntity.totalTarget ?: 0.0) - _totalLogged.value) / daysLeft else null
                 } else null,
                 todayStr = today,
             )

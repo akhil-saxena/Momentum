@@ -241,6 +241,19 @@ data class GoalStrength(
     val reason: String = "",   // human-readable recent cause
 )
 
+/** Projection data for a goal — projected completion vs deadline with pace status. */
+data class GoalProjectionInfo(
+    val projectedDateStr: String,       // formatted e.g. "Apr 15"
+    val deadlineDateStr: String,        // formatted e.g. "May 1"
+    val daysDelta: Long,                // positive = behind, negative = ahead, 0 = on track
+    val percentDelta: Float,            // percentage of total duration that's behind/ahead (0-1 range)
+    val ratePerDay: Double,             // current pace per day
+    val unit: String,
+)
+
+/** Color tier for goal projection chip. */
+enum class ProjectionTier { GREEN, YELLOW, ORANGE, RED }
+
 /** A natural-language insight card. */
 data class InsightCard(
     val emoji: String,

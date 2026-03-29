@@ -68,6 +68,7 @@ fun InsightsView(
     smartInsights: List<InsightCard> = emptyList(),
     completionRate: List<CompletionRatePoint> = emptyList(),
     goalStrength: GoalStrength? = null,
+    goalProjection: GoalProjectionInfo? = null,
     modifier: Modifier = Modifier,
 ) {
     if (weeklyTrend.isEmpty() && smartInsights.isEmpty()) {
@@ -255,6 +256,16 @@ fun InsightsView(
                 }
             }
 
+            // 1b. Goal Projection card — below strength
+            if (goalProjection != null) {
+                item {
+                    GoalProjectionCard(
+                        projection = goalProjection,
+                        accentColor = goalColor,
+                    )
+                }
+            }
+
             // 2. Stat badges (unit-aware)
             if (goalStats != null) {
                 item {
@@ -414,6 +425,88 @@ private fun GoalStrengthCard(strength: GoalStrength, accentColor: Color, onTap: 
                     .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
                     .wrapContentSize(Alignment.Center),
             )
+        }
+    }
+}
+
+@Composable
+private fun GoalProjectionCard(projection: GoalProjectionInfo, accentColor: Color) {
+    val tier = when {
+        projection.percentDelta <= 0f -> ProjectionTier.GREEN
+        projection.percentDelta <= 0.10f -> ProjectionTier.YELLOW
+        projection.percentDelta <= 0.25f -> ProjectionTier.ORANGE
+        else -> ProjectionTier.RED
+    }
+
+    val chipColor = when (tier) {
+        ProjectionTier.GREEN -> Color(0xFF4CAF50)
+        ProjectionTier.YELLOW -> Color(0xFFFFC107)
+        ProjectionTier.ORANGE -> Color(0xFFFF9800)
+        ProjectionTier.RED -> Color(0xFFF44336)
+    }
+
+    val chipText = when {
+        projection.daysDelta < -1 -> "${-projection.daysDelta} days ahead"
+        projection.daysDelta == -1L -> "1 day ahead"
+        projection.daysDelta == 0L -> "On track"
+        projection.daysDelta == 1L -> "1 day behind"
+        else -> "${projection.daysDelta} days behind"
+    }
+
+    MomentumCard {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            // Calendar icon
+            Box(
+                modifier = Modifier
+                    .size(44.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(accentColor.copy(alpha = 0.10f)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    FeatherIcon.resolve("calendar"),
+                    contentDescription = null,
+                    modifier = Modifier.size(IconSize.sm),
+                    tint = accentColor,
+                )
+            }
+            Spacer(Modifier.width(Spacing.md))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    "Projected Completion",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    "Est. ${projection.projectedDateStr} · Deadline ${projection.deadlineDateStr}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.height(Spacing.xs))
+                Text(
+                    "Pace: ${String.format("%.1f", projection.ratePerDay)} ${projection.unit}/day",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                )
+            }
+            // Status chip
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(chipColor.copy(alpha = 0.14f))
+                    .padding(horizontal = Spacing.sm, vertical = Spacing.xs),
+            ) {
+                Text(
+                    chipText,
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = chipColor,
+                )
+            }
         }
     }
 }

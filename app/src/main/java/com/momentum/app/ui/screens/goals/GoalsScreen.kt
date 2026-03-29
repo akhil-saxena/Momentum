@@ -39,7 +39,6 @@ import com.momentum.app.ui.components.MomentumChip
 import com.momentum.app.ui.components.MomentumDialog
 import com.momentum.app.ui.components.MomentumIconButton
 import com.momentum.app.ui.components.OnboardingTip
-import com.momentum.app.ui.components.WeeklyDigestCard
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import com.momentum.app.ui.theme.FeatherIcon
@@ -124,8 +123,6 @@ fun GoalsScreen(
     val dayOfWeek by viewModel.dayOfWeek.collectAsState()
     val topStreaks by viewModel.topStreaks.collectAsState()
     val tipDismissed by viewModel.tipDismissed.collectAsState()
-    val weeklyDigest by viewModel.weeklyDigest.collectAsState()
-    val showDigest by viewModel.showDigest.collectAsState()
     val smartInsights by viewModel.smartInsights.collectAsState()
     val completionRate by viewModel.completionRate.collectAsState()
     val goalStrength by viewModel.goalStrength.collectAsState()
@@ -189,18 +186,6 @@ fun GoalsScreen(
             contentPadding = PaddingValues(top = Spacing.sm, bottom = 72.dp),
             verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
-                    // Weekly digest card
-                    if (weeklyDigest != null) {
-                        item {
-                            WeeklyDigestCard(
-                                data = weeklyDigest!!,
-                                visible = showDigest,
-                                onDismiss = { viewModel.dismissDigest() },
-                                modifier = Modifier.padding(horizontal = Spacing.lg),
-                            )
-                        }
-                    }
-
                         // Quote card
                         if (quote != null) {
                             item {

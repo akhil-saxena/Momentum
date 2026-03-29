@@ -255,6 +255,9 @@ class GoalsViewModel @Inject constructor(
     private val _goalStats = MutableStateFlow<GoalStats?>(null)
     val goalStats: StateFlow<GoalStats?> = _goalStats.asStateFlow()
 
+    private val _goalProjection = MutableStateFlow<GoalProjectionInfo?>(null)
+    val goalProjection: StateFlow<GoalProjectionInfo?> = _goalProjection.asStateFlow()
+
     fun setInsightsMode(enabled: Boolean) {
         _insightsMode.value = enabled
         if (enabled) loadInsights()
@@ -270,6 +273,7 @@ class GoalsViewModel @Inject constructor(
         _goalHeatmapData.value = emptyList()
         _goalStats.value = null
         _goalStrength.value = null
+        _goalProjection.value = null
     }
 
     private fun loadGoalInsights(goal: ProjectDashboardItem) {
@@ -295,6 +299,14 @@ class GoalsViewModel @Inject constructor(
                 totalLogged = goal.totalLogged,
             )
             _goalStrength.value = AnalyticsEngine.computeGoalStrength(dailyTotals, today, goal.project.startDate)
+            _goalProjection.value = AnalyticsEngine.computeGoalProjection(
+                totalLogged = goal.totalLogged,
+                totalTarget = goal.project.totalTarget,
+                startDate = goal.project.startDate,
+                deadline = goal.project.deadline,
+                todayStr = today,
+                unit = goal.project.unit,
+            )
         }
     }
 

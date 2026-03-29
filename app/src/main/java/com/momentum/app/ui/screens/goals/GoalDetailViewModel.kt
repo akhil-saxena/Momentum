@@ -84,6 +84,9 @@ class GoalDetailViewModel @Inject constructor(
     private val _goalStrength = MutableStateFlow<GoalStrength?>(null)
     val goalStrength: StateFlow<GoalStrength?> = _goalStrength.asStateFlow()
 
+    private val _goalProjection = MutableStateFlow<GoalProjectionInfo?>(null)
+    val goalProjection: StateFlow<GoalProjectionInfo?> = _goalProjection.asStateFlow()
+
     private val _streak = MutableStateFlow(0)
     val streak: StateFlow<Int> = _streak.asStateFlow()
 
@@ -200,6 +203,14 @@ class GoalDetailViewModel @Inject constructor(
                 dailyTotals = dailyTotals,
                 todayStr = today,
                 startDate = projectEntity.startDate,
+            )
+            _goalProjection.value = AnalyticsEngine.computeGoalProjection(
+                totalLogged = _totalLogged.value,
+                totalTarget = projectEntity.totalTarget,
+                startDate = projectEntity.startDate,
+                deadline = projectEntity.deadline,
+                todayStr = today,
+                unit = projectEntity.unit,
             )
         }
     }

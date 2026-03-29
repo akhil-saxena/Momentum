@@ -6,6 +6,7 @@ import com.momentum.app.util.formatNum
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.format.TextStyle
+import java.time.Month
 import java.time.temporal.ChronoUnit
 import java.util.Locale
 import kotlin.math.absoluteValue
@@ -471,6 +472,59 @@ object AnalyticsEngine {
         }
 
         return insights.take(3) // Max 3 cards
+    }
+
+    /**
+     * Computes goal projection: projected completion date vs deadline.
+     * Returns null if the goal has no target, no deadline, or no logged progress.
+     *
+     * Percentage thresholds (of total duration):
+     * - GREEN: on track or ahead
+     * - YELLOW: 1-10% behind
+     * - ORANGE: 10-25% behind
+     * - RED: 25%+ behind
+     */
+    fun computeGoalProjection(
+        totalLogged: Double,
+        totalTarget: Double?,
+        startDate: String?,
+        deadline: String?,
+        todayStr: String,
+        unit: String = "",
+    ): GoalProjectionInfo? {
+        if (totalTarget == null || totalTarget <= 0) return null
+        if (startDate == null || deadline == null) return null
+        if (totalLogged <= 0) return null
+        if (totalLogged >= totalTarget) return null // already completed
+
+        val today = LocalDate.parse(todayStr)
+        val start = LocalDate.parse(startDate)
+        val deadlineDate = LocalDate.parse(deadline)
+
+        val daysElapsed = ChronoUnit.DAYS.between(start, today).coerceAtLeast(1)
+        val totalDuration = ChronoUnit.DAYS.between(start, deadlineDate).coerceAtLeast(1)
+
+        val ratePerDay = totalLogged / daysElapsed
+        val remaining = totalTarget - totalLogged
+        val daysNeeded = (remaining / ratePerDay).toLong()
+        val projectedDate = today.plusDays(daysNeeded)
+
+        val daysDelta = ChronoUnit.DAYS.between(deadlineDate, projectedDate) // positive = behind
+        val percentDelta = if (totalDuration > 0) daysDelta.toFloat() / totalDuration else 0f
+
+        fun formatDate(d: LocalDate): String {
+            val month = d.month.getDisplayName(TextStyle.SHORT, Locale.getDefault())
+            return "$month ${d.dayOfMonth}"
+        }
+
+        return GoalProjectionInfo(
+            projectedDateStr = formatDate(projectedDate),
+            deadlineDateStr = formatDate(deadlineDate),
+            daysDelta = daysDelta,
+            percentDelta = percentDelta,
+            ratePerDay = ratePerDay,
+            unit = unit,
+        )
     }
 
     /**

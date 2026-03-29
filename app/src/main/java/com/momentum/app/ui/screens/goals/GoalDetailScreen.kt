@@ -30,8 +30,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.momentum.app.data.model.GoalProjectionInfo
 import com.momentum.app.data.model.LogEntity
 import com.momentum.app.data.model.MilestoneEntity
+import com.momentum.app.data.model.ProjectionTier
 import com.momentum.app.ui.components.AnimatedProgressBar
 import com.momentum.app.ui.components.ConfettiOverlay
 import com.momentum.app.ui.components.EmptyState
@@ -108,6 +110,7 @@ fun GoalDetailScreen(
     val heatmapData by viewModel.heatmapData.collectAsState()
     val goalStats by viewModel.goalStats.collectAsState()
     val goalStrength by viewModel.goalStrength.collectAsState()
+    val goalProjection by viewModel.goalProjection.collectAsState()
     val personalBest by viewModel.personalBestAmount.collectAsState()
     val maxAllowable by viewModel.maxAllowable.collectAsState()
     val streak by viewModel.streak.collectAsState()
@@ -359,6 +362,14 @@ fun GoalDetailScreen(
                         }
                     }
                 }
+                if (goalProjection != null) {
+                    item {
+                        GoalProjectionCardInline(
+                            projection = goalProjection!!,
+                            accentColor = projectColor,
+                        )
+                    }
+                }
                 if (goalStats != null) {
                     item {
                         val gs = goalStats!!
@@ -581,6 +592,86 @@ fun GoalDetailScreen(
     )
 
     // Task creation navigates to Tasks tab via onNavigateToTasks
+}
+
+@Composable
+private fun GoalProjectionCardInline(projection: GoalProjectionInfo, accentColor: Color) {
+    val tier = when {
+        projection.percentDelta <= 0f -> ProjectionTier.GREEN
+        projection.percentDelta <= 0.10f -> ProjectionTier.YELLOW
+        projection.percentDelta <= 0.25f -> ProjectionTier.ORANGE
+        else -> ProjectionTier.RED
+    }
+
+    val chipColor = when (tier) {
+        ProjectionTier.GREEN -> Color(0xFF4CAF50)
+        ProjectionTier.YELLOW -> Color(0xFFFFC107)
+        ProjectionTier.ORANGE -> Color(0xFFFF9800)
+        ProjectionTier.RED -> Color(0xFFF44336)
+    }
+
+    val chipText = when {
+        projection.daysDelta < -1 -> "${-projection.daysDelta} days ahead"
+        projection.daysDelta == -1L -> "1 day ahead"
+        projection.daysDelta == 0L -> "On track"
+        projection.daysDelta == 1L -> "1 day behind"
+        else -> "${projection.daysDelta} days behind"
+    }
+
+    MomentumCard {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(44.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(accentColor.copy(alpha = 0.10f)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    FeatherIcon.resolve("calendar"),
+                    contentDescription = null,
+                    modifier = Modifier.size(IconSize.sm),
+                    tint = accentColor,
+                )
+            }
+            Spacer(Modifier.width(Spacing.md))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    "Projected Completion",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    "Est. ${projection.projectedDateStr} · Deadline ${projection.deadlineDateStr}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.height(Spacing.xs))
+                Text(
+                    "Pace: ${String.format("%.1f", projection.ratePerDay)} ${projection.unit}/day",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                )
+            }
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(chipColor.copy(alpha = 0.14f))
+                    .padding(horizontal = Spacing.sm, vertical = Spacing.xs),
+            ) {
+                Text(
+                    chipText,
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = chipColor,
+                )
+            }
+        }
+    }
 }
 
 @Composable

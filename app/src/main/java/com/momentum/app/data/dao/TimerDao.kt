@@ -44,4 +44,8 @@ interface TimerDao {
     /** Returns every timer session in the database (used for backup/export). */
     @Query("SELECT * FROM timer_sessions")
     suspend fun getAll(): List<TimerSessionEntity>
+
+    /** Deletes all timer sessions for a project (used when a goal is deleted). */
+    @Query("DELETE FROM timer_sessions WHERE projectId = :projectId")
+    suspend fun deleteForProject(projectId: String)
 }

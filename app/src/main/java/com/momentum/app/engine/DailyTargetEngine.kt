@@ -270,11 +270,12 @@ object DailyTargetEngine {
         val avgPerDay = last7DaysTotal / paceWindow.toDouble()
 
         if (avgPerDay <= 0.0) {
-            // No pace — infinitely delayed
+            // No pace — can't project a completion date. completionDate == null signals "unknown";
+            // delayDays stays 0 rather than using a magic sentinel.
             return ProjectProjection(
                 completionDate = null,
                 status = ProjectionStatus.DELAYED,
-                delayDays = if (D != null) max(daysBetween(todayStr, D), 0L) + 999L else 999L,
+                delayDays = 0L,
             )
         }
 

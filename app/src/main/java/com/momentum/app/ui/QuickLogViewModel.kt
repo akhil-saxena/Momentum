@@ -55,17 +55,30 @@ class QuickLogViewModel @AssistedInject constructor(
         }
     }
 
-    fun log(amount: Double) {
+    /**
+     * Logs [amount] for the goal, then invokes [onComplete] with whether it succeeded.
+     *
+     * [onComplete] is called only AFTER the DB write commits so the caller can safely finish
+     * the activity without cancelling the write mid-flight. Returns success=false (without
+     * writing) if the goal no longer exists, avoiding an orphan log against a missing goal.
+     */
+    fun log(amount: Double, onComplete: (Boolean) -> Unit) {
         viewModelScope.launch {
+            val project = projectDao.getById(goalId)
+            if (project == null) {
+                onComplete(false)
+                return@launch
+            }
             logRepo.addLog(
                 projectId = goalId,
                 date = DateUtils.today(),
                 amount = amount,
                 note = "Quick log from widget",
-                metric = _unit.value,
+                metric = project.unit,
             )
             Analytics.progressLogged("widget")
             Analytics.widgetQuickLog()
+            onComplete(true)
         }
     }
 }

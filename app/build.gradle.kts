@@ -66,6 +66,11 @@ android {
     }
 }
 
+// Export Room schemas so migrations are validated against the real schema and can be tested.
+ksp {
+    arg("room.schemaLocation", "$projectDir/schemas")
+}
+
 dependencies {
     // Compose
     val composeBom = platform("androidx.compose:compose-bom:2024.12.01")

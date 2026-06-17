@@ -261,7 +261,13 @@ object DailyTargetEngine {
             )
         }
 
-        val avgPerDay = last7DaysTotal / 7.0
+        // Average daily pace over the last 7 days — but divide only by the days actually elapsed
+        // since the project started (capped at 7), so a project younger than a week isn't projected
+        // as far slower than its real pace.
+        val paceWindow = project.startDate
+            ?.let { (daysBetween(it, todayStr) + 1).coerceIn(1L, 7L) }
+            ?: 7L
+        val avgPerDay = last7DaysTotal / paceWindow.toDouble()
 
         if (avgPerDay <= 0.0) {
             // No pace — infinitely delayed

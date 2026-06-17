@@ -10,6 +10,7 @@ import java.time.Month
 import java.time.temporal.ChronoUnit
 import java.util.Locale
 import kotlin.math.absoluteValue
+import kotlin.math.roundToInt
 
 /**
  * Pure-Kotlin analytics computations.
@@ -29,12 +30,23 @@ object AnalyticsEngine {
         val today = LocalDate.parse(todayStr)
         val thirtyDaysAgo = today.minusDays(29)
 
-        // Consistency: % of last 30 days with a log
+        // Consistency: % of logged days over the active window (capped at 30 days). Dividing by a
+        // fixed 30 permanently capped new users (e.g. 5 logs over 5 days read as 17%), so use the
+        // span since first activity instead.
         val daysWithLogs = dailyTotals.count {
             val d = LocalDate.parse(it.date)
             !d.isBefore(thirtyDaysAgo) && !d.isAfter(today) && it.total > 0
         }
-        val consistency = (daysWithLogs / 30f).coerceIn(0f, 1f)
+        val firstActivity = dailyTotals
+            .mapNotNull { runCatching { LocalDate.parse(it.date) }.getOrNull() }
+            .filter { !it.isAfter(today) }
+            .minOrNull()
+        val activeWindow = if (firstActivity != null) {
+            (ChronoUnit.DAYS.between(firstActivity, today) + 1).coerceIn(1L, 30L).toFloat()
+        } else {
+            30f
+        }
+        val consistency = (daysWithLogs / activeWindow).coerceIn(0f, 1f)
 
         // Pace: avg(logged/required) across goals with targets
         val goalsWithTargets = projects.filter { (it.project.totalTarget ?: 0.0) > 0 && it.requiredToday > 0 }
@@ -61,7 +73,7 @@ object AnalyticsEngine {
             val d = LocalDate.parse(it.date)
             !d.isBefore(weekAgo.minusDays(29)) && !d.isAfter(weekAgo) && it.total > 0
         }
-        val prevConsistency = (prevDaysWithLogs / 30f).coerceIn(0f, 1f)
+        val prevConsistency = (prevDaysWithLogs / activeWindow).coerceIn(0f, 1f)
         val prevScore = ((prevConsistency * 40) + (pace * 30) + (streakScore * 30)).toInt()
         val trend = when {
             score > prevScore + 2 -> ScoreTrend.UP
@@ -221,12 +233,13 @@ object AnalyticsEngine {
 
         // Pace status for count-based
         val paceStatus = if (!isTimeBased && totalTarget != null && totalTarget > 0 && totalDays > 0) {
-            val expectedByNow = totalTarget * totalDays / totalDays.toDouble() // simplified
             val remaining = totalTarget - totalLogged
             when {
                 remaining <= 0 -> "Complete!"
-                avgFrequency > 0 && remaining > 0 -> {
-                    val daysNeeded = (remaining * avgFrequency).toInt()
+                avgFrequency > 0 && avgPerDay > 0 && remaining > 0 -> {
+                    // active days still needed (remaining ÷ per-active-day amount),
+                    // scaled by calendar-days-per-active-day (avgFrequency)
+                    val daysNeeded = (remaining / avgPerDay * avgFrequency).roundToInt()
                     "~$daysNeeded days to go at current pace"
                 }
                 else -> null

@@ -21,8 +21,8 @@ import javax.inject.Singleton
 object DatabaseModule {
 
     /**
-     * Provides the singleton [MomentumDatabase] instance configured with migrations
-     * and destructive fallback for unhandled schema changes.
+     * Provides the singleton [MomentumDatabase] instance configured with the complete
+     * 1→5 migration chain. A destructive rebuild is used only on downgrade.
      *
      * @param context the application context used to build the database
      * @return the configured Room database instance
@@ -35,8 +35,15 @@ object DatabaseModule {
             MomentumDatabase::class.java,
             "momentum.db",
         )
-            .addMigrations(MomentumDatabase.MIGRATION_2_3, MomentumDatabase.MIGRATION_4_5)
-            .fallbackToDestructiveMigration()
+            .addMigrations(
+                MomentumDatabase.MIGRATION_1_2,
+                MomentumDatabase.MIGRATION_2_3,
+                MomentumDatabase.MIGRATION_3_4,
+                MomentumDatabase.MIGRATION_4_5,
+            )
+            // The full migration chain (1→5) is now present, so upgrades never lose data.
+            // Only fall back to a destructive rebuild on a downgrade (unavoidable, and rare).
+            .fallbackToDestructiveMigrationOnDowngrade()
             .build()
     }
 

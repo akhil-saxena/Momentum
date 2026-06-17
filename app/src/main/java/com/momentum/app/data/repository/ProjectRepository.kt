@@ -3,7 +3,9 @@ package com.momentum.app.data.repository
 import com.momentum.app.data.dao.LogDao
 import com.momentum.app.data.dao.MilestoneDao
 import com.momentum.app.data.dao.ProjectDao
+import com.momentum.app.data.dao.TagDao
 import com.momentum.app.data.dao.TaskDao
+import com.momentum.app.data.dao.TimerDao
 import com.momentum.app.data.model.*
 import com.momentum.app.engine.DailyTargetEngine
 import com.momentum.app.engine.StreakEngine
@@ -26,6 +28,8 @@ class ProjectRepository @Inject constructor(
     private val logDao: LogDao,
     private val milestoneDao: MilestoneDao,
     private val taskDao: TaskDao,
+    private val timerDao: TimerDao,
+    private val tagDao: TagDao,
 ) {
     private val dateFmt = DateTimeFormatter.ISO_LOCAL_DATE
 
@@ -49,11 +53,13 @@ class ProjectRepository @Inject constructor(
     /** Soft-archives a project, hiding it from the dashboard. */
     suspend fun archive(id: String) = projectDao.archive(id)
 
-    /** Permanently deletes a project and all linked data (logs, tasks, milestones). */
+    /** Permanently deletes a project and all linked data (logs, tasks, milestones, timer sessions, tag links). */
     suspend fun delete(id: String) {
         logDao.deleteForProject(id)
         taskDao.deleteForGoal(id)
         milestoneDao.deleteForProject(id)
+        timerDao.deleteForProject(id)
+        tagDao.removeAllMappingsForProject(id)
         projectDao.delete(id)
     }
 

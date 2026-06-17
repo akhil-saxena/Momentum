@@ -42,6 +42,10 @@ interface TagDao {
     @Query("DELETE FROM project_tag_map WHERE projectId = :projectId AND tagId = :tagId")
     suspend fun removeTagMapping(projectId: String, tagId: String)
 
+    /** Removes all tag associations for a project (used when a goal is deleted). */
+    @Query("DELETE FROM project_tag_map WHERE projectId = :projectId")
+    suspend fun removeAllMappingsForProject(projectId: String)
+
     /** Returns all project-tag associations (used for backup/export). */
     @Query("SELECT * FROM project_tag_map")
     suspend fun getAllMappings(): List<ProjectTagMap>

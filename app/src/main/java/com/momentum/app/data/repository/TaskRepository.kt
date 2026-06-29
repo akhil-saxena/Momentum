@@ -3,6 +3,7 @@ package com.momentum.app.data.repository
 import com.momentum.app.data.dao.TaskDao
 import com.momentum.app.data.model.TaskEntity
 import com.momentum.app.util.DateUtils
+import com.momentum.app.util.TaskAlertScheduler
 import kotlinx.coroutines.flow.Flow
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -20,6 +21,7 @@ import javax.inject.Singleton
 class TaskRepository @Inject constructor(
     private val taskDao: TaskDao,
     private val projectDao: com.momentum.app.data.dao.ProjectDao,
+    private val alertScheduler: TaskAlertScheduler,
 ) {
     private val dateFmt = DateTimeFormatter.ISO_LOCAL_DATE
 
@@ -41,15 +43,22 @@ class TaskRepository @Inject constructor(
     suspend fun getById(id: String): TaskEntity? = taskDao.getById(id)
 
     /** Creates a new task. */
-    suspend fun create(task: TaskEntity) = taskDao.upsert(task)
+    suspend fun create(task: TaskEntity) {
+        taskDao.upsert(task)
+        alertScheduler.schedule(task)
+    }
 
     /** Updates an existing task. */
-    suspend fun update(task: TaskEntity) = taskDao.upsert(task)
+    suspend fun update(task: TaskEntity) {
+        taskDao.upsert(task)
+        alertScheduler.schedule(task)
+    }
 
     /** Marks a task as completed with today's date. */
     suspend fun complete(id: String) {
         val now = LocalDate.now().format(dateFmt)
         taskDao.setCompleted(id, now)
+        alertScheduler.cancel(id)
     }
 
     /**
@@ -60,16 +69,26 @@ class TaskRepository @Inject constructor(
     suspend fun uncomplete(id: String) {
         taskDao.setCompleted(id, null)
         taskDao.unarchive(id) // also clear archived status if any
+        taskDao.getById(id)?.let { alertScheduler.schedule(it) }
     }
 
     /** Permanently deletes a task. */
-    suspend fun delete(id: String) = taskDao.delete(id)
+    suspend fun delete(id: String) {
+        taskDao.delete(id)
+        alertScheduler.cancel(id)
+    }
 
     /** Soft-archives a task with today's date. */
-    suspend fun archive(id: String) = taskDao.setArchived(id, DateUtils.today())
+    suspend fun archive(id: String) {
+        taskDao.setArchived(id, DateUtils.today())
+        alertScheduler.cancel(id)
+    }
 
     /** Restores an archived task back to the active list. */
-    suspend fun unarchive(id: String) = taskDao.unarchive(id)
+    suspend fun unarchive(id: String) {
+        taskDao.unarchive(id)
+        taskDao.getById(id)?.let { alertScheduler.schedule(it) }
+    }
 
     /** Archives all completed (but not yet archived) tasks at once. */
     suspend fun archiveAllCompleted() = taskDao.archiveAllCompleted(DateUtils.today())
@@ -130,6 +149,7 @@ class TaskRepository @Inject constructor(
 
         // Mark current task complete
         taskDao.setCompleted(id, today)
+        alertScheduler.cancel(id)
 
         // If recurring, create next occurrence (only if within goal deadline)
         if (task.recurring != null && task.recurring != "none") {
@@ -151,6 +171,7 @@ class TaskRepository @Inject constructor(
                 createdAt = today,
             )
             taskDao.upsert(nextTask)
+            alertScheduler.schedule(nextTask)
             return nextTask
         }
         return null

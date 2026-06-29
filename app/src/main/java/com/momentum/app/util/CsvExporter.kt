@@ -24,10 +24,12 @@ class CsvExporter @Inject constructor(
         val projectMap = projects.associateBy { it.id }
         logs.sortedBy { it.date }.forEach { log ->
             val project = projectMap[log.projectId]
-            val name = project?.name?.replace(",", ";") ?: "Unknown"
+            val name = project?.name ?: "Unknown"
             val unit = project?.unit ?: "units"
-            val note = log.note.replace(",", ";").replace("\n", " ")
-            sb.appendLine("$name,${log.date},${log.amount},$unit,$note")
+            sb.appendLine(
+                listOf(name, log.date, log.amount.toString(), unit, log.note)
+                    .joinToString(",") { csvField(it) },
+            )
         }
 
         val file = File(context.cacheDir, "momentum_export.csv")
@@ -39,6 +41,20 @@ class CsvExporter @Inject constructor(
             putExtra(Intent.EXTRA_STREAM, uri)
             putExtra(Intent.EXTRA_SUBJECT, "Momentum Progress Export")
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+    }
+
+    /**
+     * Escapes a value for CSV (RFC 4180): quotes fields containing commas/quotes/newlines and
+     * doubles embedded quotes. Also neutralizes CSV-injection by prefixing a leading =,+,-,@ with
+     * an apostrophe so spreadsheet apps don't execute it as a formula.
+     */
+    private fun csvField(value: String): String {
+        val safe = if (value.isNotEmpty() && value.first() in charArrayOf('=', '+', '-', '@')) "'$value" else value
+        return if (safe.any { it == ',' || it == '"' || it == '\n' || it == '\r' }) {
+            "\"" + safe.replace("\"", "\"\"") + "\""
+        } else {
+            safe
         }
     }
 }

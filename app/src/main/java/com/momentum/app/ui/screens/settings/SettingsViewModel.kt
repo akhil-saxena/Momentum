@@ -13,6 +13,7 @@ import com.momentum.app.ui.sound.SoundPack
 import com.momentum.app.util.Analytics
 import com.momentum.app.util.CsvExporter
 import com.momentum.app.util.NotificationUtils
+import com.momentum.app.util.TaskAlertScheduler
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -34,6 +35,7 @@ class SettingsViewModel @Inject constructor(
     private val backupRepo: BackupRepository,
     val soundManager: SoundManager,
     private val csvExporter: CsvExporter,
+    private val taskAlertScheduler: TaskAlertScheduler,
     @ApplicationContext private val context: Context,
 ) : ViewModel() {
 
@@ -201,19 +203,25 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
-    /** Enables or disables task due-date alert notifications. */
+    /** Enables or disables task due-date alert notifications and (re)schedules accordingly. */
     fun setTaskAlertsEnabled(enabled: Boolean) {
         _taskAlertsEnabled.value = enabled
         viewModelScope.launch {
             settingsDao.set(SettingsEntity("task_alerts_enabled", enabled.toString()))
+            if (enabled) {
+                taskAlertScheduler.rescheduleAll()
+            } else {
+                taskAlertScheduler.cancelAll()
+            }
         }
     }
 
-    /** Sets how far in advance task alerts fire. */
+    /** Sets how far in advance task alerts fire, and reschedules existing alerts. */
     fun setTaskAlertLeadMinutes(minutes: Int) {
         _taskAlertLeadMinutes.value = minutes
         viewModelScope.launch {
             settingsDao.set(SettingsEntity("task_alert_lead_minutes", minutes.toString()))
+            taskAlertScheduler.rescheduleAll()
         }
     }
 

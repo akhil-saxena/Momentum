@@ -42,9 +42,17 @@ class QuickLogActivity : ComponentActivity() {
                 QuickLogDialog(
                     goalId = goalId,
                     onDismiss = { finish() },
-                    onLogged = {
-                        Toast.makeText(this, "Logged!", Toast.LENGTH_SHORT).show()
-                        sendBroadcast(Intent("com.momentum.goals.WIDGET_REFRESH"))
+                    onLogged = { success ->
+                        if (success) {
+                            Toast.makeText(this, "Logged!", Toast.LENGTH_SHORT).show()
+                            // Explicit package: implicit broadcasts to manifest receivers are
+                            // blocked on API 26+, so without this the widgets never refresh.
+                            sendBroadcast(
+                                Intent("com.momentum.goals.WIDGET_REFRESH").setPackage(packageName),
+                            )
+                        } else {
+                            Toast.makeText(this, "Goal not found", Toast.LENGTH_SHORT).show()
+                        }
                         finish()
                     },
                 )
@@ -68,7 +76,7 @@ class QuickLogActivity : ComponentActivity() {
 private fun QuickLogDialog(
     goalId: String,
     onDismiss: () -> Unit,
-    onLogged: () -> Unit,
+    onLogged: (Boolean) -> Unit,
     viewModel: QuickLogViewModel = hiltViewModel(
         creationCallback = { factory: QuickLogViewModel.Factory ->
             factory.create(goalId)
@@ -134,8 +142,9 @@ private fun QuickLogDialog(
                             val value = amount.toDoubleOrNull()
                             if (value != null && value > 0) {
                                 isSubmitting = true
-                                viewModel.log(value)
-                                onLogged()
+                                // Finish only AFTER the write commits, so finishing the activity
+                                // doesn't cancel the coroutine and silently drop the log.
+                                viewModel.log(value) { success -> onLogged(success) }
                             }
                         },
                         enabled = !isSubmitting,

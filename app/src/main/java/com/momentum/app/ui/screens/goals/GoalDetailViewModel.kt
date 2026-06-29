@@ -276,8 +276,11 @@ class GoalDetailViewModel @Inject constructor(
                 _streakMilestone.value = currentStreak
             }
 
-            // Refresh home screen widget
-            appContext.sendBroadcast(Intent("com.momentum.goals.WIDGET_REFRESH"))
+            // Refresh home screen widget. Explicit package — implicit broadcasts to manifest
+            // receivers are dropped on API 26+, so without this the widgets wouldn't update.
+            appContext.sendBroadcast(
+                Intent("com.momentum.goals.WIDGET_REFRESH").setPackage(appContext.packageName),
+            )
 
             loadAll()
         }

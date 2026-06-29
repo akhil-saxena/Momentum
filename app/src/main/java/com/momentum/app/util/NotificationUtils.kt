@@ -123,6 +123,9 @@ class ReminderWorker(
             db.projectDao().getActiveProjectCount()
         } catch (_: Exception) {
             0
+        } finally {
+            // Close to avoid leaking a DB connection/file handle on every daily fire.
+            db.close()
         }
 
         val contentText = if (goalCount > 0) {

@@ -138,7 +138,7 @@ fun EditGoalScreen(
     val nameError = nameTouched && name.isBlank()
     val targetError = targetTouched && targetAmount.isNotBlank() &&
         (targetAmount.toDoubleOrNull() == null || (targetAmount.toDoubleOrNull() ?: 0.0) <= 0.0)
-    val saveEnabled = name.isNotBlank()
+    val saveEnabled = name.isNotBlank() && !targetError
 
     Scaffold(
         topBar = {
@@ -472,7 +472,11 @@ fun EditGoalScreen(
     // Start date picker
     if (showStartDatePicker) {
         val state = rememberDatePickerState(
-            initialSelectedDateMillis = java.time.LocalDate.parse(startDate).atStartOfDay(java.time.ZoneOffset.UTC).toInstant().toEpochMilli(),
+            initialSelectedDateMillis = runCatching {
+                java.time.LocalDate.parse(startDate).atStartOfDay(java.time.ZoneOffset.UTC).toInstant().toEpochMilli()
+            }.getOrElse {
+                java.time.LocalDate.now().atStartOfDay(java.time.ZoneOffset.UTC).toInstant().toEpochMilli()
+            },
         )
         DatePickerDialog(
             onDismissRequest = { showStartDatePicker = false },

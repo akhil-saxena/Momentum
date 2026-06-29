@@ -26,8 +26,8 @@ android {
         applicationId = "com.momentum.goals"
         minSdk = 26
         targetSdk = 35
-        versionCode = 9
-        versionName = "1.0.0"
+        versionCode = 10
+        versionName = "1.1.0"
     }
 
     buildTypes {
@@ -64,6 +64,11 @@ android {
             )
         }
     }
+}
+
+// Export Room schemas so migrations are validated against the real schema and can be tested.
+ksp {
+    arg("room.schemaLocation", "$projectDir/schemas")
 }
 
 dependencies {

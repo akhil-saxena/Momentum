@@ -50,8 +50,12 @@ class GoogleDriveRepository(private val context: Context) {
         val result = drive.files().list()
             .setQ("name = 'Momentum Backups' and mimeType = 'application/vnd.google-apps.folder' and trashed = false")
             .setSpaces("drive")
+            .setOrderBy("createdTime")
+            .setFields("files(id)")
             .execute()
 
+        // Deterministically reuse the earliest-created folder so duplicate "Momentum Backups"
+        // folders (e.g. from a past race) don't fragment backups/rotation across folders.
         result.files?.firstOrNull()?.id ?: run {
             // Create folder
             val folder = DriveFile().apply {

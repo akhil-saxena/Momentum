@@ -9,7 +9,7 @@ import com.momentum.app.data.model.*
 /**
  * Room database for the Momentum app.
  *
- * **Current schema version: 4**
+ * **Current schema version: 5**
  *
  * Contains tables for projects, tasks, logs, milestones, tags, project-tag mappings,
  * timer sessions, and key-value settings. Schema export is disabled; migrations are
@@ -27,7 +27,7 @@ import com.momentum.app.data.model.*
         SettingsEntity::class,
     ],
     version = 5,
-    exportSchema = false,
+    exportSchema = true,
 )
 abstract class MomentumDatabase : RoomDatabase() {
     abstract fun projectDao(): ProjectDao
@@ -39,10 +39,39 @@ abstract class MomentumDatabase : RoomDatabase() {
     abstract fun timerDao(): TimerDao
 
     companion object {
+        /**
+         * Migration from v1 to v2: adds the timer_sessions and settings tables.
+         * (Previously these were created only via destructive fallback, wiping v1 users.)
+         * DDL copied verbatim from the exported Room schema so it matches the expected schema exactly.
+         */
+        val MIGRATION_1_2 = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `timer_sessions` (`id` TEXT NOT NULL, " +
+                        "`projectId` TEXT NOT NULL, `startTime` TEXT NOT NULL, `endTime` TEXT, " +
+                        "`durationMinutes` REAL, `date` TEXT NOT NULL, PRIMARY KEY(`id`))",
+                )
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `settings` (`key` TEXT NOT NULL, " +
+                        "`value` TEXT NOT NULL, PRIMARY KEY(`key`))",
+                )
+            }
+        }
+
         /** Migration from v2 to v3: adds the confettiShown flag to projects. */
         val MIGRATION_2_3 = object : Migration(2, 3) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("ALTER TABLE projects ADD COLUMN confettiShown INTEGER NOT NULL DEFAULT 0")
+            }
+        }
+
+        /**
+         * Migration from v3 to v4: adds the nullable archivedAt column to tasks.
+         * (Previously the v4 version bump shipped without this migration, wiping v3 users.)
+         */
+        val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE tasks ADD COLUMN archivedAt TEXT")
             }
         }
 

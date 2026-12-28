@@ -18,6 +18,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+/** What a goal's logs add up to: the amount, how many entries, and on how many days. */
+data class LogSummary(val total: Double = 0.0, val entries: Int = 0, val days: Int = 0)
+
 /**
  * ViewModel for the Log History screen.
  * Manages paginated log loading, log editing, deletion with undo support,
@@ -28,6 +31,7 @@ class LogHistoryViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val logRepo: LogRepository,
     private val projectRepo: ProjectRepository,
+    private val logDao: com.momentum.app.data.dao.LogDao,
 ) : ViewModel() {
 
     private val projectId: String = savedStateHandle["projectId"] ?: ""
@@ -37,6 +41,10 @@ class LogHistoryViewModel @Inject constructor(
 
     private val _logs = MutableStateFlow<List<LogEntity>>(emptyList())
     val logs: StateFlow<List<LogEntity>> = _logs.asStateFlow()
+
+    /** Totals over the goal's whole history, not just the pages loaded so far. */
+    private val _summary = MutableStateFlow(LogSummary())
+    val summary: StateFlow<LogSummary> = _summary.asStateFlow()
 
     private val _hasMore = MutableStateFlow(true)
     val hasMore: StateFlow<Boolean> = _hasMore.asStateFlow()
@@ -59,6 +67,13 @@ class LogHistoryViewModel @Inject constructor(
     /** Loads the next page of logs and appends them to the current list. */
     fun loadMore() {
         viewModelScope.launch {
+            if (currentPage == 0) {
+                _summary.value = LogSummary(
+                    total = logDao.getTotalLogged(projectId),
+                    entries = logDao.getLogCount(projectId),
+                    days = logDao.getLoggedDayCount(projectId),
+                )
+            }
             val page = logRepo.getLogsPaginated(projectId, currentPage, pageSize)
             if (page.size < pageSize) _hasMore.value = false
             val existingIds = _logs.value.map { it.id }.toSet()

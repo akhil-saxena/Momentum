@@ -81,6 +81,10 @@ interface LogDao {
     @Query("SELECT COUNT(*) FROM logs WHERE projectId = :projectId")
     suspend fun getLogCount(projectId: String): Int
 
+    /** Returns how many different days have at least one log for a project. */
+    @Query("SELECT COUNT(DISTINCT date) FROM logs WHERE projectId = :projectId")
+    suspend fun getLoggedDayCount(projectId: String): Int
+
     /** Bulk-inserts multiple log entries (used during import/restore). */
     @Insert
     suspend fun insertAll(logs: List<LogEntity>)

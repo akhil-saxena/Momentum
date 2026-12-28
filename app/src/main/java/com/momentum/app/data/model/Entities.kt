@@ -69,6 +69,8 @@ data class TaskEntity(
     val priority: Int = 0,
     /** The task's checklist as text; see [com.momentum.app.util.Checklist]. Empty for none. */
     val checklist: String = "",
+    /** Place in the hand-arranged order of the task list; 0 until the task has been dragged. */
+    val sortOrder: Int = 0,
 )
 
 /**

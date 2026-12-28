@@ -36,6 +36,29 @@ class TasksViewModel @Inject constructor(
     private val _goals = MutableStateFlow<List<ProjectEntity>>(emptyList())
     val goals: StateFlow<List<ProjectEntity>> = _goals.asStateFlow()
 
+    /**
+     * Swaps a dragged task into another's place in the list on screen. Nothing is saved
+     * until [saveOrder], so the cards can keep changing places while the drag goes on.
+     */
+    fun moveTask(fromId: String, toId: String) {
+        val list = _tasks.value.toMutableList()
+        val from = list.indexOfFirst { it.task.id == fromId }
+        val to = list.indexOfFirst { it.task.id == toId }
+        if (from < 0 || to < 0 || from == to) return
+        list.add(to, list.removeAt(from))
+        _tasks.value = list
+    }
+
+    /**
+     * Keeps the order the list was dragged into. Overdue, today and later tasks stay in
+     * their groups and important tasks stay first, so a task dropped outside its own group
+     * goes back to it.
+     */
+    fun saveOrder() {
+        val ids = _tasks.value.map { it.task.id }
+        viewModelScope.launch { taskRepo.saveOrder(ids) }
+    }
+
     private val _tasks = MutableStateFlow<List<TaskWithGoal>>(emptyList())
     val tasks: StateFlow<List<TaskWithGoal>> = _tasks.asStateFlow()
 
@@ -100,8 +123,10 @@ class TasksViewModel @Inject constructor(
                             else -> 3
                         }
                     }
-                        // Within a group, important tasks come first, then by date.
+                        // Within a group, important tasks come first, then the order they
+                        // were dragged into, then by date.
                         .thenByDescending { it.task.priority }
+                        .thenBy { it.task.sortOrder }
                         .thenBy { it.task.dueDate ?: "" }
                 )
                 widgetSync.sync()

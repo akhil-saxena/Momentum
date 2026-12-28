@@ -76,10 +76,14 @@ Momentum is built to be quiet and encouraging: soft colours, gentle sounds you c
 | App icon | `ic_launcher-playstore.png` | 512 x 512 |
 | Feature graphic | `feature-graphic.png` | 1024 x 500 |
 | Phone screenshots | `screenshots/phone/` (8) | 1080 x 2160 |
-| 7-inch tablet screenshots | `screenshots/foldable/` (3) | 2208 x 1840 |
+| Foldable, unfolded 1:1 | `screenshots/foldable/unfolded-1x1-*.png` (3) | 2000 x 2000 |
+| Foldable, unfolded 4:3 | `screenshots/foldable/unfolded-4x3-*.png` (3) | 2400 x 1800 |
+| Foldable, folded portrait 10:16 | `screenshots/foldable/folded-10x16-*.png` (3) | 1200 x 1920 |
+| 7-inch tablet screenshots | `screenshots/tablet/` (reuse) | 2560 x 1600 |
 | 10-inch tablet screenshots | `screenshots/tablet/` (5) | 2560 x 1600 |
 
-Play has no slot for foldables; the foldable set goes in the 7-inch tablet slot. Phone
+Play asks for at least one unfolded screenshot at 1:1 and one at 4:3, and one folded portrait
+screenshot at 10:16; the foldable set has three of each, at exactly those shapes. Phone
 screenshots are 2:1, the tallest Play accepts, with a 20:9 screen framed inside.
 
 The screenshots are composed by `tools/compose_store_screenshots.py` from the captures in

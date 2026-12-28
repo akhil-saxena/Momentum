@@ -47,6 +47,7 @@ fun CalendarScreen(
     onNavigateToLogHistory: (String) -> Unit = {},
     onNavigateToTasksForDate: (String) -> Unit = {},
     onNavigateToJournal: (String) -> Unit = {},
+    onNavigateToReview: () -> Unit = {},
     viewModel: CalendarViewModel = hiltViewModel(),
 ) {
     val context = LocalContext.current
@@ -81,7 +82,16 @@ fun CalendarScreen(
         // The app shell insets for the nav bar and each header insets for the status bar.
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
-            MomentumLargeTopBar(title = "Calendar")
+            MomentumLargeTopBar(
+                title = "Calendar",
+                actions = {
+                    MomentumCircleButton(
+                        icon = AppIcons.resolve("bar-chart-2"),
+                        onClick = onNavigateToReview,
+                        contentDescription = "Week in review",
+                    )
+                },
+            )
         },
     ) { padding ->
         Column(

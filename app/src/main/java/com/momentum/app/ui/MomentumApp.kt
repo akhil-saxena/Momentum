@@ -34,6 +34,7 @@ import com.momentum.app.ui.screens.journal.JournalScreen
 import com.momentum.app.ui.screens.notes.NoteEditScreen
 import com.momentum.app.ui.screens.notes.NotesScreen
 import com.momentum.app.ui.screens.review.ReviewScreen
+import com.momentum.app.ui.screens.search.SearchScreen
 import com.momentum.app.ui.components.MomentumSegmented
 import com.momentum.app.ui.theme.Spacing
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -197,6 +198,7 @@ fun MomentumApp(
                             onNavigateToHabit = { id -> navController.navigate("habit/$id") },
                             onNavigateToJournal = { date -> navController.navigate("journal/$date") },
                             onNavigateToSettings = { navController.navigate("settings") },
+                            onNavigateToSearch = { navController.navigate("search") },
                             openNewTask = pendingTodayTask,
                             onNewTaskConsumed = { pendingTodayTask = false },
                         )
@@ -317,6 +319,28 @@ fun MomentumApp(
                 EditGoalScreen(
                     onNavigateBack = { navController.popBackStack() },
                     onGoalDeleted = { navController.popBackStack("home", inclusive = false) },
+                )
+            }
+            composable(
+                route = "search",
+                enterTransition = { ScreenTransitions.fadeEnter },
+                exitTransition = { ScreenTransitions.fadeExit },
+                popEnterTransition = { ScreenTransitions.fadeEnter },
+                popExitTransition = { ScreenTransitions.fadeExit },
+            ) {
+                SearchScreen(
+                    onNavigateBack = { navController.popBackStack() },
+                    onOpenTask = { dueDate ->
+                        // Tasks have no screen of their own: show the task's day on the Tasks tab.
+                        pendingTasksDateFilter = dueDate
+                        showNotes = false
+                        navController.popBackStack("home", inclusive = false)
+                        coroutineScope.launch { pagerState.animateScrollToPage(Tab.Tasks.ordinal) }
+                    },
+                    onOpenGoal = { id -> navController.navigate("goal/$id") },
+                    onOpenHabit = { id -> navController.navigate("habit/$id") },
+                    onOpenNote = { id -> navController.navigate("note/$id") },
+                    onOpenJournal = { date -> navController.navigate("journal/$date") },
                 )
             }
             composable(

@@ -39,8 +39,8 @@ class NoteRepository @Inject constructor(
     }
 
     /** [saveEntry] without waiting: safe to call as the editor is being torn down. */
-    fun saveEntryInBackground(date: String, body: String, mood: Int?) {
-        writes.launch { saveEntry(date, body, mood) }
+    fun saveEntryInBackground(date: String, body: String, mood: Int?, photo: String? = null) {
+        writes.launch { saveEntry(date, body, mood, photo) }
     }
 
     fun observeNotes(): Flow<List<NoteEntity>> = noteDao.observeNotes()
@@ -84,15 +84,21 @@ class NoteRepository @Inject constructor(
     fun observeEntry(date: String): Flow<JournalEntryEntity?> = noteDao.observeEntry(date)
     suspend fun getEntry(date: String): JournalEntryEntity? = noteDao.getEntry(date)
 
-    /** Saves a day's journal entry; a day with no text and no mood has no entry. */
-    suspend fun saveEntry(date: String, body: String, mood: Int?) {
+    /**
+     * Saves a day's journal entry; a day with no text, no mood and no photo has no entry.
+     *
+     * @param photo file name of the day's photo, as [com.momentum.app.util.JournalPhotos] stored it.
+     */
+    suspend fun saveEntry(date: String, body: String, mood: Int?, photo: String? = null) {
         val clean = body.trim()
-        if (clean.isEmpty() && mood == null) {
+        if (clean.isEmpty() && mood == null && photo == null) {
             noteDao.deleteEntry(date)
             return
         }
         val existing = noteDao.getEntry(date)
-        if (existing != null && existing.body == clean && existing.mood == mood) return
-        noteDao.upsertEntry(JournalEntryEntity(date = date, body = clean, mood = mood?.coerceIn(1, 5), updatedAt = now()))
+        if (existing != null && existing.body == clean && existing.mood == mood && existing.photo == photo) return
+        noteDao.upsertEntry(
+            JournalEntryEntity(date = date, body = clean, mood = mood?.coerceIn(1, 5), updatedAt = now(), photo = photo),
+        )
     }
 }

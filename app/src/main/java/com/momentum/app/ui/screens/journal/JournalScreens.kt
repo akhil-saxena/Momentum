@@ -1,7 +1,15 @@
 package com.momentum.app.ui.screens.journal
 
 import com.momentum.app.ui.components.IconLabel
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import com.momentum.app.ui.theme.Ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -59,17 +67,23 @@ private val JOURNAL_PROMPTS = listOf("One good thing today", "What I learned", "
  * itself on the way out.
  *
  * @param onOpenAll Opens the list of every entry.
+ * @param onOpenEntry Called with a date (ISO) to open another day's entry.
  */
 @Composable
 fun JournalEditScreen(
     onNavigateBack: () -> Unit,
     onOpenAll: () -> Unit,
+    onOpenEntry: (String) -> Unit,
     viewModel: JournalEditViewModel = hiltViewModel(),
 ) {
     LaunchedEffect(Unit) { Analytics.screenView("JournalEditScreen") }
     val draft by viewModel.draft.collectAsState()
     val day = remember(viewModel.date) { LocalDate.parse(viewModel.date) }
     val today = remember { LocalDate.now() }
+    val anniversary by viewModel.anniversary.collectAsState()
+    val pickPhoto = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) viewModel.setPhoto(uri)
+    }
 
     LifecycleStartEffect(Unit) {
         onStopOrDispose { viewModel.save() }
@@ -115,6 +129,14 @@ fun JournalEditScreen(
                 placeholder = "Write about your day\u2026",
                 modifier = Modifier.fillMaxWidth(),
             )
+            Spacer(Modifier.height(Spacing.lg))
+            JournalPhotoSection(
+                photo = draft.photo,
+                onPick = {
+                    pickPhoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                },
+                onRemove = viewModel::removePhoto,
+            )
             Spacer(Modifier.height(Spacing.xl))
             ChoiceGroup(label = "Not sure where to start?") {
                 Row(
@@ -125,6 +147,10 @@ fun JournalEditScreen(
                         MomentumChip(selected = false, onClick = { viewModel.addPrompt(prompt) }, label = prompt)
                     }
                 }
+            }
+            anniversary?.let { past ->
+                Spacer(Modifier.height(Spacing.xl))
+                OnThisDayCard(anniversary = past, onClick = { viewModel.save(); onOpenEntry(past.entry.date) })
             }
         }
     }
@@ -144,6 +170,8 @@ fun JournalScreen(
     LaunchedEffect(Unit) { Analytics.screenView("JournalScreen") }
     val months by viewModel.months.collectAsState()
     val count = months?.sumOf { it.entries.size } ?: 0
+    val moodTrend by viewModel.moodTrend.collectAsState()
+    val onThisDay by viewModel.onThisDay.collectAsState()
 
     Scaffold(
         topBar = {
@@ -182,6 +210,10 @@ fun JournalScreen(
                 contentPadding = PaddingValues(horizontal = Spacing.screen, vertical = Spacing.md),
                 verticalArrangement = Arrangement.spacedBy(Spacing.cardGap),
             ) {
+                moodTrend?.let { trend -> item(key = "mood_trend") { MoodTrendCard(trend) } }
+                items(onThisDay, key = { "then_${it.entry.date}" }) { past ->
+                    OnThisDayCard(anniversary = past, onClick = { onOpenEntry(past.entry.date) })
+                }
                 loaded.orEmpty().forEach { month ->
                     item(key = "month_${month.label}") { MomentumSectionHeader(title = month.label) }
                     items(month.entries, key = { it.date }) { entry ->
@@ -198,8 +230,10 @@ fun JournalScreen(
 private fun JournalEntryCard(entry: JournalEntryEntity, onClick: () -> Unit) {
     val day = remember(entry.date) { LocalDate.parse(entry.date) }
     val mood = Mood.of(entry.mood)
+    val photo = rememberJournalPhoto(entry.photo, maxEdge = 200)
     MomentumCard(padding = Spacing.lg, onClick = onClick) {
-        Row(verticalAlignment = Alignment.Top) {
+        // With nothing written, the mood alone sits level with the date.
+        Row(verticalAlignment = if (entry.body.isBlank()) Alignment.CenterVertically else Alignment.Top) {
             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(40.dp)) {
                 Text(
                     text = day.format(DateTimeFormatter.ofPattern("EEE", Locale.getDefault())),
@@ -228,6 +262,15 @@ private fun JournalEntryCard(entry: JournalEntryEntity, onClick: () -> Unit) {
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
+            }
+            if (photo != null) {
+                Spacer(Modifier.width(Spacing.md))
+                Image(
+                    bitmap = photo.asImageBitmap(),
+                    contentDescription = "Photo",
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.size(56.dp).clip(Ui.badge),
+                )
             }
         }
     }

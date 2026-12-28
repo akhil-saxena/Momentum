@@ -230,4 +230,6 @@ data class JournalEntryEntity(
     val mood: Int? = null,
     /** ISO date-time of the last change. */
     val updatedAt: String,
+    /** File name of the day's photo inside the app's private journal folder; null for none. */
+    val photo: String? = null,
 )

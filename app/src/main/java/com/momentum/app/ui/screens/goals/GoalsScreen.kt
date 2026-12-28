@@ -257,24 +257,8 @@ fun GoalsScreen(
                             }
                         }
 
-                        // Archived goals expanded list (inside scroll)
-                        if (showArchived && archivedProjects.isNotEmpty()) {
-                            items(archivedProjects, key = { "archived_${it.id}" }) { project ->
-                                ArchivedGoalCard(
-                                    project = project,
-                                    onRestore = { viewModel.unarchiveProject(project.id) },
-                                    onDelete = {
-                                        archivedProjectToDelete = project
-                                        showDeleteDialog = true
-                                    },
-                                    modifier = Modifier
-                                        .padding(horizontal = Spacing.screen)
-                                        .animateItem(),
-                                )
-                            }
-                        }
-
-                        // Single row: Archive completed (left) + Archived count/toggle (right)
+                        // Foot of the list: one bar to open the archived goals, with the action that
+                        // archives finished ones at its end. The archived goals follow it.
                         val completedGoals = projects.filter {
                             val target = it.project.totalTarget ?: 0.0
                             target > 0 && it.totalLogged >= target
@@ -294,6 +278,23 @@ fun GoalsScreen(
                                             Toast.makeText(context, "${completedGoals.size} completed ${if (completedGoals.size == 1) "goal" else "goals"} archived", Toast.LENGTH_SHORT).show()
                                         }
                                     } else null,
+                                )
+                            }
+                        }
+
+                        // Archived goals, shown under the bar once it is opened
+                        if (showArchived && archivedProjects.isNotEmpty()) {
+                            items(archivedProjects, key = { "archived_${it.id}" }) { project ->
+                                ArchivedGoalCard(
+                                    project = project,
+                                    onRestore = { viewModel.unarchiveProject(project.id) },
+                                    onDelete = {
+                                        archivedProjectToDelete = project
+                                        showDeleteDialog = true
+                                    },
+                                    modifier = Modifier
+                                        .padding(horizontal = Spacing.screen)
+                                        .animateItem(),
                                 )
                             }
                         }

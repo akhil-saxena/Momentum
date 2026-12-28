@@ -56,25 +56,25 @@ fun OnboardingScreen(onComplete: () -> Unit) {
                 icon = AppIcons.resolve("sun"),
                 color = Hue.Sun,
                 title = "One list for the day",
-                subtitle = "Today gathers the day\u2019s tasks, habits and goals, so you always know what is next",
+                subtitle = "Today gathers the day\u2019s tasks, habits and goals in one place",
             ),
             OnboardingPage(
                 icon = AppIcons.resolve("target"),
                 color = Hue.Berry,
                 title = "Goals and habits",
-                subtitle = "A goal counts towards a finish line. A habit is a small thing you do most days.",
+                subtitle = "Goals count towards a finish line. Habits are done most days.",
             ),
             OnboardingPage(
                 icon = AppIcons.resolve("check-square"),
                 color = Hue.Sky,
                 title = "Tasks and notes",
-                subtitle = "Write down what needs doing, and anything else worth remembering",
+                subtitle = "Write down what needs doing, and anything worth remembering",
             ),
             OnboardingPage(
                 icon = AppIcons.resolve("journal"),
                 color = Hue.Grape,
                 title = "A few lines a day",
-                subtitle = "Close the day with a mood and a sentence or two. It adds up to a record of your year.",
+                subtitle = "End the day with a mood and a line or two about how it went",
             ),
         )
     }
@@ -205,6 +205,7 @@ private fun OnboardingPageContent(page: OnboardingPage) {
             text = page.title,
             style = MaterialTheme.typography.headlineLarge,
             textAlign = TextAlign.Center,
+            maxLines = 1,
             color = MaterialTheme.colorScheme.onBackground,
             modifier = Modifier.graphicsLayer { alpha = titleAlpha.value },
         )
@@ -215,6 +216,10 @@ private fun OnboardingPageContent(page: OnboardingPage) {
             text = page.subtitle,
             style = MaterialTheme.typography.bodyLarge,
             textAlign = TextAlign.Center,
+            // Always two lines tall, whatever the text, so the icon and title sit in the same
+            // place on every page instead of shifting with the length of the sentence.
+            minLines = 2,
+            maxLines = 2,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier
                 .padding(horizontal = Spacing.screen)

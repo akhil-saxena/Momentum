@@ -33,6 +33,7 @@ import com.momentum.app.ui.screens.journal.JournalEditScreen
 import com.momentum.app.ui.screens.journal.JournalScreen
 import com.momentum.app.ui.screens.notes.NoteEditScreen
 import com.momentum.app.ui.screens.notes.NotesScreen
+import com.momentum.app.ui.screens.review.ReviewScreen
 import com.momentum.app.ui.components.MomentumSegmented
 import com.momentum.app.ui.theme.Spacing
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -257,6 +258,7 @@ fun MomentumApp(
                         Tab.Calendar -> CalendarScreen(
                             onNavigateToLogHistory = { projectId -> navController.navigate("logs/$projectId") },
                             onNavigateToJournal = { date -> navController.navigate("journal/$date") },
+                            onNavigateToReview = { navController.navigate("review") },
                             onNavigateToTasksForDate = { date ->
                                 pendingTasksDateFilter = date
                                 coroutineScope.launch { pagerState.animateScrollToPage(Tab.Tasks.ordinal) }
@@ -316,6 +318,15 @@ fun MomentumApp(
                     onNavigateBack = { navController.popBackStack() },
                     onGoalDeleted = { navController.popBackStack("home", inclusive = false) },
                 )
+            }
+            composable(
+                route = "review",
+                enterTransition = { ScreenTransitions.slideInFromRight },
+                exitTransition = { ScreenTransitions.fadeExit },
+                popEnterTransition = { ScreenTransitions.fadeEnter },
+                popExitTransition = { ScreenTransitions.slideOutToRight },
+            ) {
+                ReviewScreen(onNavigateBack = { navController.popBackStack() })
             }
             composable(
                 route = "note/new",

@@ -7,6 +7,9 @@ import com.momentum.app.ui.theme.LocalWeekStart
 import com.momentum.app.ui.theme.localeWeekStart
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import com.momentum.app.ui.theme.LocalWindowLayout
+import com.momentum.app.ui.theme.WindowLayout
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.widthIn
@@ -45,12 +48,6 @@ import javax.inject.Inject
  * and hosts the root [MomentumApp] composable. Supports deep-linking into a specific
  * goal via the `goal_id` intent extra (used by the home screen widget).
  */
-/** Widest the app's content grows before it is centred with space either side. */
-private val MAX_CONTENT_WIDTH = 640.dp
-
-/** Narrowest side, in dp, from which a screen counts as a tablet and may rotate. */
-private const val TABLET_MIN_WIDTH_DP = 600
-
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
 
@@ -120,12 +117,6 @@ class MainActivity : ComponentActivity() {
             }
         }
 
-        // Phones stay upright: on its side a phone is too short for the header and the day's
-        // list together. Tablets and unfolded phones turn freely.
-        if (resources.configuration.smallestScreenWidthDp < TABLET_MIN_WIDTH_DP) {
-            requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
-        }
-
         setContent {
             val themeMode by settingsDao.observeValue("theme_mode")
                 .map { it?.value ?: "system" }
@@ -148,13 +139,16 @@ class MainActivity : ComponentActivity() {
                   // Starts locked until the setting is read, so nothing shows in between.
                   LocalJournalLocked provides (journalLockOn && !journalUnlocked),
               ) {
-                // On a tablet, an unfolded phone or in landscape the app keeps a comfortable
-                // reading width in the middle of the window instead of stretching across it.
-                Box(
+                // On a wide window the home tabs spread into columns up to a limit and every
+                // other screen keeps phone width; both sit in the middle of the window.
+                BoxWithConstraints(
                     modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
                     contentAlignment = Alignment.TopCenter,
                 ) {
-                  Box(modifier = Modifier.widthIn(max = MAX_CONTENT_WIDTH).fillMaxHeight()) {
+                  val layout = WindowLayout.of(maxWidth, maxHeight)
+                  val widest = if (layout.wide) WindowLayout.MAX_WIDTH else WindowLayout.READING_WIDTH
+                  CompositionLocalProvider(LocalWindowLayout provides layout) {
+                  Box(modifier = Modifier.widthIn(max = widest).fillMaxHeight()) {
                 if (onboarding != null) {
                     MomentumApp(
                         deepLinkGoalId = request.goalId,
@@ -171,6 +165,7 @@ class MainActivity : ComponentActivity() {
                         },
                     )
                 }
+                  }
                   }
                 }
               }

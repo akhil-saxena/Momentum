@@ -1,5 +1,14 @@
 package com.momentum.app.ui.screens.calendar
 
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.LaunchedEffect
+import com.momentum.app.ui.theme.LocalWindowLayout
+import com.momentum.app.ui.theme.readingWidth
+import com.momentum.app.util.DateUtils
 import com.momentum.app.ui.sound.SoundEvent
 import com.momentum.app.ui.sound.Sfx
 import androidx.compose.foundation.clickable
@@ -78,7 +87,34 @@ fun CalendarScreen(
     val monthName = shownMonth.month.getDisplayName(TextStyle.FULL, Locale.getDefault())
     LaunchedEffect(shownMonth) { viewModel.setMonth(shownMonth.year, shownMonth.monthValue) }
 
+    val layout = LocalWindowLayout.current
+    // The chosen day: a bottom sheet on a phone, a panel beside the month in two panes.
+    val dayDetailView: @Composable (Boolean) -> Unit = { inline ->
+    DayDetailSheet(
+        inline = inline,
+        dayDetail = dayDetail,
+        selectedGoalUnit = selectedProject?.unit,
+        selectedGoalColor = goalAccentColor,
+        selectedGoalId = selectedProject?.id,
+        goalColorMap = projects.associate { it.id to it.color },
+        onDismiss = { viewModel.dismissDayDetail() },
+        onViewTasksForDate = { date ->
+            viewModel.dismissDayDetail()
+            onNavigateToTasksForDate(date)
+        },
+        onToggleTask = { taskId -> viewModel.toggleTask(taskId) },
+        journal = dayJournal,
+        habits = dayHabits,
+        onStepHabit = { viewModel.stepHabit(it) },
+        onOpenJournal = { date ->
+            viewModel.dismissDayDetail()
+            onNavigateToJournal(date)
+        },
+    )
+    }
+
     Scaffold(
+        modifier = if (layout.wide && !layout.twoPane) Modifier.readingWidth() else Modifier,
         // The app shell insets for the nav bar and each header insets for the status bar.
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
@@ -94,10 +130,11 @@ fun CalendarScreen(
             )
         },
     ) { padding ->
+      Row(modifier = Modifier.fillMaxSize().padding(padding)) {
+        // A short window cannot hold the whole month under its header, so that side scrolls.
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding),
+            modifier = Modifier.weight(1f).fillMaxHeight()
+                .then(if (layout.compactHeight) Modifier.verticalScroll(rememberScrollState()) else Modifier),
         ) {
             // Goal filter chips
             if (projects.isNotEmpty()) {
@@ -188,29 +225,29 @@ fun CalendarScreen(
             }
 
         }
+        if (layout.twoPane) {
+            // In two panes a day is always open; with none chosen, today is.
+            LaunchedEffect(dayDetail == null) {
+                if (dayDetail == null) viewModel.selectDay(DateUtils.today())
+            }
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .windowInsetsPadding(WindowInsets.statusBars)
+                    .padding(end = Spacing.screen, top = Spacing.xl, bottom = Spacing.sm),
+            ) {
+                MomentumCard(padding = 0.dp) {
+                    Column(modifier = Modifier.verticalScroll(rememberScrollState()).padding(top = Spacing.lg)) {
+                        dayDetailView(true)
+                    }
+                }
+            }
+        }
+      }
     }
 
-    // Day detail sheet
-    DayDetailSheet(
-        dayDetail = dayDetail,
-        selectedGoalUnit = selectedProject?.unit,
-        selectedGoalColor = goalAccentColor,
-        selectedGoalId = selectedProject?.id,
-        goalColorMap = projects.associate { it.id to it.color },
-        onDismiss = { viewModel.dismissDayDetail() },
-        onViewTasksForDate = { date ->
-            viewModel.dismissDayDetail()
-            onNavigateToTasksForDate(date)
-        },
-        onToggleTask = { taskId -> viewModel.toggleTask(taskId) },
-        journal = dayJournal,
-        habits = dayHabits,
-        onStepHabit = { viewModel.stepHabit(it) },
-        onOpenJournal = { date ->
-            viewModel.dismissDayDetail()
-            onNavigateToJournal(date)
-        },
-    )
+    if (!layout.twoPane) dayDetailView(false)
 }
 
 /** The pager page that shows the month the screen was opened in. */

@@ -24,6 +24,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.momentum.app.ui.theme.AppIcons
+import com.momentum.app.ui.theme.LocalWindowLayout
 import com.momentum.app.ui.theme.Spacing
 
 /**
@@ -99,6 +100,35 @@ fun MomentumLargeTopBar(
     subtitle: String? = null,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
+    // In a short window the title drops to one line with its status beside it.
+    if (LocalWindowLayout.current.compactHeight) {
+        Row(
+            modifier = modifier
+                .fillMaxWidth()
+                .windowInsetsPadding(WindowInsets.statusBars)
+                .padding(horizontal = Spacing.screen, vertical = Spacing.xs),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Row(modifier = Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
+                Text(
+                    text = title, style = MaterialTheme.typography.headlineSmall, maxLines = 1,
+                    modifier = Modifier.alignByBaseline(),
+                )
+                if (subtitle != null) {
+                    Text(
+                        text = subtitle,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.alignByBaseline(),
+                    )
+                }
+            }
+            Row(verticalAlignment = Alignment.CenterVertically, content = actions)
+        }
+        return
+    }
     Row(
         modifier = modifier
             .fillMaxWidth()

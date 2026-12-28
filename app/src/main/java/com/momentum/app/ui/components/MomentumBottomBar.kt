@@ -1,5 +1,8 @@
 package com.momentum.app.ui.components
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.width
 import com.momentum.app.ui.sound.SoundEvent
 import com.momentum.app.ui.sound.Sfx
 import com.momentum.app.ui.theme.cardBorder
@@ -62,6 +65,7 @@ data class BottomBarItem(
  * @param items Destinations in display order; an even count keeps the add button centered.
  * @param onAdd Called when the center add button is tapped.
  * @param addLabel Accessibility label for the add button.
+ * @param vertical Stands the bar on end as a rail for the side of a short window.
  */
 @Composable
 fun MomentumBottomBar(
@@ -69,10 +73,58 @@ fun MomentumBottomBar(
     onAdd: () -> Unit,
     addLabel: String,
     modifier: Modifier = Modifier,
+    vertical: Boolean = false,
 ) {
     val context = LocalContext.current
     val shape = Ui.control
     val half = (items.size + 1) / 2
+    val addButton: @Composable () -> Unit = {
+        Surface(
+            onClick = { HapticUtils.medium(context); Sfx.play(SoundEvent.SHEET_OPEN); onAdd() },
+            modifier = Modifier.size(if (vertical) 48.dp else 54.dp).bounceOnClick(0.88f)
+                .raised(Ui.round, 6.dp),
+            shape = Ui.round,
+            color = MaterialTheme.colorScheme.primary,
+            contentColor = MaterialTheme.colorScheme.onPrimary,
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(
+                    AppIcons.resolve("plus"),
+                    contentDescription = addLabel,
+                    modifier = Modifier.size(IconSize.lg),
+                )
+            }
+        }
+    }
+    if (vertical) {
+        Box(
+            modifier = modifier
+                .fillMaxHeight()
+                .windowInsetsPadding(WindowInsets.safeDrawing)
+                .padding(start = Spacing.xs, end = Spacing.md)
+                .padding(vertical = Spacing.sm),
+        ) {
+            Surface(
+                modifier = Modifier
+                    .width(ComponentSize.bottomBarHeight)
+                    .fillMaxHeight()
+                    .raised(shape),
+                shape = shape,
+                color = MaterialTheme.colorScheme.surface,
+                border = cardBorder(),
+            ) {
+                Column(
+                    modifier = Modifier.padding(6.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    items.take(half).forEach { BarItem(it, Modifier.weight(1f).fillMaxWidth()) }
+                    Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) { addButton() }
+                    items.drop(half).forEach { BarItem(it, Modifier.weight(1f).fillMaxWidth()) }
+                }
+            }
+        }
+        return
+    }
     Box(
         modifier = modifier
             .fillMaxWidth()
@@ -94,24 +146,7 @@ fun MomentumBottomBar(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 items.take(half).forEach { BarItem(it, Modifier.weight(1f)) }
-                Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                    Surface(
-                        onClick = { HapticUtils.medium(context); Sfx.play(SoundEvent.SHEET_OPEN); onAdd() },
-                        modifier = Modifier.size(54.dp).bounceOnClick(0.88f)
-                            .raised(Ui.round, 6.dp),
-                        shape = Ui.round,
-                        color = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary,
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                AppIcons.resolve("plus"),
-                                contentDescription = addLabel,
-                                modifier = Modifier.size(IconSize.lg),
-                            )
-                        }
-                    }
-                }
+                Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) { addButton() }
                 items.drop(half).forEach { BarItem(it, Modifier.weight(1f)) }
             }
         }

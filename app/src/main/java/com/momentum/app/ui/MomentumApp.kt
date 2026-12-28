@@ -10,6 +10,21 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import com.momentum.app.ui.components.BottomBarItem
 import com.momentum.app.ui.components.MomentumBottomBar
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import com.momentum.app.ui.theme.LocalWindowLayout
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.unit.dp
+import androidx.navigation.NamedNavArgument
+import androidx.navigation.NavBackStackEntry
+import androidx.navigation.NavGraphBuilder
+import com.momentum.app.ui.theme.ReadingWidth
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -136,10 +151,13 @@ fun MomentumApp(
     val currentRoute = navBackStackEntry?.destination?.route
     val showBottomBar = currentRoute == "home" || currentRoute == null
 
-    Scaffold(
-        bottomBar = {
-            if (showBottomBar) {
+    val layout = LocalWindowLayout.current
+    // Along the bottom normally; a rail down the right side when the window is short.
+    val navBar: @Composable (Boolean) -> Unit = { vertical ->
                 MomentumBottomBar(
+                    vertical = vertical,
+                    // On a wide window the bar stays a thumb's reach wide instead of stretching.
+                    modifier = if (vertical) Modifier else Modifier.widthIn(max = 480.dp),
                     items = Tab.entries.mapIndexed { index, tab ->
                         BottomBarItem(
                             label = tab.label,
@@ -172,11 +190,19 @@ fun MomentumApp(
                         else -> "New task"
                     },
                 )
+    }
+
+    Scaffold(
+        bottomBar = {
+            if (showBottomBar && !layout.compactHeight) {
+                Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { navBar(false) }
             }
         }
     ) { padding ->
+      Row(modifier = Modifier.fillMaxSize()) {
+       Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
         NavHost(navController = navController, startDestination = startDestination) {
-            composable("onboarding") {
+            page("onboarding") {
                 OnboardingScreen(
                     onComplete = {
                         onOnboardingComplete()
@@ -270,7 +296,7 @@ fun MomentumApp(
                     }
                 }
             }
-            composable(
+            page(
                 route = "goal/{id}",
                 enterTransition = { ScreenTransitions.goalDetailEnter },
                 exitTransition = { ScreenTransitions.fadeExit },
@@ -289,7 +315,7 @@ fun MomentumApp(
                     onNavigateToAddMilestone = { id, unit -> navController.navigate("milestone/add/$id/$unit") },
                 )
             }
-            composable(
+            page(
                 route = "goal/new?name={name}&icon={icon}&unit={unit}&target={target}",
                 enterTransition = { ScreenTransitions.goalDetailEnter },
                 exitTransition = { ScreenTransitions.fadeExit },
@@ -310,7 +336,7 @@ fun MomentumApp(
                     prefillTarget = entry.arguments?.getString("target") ?: "",
                 )
             }
-            composable(
+            page(
                 route = "goal/edit/{id}",
                 enterTransition = { ScreenTransitions.goalDetailEnter },
                 exitTransition = { ScreenTransitions.fadeExit },
@@ -322,7 +348,7 @@ fun MomentumApp(
                     onGoalDeleted = { navController.popBackStack("home", inclusive = false) },
                 )
             }
-            composable(
+            page(
                 route = "search",
                 enterTransition = { ScreenTransitions.fadeEnter },
                 exitTransition = { ScreenTransitions.fadeExit },
@@ -344,7 +370,7 @@ fun MomentumApp(
                     onOpenJournal = { date -> navController.navigate("journal/$date") },
                 )
             }
-            composable(
+            page(
                 route = "review",
                 enterTransition = { ScreenTransitions.slideInFromRight },
                 exitTransition = { ScreenTransitions.fadeExit },
@@ -353,7 +379,7 @@ fun MomentumApp(
             ) {
                 ReviewScreen(onNavigateBack = { navController.popBackStack() })
             }
-            composable(
+            page(
                 route = "note/new",
                 enterTransition = { ScreenTransitions.goalDetailEnter },
                 exitTransition = { ScreenTransitions.fadeExit },
@@ -362,7 +388,7 @@ fun MomentumApp(
             ) {
                 NoteEditScreen(onNavigateBack = { navController.popBackStack() })
             }
-            composable(
+            page(
                 route = "note/{id}",
                 enterTransition = { ScreenTransitions.goalDetailEnter },
                 exitTransition = { ScreenTransitions.fadeExit },
@@ -371,7 +397,7 @@ fun MomentumApp(
             ) {
                 NoteEditScreen(onNavigateBack = { navController.popBackStack() })
             }
-            composable(
+            page(
                 route = "journal",
                 enterTransition = { ScreenTransitions.slideInFromRight },
                 exitTransition = { ScreenTransitions.fadeExit },
@@ -385,7 +411,7 @@ fun MomentumApp(
                     )
                 }
             }
-            composable(
+            page(
                 route = "journal/{date}",
                 enterTransition = { ScreenTransitions.goalDetailEnter },
                 exitTransition = { ScreenTransitions.fadeExit },
@@ -403,7 +429,7 @@ fun MomentumApp(
                     )
                 }
             }
-            composable(
+            page(
                 route = "habit/{id}",
                 enterTransition = { ScreenTransitions.goalDetailEnter },
                 exitTransition = { ScreenTransitions.fadeExit },
@@ -415,7 +441,7 @@ fun MomentumApp(
                     onNavigateToEdit = { id -> navController.navigate("habit/edit/$id") },
                 )
             }
-            composable(
+            page(
                 route = "habit/new?name={name}&icon={icon}",
                 enterTransition = { ScreenTransitions.goalDetailEnter },
                 exitTransition = { ScreenTransitions.fadeExit },
@@ -433,7 +459,7 @@ fun MomentumApp(
                     prefillIcon = entry.arguments?.getString("icon") ?: "",
                 )
             }
-            composable(
+            page(
                 route = "habit/edit/{id}",
                 enterTransition = { ScreenTransitions.goalDetailEnter },
                 exitTransition = { ScreenTransitions.fadeExit },
@@ -445,7 +471,7 @@ fun MomentumApp(
                     onRemoved = { navController.popBackStack("home", inclusive = false) },
                 )
             }
-            composable(
+            page(
                 route = "milestone/add/{projectId}/{unit}",
                 enterTransition = { ScreenTransitions.goalDetailEnter },
                 exitTransition = { ScreenTransitions.fadeExit },
@@ -460,7 +486,7 @@ fun MomentumApp(
                     onNavigateBack = { navController.popBackStack() },
                 )
             }
-            composable(
+            page(
                 route = "logs/{projectId}",
                 enterTransition = { ScreenTransitions.slideInFromRight },
                 exitTransition = { ScreenTransitions.fadeExit },
@@ -469,7 +495,7 @@ fun MomentumApp(
             ) {
                 LogHistoryScreen(onNavigateBack = { navController.popBackStack() })
             }
-            composable(
+            page(
                 route = "settings",
                 enterTransition = { ScreenTransitions.slideInFromRight },
                 exitTransition = { ScreenTransitions.fadeExit },
@@ -482,7 +508,7 @@ fun MomentumApp(
                     onNavigateToPrivacy = { navController.navigate("privacy") },
                 )
             }
-            composable(
+            page(
                 route = "terms",
                 enterTransition = { ScreenTransitions.slideInFromRight },
                 exitTransition = { ScreenTransitions.fadeExit },
@@ -491,7 +517,7 @@ fun MomentumApp(
             ) {
                 TermsScreen(onBack = { navController.popBackStack() })
             }
-            composable(
+            page(
                 route = "privacy",
                 enterTransition = { ScreenTransitions.slideInFromRight },
                 exitTransition = { ScreenTransitions.fadeExit },
@@ -501,5 +527,29 @@ fun MomentumApp(
                 PrivacyScreen(onBack = { navController.popBackStack() })
             }
         }
+       }
+       if (showBottomBar && layout.compactHeight) navBar(true)
+      }
     }
 }
+
+/**
+ * A pushed screen: a destination kept at phone width in the middle of a wide window, where
+ * the home tabs spread out instead.
+ */
+private fun NavGraphBuilder.page(
+    route: String,
+    arguments: List<NamedNavArgument> = emptyList(),
+    enterTransition: (AnimatedContentTransitionScope<NavBackStackEntry>.() -> EnterTransition?)? = null,
+    exitTransition: (AnimatedContentTransitionScope<NavBackStackEntry>.() -> ExitTransition?)? = null,
+    popEnterTransition: (AnimatedContentTransitionScope<NavBackStackEntry>.() -> EnterTransition?)? = enterTransition,
+    popExitTransition: (AnimatedContentTransitionScope<NavBackStackEntry>.() -> ExitTransition?)? = exitTransition,
+    content: @Composable (NavBackStackEntry) -> Unit,
+) = composable(
+    route = route,
+    arguments = arguments,
+    enterTransition = enterTransition,
+    exitTransition = exitTransition,
+    popEnterTransition = popEnterTransition,
+    popExitTransition = popExitTransition,
+) { entry -> ReadingWidth { content(entry) } }

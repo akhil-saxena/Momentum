@@ -1,5 +1,11 @@
 package com.momentum.app.ui.screens.notes
 
+import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
+import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
+import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
+import androidx.compose.foundation.lazy.staggeredgrid.items
+import androidx.compose.foundation.lazy.staggeredgrid.itemsIndexed
+import com.momentum.app.ui.theme.LocalWindowLayout
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,8 +19,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -104,14 +108,17 @@ fun NotesScreen(
                 )
             }
         } else {
-            LazyColumn(
+            LazyVerticalStaggeredGrid(
+                // One column on a phone, two on a tablet or an opened foldable.
+                columns = StaggeredGridCells.Fixed(LocalWindowLayout.current.columns),
                 modifier = Modifier.fillMaxSize().padding(padding).fadingEdges(),
                 contentPadding = PaddingValues(start = Spacing.screen, end = Spacing.screen, top = Spacing.sm, bottom = Spacing.lg),
-                verticalArrangement = Arrangement.spacedBy(Spacing.cardGap),
+                verticalItemSpacing = Spacing.cardGap,
+                horizontalArrangement = Arrangement.spacedBy(Spacing.cardGap),
             ) {
                 // A search is only worth its space once the list is longer than a screen.
                 if (state.total > 4) {
-                    item {
+                    item(span = StaggeredGridItemSpan.FullLine) {
                         MomentumTextField(
                             value = query,
                             onValueChange = viewModel::search,
@@ -124,7 +131,7 @@ fun NotesScreen(
                     }
                 }
                 if (items != null && items.isEmpty()) {
-                    item { EmptyHint("No note matches \u201C${query.trim()}\u201D.") }
+                    item(span = StaggeredGridItemSpan.FullLine) { EmptyHint("No note matches \u201C${query.trim()}\u201D.") }
                 }
                 items(items.orEmpty(), key = { it.note.id }) { item ->
                     NoteCard(

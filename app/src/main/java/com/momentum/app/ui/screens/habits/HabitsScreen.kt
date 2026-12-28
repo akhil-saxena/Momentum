@@ -1,5 +1,13 @@
 package com.momentum.app.ui.screens.habits
 
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
+import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
+import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
+import androidx.compose.foundation.lazy.staggeredgrid.items
+import androidx.compose.foundation.lazy.staggeredgrid.itemsIndexed
+import com.momentum.app.ui.theme.LocalWindowLayout
 import com.momentum.app.ui.sound.SoundEvent
 import com.momentum.app.ui.sound.Sfx
 import androidx.compose.foundation.layout.Arrangement
@@ -15,8 +23,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
@@ -122,16 +128,20 @@ fun HabitsScreen(
         },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
-        LazyColumn(
+        LazyVerticalStaggeredGrid(
+            // One column on a phone, two on a tablet or an opened foldable.
+            columns = StaggeredGridCells.Fixed(LocalWindowLayout.current.columns),
             modifier = Modifier.fillMaxSize().padding(padding).fadingEdges(),
             contentPadding = PaddingValues(top = Spacing.sm, bottom = Spacing.lg),
-            verticalArrangement = Arrangement.spacedBy(Spacing.md),
+            verticalItemSpacing = Spacing.md,
+            // Cards pad themselves at the screen edge, so pull the two columns back together.
+            horizontalArrangement = Arrangement.spacedBy(Spacing.md - Spacing.screen * 2),
         ) {
             if (items != null && items.isEmpty()) {
-                item {
+                item(span = StaggeredGridItemSpan.FullLine) {
                     Column(
                         modifier = Modifier
-                            .fillParentMaxHeight(0.85f)
+                            .height((LocalConfiguration.current.screenHeightDp * 0.6f).dp)
                             .fillMaxWidth()
                             .padding(horizontal = Spacing.screen),
                         horizontalAlignment = Alignment.CenterHorizontally,
@@ -181,7 +191,7 @@ fun HabitsScreen(
             }
 
             if (state.archived.isNotEmpty()) {
-                item {
+                item(span = StaggeredGridItemSpan.FullLine) {
                     ArchiveBar(
                         archivedCount = state.archived.size,
                         expanded = showArchived,

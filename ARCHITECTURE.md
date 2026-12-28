@@ -236,6 +236,24 @@ task from `TasksWidget` — goes through `DatabaseEntryPoint` inside `goAsync()`
    capital letters rather than its line box. Use it for any icon that sits on a line
    of text instead of centring an `Icon` in a `Row`.
 
+## Changing the data model
+
+The database is at schema version 6. Once a build with version 6 is released, that version
+is frozen: existing installs hold data in exactly that shape.
+
+- **Any change to an entity needs a new version.** Raise `version` in `MomentumDatabase`,
+  write `MIGRATION_n_(n+1)`, register it in `DatabaseModule`, and commit the schema file
+  Room exports to `app/schemas`. Never edit a released version's migration.
+- **Upgrades never drop data.** Only a downgrade falls back to a fresh database; an upgrade
+  with a missing migration fails loudly instead of wiping.
+- **New columns need a default.** `ALTER TABLE ... ADD COLUMN ... NOT NULL DEFAULT ...`, and
+  the same default on the Kotlin field.
+- **Backups must keep restoring.** A backup is the entities as JSON, so a field added later
+  is absent from older backups. A required text field must also be defaulted in
+  `ExportUtils.importFromJson`, because Gson does not apply Kotlin defaults.
+- `MigrationSchemaTest` checks migrations against the exported schemas and `OldBackupTest`
+  checks that an old backup still restores; extend both when the model changes.
+
 ## Testing Strategy
 
 ```

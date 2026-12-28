@@ -84,12 +84,28 @@ tablet = [
 ]
 tabs = [compose(s, 'tablet/' + n, t, sub, bg, **TABLET) for s, n, t, sub, bg in tablet]
 
-FOLD = dict(size=(2208, 1840), status=66, shot_h=1380, title_y=96, title_size=80, sub_size=44, border=18, radius=40)
-fold = [
-    ('fold_today',    '1-today.png',    'Made for the big screen too', 'Unfold and the day spreads into two panes', '#DDEBD0'),
-    ('fold_habits',   '2-habits.png',   'Habits beside their history', 'Check in on the left, look back on the right', '#DCEBF7'),
-    ('fold_calendar', '3-calendar.png', 'Month and day together',     'Everything on a date, without leaving the calendar', '#D5EEEA'),
+# Foldables: Play asks for the unfolded screen at 1:1 and at 4:3, and the folded cover
+# screen in portrait at 10:16. Each image is exactly that shape.
+SQUARE = dict(size=(2000, 2000), status=66, shot_h=1500, title_y=110, title_size=84, sub_size=46, border=18, radius=40)
+square = [
+    ('sq_today',    'unfolded-1x1-1-today.png',    'Made for the big screen too', 'Unfold and the day spreads into two panes', '#DDEBD0'),
+    ('sq_calendar', 'unfolded-1x1-2-calendar.png', 'Month and day together',      'Everything on a date, without leaving the calendar', '#D5EEEA'),
+    ('sq_habits',   'unfolded-1x1-3-habits.png',   'Habits, two across',          'More of the week in view at once', '#DCEBF7'),
 ]
-folds = [compose(s, 'foldable/' + n, t, sub, bg, **FOLD) for s, n, t, sub, bg in fold]
+FOUR_THREE = dict(size=(2400, 1800), status=66, shot_h=1350, title_y=100, title_size=84, sub_size=46, border=18, radius=40)
+four_three = [
+    ('f43_today',    'unfolded-4x3-1-today.png',    'Your day, side by side',       'The scene and week on the left, the plan on the right', '#DDEBD0'),
+    ('f43_habits',   'unfolded-4x3-2-habits.png',   'Habits beside their history',  'Check in on the left, look back on the right', '#DCEBF7'),
+    ('f43_calendar', 'unfolded-4x3-3-calendar.png', 'The month and the day together', 'Tap a date to see everything on it', '#D5EEEA'),
+]
+FOLDED = dict(size=(1200, 1920), status=66, shot_h=1480, title_y=96, title_size=62, sub_size=36, border=14, radius=50)
+folded = [
+    ('cover_today',  'folded-10x16-1-today.png',  'Your day on the cover screen', 'Everything fits when the phone is folded', '#DDEBD0'),
+    ('cover_habits', 'folded-10x16-2-habits.png', 'Check in with one hand',       'Streaks and the week at a glance', '#DCEBF7'),
+    ('cover_tasks',  'folded-10x16-3-tasks.png',  'Tasks, wherever you open it',  'The same list, folded or unfolded', '#FBE9CC'),
+]
+folds = [compose(s, 'foldable/' + n, t, sub, bg, **cfg)
+         for cfg, group in ((SQUARE, square), (FOUR_THREE, four_three), (FOLDED, folded))
+         for s, n, t, sub, bg in group]
 
 print('done', len(sheet), len(tabs), len(folds))

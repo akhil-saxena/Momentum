@@ -1,5 +1,6 @@
 package com.momentum.app.ui.screens.today
 
+import androidx.compose.ui.unit.sp
 import kotlin.math.roundToInt
 import com.momentum.app.ui.components.AnimatedProgressBar
 import androidx.compose.foundation.layout.ColumnScope
@@ -789,13 +790,24 @@ private fun SceneHeader(
             dimmed = darkTheme && !timeOfDay.sceneIsDark(), celebrate = celebrate,
         )
         Column(modifier = Modifier.padding(start = Spacing.xl, top = Spacing.lg, end = 72.dp)) {
-            Text(date, style = MaterialTheme.typography.labelLarge, color = textColor.copy(alpha = 0.75f))
-            Spacer(Modifier.height(2.dp))
             Text(
-                text = timeOfDay.greeting.lowercase().replaceFirstChar { it.uppercase() },
+                date, style = MaterialTheme.typography.labelLarge, color = textColor.copy(alpha = 0.75f),
+                maxLines = 1, overflow = TextOverflow.Ellipsis,
+            )
+            Spacer(Modifier.height(2.dp))
+            // In a narrow header, such as the left pane of an unfolded phone, the greeting
+            // shrinks until it fits rather than being cut off after its first word.
+            val greeting = timeOfDay.greeting.lowercase().replaceFirstChar { it.uppercase() }
+            val full = MaterialTheme.typography.headlineLarge.fontSize
+            var greetingSize by remember(greeting) { mutableStateOf(full) }
+            Text(
+                text = greeting,
                 style = MaterialTheme.typography.headlineLarge,
+                fontSize = greetingSize,
                 color = textColor,
                 maxLines = 1,
+                softWrap = false,
+                onTextLayout = { if (it.hasVisualOverflow && greetingSize > 18.sp) greetingSize *= 0.92f },
             )
         }
         // Settings and search share the right edge, one above the other, leaving the width

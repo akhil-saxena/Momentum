@@ -1,39 +1,67 @@
 # Privacy Policy
 
-**Momentum — Goal & Habit Tracker**
-Last updated: March 25, 2026
+**Momentum: Goals, Habits, Tasks**
+Last updated: December 29, 2026
 
 ## Overview
 
-Momentum is a goal tracking and habit building app. Your privacy matters — we collect minimal data and never sell your information.
+Momentum is an app for planning your day, building habits and tracking goals, with notes and a journal. We collect as little as possible, we run no servers that hold your content, and we never sell your information.
 
-## Data We Collect
+## What stays on your device
 
-**Data stored on your device:**
-- Goals, tasks, progress logs, and settings are stored locally on your device. This data never leaves your device unless you explicitly use the export/backup feature.
+Everything you create in the app is stored on your device and nowhere else:
 
-**Analytics data:**
-- We use Google Firebase Analytics to understand general app usage patterns (e.g., which features are used most). This includes anonymous diagnostics and device identifiers. No personally identifiable information is collected.
+- Goals, progress logs and milestones
+- Tasks and their checklists
+- Habits and your check-ins
+- Notes
+- Journal entries, including moods and any photo you attach
+- Settings
 
-## Data We Do Not Collect
+A photo you add to a journal entry is copied into the app's private storage. The app does not read the rest of your photo library; you choose one picture at a time through your phone's own photo picker.
 
-- Names, email addresses, or phone numbers
-- Location data
-- Photos, contacts, or files
+This content leaves your device only if you choose to export it or back it up, as described below.
+
+## Backups you start yourself
+
+- **Local export.** You can save a backup file, or export the journal as a PDF or text file, and share it through your phone's share sheet. Where that file goes is up to you.
+- **Google Drive backup.** If you sign in and turn on cloud backup, a backup file is saved to your own Google Drive account. We cannot see or access it. You can turn this off, or delete the backups from your Drive, at any time.
+
+## Journal lock
+
+You can lock the journal so it opens only after your fingerprint, face or screen lock. This check is done by your phone. The app receives only a yes or no, and never sees or stores your fingerprint, face data, PIN or password.
+
+## Notifications
+
+If you turn on reminders, the app shows notifications on your device for tasks, habits, the daily summary and the journal. These are scheduled on your device; no notification content is sent to us.
+
+## Analytics
+
+We use Google Firebase Analytics to understand in general terms how the app is used, such as which screens are opened. This includes anonymous usage events, diagnostics and device identifiers. It does not include anything you write: no task, habit, goal, note or journal text, and no photos.
+
+## Data we do not collect
+
+- Names, email addresses or phone numbers
+- The content of your goals, tasks, habits, notes or journal
+- Your photos
+- Location
+- Contacts or files
+- Biometric data
 - Financial or health information
 
-## Data Sharing
+## Data sharing
 
-We do not sell, trade, or share your personal data with third parties. Anonymous analytics data is processed by Google Firebase in accordance with [Google's Privacy Policy](https://policies.google.com/privacy).
+We do not sell, trade or share your personal data. Anonymous analytics data is processed by Google Firebase in accordance with [Google's Privacy Policy](https://policies.google.com/privacy).
 
-## Data Storage & Security
+## Data storage and security
 
-All user-created content (goals, tasks, logs) is stored locally on your device. We do not operate servers that store your data.
+All content you create is stored locally on your device. We do not operate servers that store it.
 
-## Your Choices
+## Your choices
 
-- You can delete all app data at any time by clearing the app's data or uninstalling it.
-- You can export your data using the in-app backup feature.
+- Delete everything at any time from Settings, by clearing the app's data, or by uninstalling the app.
+- Export or back up your data from Settings.
+- Turn reminders, cloud backup and the journal lock on or off whenever you like.
 
 ## Children's Privacy
 

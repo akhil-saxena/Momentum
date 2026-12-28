@@ -1,5 +1,6 @@
 package com.momentum.app.ui.screens.calendar
 
+import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.ui.platform.LocalDensity
 import com.momentum.app.ui.theme.LocalWeekStart
 import androidx.compose.foundation.layout.offset
@@ -127,6 +128,7 @@ private fun DayCell(
 ) {
     val stripes = info?.goalStripes ?: emptyList()
     val dots = info?.taskDots ?: emptyList()
+    val habitCount = info?.habitCount ?: 0
 
     // Parse stripe colors, filtering out intensity 0
     val parsedStripes = stripes.filter { it.intensity > 0 }.mapNotNull { stripe ->
@@ -154,10 +156,11 @@ private fun DayCell(
             val total = info?.taskCount ?: dots.size
             append(", $completed of $total tasks completed")
         }
+        if (habitCount > 0) append(", ${info?.habitsDone ?: 0} of $habitCount habits done")
         if (isSelected) append(", selected")
     }
 
-    val hasMarkers = parsedStripes.isNotEmpty() || (info?.taskCount ?: 0) > 0
+    val hasMarkers = parsedStripes.isNotEmpty() || (info?.taskCount ?: 0) > 0 || habitCount > 0
     val today = MaterialTheme.colorScheme.primary
 
     Box(
@@ -193,7 +196,7 @@ private fun DayCell(
 
         // Markers: shape says what it is, color says which, fill says whether it is done.
         // A circle is goal progress (filled once the day's target is met); a square is tasks
-        // (filled once all are complete).
+        // (filled once all are complete); a diamond is habits (filled once all are done).
         if (hasMarkers) {
             Row(
                 modifier = Modifier
@@ -213,9 +216,25 @@ private fun DayCell(
                         shape = RoundedCornerShape(2.dp),
                     )
                 }
+                if (habitCount > 0) {
+                    DayMarker(
+                        color = Hue.Grape,
+                        filled = (info?.habitsDone ?: 0) >= habitCount,
+                        shape = Diamond,
+                    )
+                }
             }
         }
     }
+}
+
+/** A square stood on its corner: the marker for habits. */
+private val Diamond = GenericShape { size, _ ->
+    moveTo(size.width / 2, 0f)
+    lineTo(size.width, size.height / 2)
+    lineTo(size.width / 2, size.height)
+    lineTo(0f, size.height / 2)
+    close()
 }
 
 /** One 6dp marker in a calendar cell: solid when done, outlined when not. */
@@ -236,12 +255,13 @@ private fun DayMarker(color: Color, filled: Boolean, shape: androidx.compose.ui.
 fun CalendarLegend(modifier: Modifier = Modifier) {
     Row(
         modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(Spacing.lg, Alignment.CenterHorizontally),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.md, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        LegendItem("Goal progress") { DayMarker(MaterialTheme.colorScheme.primary, true, CircleShape) }
+        LegendItem("Goals") { DayMarker(MaterialTheme.colorScheme.primary, true, CircleShape) }
         LegendItem("Tasks") { DayMarker(Hue.Tasks, true, RoundedCornerShape(2.dp)) }
-        LegendItem("Not done yet") { DayMarker(MaterialTheme.colorScheme.onSurfaceVariant, false, CircleShape) }
+        LegendItem("Habits") { DayMarker(Hue.Grape, true, Diamond) }
+        LegendItem("Open") { DayMarker(MaterialTheme.colorScheme.onSurfaceVariant, false, CircleShape) }
     }
 }
 

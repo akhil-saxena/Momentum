@@ -341,12 +341,14 @@ fun TasksScreen(
 
                     // Foot of the list: archive what is finished, and open the archived tasks
                     if (hasCompletedToArchive || filteredArchivedTasks.isNotEmpty()) {
-                        item(span = StaggeredGridItemSpan.FullLine) {
+                        // Keyed and animated like the cards, so it moves down or up with them instead of
+                        // jumping to its new place while they are still on the way.
+                        item(key = "archive_bar", span = StaggeredGridItemSpan.FullLine) {
                             ArchiveBar(
                                 archivedCount = filteredArchivedTasks.size,
                                 expanded = showArchived,
                                 onToggle = { showArchived = !showArchived },
-                                modifier = Modifier.padding(horizontal = Spacing.screen, vertical = Spacing.xs),
+                                modifier = Modifier.animateItem().padding(horizontal = Spacing.screen, vertical = Spacing.xs),
                                 onArchiveCompleted = if (hasCompletedToArchive) {
                                     { viewModel.archiveCompleted(selectedGoalFilter) }
                                 } else null,
@@ -413,9 +415,9 @@ fun TasksScreen(
     QuickTaskSheet(
         visible = showQuickTask,
         onDismiss = { showQuickTask = false },
-        onSubmit = { title, dueDate, dueTime, goalId, notes, recurring, important ->
+        onSubmit = { title, dueDate, dueTime, goalId, notes, recurring, important, checklist ->
             HapticUtils.success(context); Sfx.play(SoundEvent.CREATED)
-            viewModel.createTask(title, dueDate, dueTime, goalId, notes, recurring, important)
+            viewModel.createTask(title, dueDate, dueTime, goalId, notes, recurring, important, checklist)
             Toast.makeText(context, "Task added", Toast.LENGTH_SHORT).show()
         },
         goals = goals,

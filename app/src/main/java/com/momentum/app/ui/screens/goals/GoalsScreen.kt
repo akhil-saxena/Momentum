@@ -280,12 +280,14 @@ fun GoalsScreen(
                             target > 0 && it.totalLogged >= target
                         }
                         if (completedGoals.isNotEmpty() || archivedProjects.isNotEmpty()) {
-                            item(span = StaggeredGridItemSpan.FullLine) {
+                            // Keyed and animated like the cards, so it moves down or up with them instead of
+                            // jumping to its new place while they are still on the way.
+                            item(key = "archive_bar", span = StaggeredGridItemSpan.FullLine) {
                                 ArchiveBar(
                                     archivedCount = archivedProjects.size,
                                     expanded = showArchived,
                                     onToggle = { showArchived = !showArchived },
-                                    modifier = Modifier.padding(horizontal = Spacing.screen, vertical = Spacing.xs),
+                                    modifier = Modifier.animateItem().padding(horizontal = Spacing.screen, vertical = Spacing.xs),
                                     onArchiveCompleted = if (completedGoals.isNotEmpty()) {
                                         {
                                             completedGoals.forEach { viewModel.archiveProject(it.project.id) }

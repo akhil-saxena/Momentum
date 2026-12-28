@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Splash screen icon (dark theme): the launcher mark, scaled to sit inside the splash circle. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="192dp"
+    android:height="192dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group android:pivotX="54" android:pivotY="54" android:scaleX="0.82" android:scaleY="0.82">
+        <!-- Ring track: a full circle, radius 26, inside the 66dp safe zone -->
+        <path
+            android:strokeColor="#26404F"
+            android:strokeWidth="3.8"
+            android:pathData="M54,28 A26,26 0 1 1 54,80 A26,26 0 1 1 54,28"/>
+
+        <!-- Progress: three quarters of the ring, clockwise from the top -->
+        <path
+            android:strokeColor="#8FD881"
+            android:strokeWidth="3.8"
+            android:strokeLineCap="round"
+            android:pathData="M54,28 A26,26 0 1 1 28,54"/>
+
+        <!-- Summit: the M -->
+        <path
+            android:strokeColor="#EAF2EC"
+            android:strokeWidth="3.8"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M40.5,67.5 L48,52 L53.5,59 L60.5,47 L67.5,67.5"/>
+
+        <!-- Pennant: square against the pole, rounded only at the tip -->
+        <path
+            android:fillColor="#E8607A"
+            android:pathData="M60.50,36.00 L66.64,38.63 Q68.20,39.30 66.64,39.97 L60.50,42.60 Z"/>
+
+        <!-- Flag pole on the higher peak, drawn over the straight edge of the pennant -->
+        <path
+            android:strokeColor="#EAF2EC"
+            android:strokeWidth="1.2"
+            android:strokeLineCap="round"
+            android:pathData="M60.5,47 L60.5,36"/>
+    </group>
+</vector>

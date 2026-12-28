@@ -20,7 +20,7 @@
         android:text="＋ New Task"
         android:textSize="13sp"
         android:textStyle="bold"
-        android:textColor="@android:color/white"
+        android:textColor="@color/widget_on_accent"
         android:background="@drawable/widget_button_bg"
         android:paddingHorizontal="16dp"
         android:layout_marginStart="10dp" />

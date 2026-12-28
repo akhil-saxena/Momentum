@@ -1,5 +1,9 @@
 package com.momentum.app.ui.components
 
+import com.momentum.app.ui.theme.pillBorder
+import com.momentum.app.ui.theme.Ui
+import com.momentum.app.ui.theme.raised
+import com.momentum.app.ui.animation.bounceOnClick
 import android.os.Build
 import android.view.HapticFeedbackConstants
 import androidx.compose.foundation.BorderStroke
@@ -58,9 +62,16 @@ fun MomentumButton(
         },
         modifier = modifier
             .fillMaxWidth()
-            .height(ComponentSize.buttonHeight),
+            .height(ComponentSize.buttonHeight)
+            .bounceOnClick(0.97f)
+            // A disabled button is translucent, so the edge would show through it.
+            .then(
+                if (enabled && !loading) {
+                    Modifier.raised(Ui.control, 6.dp)
+                } else Modifier
+            ),
         enabled = enabled && !loading,
-        shape = RoundedCornerShape(Radius.xxl),
+        shape = Ui.control,
         colors = ButtonDefaults.buttonColors(
             containerColor = containerColor,
             contentColor = MaterialTheme.colorScheme.onPrimary,
@@ -75,7 +86,7 @@ fun MomentumButton(
         } else {
             Text(
                 text = text,
-                style = MaterialTheme.typography.bodyLarge,
+                style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.SemiBold,
             )
         }
@@ -99,10 +110,12 @@ fun MomentumOutlinedButton(
         onClick = onClick,
         modifier = modifier
             .fillMaxWidth()
-            .height(ComponentSize.buttonHeight),
+            .height(ComponentSize.buttonHeight)
+            .bounceOnClick(0.97f)
+            .raised(Ui.control, 4.dp),
         enabled = enabled,
-        shape = RoundedCornerShape(Radius.md),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        shape = Ui.control,
+        border = pillBorder(),
         colors = ButtonDefaults.outlinedButtonColors(
             containerColor = MaterialTheme.colorScheme.surface,
             contentColor = MaterialTheme.colorScheme.onSurface,
@@ -118,8 +131,8 @@ fun MomentumOutlinedButton(
         }
         Text(
             text = text,
-            style = MaterialTheme.typography.bodyLarge,
-            fontWeight = FontWeight.Medium,
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.SemiBold,
         )
     }
 }
@@ -142,8 +155,8 @@ fun MomentumTextButton(
     ) {
         Text(
             text = text,
-            style = MaterialTheme.typography.bodyLarge,
-            fontWeight = FontWeight.Medium,
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.SemiBold,
             color = color,
         )
     }

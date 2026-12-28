@@ -1,5 +1,6 @@
 package com.momentum.app.ui.components
 
+import com.momentum.app.ui.theme.Ui
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -56,7 +57,7 @@ fun StreakCelebrationDialog(
                     scaleX = scale.value
                     scaleY = scale.value
                 },
-            shape = RoundedCornerShape(Radius.xxl),
+            shape = Ui.card,
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         ) {
             Column(
@@ -90,7 +91,7 @@ fun StreakCelebrationDialog(
                 Button(
                     onClick = onDismiss,
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(Radius.xl),
+                    shape = Ui.control,
                 ) {
                     Text("Keep Going!", fontWeight = FontWeight.SemiBold)
                 }

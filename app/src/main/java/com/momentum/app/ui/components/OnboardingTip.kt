@@ -1,5 +1,7 @@
 package com.momentum.app.ui.components
 
+import com.momentum.app.ui.theme.Ui
+import com.momentum.app.ui.theme.Hue
 import androidx.compose.animation.*
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.*
@@ -44,19 +46,18 @@ fun OnboardingTip(
         Surface(
             modifier = modifier
                 .fillMaxWidth()
-                .padding(horizontal = Spacing.lg, vertical = Spacing.sm),
-            shape = RoundedCornerShape(Radius.md),
-            color = MaterialTheme.colorScheme.primaryContainer,
-            tonalElevation = Spacing.xs,
+                .padding(horizontal = Spacing.screen),
+            shape = Ui.field,
+            color = Hue.Sky.copy(alpha = 0.16f),
         ) {
             Row(
-                modifier = Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.md),
+                modifier = Modifier.padding(start = Spacing.lg, end = Spacing.xs, top = Spacing.xs, bottom = Spacing.xs),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
                     text = text,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.weight(1f),
                 )
                 Spacer(modifier = Modifier.width(Spacing.sm))

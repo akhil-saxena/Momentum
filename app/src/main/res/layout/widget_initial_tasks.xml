@@ -8,13 +8,13 @@
 
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
         <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Tasks" android:textSize="15sp" android:textStyle="bold" />
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="3" android:textSize="11sp" android:textColor="#E88D9B" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="3" android:textSize="11sp" android:textColor="@color/widget_accent" />
     </LinearLayout>
 
     <!-- Task 1 -->
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:paddingVertical="4dp" android:layout_marginTop="8dp">
         <TextView android:layout_width="20dp" android:layout_height="20dp" android:gravity="center" android:background="@drawable/widget_checkbox_unchecked" />
-        <TextView android:layout_width="6dp" android:layout_height="6dp" android:background="#E88D9B" android:layout_marginStart="8dp" />
+        <ImageView android:layout_width="6dp" android:layout_height="6dp" android:src="@drawable/widget_dot" android:tint="@color/widget_accent" android:importantForAccessibility="no" android:layout_marginStart="8dp" />
         <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="6dp" android:text="Review chapter notes" android:textSize="12sp" />
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Today" android:textSize="10sp" />
     </LinearLayout>
@@ -22,15 +22,15 @@
     <!-- Task 2 -->
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:paddingVertical="4dp">
         <TextView android:layout_width="20dp" android:layout_height="20dp" android:gravity="center" android:background="@drawable/widget_checkbox_unchecked" />
-        <TextView android:layout_width="6dp" android:layout_height="6dp" android:background="#77DD77" android:layout_marginStart="8dp" />
+        <ImageView android:layout_width="6dp" android:layout_height="6dp" android:src="@drawable/widget_dot" android:tint="#E99A2B" android:importantForAccessibility="no" android:layout_marginStart="8dp" />
         <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="6dp" android:text="Plan weekly route" android:textSize="12sp" />
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Tomorrow" android:textSize="10sp" />
     </LinearLayout>
 
     <!-- Task 3 (completed) -->
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:paddingVertical="4dp">
-        <TextView android:layout_width="20dp" android:layout_height="20dp" android:gravity="center" android:text="✓" android:textSize="10sp" android:textColor="@android:color/white" android:background="@drawable/widget_checkbox_checked" />
-        <TextView android:layout_width="6dp" android:layout_height="6dp" android:background="#89CFF0" android:layout_marginStart="8dp" />
+        <TextView android:layout_width="20dp" android:layout_height="20dp" android:gravity="center" android:text="✓" android:textSize="10sp" android:textColor="@color/widget_on_accent" android:background="@drawable/widget_checkbox_checked" />
+        <ImageView android:layout_width="6dp" android:layout_height="6dp" android:src="@drawable/widget_dot" android:tint="#3D8FD9" android:importantForAccessibility="no" android:layout_marginStart="8dp" />
         <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="6dp" android:text="Morning meditation" android:textSize="12sp" android:textColor="#AAAAAA" />
     </LinearLayout>
 </LinearLayout>

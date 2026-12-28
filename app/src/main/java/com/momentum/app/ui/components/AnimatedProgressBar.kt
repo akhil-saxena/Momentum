@@ -23,7 +23,7 @@ import com.momentum.app.ui.theme.Radius
  *
  * @param progress Current progress in the range 0f..1f (clamped internally).
  * @param color Fill color for the active portion of the bar.
- * @param height Bar thickness; defaults to 8.dp.
+ * @param height Bar thickness; defaults to 6.dp.
  * @param trackColor Background track color behind the filled portion.
  */
 @Composable
@@ -31,7 +31,7 @@ fun AnimatedProgressBar(
     progress: Float,
     color: Color,
     modifier: Modifier = Modifier,
-    height: Dp = 8.dp,
+    height: Dp = 6.dp,
     trackColor: Color = MaterialTheme.colorScheme.outlineVariant,
 ) {
     val animatedProgress by animateFloatAsState(

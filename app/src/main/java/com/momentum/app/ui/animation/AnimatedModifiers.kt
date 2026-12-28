@@ -11,7 +11,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
-import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.animation.core.spring
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.ui.input.pointer.pointerInput
 
 /**
@@ -61,23 +63,33 @@ fun Modifier.pulseOnChange(key: Any?): Modifier = composed {
 }
 
 /**
- * Scale down on press, spring back on release. Lightweight — no coroutines.
+ * Compresses the element while it is pressed and springs it back on release.
+ * A quick tap still plays the full press-and-release, so the response is always visible.
+ *
+ * @param pressedScale Scale while pressed: about 0.94 for buttons, 0.98 for large cards.
  */
-fun Modifier.bounceOnClick(): Modifier = composed {
-    val scale = remember { mutableFloatStateOf(1f) }
+fun Modifier.bounceOnClick(pressedScale: Float = 0.94f): Modifier = composed {
+    val context = LocalContext.current
+    val reduced = remember { MomentumMotion.isReducedMotion(context) }
+    if (reduced) return@composed this
+
+    val scale = remember { Animatable(1f) }
+    val scope = rememberCoroutineScope()
 
     this
         .graphicsLayer {
-            scaleX = scale.floatValue
-            scaleY = scale.floatValue
+            scaleX = scale.value
+            scaleY = scale.value
         }
-        .pointerInput(Unit) {
+        .pointerInput(pressedScale) {
             awaitEachGesture {
                 awaitFirstDown(requireUnconsumed = false)
-                scale.floatValue = 0.96f
-                val up = waitForUpOrCancellation()
-                scale.floatValue = 1f
+                scope.launch { scale.animateTo(pressedScale, tween(90)) }
+                waitForUpOrCancellation()
+                scope.launch {
+                    scale.animateTo(pressedScale, tween(60))
+                    scale.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = 500f))
+                }
             }
         }
 }
-

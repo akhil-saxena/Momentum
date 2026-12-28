@@ -1,5 +1,10 @@
 package com.momentum.app.ui.components
 
+import com.momentum.app.ui.theme.Ui
+import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
@@ -71,17 +76,24 @@ fun EmptyState(
         verticalArrangement = Arrangement.spacedBy(Spacing.sm),
     ) {
         if (icon != null) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                modifier = Modifier.size(IconSize.xxl),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            Box(
+                modifier = Modifier
+                    .size(88.dp)
+                    .background(MaterialTheme.colorScheme.primaryContainer, Ui.round),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    modifier = Modifier.size(IconSize.xxl),
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+            }
+            Spacer(modifier = Modifier.height(Spacing.sm))
         }
         Text(
             text = title,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold,
+            style = MaterialTheme.typography.headlineSmall,
             color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center,
         )
@@ -96,10 +108,24 @@ fun EmptyState(
             Button(
                 onClick = onCta,
                 modifier = Modifier.height(ComponentSize.buttonHeight),
-                shape = RoundedCornerShape(Radius.xxl),
+                shape = Ui.control,
             ) {
-                Text(ctaText, fontWeight = FontWeight.SemiBold)
+                Text(ctaText, style = MaterialTheme.typography.labelLarge)
             }
         }
     }
+}
+
+/**
+ * One quiet line for an empty section inside a screen that has other content.
+ * Use [EmptyState] only when the whole screen is empty.
+ */
+@Composable
+fun EmptyHint(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = modifier.fillMaxWidth().padding(vertical = Spacing.sm),
+    )
 }

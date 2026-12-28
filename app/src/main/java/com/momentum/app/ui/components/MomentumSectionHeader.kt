@@ -1,5 +1,7 @@
 package com.momentum.app.ui.components
 
+import androidx.compose.foundation.layout.padding
+import com.momentum.app.ui.theme.Spacing
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -27,14 +29,15 @@ fun MomentumSectionHeader(
     Row(
         modifier = modifier
             .fillMaxWidth()
+            .padding(top = Spacing.md)
             .heightIn(min = ComponentSize.sectionHeaderHeight),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
             text = title,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold,
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onSurface,
         )
         if (action != null) {

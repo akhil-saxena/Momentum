@@ -65,6 +65,11 @@ object MilestoneEngine {
                 m.targetUnits ?: 0.0
             }
 
+            // A milestone with no resolvable target (percent set on a project with no total, or
+            // neither field populated) resolves to 0. Treating that as "reached" marked it
+            // completed on sight and fired the celebration confetti, so leave it pending.
+            if (mTarget <= 0.0) return@map m
+
             when {
                 totalLogged >= mTarget -> {
                     justCompleted = true

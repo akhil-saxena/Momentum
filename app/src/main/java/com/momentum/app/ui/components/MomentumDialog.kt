@@ -1,5 +1,6 @@
 package com.momentum.app.ui.components
 
+import com.momentum.app.ui.theme.Ui
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
@@ -37,13 +38,12 @@ fun MomentumDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        shape = RoundedCornerShape(Radius.lg),
+        shape = Ui.card,
         containerColor = MaterialTheme.colorScheme.surface,
         title = {
             Text(
                 text = title,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
+                style = MaterialTheme.typography.headlineSmall,
             )
         },
         text = {
@@ -60,16 +60,14 @@ fun MomentumDialog(
                     contentColor = confirmColor,
                 ),
             ) {
-                Text(
-                    text = confirmText,
-                    fontWeight = FontWeight.SemiBold,
-                )
+                Text(text = confirmText, style = MaterialTheme.typography.labelLarge)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
                 Text(
                     text = dismissText,
+                    style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }

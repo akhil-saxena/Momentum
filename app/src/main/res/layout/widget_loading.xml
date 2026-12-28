@@ -10,5 +10,5 @@
         android:layout_height="wrap_content"
         android:text="Loading Momentum…"
         android:textSize="14sp"
-        android:textColor="?android:attr/textColorSecondary" />
+        android:textColor="@color/widget_text_secondary" />
 </LinearLayout>

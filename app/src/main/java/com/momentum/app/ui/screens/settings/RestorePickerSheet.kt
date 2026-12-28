@@ -60,9 +60,9 @@ fun RestorePickerSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = Spacing.xxl, vertical = Spacing.lg),
+                .padding(start = Spacing.sheet, end = Spacing.sheet, top = Spacing.xs, bottom = Spacing.sheet),
         ) {
-            Text("Restore from Backup", style = MaterialTheme.typography.titleMedium)
+            Text("Restore from Backup", style = MaterialTheme.typography.headlineSmall)
             Spacer(Modifier.height(Spacing.md))
 
             when {

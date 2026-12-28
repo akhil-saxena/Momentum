@@ -1,6 +1,8 @@
 <resources>
     <string name="app_name">Momentum</string>
     <string name="goal_details_widget_description">Your goals at a glance with progress</string>
+    <string name="habits_widget_description">Tick off the habits due today</string>
+    <string name="notes_widget_description">Your notes, pinned first, and a quick new one</string>
     <string name="tasks_widget_description">Upcoming tasks with status</string>
     <string name="quote_widget_description">Daily motivational quote</string>
     <string name="log_progress_widget_description">Quick log progress for a goal</string>

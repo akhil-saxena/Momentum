@@ -33,7 +33,7 @@ fun ChipRow(
     Row(
         modifier = modifier
             .horizontalScroll(rememberScrollState())
-            .padding(horizontal = Spacing.lg),
+            .padding(horizontal = Spacing.screen),
         horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
     ) {
         MomentumChip(

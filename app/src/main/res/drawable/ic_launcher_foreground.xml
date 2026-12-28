@@ -1,33 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launcher icon foreground (light theme): the summit-and-flag mark inside the app's progress ring. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
 
-    <!-- Light pink rounded square background -->
+    <!-- Ring track: a full circle, radius 26, inside the 66dp safe zone -->
     <path
-        android:fillColor="#FDE8EC"
-        android:pathData="M12,12h84a0,0 0,0 1,0 0v84a0,0 0,0 1,0 0h-84a0,0 0,0 1,0 0v-84a0,0 0,0 1,0 0z"/>
+        android:strokeColor="#DCEBD3"
+        android:strokeWidth="3.8"
+        android:pathData="M54,28 A26,26 0 1 1 54,80 A26,26 0 1 1 54,28"/>
 
-    <!-- M mountain stroke - thick line matching the original -->
+    <!-- Progress: three quarters of the ring, clockwise from the top -->
     <path
-        android:strokeColor="#E8567A"
-        android:strokeWidth="5.5"
+        android:strokeColor="#3F9160"
+        android:strokeWidth="3.8"
+        android:strokeLineCap="round"
+        android:pathData="M54,28 A26,26 0 1 1 28,54"/>
+
+    <!-- Summit: the M -->
+    <path
+        android:strokeColor="#172E42"
+        android:strokeWidth="3.8"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
-        android:fillColor="#00000000"
-        android:pathData="M24,78 L40,42 L54,58 L68,36 L84,78"/>
+        android:pathData="M40.5,67.5 L48,52 L53.5,59 L60.5,47 L67.5,67.5"/>
 
-    <!-- Flag pole extending from right peak -->
+    <!-- Pennant: square against the pole, rounded only at the tip -->
     <path
-        android:strokeColor="#E8567A"
-        android:strokeWidth="4"
+        android:fillColor="#E8607A"
+        android:pathData="M60.50,36.00 L66.64,38.63 Q68.20,39.30 66.64,39.97 L60.50,42.60 Z"/>
+
+    <!-- Flag pole on the higher peak, drawn over the straight edge of the pennant -->
+    <path
+        android:strokeColor="#172E42"
+        android:strokeWidth="1.2"
         android:strokeLineCap="round"
-        android:pathData="M68,36 L68,24"/>
-
-    <!-- Flag pennant -->
-    <path
-        android:fillColor="#E8567A"
-        android:pathData="M68,24 L78,28 L68,32 Z"/>
-
+        android:pathData="M60.5,47 L60.5,36"/>
 </vector>

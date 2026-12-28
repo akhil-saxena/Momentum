@@ -22,8 +22,7 @@ class QuickTaskWidget : AppWidgetProvider() {
     private fun updateWidget(context: Context, manager: AppWidgetManager, id: Int) {
         val views = RemoteViews(context.packageName, R.layout.widget_quick_task)
 
-        views.setInt(R.id.widget_quick_task_root, "setBackgroundColor", WidgetTheme.backgroundColor(context))
-        views.setTextColor(R.id.quick_task_label, WidgetTheme.textPrimary(context))
+        // Colours are night-aware resources in the layout; see QuickActionsWidget.
 
         // Tap button → open app on Tasks tab with new task sheet
         val intent = Intent(context, MainActivity::class.java).apply {

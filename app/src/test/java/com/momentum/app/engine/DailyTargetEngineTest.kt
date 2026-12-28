@@ -179,10 +179,13 @@ class DailyTargetEngineTest {
             todayStr = "2026-03-15",
         )
         assertEquals(0.0, result.finalRequired, 0.001)
-        // Should show a start/simple message
+        // With no target and no deadline there is nothing to require, so the message
+        // acknowledges the work already logged instead of naming a target.
         assertTrue(
             "Message should be motivational, was: '${result.message}'",
-            result.message.contains("logging") || result.message.contains("Target"),
+            result.message.contains("logging") ||
+                result.message.contains("Target") ||
+                result.message.contains("Keep going"),
         )
     }
 
@@ -255,7 +258,10 @@ class DailyTargetEngineTest {
             todayStr = "2026-03-15",
         )
         assertEquals(ProjectionStatus.DELAYED, projection.status)
-        assertTrue("delayDays should be large, was ${projection.delayDays}", projection.delayDays > 100)
+        // With no pace there is no completion date to project. A null date signals "unknown"
+        // rather than the old magic sentinel, so delayDays stays 0.
+        assertNull(projection.completionDate)
+        assertEquals(0L, projection.delayDays)
     }
 
     // ── 15. Projection complete when nothing remains ────────────────────

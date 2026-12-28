@@ -23,7 +23,7 @@ fun MomentumDivider(
             if (withPadding) Modifier.padding(vertical = Spacing.sm)
             else Modifier
         ),
-        thickness = 0.5.dp,
+        thickness = 1.dp,
         color = MaterialTheme.colorScheme.outlineVariant,
     )
 }

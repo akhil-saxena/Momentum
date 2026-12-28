@@ -10,7 +10,6 @@ import android.view.View
 import android.widget.RemoteViews
 import com.momentum.app.MainActivity
 import com.momentum.app.R
-import com.momentum.app.util.TimeOfDay
 
 class GoalDetailsWidget : AppWidgetProvider() {
 
@@ -33,11 +32,7 @@ class GoalDetailsWidget : AppWidgetProvider() {
     private fun updateWidget(context: Context, manager: AppWidgetManager, id: Int) {
         val views = RemoteViews(context.packageName, R.layout.widget_goals)
         val goals = WidgetDataProvider.readGoals(context)
-        val timeOfDay = TimeOfDay.current()
-
-        views.setInt(R.id.widget_goals_root, "setBackgroundColor", WidgetTheme.backgroundColor(context))
         views.setTextViewText(R.id.greeting, "Goals")
-        views.setTextColor(R.id.greeting, WidgetTheme.textPrimary(context))
 
         // Open app on header tap
         val openIntent = PendingIntent.getActivity(

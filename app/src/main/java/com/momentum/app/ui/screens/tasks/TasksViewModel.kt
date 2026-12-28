@@ -1,5 +1,6 @@
 package com.momentum.app.ui.screens.tasks
 
+import com.momentum.app.util.TaskOrder
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.momentum.app.data.dao.SettingsDao
@@ -30,11 +31,45 @@ class TasksViewModel @Inject constructor(
     private val projectRepo: ProjectRepository,
     val soundManager: SoundManager,
     private val settingsDao: SettingsDao,
-    @dagger.hilt.android.qualifiers.ApplicationContext private val context: android.content.Context,
+    private val widgetSync: com.momentum.app.widget.WidgetSync,
 ) : ViewModel() {
 
     private val _goals = MutableStateFlow<List<ProjectEntity>>(emptyList())
     val goals: StateFlow<List<ProjectEntity>> = _goals.asStateFlow()
+
+    /**
+     * Swaps a dragged task into another's place in the list on screen. Nothing is saved
+     * until [saveOrder], so the cards can keep changing places while the drag goes on.
+     */
+    fun moveTask(fromId: String, toId: String) {
+        val list = _tasks.value.toMutableList()
+        val from = list.indexOfFirst { it.task.id == fromId }
+        val to = list.indexOfFirst { it.task.id == toId }
+        if (from < 0 || to < 0 || from == to) return
+        list.add(to, list.removeAt(from))
+        _tasks.value = list
+    }
+
+    /** The task [id] can change places with one step up or down, or null at the end of its run. */
+    fun neighbourOf(id: String, up: Boolean): String? =
+        TaskOrder.neighbour(_tasks.value.map { it.task }, id, up, DateUtils.today())?.id
+
+    /** Moves a task one place up or down among the tasks it can be ordered with, and saves. */
+    fun moveTaskBy(id: String, up: Boolean) {
+        val other = neighbourOf(id, up) ?: return
+        moveTask(id, other)
+        saveOrder()
+    }
+
+    /**
+     * Keeps the order the list was dragged into. Overdue, today and later tasks stay in
+     * their groups and important tasks stay first, so a task dropped outside its own group
+     * goes back to it.
+     */
+    fun saveOrder() {
+        val ids = _tasks.value.map { it.task.id }
+        viewModelScope.launch { taskRepo.saveOrder(ids) }
+    }
 
     private val _tasks = MutableStateFlow<List<TaskWithGoal>>(emptyList())
     val tasks: StateFlow<List<TaskWithGoal>> = _tasks.asStateFlow()
@@ -90,32 +125,8 @@ class TasksViewModel @Inject constructor(
         val today = DateUtils.today()
         tasksJob = viewModelScope.launch {
             taskRepo.getActiveAndCompletedToday(today).collect { tasks ->
-                _tasks.value = tasks.map { it.toTaskWithGoal() }.sortedWith(
-                    compareBy<TaskWithGoal> {
-                        val d = it.task.dueDate
-                        when {
-                            d == null -> 2
-                            DateUtils.isBefore(d, today) -> 0
-                            d == today -> 1
-                            else -> 3
-                        }
-                    }.thenBy { it.task.dueDate ?: "" }
-                )
-                // Write to SharedPrefs for widget — include completed for strikethrough
-                val widgetTasks = _tasks.value.map { twg ->
-                    com.momentum.app.widget.WidgetTaskData(
-                        id = twg.task.id,
-                        title = twg.task.title,
-                        goalId = twg.task.goalId,
-                        goalColor = twg.goalColor,
-                        dueDate = twg.task.dueDate,
-                        isCompleted = twg.task.completedAt != null,
-                    )
-                }
-                com.momentum.app.widget.WidgetDataProvider.writeTasks(context, widgetTasks)
-                // Notify widgets to refresh
-                context.sendBroadcast(android.content.Intent("com.momentum.goals.WIDGET_REFRESH")
-                    .setPackage(context.packageName))
+                _tasks.value = tasks.sortedWith(TaskOrder.comparator(today)).map { it.toTaskWithGoal() }
+                widgetSync.sync()
             }
         }
         archivedJob = viewModelScope.launch {
@@ -142,6 +153,8 @@ class TasksViewModel @Inject constructor(
         goalId: String?,
         notes: String?,
         recurring: String? = null,
+        important: Boolean = false,
+        checklist: String = "",
     ) {
         viewModelScope.launch {
             taskRepo.create(
@@ -153,6 +166,8 @@ class TasksViewModel @Inject constructor(
                     goalId = goalId,
                     notes = notes,
                     recurring = recurring,
+                    priority = if (important) 1 else 0,
+                    checklist = checklist,
                     createdAt = DateUtils.today(),
                 )
             )

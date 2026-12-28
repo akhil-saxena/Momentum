@@ -9,7 +9,7 @@
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="☀️ Good Morning"
+        android:text="Goals"
         android:textSize="15sp"
         android:textStyle="bold"
         />
@@ -17,22 +17,22 @@
     <!-- Goal 1 -->
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginTop="8dp">
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
-            <TextView android:layout_width="8dp" android:layout_height="8dp" android:background="#E88D9B" android:layout_marginEnd="6dp" />
+            <ImageView android:layout_width="18dp" android:layout_height="18dp" android:src="@drawable/ic_goal_auto_stories" android:tint="@color/widget_accent" android:importantForAccessibility="no" android:layout_marginEnd="8dp" />
             <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Meditate 100 Hours" android:textSize="13sp" />
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="60%" android:textSize="11sp" />
         </LinearLayout>
-        <ProgressBar style="@android:style/Widget.ProgressBar.Horizontal" android:layout_width="match_parent" android:layout_height="4dp" android:layout_marginTop="3dp" android:max="100" android:progress="60" android:progressTint="#E88D9B" android:progressBackgroundTint="#E8E4E0" />
+        <ProgressBar style="@android:style/Widget.ProgressBar.Horizontal" android:layout_width="match_parent" android:layout_height="4dp" android:layout_marginTop="3dp" android:max="100" android:progress="60" android:progressTint="@color/widget_accent" android:progressBackgroundTint="@color/widget_track" />
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="1.5 hours today" android:textSize="10sp" android:layout_marginTop="2dp" />
     </LinearLayout>
 
     <!-- Goal 2 -->
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginTop="6dp">
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
-            <TextView android:layout_width="8dp" android:layout_height="8dp" android:background="#77DD77" android:layout_marginEnd="6dp" />
+            <ImageView android:layout_width="18dp" android:layout_height="18dp" android:src="@drawable/ic_goal_directions_run" android:tint="#E99A2B" android:importantForAccessibility="no" android:layout_marginEnd="8dp" />
             <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Run 200km" android:textSize="13sp" />
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="30%" android:textSize="11sp" />
         </LinearLayout>
-        <ProgressBar style="@android:style/Widget.ProgressBar.Horizontal" android:layout_width="match_parent" android:layout_height="4dp" android:layout_marginTop="3dp" android:max="100" android:progress="30" android:progressTint="#77DD77" android:progressBackgroundTint="#E8E4E0" />
+        <ProgressBar style="@android:style/Widget.ProgressBar.Horizontal" android:layout_width="match_parent" android:layout_height="4dp" android:layout_marginTop="3dp" android:max="100" android:progress="30" android:progressTint="#77DD77" android:progressBackgroundTint="@color/widget_track" />
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="3 km today" android:textSize="10sp" android:layout_marginTop="2dp" />
     </LinearLayout>
 </LinearLayout>

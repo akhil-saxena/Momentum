@@ -1,5 +1,31 @@
 package com.momentum.app.ui.screens.calendar
 
+import java.util.Locale
+import java.time.format.DateTimeFormatter
+import java.time.LocalDate
+import com.momentum.app.util.formatClockTime
+import com.momentum.app.ui.theme.parseHexColor
+import com.momentum.app.ui.theme.Hue
+import com.momentum.app.ui.screens.journal.JournalRow
+import com.momentum.app.ui.screens.habits.HabitItem
+import com.momentum.app.ui.screens.habits.HabitCheck
+import com.momentum.app.ui.components.IconBadge
+import com.momentum.app.data.model.JournalEntryEntity
+import com.momentum.app.data.model.HabitEntity
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.Role
+import androidx.compose.runtime.remember
+import androidx.compose.foundation.selection.toggleable
+import com.momentum.app.util.formatAmount
+import com.momentum.app.ui.theme.Ui
+import com.momentum.app.ui.theme.Radius
+import com.momentum.app.ui.components.EmptyHint
+import androidx.compose.material3.Icon
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.border
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -17,20 +43,25 @@ import com.momentum.app.ui.components.AnimatedProgressBar
 import com.momentum.app.ui.components.EmptyState
 import com.momentum.app.ui.components.MomentumBottomSheet
 import com.momentum.app.ui.components.MomentumMiniCard
-import com.momentum.app.ui.theme.FeatherIcon
+import com.momentum.app.ui.theme.AppIcons
 import com.momentum.app.ui.theme.Spacing
 import com.momentum.app.util.DateUtils
 import com.momentum.app.util.formatNum
 
+
 /**
- * Bottom sheet displaying detailed activity for a selected calendar day.
- * Shows progress vs. required for the selected goal, per-goal breakdowns,
- * and tasks due on that day.
+ * What a calendar day held, in the same language as the Today list: the goals that were
+ * logged against, the day's tasks and habits (both tickable), and its journal entry.
  *
- * @param dayDetail the day's computed detail data; null hides the sheet
- * @param selectedGoalUnit the currently selected goal's unit label
- * @param selectedGoalColor the currently selected goal's accent color
- * @param onDismiss called when the sheet should close
+ * @param dayDetail the day to show, or null to hide the sheet
+ * @param selectedGoalUnit unit of the goal the calendar is filtered to, if any
+ * @param selectedGoalColor colour of that goal, used for its progress bar
+ * @param selectedGoalId when set, only that goal's tasks are listed
+ * @param goalColorMap goal id to colour, for the badge on each task
+ * @param onViewTasksForDate opens the Tasks tab filtered to this day
+ * @param habits habits that apply on the day, with that day's count
+ * @param journal the day's journal entry, if there is one
+ * @param inline draws the day in place, for a side panel, instead of in a bottom sheet
  */
 @Composable
 fun DayDetailSheet(
@@ -42,164 +73,280 @@ fun DayDetailSheet(
     onDismiss: () -> Unit,
     onViewTasksForDate: ((String) -> Unit)? = null,
     onToggleTask: ((String) -> Unit)? = null,
+    journal: JournalEntryEntity? = null,
+    onOpenJournal: ((String) -> Unit)? = null,
+    habits: List<HabitItem> = emptyList(),
+    onStepHabit: (HabitEntity) -> Unit = {},
+    inline: Boolean = false,
 ) {
-    MomentumBottomSheet(visible = dayDetail != null, onDismiss = onDismiss) {
-        val detail = dayDetail ?: return@MomentumBottomSheet
-        val isFuture = DateUtils.isAfter(detail.date, DateUtils.today())
+    val body: @Composable () -> Unit = body@{
+        val detail = dayDetail ?: return@body
+        val today = DateUtils.today()
+        val isFuture = DateUtils.isAfter(detail.date, today)
         val unit = selectedGoalUnit ?: "units"
+        val day = remember(detail.date) { LocalDate.parse(detail.date) }
+        val tasks = if (selectedGoalId != null) detail.tasks.filter { it.goalId == selectedGoalId } else detail.tasks
+        // With the calendar filtered to one goal, habits and the journal are beside the point.
+        val shownHabits = if (selectedGoalId == null) habits else emptyList()
+        val total = tasks.size + shownHabits.size
+        val done = tasks.count { it.completedAt != null } + shownHabits.count { it.done }
 
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = Spacing.xxl, vertical = Spacing.lg),
-            verticalArrangement = Arrangement.spacedBy(Spacing.md),
+                .padding(start = Spacing.sheet, end = Spacing.sheet, top = Spacing.xs, bottom = Spacing.sheet),
         ) {
+            // Header: the day, and how much of it is done
             Text(
-                text = DateUtils.formatFriendly(detail.date),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
+                text = day.format(DateTimeFormatter.ofPattern("EEEE, d MMMM", Locale.getDefault())),
+                style = MaterialTheme.typography.headlineSmall,
+            )
+            Text(
+                text = when {
+                    total == 0 && isFuture -> "Nothing planned yet"
+                    total == 0 -> DateUtils.formatFriendly(detail.date).takeIf { it == "Today" || it == "Yesterday" } ?: "Nothing was planned"
+                    done >= total -> "All $total done"
+                    else -> "$done of $total done"
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = if (total > 0 && done >= total) MaterialTheme.colorScheme.primary
+                    else MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
-            // Progress for selected goal
+            // The goal the calendar is filtered to: logged against what the day asked for
             if (detail.required > 0) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                ) {
-                    Text(
-                        "${formatNum(detail.logged)} / ${formatNum(detail.required)} $unit",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    if (detail.remaining > 0) {
-                        Text(
-                            "${formatNum(detail.remaining)} $unit remaining",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
-                val progress = (detail.logged / detail.required).toFloat().coerceIn(0f, 1f)
-                AnimatedProgressBar(progress = progress, color = selectedGoalColor)
-            } else if (detail.logged > 0 && detail.goalSummaries.isEmpty()) {
-                Text(
-                    "${formatNum(detail.logged)} $unit logged",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-
-            // Per-goal breakdown
-            if (detail.goalSummaries.isNotEmpty()) {
-                detail.goalSummaries.forEach { summary ->
-                    val goalColor = try {
-                        Color(android.graphics.Color.parseColor(summary.goalColor))
-                    } catch (_: Exception) { MaterialTheme.colorScheme.primary }
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(8.dp)
-                                .clip(CircleShape)
-                                .background(goalColor),
-                        )
-                        Spacer(Modifier.width(Spacing.sm))
-                        Text(
-                            summary.goalName,
-                            style = MaterialTheme.typography.bodyMedium,
-                            modifier = Modifier.weight(1f),
-                        )
-                        Text(
-                            "${formatNum(summary.logged)} ${summary.goalUnit}",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
-            }
-
-            // Tasks — filtered by selected goal if one is active
-            val filteredTasks = if (selectedGoalId != null) {
-                detail.tasks.filter { it.goalId == selectedGoalId }
-            } else detail.tasks
-
-            if (filteredTasks.isNotEmpty()) {
-                Spacer(Modifier.height(Spacing.xs))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text("Tasks", style = MaterialTheme.typography.labelMedium)
-                    if (onViewTasksForDate != null) {
-                        TextButton(onClick = { onViewTasksForDate(detail.date) }) {
-                            Text("View All", style = MaterialTheme.typography.labelSmall)
-                        }
-                    }
-                }
-                filteredTasks.forEach { task ->
-                    val isCompleted = task.completedAt != null
-                    val isOverdue = !isCompleted && task.dueDate != null && task.dueDate < DateUtils.today()
-                    val dotColor = task.goalId?.let { gid ->
-                        goalColorMap[gid]?.let { hex ->
-                            try { Color(android.graphics.Color.parseColor(hex)) } catch (_: Exception) { null }
-                        }
-                    } ?: MaterialTheme.colorScheme.onSurface
-                    val textColor = when {
-                        isCompleted -> Color(0xFF4CAF50)
-                        isOverdue -> Color(0xFFE05252)
-                        else -> MaterialTheme.colorScheme.onSurface
-                    }
-                    val checkboxColor = if (isCompleted) Color(0xFF4CAF50) else MaterialTheme.colorScheme.outline
-                    MomentumMiniCard {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            // Checkbox
-                            Box(
-                                modifier = Modifier
-                                    .size(20.dp)
-                                    .clip(CircleShape)
-                                    .background(checkboxColor)
-                                    .clickable { onToggleTask?.invoke(task.id) },
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                if (isCompleted) {
-                                    Text("\u2713", color = Color.White, style = MaterialTheme.typography.labelSmall)
+                SheetSection("Progress") {
+                    SheetRow {
+                        Column(modifier = Modifier.weight(1f).padding(vertical = Spacing.xs)) {
+                            Row(verticalAlignment = Alignment.Bottom) {
+                                Text(
+                                    "${formatNum(detail.logged)} / ${formatNum(detail.required)} $unit",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                if (detail.remaining > 0) {
+                                    Text(
+                                        "${formatNum(detail.remaining)} to go",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
                                 }
                             }
-                            Spacer(Modifier.width(Spacing.sm))
-                            // Goal color dot
-                            Box(
-                                modifier = Modifier
-                                    .size(6.dp)
-                                    .clip(CircleShape)
-                                    .background(dotColor),
+                            Spacer(Modifier.height(Spacing.sm))
+                            AnimatedProgressBar(
+                                progress = (detail.logged / detail.required).toFloat().coerceIn(0f, 1f),
+                                color = selectedGoalColor,
                             )
-                            Spacer(Modifier.width(Spacing.xs))
+                        }
+                    }
+                }
+            } else if (detail.logged > 0 && detail.goalSummaries.isEmpty()) {
+                SheetSection("Progress") {
+                    SheetRow { Text("${formatAmount(detail.logged, unit)} logged", style = MaterialTheme.typography.titleMedium) }
+                }
+            }
+
+            // Goals logged against that day
+            if (detail.goalSummaries.isNotEmpty()) {
+                SheetSection("Goals") {
+                    detail.goalSummaries.forEach { summary ->
+                        SheetRow {
+                            IconBadge(
+                                icon = AppIcons.resolve(summary.goalIcon),
+                                color = parseHexColor(summary.goalColor) ?: MaterialTheme.colorScheme.primary,
+                                size = 36.dp,
+                            )
+                            Spacer(Modifier.width(Spacing.md))
                             Text(
-                                text = task.title,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = textColor,
-                                textDecoration = if (isCompleted)
-                                    androidx.compose.ui.text.style.TextDecoration.LineThrough
-                                else null,
+                                summary.goalName,
+                                style = MaterialTheme.typography.titleMedium,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f),
+                            )
+                            Spacer(Modifier.width(Spacing.sm))
+                            Text(
+                                formatAmount(summary.logged, summary.goalUnit),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                     }
                 }
             }
 
-            // Empty state
-            if (detail.goalSummaries.isEmpty() && detail.tasks.isEmpty() && detail.logged == 0.0) {
-                EmptyState(
-                    title = "Nothing logged this day",
-                    icon = FeatherIcon.resolve("calendar"),
-                )
+            // Tasks due that day
+            if (tasks.isNotEmpty()) {
+                SheetSection(
+                    title = "Tasks",
+                    action = onViewTasksForDate?.let { open -> "Open in Tasks" to { open(detail.date) } },
+                ) {
+                    tasks.forEach { task ->
+                        val completed = task.completedAt != null
+                        val overdue = !completed && task.dueDate != null && task.dueDate < today
+                        val color = (task.goalId?.let { goalColorMap[it] }?.let(::parseHexColor) ?: Hue.Tasks)
+                        SheetRow {
+                            IconBadge(
+                                icon = AppIcons.resolve("check-square"),
+                                color = if (completed) color.copy(alpha = 0.5f) else color,
+                                size = 36.dp,
+                            )
+                            Spacer(Modifier.width(Spacing.md))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = task.title,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = if (completed) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+                                    textDecoration = if (completed) TextDecoration.LineThrough else null,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                                val sub = listOfNotNull(
+                                    "Overdue".takeIf { overdue },
+                                    task.dueTime?.takeIf { it.isNotBlank() }?.let { formatClockTime(it) },
+                                ).joinToString(" \u00B7 ")
+                                if (sub.isNotEmpty()) {
+                                    Text(
+                                        sub,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = if (overdue) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                            }
+                            TaskCheck(completed = completed, title = task.title, onToggle = { onToggleTask?.invoke(task.id) })
+                        }
+                    }
+                }
             }
 
-            Spacer(Modifier.height(Spacing.sm))
+            // Habits that applied that day
+            if (shownHabits.isNotEmpty()) {
+                SheetSection("Habits") {
+                    shownHabits.forEach { item ->
+                        SheetRow {
+                            IconBadge(
+                                icon = AppIcons.resolve(item.habit.icon),
+                                color = if (item.done) item.color.copy(alpha = 0.5f) else item.color,
+                                size = 36.dp,
+                            )
+                            Spacer(Modifier.width(Spacing.md))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    item.habit.name,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = if (item.done) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                                if (item.habit.targetCount > 1) {
+                                    Text(
+                                        item.statusText(),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                            }
+                            HabitCheck(item = item, onStep = { onStepHabit(item.habit) }, enabled = !isFuture)
+                        }
+                    }
+                }
+            }
+
+            // Nothing at all
+            val empty = detail.goalSummaries.isEmpty() && tasks.isEmpty() && shownHabits.isEmpty() && detail.logged == 0.0
+            if (empty && (journal == null || selectedGoalId != null)) {
+                Spacer(Modifier.height(Spacing.lg))
+                EmptyHint(if (isFuture) "Nothing planned for this day yet." else "Nothing logged or planned for this day.")
+            }
+
+            // The day's journal: read it, or write it if the day has happened
+            if (onOpenJournal != null && !isFuture && selectedGoalId == null) {
+                SheetSection("Journal") {
+                    JournalRow(
+                        entry = journal,
+                        prompt = "Write about this day",
+                        onClick = { onOpenJournal(detail.date) },
+                        flat = true,
+                    )
+                }
+            }
+        }
+    }
+    if (inline) body() else MomentumBottomSheet(visible = dayDetail != null, onDismiss = onDismiss) { body() }
+}
+
+/** A captioned group of rows in the sheet, with an optional text action beside the caption. */
+@Composable
+private fun SheetSection(
+    title: String,
+    action: Pair<String, () -> Unit>? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(top = Spacing.lg).heightIn(min = 32.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            title,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f),
+        )
+        if (action != null) {
+            Text(
+                action.first,
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.clip(Ui.small).clickable(onClick = action.second).padding(horizontal = Spacing.sm, vertical = Spacing.xs),
+            )
+        }
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm), content = content)
+}
+
+/**
+ * One row in the sheet. Rows sit on the sheet's own paper colour, so they are softly tinted
+ * blocks, where the same items on a screen would be raised cards.
+ */
+@Composable
+private fun SheetRow(content: @Composable RowScope.() -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surfaceVariant, Ui.field)
+            .heightIn(min = 60.dp)
+            .padding(start = Spacing.md, end = Spacing.sm, top = Spacing.sm, bottom = Spacing.sm),
+        verticalAlignment = Alignment.CenterVertically,
+        content = content,
+    )
+}
+
+/** The ring that ticks a task off: an outline when open, filled with a check when done. */
+@Composable
+private fun TaskCheck(completed: Boolean, title: String, onToggle: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .size(44.dp)
+            .clip(Ui.check)
+            .toggleable(value = completed, role = Role.Checkbox, onValueChange = { onToggle() })
+            .semantics { contentDescription = "Done: $title" },
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(28.dp)
+                .then(
+                    if (completed) Modifier.background(MaterialTheme.colorScheme.primary, Ui.check)
+                    else Modifier.border(2.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.55f), Ui.check),
+                ),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (completed) {
+                Icon(
+                    AppIcons.resolve("check"), contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(16.dp),
+                )
+            }
         }
     }
 }

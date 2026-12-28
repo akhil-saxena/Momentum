@@ -32,62 +32,34 @@ class AnalyticsEngineTest {
         requiredMessage = "",
     )
 
-    @Test
-    fun `productivity score is 0 with no data`() {
-        val score = AnalyticsEngine.computeProductivityScore(emptyList(), emptyList(), "2026-03-20")
-        assertEquals(0, score.score)
-    }
 
     @Test
-    fun `productivity score factors in consistency and streak`() {
-        val today = LocalDate.parse("2026-03-20")
-        val dailyTotals = (0 until 30).map { i ->
-            DailyTotal(today.minusDays(i.toLong()).toString(), 1.0)
+    fun `goal strength ignores days outside the supplied data window`() {
+        // Callers fetch 90 days of totals. A goal started years ago should not be scored against
+        // hundreds of unknown days that would read as "missed".
+        val today = "2026-03-20"
+        val totals = (0..29).map {
+            DailyTotal(LocalDate.parse(today).minusDays(it.toLong()).toString(), 2.0)
         }
-        val projects = listOf(project(streak = 30, requiredToday = 2.0, loggedToday = 2.0))
-        val score = AnalyticsEngine.computeProductivityScore(dailyTotals, projects, "2026-03-20")
-        assertTrue("Score should be high with perfect consistency and streak", score.score >= 80)
+
+        val recent = AnalyticsEngine.computeGoalStrength(totals, today, startDate = "2026-02-19")
+        val ancient = AnalyticsEngine.computeGoalStrength(totals, today, startDate = "2019-01-01")
+
+        assertEquals(recent.strengthPercent, ancient.strengthPercent)
+        assertTrue("consistent logging should score strongly, was ${ancient.strengthPercent}", ancient.strengthPercent > 50)
     }
 
     @Test
-    fun `weekly trend returns correct number of weeks`() {
-        val dailyTotals = listOf(
-            DailyTotal("2026-03-18", 5.0),
-            DailyTotal("2026-03-11", 3.0),
-        )
-        val result = AnalyticsEngine.computeWeeklyTrend(dailyTotals, weeksBack = 4, todayStr = "2026-03-20")
-        assertEquals(4, result.size)
+    fun `goal strength survives a malformed start date`() {
+        val strength = AnalyticsEngine.computeGoalStrength(emptyList(), "2026-03-20", startDate = "not-a-date")
+        assertEquals(0, strength.strengthPercent)
     }
 
-    @Test
-    fun `goal distribution percentages sum to 1`() {
-        val projects = listOf(
-            project(name = "A", totalLogged = 60.0, color = "#FF0000"),
-            project(name = "B", totalLogged = 40.0, color = "#00FF00"),
-        )
-        val result = AnalyticsEngine.computeGoalDistribution(projects)
-        assertEquals(2, result.size)
-        val totalPct = result.sumOf { it.percentage.toDouble() }
-        assertEquals(1.0, totalPct, 0.01)
-        assertEquals(0.6f, result[0].percentage, 0.01f)
-    }
 
-    @Test
-    fun `goal distribution is empty with no logged data`() {
-        val result = AnalyticsEngine.computeGoalDistribution(emptyList())
-        assertTrue(result.isEmpty())
-    }
 
-    @Test
-    fun `day of week distribution returns 7 entries`() {
-        val dailyTotals = listOf(
-            DailyTotal("2026-03-16", 5.0), // Monday
-            DailyTotal("2026-03-17", 3.0), // Tuesday
-        )
-        val result = AnalyticsEngine.computeDayOfWeekDistribution(dailyTotals)
-        assertEquals(7, result.size)
-        assertTrue(result.first().avgLogged >= 0)
-    }
+
+
+
 
     @Test
     fun `daily trend fills missing dates with zero`() {

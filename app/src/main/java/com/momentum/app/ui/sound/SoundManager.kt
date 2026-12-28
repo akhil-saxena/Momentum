@@ -29,7 +29,7 @@ class SoundManager @Inject constructor(
     private val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
 
     private val soundPool: SoundPool = SoundPool.Builder()
-        .setMaxStreams(5)
+        .setMaxStreams(6)
         .setAudioAttributes(
             AudioAttributes.Builder()
                 .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
@@ -53,11 +53,17 @@ class SoundManager @Inject constructor(
         }
     }
 
-    fun play(event: SoundEvent) {
+    /**
+     * Plays the sound for [event], unless sounds are off or the phone is on silent or vibrate.
+     *
+     * @param pitch Playback rate, 0.5 to 2; above 1 plays the same sound higher. Used to make
+     *   a repeated action climb (each glass of water a little higher than the last).
+     */
+    fun play(event: SoundEvent, pitch: Float = 1f) {
         if (!enabled) return
         if (audioManager.ringerMode != AudioManager.RINGER_MODE_NORMAL) return
         val soundId = loadedSounds[event] ?: return
-        soundPool.play(soundId, volume, volume, 1, 0, 1f)
+        soundPool.play(soundId, volume, volume, 1, 0, pitch.coerceIn(0.5f, 2f))
     }
 
     fun setPack(pack: SoundPack) {

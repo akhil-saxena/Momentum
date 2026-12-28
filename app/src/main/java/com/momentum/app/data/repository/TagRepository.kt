@@ -23,8 +23,17 @@ class TagRepository @Inject constructor(
     /** Creates or updates a tag. */
     suspend fun upsert(tag: TagEntity) = tagDao.upsert(tag)
 
-    /** Permanently deletes a tag by ID. */
-    suspend fun delete(id: String) = tagDao.delete(id)
+    /**
+     * Permanently deletes a tag and every project association it had.
+     *
+     * There are no SQL foreign keys on `project_tag_map`, so deleting only the tag row left
+     * orphan mappings behind — they survived into backups and made the deleted tag's filter
+     * still match projects.
+     */
+    suspend fun delete(id: String) {
+        tagDao.removeAllMappingsForTag(id)
+        tagDao.delete(id)
+    }
 
     /**
      * Associates a tag with a project.

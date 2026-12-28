@@ -1,5 +1,7 @@
 package com.momentum.app.ui.screens.today
 
+import kotlin.math.roundToInt
+import com.momentum.app.ui.components.AnimatedProgressBar
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.statusBars
@@ -671,6 +673,8 @@ private fun GoalTodayRow(
     // A past day shows only what was logged on it; its target cannot be reconstructed.
     val hasTarget = isToday && item.requiredToday > 0
     val done = hasTarget && item.loggedToday >= item.requiredToday
+    val target = project.totalTarget ?: 0.0
+    val overall = if (target > 0) (item.totalLogged / target).toFloat().coerceIn(0f, 1f) else null
     val subtitle = when {
         hasTarget -> "${formatNum(item.loggedToday)} / ${formatNum(item.requiredToday)} ${project.unit}"
         item.loggedToday > 0 -> "${formatAmount(item.loggedToday, project.unit)} logged"
@@ -719,8 +723,20 @@ private fun GoalTodayRow(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                // How far along the whole goal is, as on the Goals tab.
+                if (overall != null) {
+                    Spacer(Modifier.height(Spacing.sm))
+                    AnimatedProgressBar(
+                        progress = overall,
+                        color = color,
+                        height = 4.dp,
+                        modifier = Modifier.fillMaxWidth().semantics {
+                            contentDescription = "${(overall * 100).roundToInt()}% of the goal done"
+                        },
+                    )
+                }
             }
-            Spacer(Modifier.width(Spacing.sm))
+            Spacer(Modifier.width(Spacing.md))
             if (isToday) {
                 MomentumCircleButton(
                     icon = AppIcons.resolve(if (done) "check" else "plus"),

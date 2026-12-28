@@ -117,6 +117,7 @@ fun TodayScreen(
     onNavigateToHabit: (String) -> Unit = {},
     onNavigateToJournal: (String) -> Unit = {},
     onNavigateToSettings: () -> Unit = {},
+    onNavigateToSearch: () -> Unit = {},
     openNewTask: Boolean = false,
     onNewTaskConsumed: () -> Unit = {},
     viewModel: TodayViewModel = hiltViewModel(),
@@ -208,6 +209,7 @@ fun TodayScreen(
                     LocalDate.parse(today).format(DateTimeFormatter.ofPattern("EEEE, d MMMM", Locale.getDefault()))
                 },
                 onSettings = onNavigateToSettings,
+                onSearch = onNavigateToSearch,
                 celebrate = celebrate,
             )
         },
@@ -710,7 +712,13 @@ private fun GoalTodayRow(
  * over its sky and the settings button in the corner.
  */
 @Composable
-private fun SceneHeader(timeOfDay: TimeOfDay, date: String, onSettings: () -> Unit, celebrate: Int = 0) {
+private fun SceneHeader(
+    timeOfDay: TimeOfDay,
+    date: String,
+    onSettings: () -> Unit,
+    onSearch: () -> Unit,
+    celebrate: Int = 0,
+) {
     val shape = Ui.card
     // On a dark screen the scene is dimmed, so its text is always light there.
     val darkTheme = MaterialTheme.colorScheme.surface.luminance() < 0.5f
@@ -739,12 +747,24 @@ private fun SceneHeader(timeOfDay: TimeOfDay, date: String, onSettings: () -> Un
                 maxLines = 1,
             )
         }
-        MomentumCircleButton(
-            icon = AppIcons.resolve("settings"),
-            onClick = onSettings,
-            contentDescription = "Settings",
-            size = 40.dp,
+        // Settings and search share the right edge, one above the other, leaving the width
+        // of the header to the greeting.
+        Column(
             modifier = Modifier.align(Alignment.TopEnd).padding(Spacing.md),
-        )
+            verticalArrangement = Arrangement.spacedBy(Spacing.sm),
+        ) {
+            MomentumCircleButton(
+                icon = AppIcons.resolve("settings"),
+                onClick = onSettings,
+                contentDescription = "Settings",
+                size = 40.dp,
+            )
+            MomentumCircleButton(
+                icon = AppIcons.resolve("search"),
+                onClick = onSearch,
+                contentDescription = "Search",
+                size = 40.dp,
+            )
+        }
     }
 }

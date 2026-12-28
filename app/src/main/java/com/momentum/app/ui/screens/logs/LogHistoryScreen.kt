@@ -97,10 +97,10 @@ fun LogHistoryScreen(
     val accent = parseHexColor(p?.color) ?: MaterialTheme.colorScheme.primary
     var actionsFor by remember { mutableStateOf<LogEntity?>(null) }
 
-    // Summary stats
-    val totalEntries = uniqueLogs.size
-    val totalAmount = uniqueLogs.sumOf { it.amount }
-    val activeDays = uniqueLogs.map { it.date }.distinct().size
+    val summary by viewModel.summary.collectAsState()
+    val totalEntries = summary.entries
+    val totalAmount = summary.total
+    val activeDays = summary.days
 
     Scaffold(
         topBar = {
@@ -237,9 +237,11 @@ private fun DayLogCard(
     MomentumCard(modifier = modifier, padding = 0.dp) {
         Row(
             modifier = Modifier.padding(start = Spacing.lg, end = Spacing.sm, top = Spacing.md, bottom = Spacing.md),
-            verticalAlignment = Alignment.Top,
+            // The date and the entries share a centre line, so a single short entry sits level
+            // with the date instead of floating beside its top half.
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(40.dp).padding(top = Spacing.xs)) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(40.dp)) {
                 Text(
                     day.format(DateTimeFormatter.ofPattern("EEE", Locale.getDefault())),
                     style = MaterialTheme.typography.labelSmall,
@@ -279,7 +281,7 @@ private fun DayLogCard(
                 TagPill(
                     text = formatAmount(logs.sumOf { it.amount }, unit),
                     color = accent,
-                    modifier = Modifier.padding(top = Spacing.sm, end = Spacing.sm),
+                    modifier = Modifier.padding(end = Spacing.sm),
                 )
             }
         }

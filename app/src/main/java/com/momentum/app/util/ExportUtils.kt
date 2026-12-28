@@ -103,7 +103,11 @@ object ExportUtils {
         @Suppress("USELESS_ELVIS") // Gson can leave non-null Kotlin fields null.
         val normalized = parsed.copy(
             projects = parsed.projects ?: emptyList(),
-            tasks = parsed.tasks ?: emptyList(),
+            // Gson builds objects without running Kotlin's defaults, so a text field added
+            // after a backup was made arrives as null, and the database refuses null in a
+            // required column. Every such field is given its default here. (Numbers are safe:
+            // a missing one arrives as 0.) Add to this when adding a required text column.
+            tasks = (parsed.tasks ?: emptyList()).map { it.copy(checklist = it.checklist ?: "") },
             logs = parsed.logs ?: emptyList(),
             milestones = parsed.milestones ?: emptyList(),
             tags = parsed.tags ?: emptyList(),
@@ -113,7 +117,7 @@ object ExportUtils {
             // Absent from version 1 backups, which predate habits, notes and the journal.
             habits = parsed.habits ?: emptyList(),
             habitLogs = parsed.habitLogs ?: emptyList(),
-            notes = parsed.notes ?: emptyList(),
+            notes = (parsed.notes ?: emptyList()).map { it.copy(checklist = it.checklist ?: "") },
             journal = parsed.journal ?: emptyList(),
             journalPhotos = parsed.journalPhotos ?: emptyMap(),
         )

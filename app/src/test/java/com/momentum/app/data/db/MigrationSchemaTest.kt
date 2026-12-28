@@ -7,7 +7,8 @@ import org.junit.Test
 import java.io.File
 
 /**
- * Checks the 5 to 6 migration against the schemas Room exported: every table, column and
+ * Checks the 5 to 6 migration against the schemas Room exported, and that every later schema
+ * version has a migration of its own: every table, column and
  * index that version 6 has and version 5 lacks must be created by the migration, in the
  * exact form Room expects. A mismatch here is a crash on upgrade for existing users, which a
  * fresh install never shows.
@@ -77,5 +78,23 @@ class MigrationSchemaTest {
                 assertTrue("Column `$table.$column` was dropped without a migration step", column in kept)
             }
         }
+    }
+
+    @Test
+    fun `every exported schema version after 5 has a migration registered`() {
+        val versions = schemaDir.listFiles { f -> f.name.endsWith(".json") }!!
+            .map { it.name.removeSuffix(".json").toInt() }.sorted()
+        val source = File("src/main/java/com/momentum/app/data/db/MomentumDatabase.kt").readText()
+        val module = File("src/main/java/com/momentum/app/di/DatabaseModule.kt").readText()
+        versions.filter { it > 5 }.forEach { version ->
+            val name = "MIGRATION_${version - 1}_$version"
+            assertTrue("Schema version $version has no $name", source.contains("val $name"))
+            assertTrue("$name is not registered with the database builder", module.contains(name))
+        }
+        // The version the code declares is the newest schema that was exported.
+        assertTrue(
+            "Database version and exported schemas disagree",
+            source.contains("version = ${versions.last()},"),
+        )
     }
 }

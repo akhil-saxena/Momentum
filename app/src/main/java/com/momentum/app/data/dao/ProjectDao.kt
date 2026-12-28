@@ -12,8 +12,11 @@ import kotlinx.coroutines.flow.Flow
  */
 @Dao
 interface ProjectDao {
-    /** Observes all non-archived projects, ordered newest first. */
-    @Query("SELECT * FROM projects WHERE archived = 0 ORDER BY createdAt DESC")
+    @Query("UPDATE projects SET sortOrder = :order WHERE id = :id")
+    suspend fun setSortOrder(id: String, order: Int)
+
+    /** Active goals in the order they were dragged into; ones never dragged come first, newest first. */
+    @Query("SELECT * FROM projects WHERE archived = 0 ORDER BY sortOrder, createdAt DESC")
     fun getActiveProjects(): Flow<List<ProjectEntity>>
 
     /**
@@ -46,7 +49,7 @@ interface ProjectDao {
     suspend fun delete(id: String)
 
     /** Returns all projects (active and archived), ordered newest first. */
-    @Query("SELECT * FROM projects ORDER BY createdAt DESC")
+    @Query("SELECT * FROM projects ORDER BY sortOrder, createdAt DESC")
     suspend fun getAllProjects(): List<ProjectEntity>
 
     /** Returns the number of non-archived projects. */

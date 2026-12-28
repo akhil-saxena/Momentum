@@ -95,4 +95,9 @@ class HabitRepository @Inject constructor(
         setCount(habit, date, next)
         return next
     }
+
+    /** Saves a hand-arranged order: each habit's place is its position in [ids], from 1. */
+    suspend fun saveOrder(ids: List<String>) {
+        ids.forEachIndexed { index, id -> habitDao.setSortOrder(id, index + 1) }
+    }
 }

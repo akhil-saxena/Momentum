@@ -1,5 +1,11 @@
 package com.momentum.app.ui.screens.habits
 
+import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.zIndex
+import androidx.compose.ui.platform.LocalDensity
+import com.momentum.app.ui.components.rememberReorderState
+import com.momentum.app.ui.components.reorderable
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
@@ -128,10 +134,24 @@ fun HabitsScreen(
         },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
+        val gridState = rememberLazyStaggeredGridState()
+        val habitIds = remember(items) { items.orEmpty().map { it.habit.id }.toSet() }
+        val checkWidth = with(LocalDensity.current) { 88.dp.toPx() }
+        // Hold a habit and drag it to rearrange the list; a hold let go in place opens its
+        // menu. The check at the right keeps its own hold, for its logging shortcuts.
+        val reorder = rememberReorderState(
+            grid = gridState,
+            canDrag = { it in habitIds },
+            canStartAt = { x, width -> x < width - checkWidth },
+            onMove = { from, to -> HapticUtils.light(context); viewModel.moveHabit(from as String, to as String) },
+            onDrop = { viewModel.saveOrder() },
+            onHold = { id -> actionsFor = items.orEmpty().firstOrNull { it.habit.id == id }?.habit },
+        )
         LazyVerticalStaggeredGrid(
+            state = gridState,
             // One column on a phone, two on a tablet or an opened foldable.
             columns = StaggeredGridCells.Fixed(LocalWindowLayout.current.columns),
-            modifier = Modifier.fillMaxSize().padding(padding).fadingEdges(),
+            modifier = Modifier.fillMaxSize().padding(padding).fadingEdges().reorderable(reorder),
             contentPadding = PaddingValues(top = Spacing.sm, bottom = Spacing.lg),
             verticalItemSpacing = Spacing.md,
             // Cards pad themselves at the screen edge, so pull the two columns back together.
@@ -185,8 +205,22 @@ fun HabitsScreen(
                     onStep = { viewModel.step(item.habit) },
                     onSetCount = { viewModel.setCount(item.habit, it) },
                     onClick = { onOpenHabit(item.habit.id) },
-                    onLongClick = { HapticUtils.medium(context); actionsFor = item.habit },
-                    modifier = Modifier.padding(horizontal = Spacing.screen).animateItem(),
+                    // The menu opens when the hold ends without a drag; see the reorder state.
+                    onLongClick = { HapticUtils.medium(context) },
+                    modifier = Modifier
+                        .then(
+                            if (reorder.draggingKey == item.habit.id) {
+                                Modifier.zIndex(1f).graphicsLayer {
+                                    translationX = reorder.translation.x
+                                    translationY = reorder.translation.y
+                                    scaleX = 1.03f
+                                    scaleY = 1.03f
+                                }
+                            } else {
+                                Modifier.animateItem()
+                            },
+                        )
+                        .padding(horizontal = Spacing.screen),
                 )
             }
 

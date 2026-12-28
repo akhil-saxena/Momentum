@@ -30,18 +30,43 @@ class HabitsViewModel @Inject constructor(
     /** The current day; refreshed when the screen resumes so a day change is picked up. */
     private val today = MutableStateFlow(LocalDate.now())
 
+    /** Habit ids in the order a drag in progress has put them; null when nothing is being dragged. */
+    private val dragOrder = MutableStateFlow<List<String>?>(null)
+
     val state: StateFlow<HabitsUiState> = combine(
         habits.observeActive(),
         habits.observeLogsSince(LocalDate.now().minusDays(HabitEngine.LOOKBACK_DAYS).toString()),
         habits.observeArchived(),
         today,
-    ) { active, logs, archived, day ->
+        dragOrder,
+    ) { active, logs, archived, day, order ->
         val byHabit = logs.groupBy { it.habitId }
+        // While a habit is being dragged the list follows the drag, not the saved order.
+        val shown = if (order == null) active else active.sortedBy { order.indexOf(it.id).let { i -> if (i < 0) Int.MAX_VALUE else i } }
         HabitsUiState(
-            items = active.map { buildHabitItem(it, byHabit[it.id].orEmpty(), day) },
+            items = shown.map { buildHabitItem(it, byHabit[it.id].orEmpty(), day) },
             archived = archived,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), HabitsUiState())
+
+    /** Swaps a dragged habit into another's place on screen; nothing is saved until [saveOrder]. */
+    fun moveHabit(fromId: String, toId: String) {
+        val ids = state.value.items.orEmpty().map { it.habit.id }.toMutableList()
+        val from = ids.indexOf(fromId)
+        val to = ids.indexOf(toId)
+        if (from < 0 || to < 0 || from == to) return
+        ids.add(to, ids.removeAt(from))
+        dragOrder.value = ids
+    }
+
+    /** Keeps the order the list was dragged into. */
+    fun saveOrder() {
+        val ids = dragOrder.value ?: return
+        viewModelScope.launch {
+            habits.saveOrder(ids)
+            dragOrder.value = null
+        }
+    }
 
     fun refreshDay() {
         today.value = LocalDate.now()

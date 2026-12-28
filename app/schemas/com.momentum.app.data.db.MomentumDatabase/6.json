@@ -2,11 +2,11 @@
   "formatVersion": 1,
   "database": {
     "version": 6,
-    "identityHash": "b177b8fb9d824fbacfd8376fd69bf428",
+    "identityHash": "80a712830c7934dc806fd1fc604aae21",
     "entities": [
       {
         "tableName": "projects",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `name` TEXT NOT NULL, `icon` TEXT NOT NULL, `color` TEXT NOT NULL, `totalTarget` REAL, `startDate` TEXT, `deadline` TEXT, `planningMode` TEXT NOT NULL, `unit` TEXT NOT NULL, `dailyTarget` REAL NOT NULL, `restDays` TEXT NOT NULL, `reminderEnabled` INTEGER NOT NULL, `reminderHour` INTEGER NOT NULL, `reminderMinute` INTEGER NOT NULL, `effortEstimate` REAL, `archived` INTEGER NOT NULL, `confettiShown` INTEGER NOT NULL, `createdAt` TEXT NOT NULL, `updatedAt` TEXT, PRIMARY KEY(`id`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `name` TEXT NOT NULL, `icon` TEXT NOT NULL, `color` TEXT NOT NULL, `totalTarget` REAL, `startDate` TEXT, `deadline` TEXT, `planningMode` TEXT NOT NULL, `unit` TEXT NOT NULL, `dailyTarget` REAL NOT NULL, `restDays` TEXT NOT NULL, `reminderEnabled` INTEGER NOT NULL, `reminderHour` INTEGER NOT NULL, `reminderMinute` INTEGER NOT NULL, `effortEstimate` REAL, `archived` INTEGER NOT NULL, `confettiShown` INTEGER NOT NULL, `createdAt` TEXT NOT NULL, `updatedAt` TEXT, `sortOrder` INTEGER NOT NULL, PRIMARY KEY(`id`))",
         "fields": [
           {
             "fieldPath": "id",
@@ -121,6 +121,12 @@
             "columnName": "updatedAt",
             "affinity": "TEXT",
             "notNull": false
+          },
+          {
+            "fieldPath": "sortOrder",
+            "columnName": "sortOrder",
+            "affinity": "INTEGER",
+            "notNull": true
           }
         ],
         "primaryKey": {
@@ -533,7 +539,7 @@
       },
       {
         "tableName": "habits",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `name` TEXT NOT NULL, `icon` TEXT NOT NULL, `color` TEXT NOT NULL, `days` INTEGER NOT NULL, `targetCount` INTEGER NOT NULL, `unit` TEXT NOT NULL, `startDate` TEXT NOT NULL, `archivedAt` TEXT, `createdAt` TEXT NOT NULL, `reminderTime` TEXT, PRIMARY KEY(`id`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `name` TEXT NOT NULL, `icon` TEXT NOT NULL, `color` TEXT NOT NULL, `days` INTEGER NOT NULL, `targetCount` INTEGER NOT NULL, `unit` TEXT NOT NULL, `startDate` TEXT NOT NULL, `archivedAt` TEXT, `createdAt` TEXT NOT NULL, `reminderTime` TEXT, `sortOrder` INTEGER NOT NULL, PRIMARY KEY(`id`))",
         "fields": [
           {
             "fieldPath": "id",
@@ -600,6 +606,12 @@
             "columnName": "reminderTime",
             "affinity": "TEXT",
             "notNull": false
+          },
+          {
+            "fieldPath": "sortOrder",
+            "columnName": "sortOrder",
+            "affinity": "INTEGER",
+            "notNull": true
           }
         ],
         "primaryKey": {
@@ -774,7 +786,7 @@
     "views": [],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'b177b8fb9d824fbacfd8376fd69bf428')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '80a712830c7934dc806fd1fc604aae21')"
     ]
   }
 }

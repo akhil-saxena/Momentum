@@ -1,5 +1,10 @@
 package com.momentum.app.ui.screens.goals
 
+import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.zIndex
+import com.momentum.app.ui.components.rememberReorderState
+import com.momentum.app.ui.components.reorderable
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
@@ -140,13 +145,26 @@ fun GoalsScreen(
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { padding ->
+        val gridState = rememberLazyStaggeredGridState()
+        val goalIds = remember(projects) { projects.map { it.project.id }.toSet() }
+        var menuFor by remember { mutableStateOf<String?>(null) }
+        // Hold a goal and drag it to rearrange the list; a hold let go in place opens its menu.
+        val reorder = rememberReorderState(
+            grid = gridState,
+            canDrag = { it in goalIds },
+            onMove = { from, to -> HapticUtils.light(context); viewModel.moveGoal(from as String, to as String) },
+            onDrop = { viewModel.saveOrder() },
+            onHold = { id -> menuFor = id as String },
+        )
         LazyVerticalStaggeredGrid(
+            state = gridState,
             // One column on a phone, two on a tablet or an opened foldable.
             columns = StaggeredGridCells.Fixed(LocalWindowLayout.current.columns),
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .fadingEdges(),
+                .fadingEdges()
+                .reorderable(reorder),
             contentPadding = PaddingValues(top = Spacing.sm, bottom = Spacing.lg),
             verticalItemSpacing = Spacing.md,
             // Cards pad themselves at the screen edge, so pull the two columns back together.
@@ -227,6 +245,9 @@ fun GoalsScreen(
                                     item = item,
                                     onClick = { onNavigateToGoal(item.project.id) },
                                     tagName = firstTagNames[item.project.id],
+                                    menuOnHold = false,
+                                    showMenu = menuFor == item.project.id,
+                                    onMenuShown = { menuFor = null },
                                     onMenuAction = { action ->
                                         when (action) {
                                             ProjectAction.ARCHIVE -> {
@@ -250,9 +271,20 @@ fun GoalsScreen(
                                         }
                                     },
                                     modifier = Modifier
+                                        .then(
+                                            if (reorder.draggingKey == item.project.id) {
+                                                Modifier.zIndex(1f).graphicsLayer {
+                                                    translationX = reorder.translation.x
+                                                    translationY = reorder.translation.y
+                                                    scaleX = 1.02f
+                                                    scaleY = 1.02f
+                                                }
+                                            } else {
+                                                Modifier.animateItem()
+                                            },
+                                        )
                                         .padding(horizontal = Spacing.screen)
-                                        .staggeredFadeIn(index)
-                                        .animateItem(),
+                                        .staggeredFadeIn(index),
                                 )
                             }
                         }

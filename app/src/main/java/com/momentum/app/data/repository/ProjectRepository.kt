@@ -148,4 +148,9 @@ class ProjectRepository @Inject constructor(
     /** Daily totals for a specific project for analytics. */
     suspend fun getGoalDailyTotals(projectId: String, startDate: String, endDate: String) =
         logDao.getDailyTotalsForRange(projectId, startDate, endDate)
+
+    /** Saves a hand-arranged order: each goal's place is its position in [ids], from 1. */
+    suspend fun saveOrder(ids: List<String>) {
+        ids.forEachIndexed { index, id -> projectDao.setSortOrder(id, index + 1) }
+    }
 }

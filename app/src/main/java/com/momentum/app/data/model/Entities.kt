@@ -37,6 +37,8 @@ data class ProjectEntity(
     val confettiShown: Int = 0,
     val createdAt: String,
     val updatedAt: String? = null,
+    /** Place in the hand-arranged order of the goal list; 0 until the goal has been dragged. */
+    val sortOrder: Int = 0,
 )
 
 /**
@@ -186,6 +188,8 @@ data class HabitEntity(
     val createdAt: String,
     /** Time of day for a reminder on scheduled days, as "HH:mm"; null for no reminder. */
     val reminderTime: String? = null,
+    /** Place in the hand-arranged order of the habit list; 0 until the habit has been dragged. */
+    val sortOrder: Int = 0,
 )
 
 /**

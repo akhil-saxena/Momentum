@@ -84,7 +84,7 @@ class SearchViewModel @Inject constructor(
                 .sortedBy { (if (it.archivedAt != null) 2 else 0) + (if (it.completedAt != null) 1 else 0) },
             goals = all.goals.filter { matches(it.name) }.sortedBy { it.archived },
             habits = all.habits.filter { matches(it.name) }.sortedBy { it.archivedAt != null },
-            notes = all.notes.filter { matches(it.title, it.body) },
+            notes = all.notes.filter { matches(it.title, it.body, it.checklist) },
             journal = all.journal.filter { matches(it.body) },
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), SearchResults())

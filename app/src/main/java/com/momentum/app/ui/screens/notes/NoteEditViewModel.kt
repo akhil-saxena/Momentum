@@ -1,5 +1,7 @@
 package com.momentum.app.ui.screens.notes
 
+import com.momentum.app.util.Checklist
+import com.momentum.app.util.ChecklistItem
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -22,6 +24,9 @@ data class NoteDraft(
     val body: String = "",
     val goalId: String? = null,
     val pinned: Boolean = false,
+    val checklist: List<ChecklistItem> = emptyList(),
+    /** Typed into the "add a step" field but not added yet; kept as a step on save. */
+    val pendingStep: String = "",
     val loaded: Boolean = false,
 )
 
@@ -52,7 +57,9 @@ class NoteEditViewModel @Inject constructor(
         if (existingId != null) viewModelScope.launch {
             val note = notes.getNote(existingId)
             _draft.value = if (note == null) NoteDraft(loaded = true)
-            else NoteDraft(note.title, note.body, note.goalId, note.pinned == 1, loaded = true)
+            else NoteDraft(
+                note.title, note.body, note.goalId, note.pinned == 1, Checklist.parse(note.checklist), loaded = true,
+            )
         }
     }
 
@@ -60,12 +67,18 @@ class NoteEditViewModel @Inject constructor(
     fun setBody(text: String) = _draft.update { it.copy(body = text) }
     fun setGoal(goalId: String?) = _draft.update { it.copy(goalId = goalId) }
     fun togglePinned() = _draft.update { it.copy(pinned = !it.pinned) }
+    fun setChecklist(items: List<ChecklistItem>) = _draft.update { it.copy(checklist = items) }
+    fun setPendingStep(text: String) = _draft.update { it.copy(pendingStep = text) }
 
     /** Writes the draft. Called when the editor goes to the background and when it closes. */
     fun save() {
         val draft = _draft.value
         if (!draft.loaded || deleted) return
-        notes.saveNoteInBackground(noteId, draft.title, draft.body, draft.goalId, draft.pinned)
+        val steps = if (draft.pendingStep.isBlank()) draft.checklist
+            else draft.checklist + ChecklistItem(draft.pendingStep.trim(), false)
+        notes.saveNoteInBackground(
+            noteId, draft.title, draft.body, draft.goalId, draft.pinned, Checklist.format(steps),
+        )
     }
 
     fun delete(onDone: () -> Unit) {

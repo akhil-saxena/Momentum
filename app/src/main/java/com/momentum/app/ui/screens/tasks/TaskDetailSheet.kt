@@ -2,6 +2,7 @@ package com.momentum.app.ui.screens.tasks
 
 import com.momentum.app.util.ChecklistItem
 import com.momentum.app.util.Checklist
+import com.momentum.app.ui.components.ChecklistEditor
 import com.momentum.app.ui.theme.Ui
 import com.momentum.app.ui.theme.Hue
 import com.momentum.app.ui.sound.SoundEvent
@@ -189,86 +190,13 @@ fun TaskDetailSheet(
 
             // Checklist: steps inside the task, each tickable on its own
             if (checklist.isNotEmpty() || !readOnly) {
-                ChoiceGroup(label = if (checklist.isEmpty()) "Checklist" else "Checklist \u00B7 ${checklist.count { it.done }} of ${checklist.size}") {
-                    Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-                        checklist.forEachIndexed { index, item ->
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(40.dp)
-                                        .clip(Ui.check)
-                                        .toggleable(
-                                            value = item.done,
-                                            enabled = !readOnly,
-                                            role = Role.Checkbox,
-                                            onValueChange = { done ->
-                                                Sfx.play(if (done) SoundEvent.HABIT_STEP else SoundEvent.TASK_UNDO)
-                                                checklist = checklist.toMutableList().also { it[index] = item.copy(done = done) }
-                                            },
-                                        )
-                                        .semantics { contentDescription = "Done: ${item.text}" },
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(22.dp)
-                                            .then(
-                                                if (item.done) Modifier.background(MaterialTheme.colorScheme.primary, Ui.check)
-                                                else Modifier.border(2.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.55f), Ui.check),
-                                            ),
-                                        contentAlignment = Alignment.Center,
-                                    ) {
-                                        if (item.done) {
-                                            Icon(
-                                                AppIcons.resolve("check"), contentDescription = null,
-                                                tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(14.dp),
-                                            )
-                                        }
-                                    }
-                                }
-                                Text(
-                                    text = item.text,
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    color = if (item.done) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
-                                    textDecoration = if (item.done) TextDecoration.LineThrough else null,
-                                    modifier = Modifier.weight(1f).padding(horizontal = Spacing.xs),
-                                )
-                                if (!readOnly) {
-                                    IconButton(onClick = { checklist = checklist.filterIndexed { i, _ -> i != index } }) {
-                                        Icon(
-                                            AppIcons.resolve("x"), contentDescription = "Remove ${item.text}",
-                                            tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp),
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                        if (!readOnly) {
-                            val addItem = {
-                                if (newItem.isNotBlank()) {
-                                    checklist = checklist + ChecklistItem(newItem.trim(), false)
-                                    newItem = ""
-                                }
-                            }
-                            MomentumTextField(
-                                value = newItem,
-                                onValueChange = { newItem = it },
-                                label = "Add a step",
-                                modifier = Modifier.fillMaxWidth(),
-                                singleLine = true,
-                                keyboardOptions = KeyboardOptions.Default.copy(
-                                    imeAction = ImeAction.Done, capitalization = KeyboardCapitalization.Sentences,
-                                ),
-                                keyboardActions = KeyboardActions(onDone = { addItem() }),
-                                trailingIcon = {
-                                    IconButton(onClick = addItem, enabled = newItem.isNotBlank()) {
-                                        Icon(AppIcons.resolve("plus"), contentDescription = "Add step")
-                                    }
-                                },
-                            )
-                        }
-                    }
-                }
+                ChecklistEditor(
+                    checklist = checklist,
+                    onChange = { checklist = it },
+                    newItem = newItem,
+                    onNewItemChange = { newItem = it },
+                    readOnly = readOnly,
+                )
             }
 
             // Notes

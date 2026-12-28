@@ -125,7 +125,7 @@ abstract class MomentumDatabase : RoomDatabase() {
                 db.execSQL(
                     "CREATE TABLE IF NOT EXISTS `notes` (`id` TEXT NOT NULL, `title` TEXT NOT NULL, " +
                         "`body` TEXT NOT NULL, `goalId` TEXT, `pinned` INTEGER NOT NULL, " +
-                        "`createdAt` TEXT NOT NULL, `updatedAt` TEXT NOT NULL, PRIMARY KEY(`id`))",
+                        "`createdAt` TEXT NOT NULL, `updatedAt` TEXT NOT NULL, `checklist` TEXT NOT NULL, PRIMARY KEY(`id`))",
                 )
                 db.execSQL("CREATE INDEX IF NOT EXISTS `index_notes_goalId` ON `notes` (`goalId`)")
                 db.execSQL(

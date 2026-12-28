@@ -1,5 +1,6 @@
 package com.momentum.app.ui.screens.notes
 
+import com.momentum.app.ui.components.ChecklistEditor
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -114,6 +115,13 @@ fun NoteEditScreen(
                 onValueChange = viewModel::setBody,
                 placeholder = "Write something\u2026",
                 modifier = Modifier.fillMaxWidth().focusRequester(bodyFocus),
+            )
+            Spacer(Modifier.height(Spacing.xl))
+            ChecklistEditor(
+                checklist = draft.checklist,
+                onChange = viewModel::setChecklist,
+                newItem = draft.pendingStep,
+                onNewItemChange = viewModel::setPendingStep,
             )
             if (goals.isNotEmpty()) {
                 Spacer(Modifier.height(Spacing.xl))

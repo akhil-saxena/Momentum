@@ -1,5 +1,6 @@
 package com.momentum.app
 
+import androidx.activity.result.contract.ActivityResultContracts
 import com.momentum.app.ui.theme.WeekStart
 import com.momentum.app.ui.screens.journal.LocalJournalLocked
 import com.momentum.app.util.JournalLock
@@ -117,6 +118,8 @@ class MainActivity : ComponentActivity() {
             }
         }
 
+        JournalLock.legacyConfirm = ::confirmWithScreenLock
+
         setContent {
             val themeMode by settingsDao.observeValue("theme_mode")
                 .map { it?.value ?: "system" }
@@ -137,7 +140,10 @@ class MainActivity : ComponentActivity() {
               CompositionLocalProvider(
                   LocalWeekStart provides weekStart,
                   // Starts locked until the setting is read, so nothing shows in between.
-                  LocalJournalLocked provides (journalLockOn && !journalUnlocked),
+                  // With no screen lock left on the phone there is nothing to confirm against,
+                  // so the journal opens rather than staying shut for good.
+                  LocalJournalLocked provides
+                      (journalLockOn && !journalUnlocked && JournalLock.isAvailable(this@MainActivity)),
               ) {
                 // On a wide window the home tabs spread into columns up to a limit and every
                 // other screen keeps phone width; both sit in the middle of the window.
@@ -187,6 +193,33 @@ class MainActivity : ComponentActivity() {
             com.momentum.app.ui.theme.DesignPreview.sceneTime =
                 runCatching { com.momentum.app.util.TimeOfDay.valueOf(name) }.getOrNull()
         }
+    }
+
+    /** Who to tell once the screen-lock confirmation (Android 8) comes back. */
+    private var credentialResult: ((Boolean) -> Unit)? = null
+
+    private val credentialLauncher =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            credentialResult?.invoke(result.resultCode == RESULT_OK)
+            credentialResult = null
+        }
+
+    /** The journal lock's confirmation on Android 8: the system's own screen-lock check. */
+    private fun confirmWithScreenLock(title: String, onResult: (Boolean) -> Unit) {
+        @Suppress("DEPRECATION")
+        val intent = getSystemService(android.app.KeyguardManager::class.java)
+            ?.createConfirmDeviceCredentialIntent(title, "Confirm it is you")
+        if (intent == null) {
+            onResult(false)
+            return
+        }
+        credentialResult = onResult
+        credentialLauncher.launch(intent)
+    }
+
+    override fun onDestroy() {
+        JournalLock.legacyConfirm = null
+        super.onDestroy()
     }
 
     override fun onStart() {

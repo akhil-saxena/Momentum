@@ -14,13 +14,14 @@ import java.io.File
  * name. Photos are copied in at a reduced size, so the journal does not depend on the picture
  * staying in the gallery and does not grow by a full camera image per day.
  *
- * Photos are not part of a backup file; a restored entry whose photo is missing shows none.
+ * Backups carry the photos inside the backup file; an entry whose photo is missing shows none.
  */
 object JournalPhotos {
     private const val FOLDER = "journal"
     private const val MAX_EDGE = 1600
 
-    private fun folder(context: Context) = File(context.filesDir, FOLDER).apply { mkdirs() }
+    /** The folder the photos are kept in; backups read from it and restore into it. */
+    fun folder(context: Context): File = File(context.filesDir, FOLDER).apply { mkdirs() }
 
     fun file(context: Context, name: String): File = File(folder(context), name)
 

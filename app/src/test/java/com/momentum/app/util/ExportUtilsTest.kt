@@ -155,4 +155,32 @@ class ExportUtilsTest {
         unit = "pages",
         createdAt = "2026-03-01",
     )
+    @Test
+    fun `journal photos survive a backup and restore`() {
+        val from = java.nio.file.Files.createTempDirectory("photos-from").toFile()
+        val to = java.nio.file.Files.createTempDirectory("photos-to").toFile()
+        val bytes = byteArrayOf(-1, -40, 1, 2, 3, 0, 127)
+        java.io.File(from, "2026-03-01-1.jpg").writeBytes(bytes)
+
+        val photos = ExportUtils.readPhotos(from, listOf("2026-03-01-1.jpg", "missing.jpg"))
+        assertEquals(setOf("2026-03-01-1.jpg"), photos.keys)
+
+        val entry = JournalEntryEntity("2026-03-01", "A good day", 4, "t", photo = "2026-03-01-1.jpg")
+        val json = ExportUtils.exportToJson(BackupData(journal = listOf(entry), journalPhotos = photos))
+        val restored = ExportUtils.importFromJson(json)
+        ExportUtils.writePhotos(to, restored.journalPhotos)
+
+        assertEquals("2026-03-01-1.jpg", restored.journal.single().photo)
+        assertArrayEquals(bytes, java.io.File(to, "2026-03-01-1.jpg").readBytes())
+    }
+
+    @Test
+    fun `a photo name cannot write outside the photo folder`() {
+        val dir = java.nio.file.Files.createTempDirectory("photos").toFile()
+        val encoded = java.util.Base64.getEncoder().encodeToString(byteArrayOf(1))
+        ExportUtils.writePhotos(dir, mapOf("../escaped.jpg" to encoded))
+        assertFalse(java.io.File(dir.parentFile, "escaped.jpg").exists())
+        assertTrue(java.io.File(dir, "escaped.jpg").exists())
+    }
+
 }

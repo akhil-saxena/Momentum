@@ -1,5 +1,6 @@
 package com.momentum.app.ui.screens.journal
 
+import com.momentum.app.ui.components.IconLabel
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -210,11 +211,13 @@ private fun JournalEntryCard(entry: JournalEntryEntity, onClick: () -> Unit) {
             Spacer(Modifier.width(Spacing.md))
             Column(modifier = Modifier.weight(1f)) {
                 if (mood != null) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(mood.icon, contentDescription = null, tint = mood.color, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(Spacing.xs))
-                        Text(mood.label, style = MaterialTheme.typography.labelMedium, color = mood.color)
-                    }
+                    IconLabel(
+                        icon = mood.icon,
+                        text = mood.label,
+                        tint = mood.color,
+                        style = MaterialTheme.typography.labelMedium,
+                        gap = Spacing.xs,
+                    )
                     if (entry.body.isNotBlank()) Spacer(Modifier.height(Spacing.xs))
                 }
                 if (entry.body.isNotBlank()) {

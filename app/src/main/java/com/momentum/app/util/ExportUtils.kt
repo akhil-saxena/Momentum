@@ -7,7 +7,12 @@ import androidx.room.withTransaction
 import com.google.gson.Gson
 import com.momentum.app.data.db.MomentumDatabase
 import com.momentum.app.data.model.*
+import java.io.ByteArrayInputStream
 import java.io.File
+import java.io.OutputStream
+import java.util.zip.ZipEntry
+import java.util.zip.ZipInputStream
+import java.util.zip.ZipOutputStream
 import java.util.Base64
 
 /**
@@ -198,6 +203,79 @@ object ExportUtils {
         val data = buildBackupData(db)
         val photos = photoDir?.let { dir -> readPhotos(dir, data.journal.mapNotNull { it.photo }) }.orEmpty()
         return exportToJson(data.copy(journalPhotos = photos))
+    }
+
+    /** Name of the data file inside a zipped backup, and the folder its photos sit in. */
+    private const val ZIP_DATA = "backup.json"
+    private const val ZIP_PHOTOS = "photos/"
+
+    /** Whether these bytes are a zip archive rather than a JSON backup. */
+    fun isZip(bytes: ByteArray): Boolean =
+        bytes.size >= 4 && bytes[0] == 'P'.code.toByte() && bytes[1] == 'K'.code.toByte()
+
+    /**
+     * Writes a backup as a zip: the data as `backup.json` and each journal photo as its own
+     * file under `photos/`. Photos are streamed straight from disk, so a journal full of
+     * pictures does not have to fit in memory the way it would inside the JSON.
+     */
+    suspend fun exportZip(db: MomentumDatabase, photoDir: File?, out: OutputStream) {
+        val data = buildBackupData(db)
+        writeZip(exportToJson(data), photoDir, data.journal.mapNotNull { it.photo }, out)
+    }
+
+    internal fun writeZip(json: String, photoDir: File?, photoNames: List<String>, out: OutputStream) {
+        ZipOutputStream(out).use { zip ->
+            zip.putNextEntry(ZipEntry(ZIP_DATA))
+            zip.write(json.toByteArray(Charsets.UTF_8))
+            zip.closeEntry()
+            if (photoDir != null) {
+                photoNames.distinct().forEach { name ->
+                    val file = File(photoDir, File(name).name)
+                    if (!file.isFile) return@forEach
+                    zip.putNextEntry(ZipEntry(ZIP_PHOTOS + file.name))
+                    file.inputStream().use { it.copyTo(zip) }
+                    zip.closeEntry()
+                }
+            }
+        }
+    }
+
+    /** The data file's text from a zipped backup. */
+    internal fun readZipJson(bytes: ByteArray): String {
+        ZipInputStream(ByteArrayInputStream(bytes)).use { zip ->
+            while (true) {
+                val entry = zip.nextEntry ?: break
+                if (entry.name == ZIP_DATA) return zip.readBytes().toString(Charsets.UTF_8)
+            }
+        }
+        throw InvalidBackupException("No Momentum data found in this file.")
+    }
+
+    /** Copies a zipped backup's photos into [dir]. Names are reduced to a bare file name first. */
+    internal fun extractZipPhotos(bytes: ByteArray, dir: File) {
+        dir.mkdirs()
+        ZipInputStream(ByteArrayInputStream(bytes)).use { zip ->
+            while (true) {
+                val entry = zip.nextEntry ?: break
+                if (entry.isDirectory || !entry.name.startsWith(ZIP_PHOTOS)) continue
+                val name = File(entry.name).name
+                if (name.isNotEmpty()) File(dir, name).outputStream().use { zip.copyTo(it) }
+            }
+        }
+    }
+
+    /**
+     * Restores a backup of either kind: a zip made by [exportZip], or a JSON file from an
+     * earlier version (with or without photos inside it). Photos are written only once the
+     * data has been restored.
+     */
+    suspend fun importBackup(db: MomentumDatabase, bytes: ByteArray, photoDir: File? = null) {
+        if (!isZip(bytes)) {
+            importJson(db, bytes.toString(Charsets.UTF_8), photoDir)
+            return
+        }
+        restoreBackupData(db, importFromJson(readZipJson(bytes)))
+        if (photoDir != null) extractZipPhotos(bytes, photoDir)
     }
 
     /** Reads the named photo files as Base64; a file that is missing is left out. */

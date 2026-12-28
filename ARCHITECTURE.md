@@ -221,9 +221,12 @@ task from `TasksWidget` — goes through `DatabaseEntryPoint` inside `goAsync()`
    `LocalJournalLocked` tells screens and previews to hide journal text; the lock
    reopens after thirty seconds in the background. Needs Android 9 or later.
 
-8. **One layout, centred on wide screens** — `MainActivity` caps the content at
-   640dp and centres it, so tablets keep the phone layout rather than stretching it.
-   Phones are held in portrait; screens 600dp and wider rotate freely.
+8. **Layout follows the window** — `MainActivity` measures the window into a
+   `WindowLayout` (`LocalWindowLayout`). `wide` (700dp and up) gives card lists two
+   columns; `twoPane` (wide and landscape or squarish) puts Today's scene beside its
+   list and the calendar's day beside its month; `compactHeight` (under 480dp, a
+   phone on its side) moves navigation to a rail on the right and tightens headers.
+   Home tabs grow to 1080dp; pushed screens stay at phone width via `page(...)`.
 
 9. **Small icons align to capitals** — `IconLabel` centres an icon on the text's
    capital letters rather than its line box. Use it for any icon that sits on a line

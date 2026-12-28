@@ -1,5 +1,11 @@
 package com.momentum.app.ui.screens.tasks
 
+import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
+import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
+import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
+import androidx.compose.foundation.lazy.staggeredgrid.items
+import androidx.compose.foundation.lazy.staggeredgrid.itemsIndexed
+import com.momentum.app.ui.theme.LocalWindowLayout
 import com.momentum.app.util.Checklist
 import com.momentum.app.ui.sound.Sfx
 import com.momentum.app.ui.components.ArchiveBar
@@ -16,8 +22,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
 import com.momentum.app.ui.animation.fadingEdges
 import com.momentum.app.ui.animation.staggeredFadeIn
 import com.momentum.app.ui.sound.SoundEvent
@@ -259,12 +263,16 @@ fun TasksScreen(
                         )
                     }
                 } else {
-                LazyColumn(
+                LazyVerticalStaggeredGrid(
+                    // One column on a phone, two on a tablet or an opened foldable.
+                    columns = StaggeredGridCells.Fixed(LocalWindowLayout.current.columns),
                     modifier = Modifier.weight(1f).fadingEdges(),
                     contentPadding = PaddingValues(top = Spacing.sm, bottom = Spacing.lg),
-                    verticalArrangement = Arrangement.spacedBy(Spacing.md),
+                    verticalItemSpacing = Spacing.md,
+                    // Cards pad themselves at the screen edge, so pull the two columns back together.
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.md - Spacing.screen * 2),
                 ) {
-                    item {
+                    item(span = StaggeredGridItemSpan.FullLine) {
                         OnboardingTip(
                             text = "Swipe right to complete, left to archive",
                             settingsKey = "tip_tasks_shown",
@@ -295,7 +303,7 @@ fun TasksScreen(
 
                     // Foot of the list: archive what is finished, and open the archived tasks
                     if (hasCompletedToArchive || filteredArchivedTasks.isNotEmpty()) {
-                        item {
+                        item(span = StaggeredGridItemSpan.FullLine) {
                             ArchiveBar(
                                 archivedCount = filteredArchivedTasks.size,
                                 expanded = showArchived,

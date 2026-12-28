@@ -1,5 +1,12 @@
 package com.momentum.app.ui.screens.goals
 
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
+import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
+import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
+import androidx.compose.foundation.lazy.staggeredgrid.items
+import androidx.compose.foundation.lazy.staggeredgrid.itemsIndexed
+import com.momentum.app.ui.theme.LocalWindowLayout
 import com.momentum.app.ui.sound.SoundEvent
 import com.momentum.app.ui.sound.Sfx
 import com.momentum.app.ui.components.ArchiveBar
@@ -9,9 +16,6 @@ import android.widget.Toast
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.itemsIndexed
 import com.momentum.app.ui.animation.fadingEdges
 import com.momentum.app.ui.animation.staggeredFadeIn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -136,17 +140,21 @@ fun GoalsScreen(
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { padding ->
-        LazyColumn(
+        LazyVerticalStaggeredGrid(
+            // One column on a phone, two on a tablet or an opened foldable.
+            columns = StaggeredGridCells.Fixed(LocalWindowLayout.current.columns),
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
                 .fadingEdges(),
             contentPadding = PaddingValues(top = Spacing.sm, bottom = Spacing.lg),
-            verticalArrangement = Arrangement.spacedBy(Spacing.md),
+            verticalItemSpacing = Spacing.md,
+            // Cards pad themselves at the screen edge, so pull the two columns back together.
+            horizontalArrangement = Arrangement.spacedBy(Spacing.md - Spacing.screen * 2),
         ) {
                         // Tag filter
                         if (tags.isNotEmpty()) {
-                            item {
+                            item(span = StaggeredGridItemSpan.FullLine) {
                                 ChipRow(
                                     chips = tags.map { ChipItem(it.id, it.name) },
                                     selectedId = selectedTagId,
@@ -158,7 +166,7 @@ fun GoalsScreen(
 
                         // Onboarding tip
                         if (projects.isNotEmpty()) {
-                            item {
+                            item(span = StaggeredGridItemSpan.FullLine) {
                                 OnboardingTip(
                                     text = "Tap a goal to open it. Press and hold to archive or delete.",
                                     settingsKey = "tip_goals_shown",
@@ -170,11 +178,11 @@ fun GoalsScreen(
 
                         // Project cards
                         if (projects.isEmpty() && !isLoading) {
-                            item {
+                            item(span = StaggeredGridItemSpan.FullLine) {
                                 // Same empty state as the other tabs, plus a few starting points.
                                 Column(
                                     modifier = Modifier
-                                        .fillParentMaxHeight(0.85f)
+                                        .height((LocalConfiguration.current.screenHeightDp * 0.6f).dp)
                                         .fillMaxWidth()
                                         .padding(horizontal = Spacing.screen),
                                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -272,7 +280,7 @@ fun GoalsScreen(
                             target > 0 && it.totalLogged >= target
                         }
                         if (completedGoals.isNotEmpty() || archivedProjects.isNotEmpty()) {
-                            item {
+                            item(span = StaggeredGridItemSpan.FullLine) {
                                 ArchiveBar(
                                     archivedCount = archivedProjects.size,
                                     expanded = showArchived,

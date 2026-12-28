@@ -61,6 +61,7 @@ import com.momentum.app.util.formatNum
  * @param onViewTasksForDate opens the Tasks tab filtered to this day
  * @param habits habits that apply on the day, with that day's count
  * @param journal the day's journal entry, if there is one
+ * @param inline draws the day in place, for a side panel, instead of in a bottom sheet
  */
 @Composable
 fun DayDetailSheet(
@@ -76,9 +77,10 @@ fun DayDetailSheet(
     onOpenJournal: ((String) -> Unit)? = null,
     habits: List<HabitItem> = emptyList(),
     onStepHabit: (HabitEntity) -> Unit = {},
+    inline: Boolean = false,
 ) {
-    MomentumBottomSheet(visible = dayDetail != null, onDismiss = onDismiss) {
-        val detail = dayDetail ?: return@MomentumBottomSheet
+    val body: @Composable () -> Unit = body@{
+        val detail = dayDetail ?: return@body
         val today = DateUtils.today()
         val isFuture = DateUtils.isAfter(detail.date, today)
         val unit = selectedGoalUnit ?: "units"
@@ -270,6 +272,7 @@ fun DayDetailSheet(
             }
         }
     }
+    if (inline) body() else MomentumBottomSheet(visible = dayDetail != null, onDismiss = onDismiss) { body() }
 }
 
 /** A captioned group of rows in the sheet, with an optional text action beside the caption. */

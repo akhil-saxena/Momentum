@@ -1,5 +1,11 @@
 package com.momentum.app.ui.screens.today
 
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsPadding
+import com.momentum.app.ui.theme.LocalWindowLayout
+import com.momentum.app.ui.theme.readingWidth
 import com.momentum.app.util.Checklist
 import com.momentum.app.ui.screens.journal.JournalRow
 import kotlinx.coroutines.delay
@@ -200,10 +206,8 @@ fun TodayScreen(
         }
     }
 
-    Scaffold(
-        // The app shell insets for the nav bar and each header insets for the status bar.
-        contentWindowInsets = WindowInsets(0, 0, 0, 0),
-        topBar = {
+    val layout = LocalWindowLayout.current
+    val sceneHeader: @Composable () -> Unit = {
             val timeOfDay = DesignPreview.sceneTime ?: currentTimeOfDay
             SceneHeader(
                 timeOfDay = timeOfDay,
@@ -214,18 +218,26 @@ fun TodayScreen(
                 onSearch = onNavigateToSearch,
                 celebrate = celebrate,
             )
-        },
+    }
+
+    Scaffold(
+        // A tall tablet keeps the phone's single column; the window is too narrow for two panes.
+        modifier = if (layout.wide && !layout.twoPane) Modifier.readingWidth() else Modifier,
+        // The app shell insets for the nav bar and each header insets for the status bar.
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        // On a phone the scene sits above the page; in two panes it heads the left one.
+        topBar = { if (!layout.twoPane) sceneHeader() },
     ) { padding ->
-        Column(modifier = Modifier.fillMaxSize().padding(padding)) {
-            // Vertical rhythm of the home screen: header, 16, week row, 24, section title, 12, list.
-            Spacer(Modifier.height(Spacing.lg))
+        val weekRow: @Composable () -> Unit = {
             WeekRow(
                 pagerState = weekPager,
                 today = today,
                 selectedDate = selectedDate,
                 onSelect = { HapticUtils.light(context); Sfx.play(SoundEvent.DAY_SELECT); viewModel.selectDate(it) },
             )
-
+        }
+        // The chosen day: its title and filters, then everything planned for it.
+        val dayPlan: @Composable ColumnScope.() -> Unit = {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -390,6 +402,27 @@ fun TodayScreen(
                         }
                     }
                 }
+            }
+        }
+        if (layout.twoPane) {
+            // Side by side: the scene and the week on the left, the chosen day on the right.
+            Row(modifier = Modifier.fillMaxSize().padding(padding)) {
+                Column(modifier = Modifier.weight(0.45f).fillMaxHeight()) {
+                    sceneHeader()
+                    Spacer(Modifier.height(Spacing.lg))
+                    weekRow()
+                }
+                Column(
+                    modifier = Modifier.weight(0.55f).fillMaxHeight().windowInsetsPadding(WindowInsets.statusBars),
+                    content = dayPlan,
+                )
+            }
+        } else {
+            Column(modifier = Modifier.fillMaxSize().padding(padding)) {
+                // Vertical rhythm of the home screen: header, 16, week row, 24, section title, 12, list.
+                Spacer(Modifier.height(Spacing.lg))
+                weekRow()
+                dayPlan()
             }
         }
     }

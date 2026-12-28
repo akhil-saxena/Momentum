@@ -1,5 +1,16 @@
 package com.momentum.app.ui.screens.journal
 
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import com.momentum.app.ui.components.ActionSheet
+import com.momentum.app.ui.components.SheetAction
+import com.momentum.app.util.JournalExport
+import java.io.File
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import com.momentum.app.ui.components.IconLabel
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -171,6 +182,22 @@ fun JournalScreen(
     val months by viewModel.months.collectAsState()
     val count = months?.sumOf { it.entries.size } ?: 0
     val moodTrend by viewModel.moodTrend.collectAsState()
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var showExport by remember { mutableStateOf(false) }
+    // Builds the file off the main thread, then hands it to the share sheet.
+    fun export(pdf: Boolean) {
+        val all = viewModel.allEntries()
+        scope.launch {
+            val file = withContext(Dispatchers.IO) {
+                val name = "journal-${LocalDate.now()}" + if (pdf) ".pdf" else ".txt"
+                File(context.cacheDir, name).also {
+                    if (pdf) JournalExport.writePdf(context, all, it) else it.writeText(JournalExport.toText(all))
+                }
+            }
+            JournalExport.share(context, file, if (pdf) "application/pdf" else "text/plain")
+        }
+    }
     val onThisDay by viewModel.onThisDay.collectAsState()
 
     Scaffold(
@@ -184,6 +211,13 @@ fun JournalScreen(
                 },
                 onBack = onNavigateBack,
                 actions = {
+                    if (count > 0) {
+                        MomentumCircleButton(
+                            icon = AppIcons.resolve("share"),
+                            onClick = { showExport = true },
+                            contentDescription = "Export journal",
+                        )
+                    }
                     MomentumCircleButton(
                         icon = AppIcons.resolve("edit-3"),
                         onClick = { onOpenEntry(LocalDate.now().toString()) },
@@ -223,6 +257,22 @@ fun JournalScreen(
             }
         }
     }
+
+    ExportSheet(visible = showExport, onDismiss = { showExport = false }, onExport = { export(it) })
+}
+
+/** The two ways to take the journal out of the app. */
+@Composable
+private fun ExportSheet(visible: Boolean, onDismiss: () -> Unit, onExport: (pdf: Boolean) -> Unit) {
+    ActionSheet(
+        visible = visible,
+        title = "Export journal",
+        onDismiss = onDismiss,
+        actions = listOf(
+            SheetAction("As a PDF, with photos", AppIcons.resolve("image")) { onExport(true) },
+            SheetAction("As plain text", AppIcons.resolve("note")) { onExport(false) },
+        ),
+    )
 }
 
 /** One day in the journal list: the date in a column, then the mood and the first lines. */

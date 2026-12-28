@@ -4,6 +4,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import com.momentum.app.ui.theme.WeekStart
 import com.momentum.app.ui.screens.journal.LocalJournalLocked
 import com.momentum.app.util.JournalLock
+import com.momentum.app.util.JournalReminder
 import com.momentum.app.ui.theme.LocalWeekStart
 import com.momentum.app.ui.theme.localeWeekStart
 import androidx.compose.foundation.background
@@ -71,6 +72,7 @@ class MainActivity : ComponentActivity() {
         val tab: Int? = null,
         val newTask: Boolean = false,
         val showHabits: Boolean = false,
+        val openJournal: Boolean = false,
         val nonce: Long = 0L,
     ) {
         companion object {
@@ -82,6 +84,7 @@ class MainActivity : ComponentActivity() {
                 tab = intent?.getIntExtra("open_tab", -1)?.takeIf { it >= 0 },
                 newTask = intent?.getBooleanExtra("open_new_task", false) == true,
                 showHabits = intent?.getBooleanExtra("open_habits", false) == true,
+                openJournal = intent?.getBooleanExtra(JournalReminder.EXTRA_OPEN_JOURNAL, false) == true,
                 nonce = ++counter,
             )
         }
@@ -162,6 +165,7 @@ class MainActivity : ComponentActivity() {
                         initialTab = request.tab,
                         openNewTask = request.newTask,
                         openHabits = request.showHabits,
+                        openJournal = request.openJournal,
                         navigationNonce = request.nonce,
                         showOnboarding = onboarding,
                         onOnboardingComplete = {

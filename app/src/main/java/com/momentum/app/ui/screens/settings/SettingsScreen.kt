@@ -79,6 +79,18 @@ fun SettingsScreen(
     val journalLock by viewModel.journalLock.collectAsStateWithLifecycle()
     val notificationsEnabled by viewModel.notificationsEnabled.collectAsStateWithLifecycle()
     val taskAlertsEnabled by viewModel.taskAlertsEnabled.collectAsStateWithLifecycle()
+    val journalReminder by viewModel.journalReminder.collectAsStateWithLifecycle()
+    val journalReminderMinutes by viewModel.journalReminderMinutes.collectAsStateWithLifecycle()
+    var showJournalTimePicker by remember { mutableStateOf(false) }
+    val toastContext = LocalContext.current
+    val journalPermissionLauncher = rememberLauncherForActivityResult(
+        contract = androidx.activity.result.contract.ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        viewModel.setJournalReminder(granted)
+        if (!granted) {
+            Toast.makeText(toastContext, "Notification permission required for reminders", Toast.LENGTH_LONG).show()
+        }
+    }
     val reminderHour by viewModel.reminderHour.collectAsStateWithLifecycle()
     val reminderMinute by viewModel.reminderMinute.collectAsStateWithLifecycle()
     val deleteStep by viewModel.deleteStep.collectAsStateWithLifecycle()
@@ -287,8 +299,31 @@ fun SettingsScreen(
                 }
                 Div()
                 SettingsRow(
+                    title = "Journal Reminder", icon = AppIcons.resolve("journal"), iconColor = Hue.Journal,
+                    subtitle = if (journalReminder) "On days with no entry yet" else "Off",
+                    checked = journalReminder,
+                    onCheckedChange = { enabled ->
+                        HapticUtils.light(context)
+                        if (enabled && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+                            journalPermissionLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+                        } else {
+                            viewModel.setJournalReminder(enabled)
+                        }
+                    },
+                )
+                if (journalReminder) {
+                    Div()
+                    SettingsRow(
+                        title = "Journal Reminder Time", icon = AppIcons.resolve("clock"), iconColor = Hue.Journal,
+                        subtitle = formatTime(journalReminderMinutes / 60, journalReminderMinutes % 60),
+                        onClick = { showJournalTimePicker = true },
+                        showChevron = true,
+                    )
+                }
+                Div()
+                SettingsRow(
                     title = "Notification types", icon = AppIcons.resolve("bell"), iconColor = Hue.Sun,
-                    subtitle = "Daily summary, task alerts, habit reminders",
+                    subtitle = "Daily summary, task alerts, habit and journal reminders",
                     onClick = { com.momentum.app.util.NotificationChannels.openSystemSettings(context) },
                     showChevron = true,
                 )
@@ -446,6 +481,26 @@ fun SettingsScreen(
             },
             dismissButton = {
                 TextButton(onClick = { showTimePicker = false }) { Text("Cancel") }
+            },
+            text = { TimePicker(state = timeState) },
+        )
+    }
+
+    if (showJournalTimePicker) {
+        val timeState = rememberTimePickerState(
+            initialHour = journalReminderMinutes / 60,
+            initialMinute = journalReminderMinutes % 60,
+        )
+        AlertDialog(
+            onDismissRequest = { showJournalTimePicker = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    viewModel.setJournalReminderTime(timeState.hour, timeState.minute)
+                    showJournalTimePicker = false
+                }) { Text("OK") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showJournalTimePicker = false }) { Text("Cancel") }
             },
             text = { TimePicker(state = timeState) },
         )

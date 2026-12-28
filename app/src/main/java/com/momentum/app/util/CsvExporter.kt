@@ -28,7 +28,7 @@ class CsvExporter @Inject constructor(
             val unit = project?.unit ?: "units"
             sb.appendLine(
                 listOf(name, log.date, log.amount.toString(), unit, log.note)
-                    .joinToString(",") { csvField(it) },
+                    .joinToString(",") { ExportUtils.csvField(it) },
             )
         }
 
@@ -44,17 +44,4 @@ class CsvExporter @Inject constructor(
         }
     }
 
-    /**
-     * Escapes a value for CSV (RFC 4180): quotes fields containing commas/quotes/newlines and
-     * doubles embedded quotes. Also neutralizes CSV-injection by prefixing a leading =,+,-,@ with
-     * an apostrophe so spreadsheet apps don't execute it as a formula.
-     */
-    private fun csvField(value: String): String {
-        val safe = if (value.isNotEmpty() && value.first() in charArrayOf('=', '+', '-', '@')) "'$value" else value
-        return if (safe.any { it == ',' || it == '"' || it == '\n' || it == '\r' }) {
-            "\"" + safe.replace("\"", "\"\"") + "\""
-        } else {
-            safe
-        }
-    }
 }

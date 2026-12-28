@@ -1,0 +1,158 @@
+package com.momentum.app.util
+
+import com.momentum.app.data.model.HabitEntity
+import com.momentum.app.data.model.HabitLogEntity
+import com.momentum.app.data.model.JournalEntryEntity
+import com.momentum.app.data.model.NoteEntity
+import com.momentum.app.data.model.ProjectEntity
+import org.junit.Assert.*
+import org.junit.Test
+
+/**
+ * Covers the pure serialization helpers in [ExportUtils] — CSV field escaping and the
+ * validation applied to a JSON backup before it is allowed to replace the database.
+ */
+class ExportUtilsTest {
+
+    // ── csvField ────────────────────────────────────────────────────────
+
+    @Test
+    fun `plain value is written unquoted`() {
+        assertEquals("Reading", ExportUtils.csvField("Reading"))
+    }
+
+    @Test
+    fun `value containing a comma is quoted`() {
+        assertEquals("\"Read, then write\"", ExportUtils.csvField("Read, then write"))
+    }
+
+    @Test
+    fun `embedded quotes are doubled`() {
+        assertEquals("\"He said \"\"go\"\"\"", ExportUtils.csvField("He said \"go\""))
+    }
+
+    @Test
+    fun `newlines force quoting`() {
+        assertEquals("\"line one\nline two\"", ExportUtils.csvField("line one\nline two"))
+    }
+
+    @Test
+    fun `formula prefixes are neutralized`() {
+        assertEquals("'=SUM(A1:A9)", ExportUtils.csvField("=SUM(A1:A9)"))
+        assertEquals("'@import", ExportUtils.csvField("@import"))
+        // Still quoted when the neutralized value also contains a delimiter.
+        assertEquals("\"'=a,b\"", ExportUtils.csvField("=a,b"))
+    }
+
+    @Test
+    fun `empty value survives`() {
+        assertEquals("", ExportUtils.csvField(""))
+    }
+
+    // ── importFromJson validation ───────────────────────────────────────
+
+    @Test
+    fun `blank json is rejected`() {
+        assertThrows(ExportUtils.InvalidBackupException::class.java) {
+            ExportUtils.importFromJson("")
+        }
+    }
+
+    @Test
+    fun `malformed json is rejected`() {
+        assertThrows(ExportUtils.InvalidBackupException::class.java) {
+            ExportUtils.importFromJson("{not json")
+        }
+    }
+
+    @Test
+    fun `unrelated json object is rejected rather than wiping the database`() {
+        assertThrows(ExportUtils.InvalidBackupException::class.java) {
+            ExportUtils.importFromJson("""{"hello":"world"}""")
+        }
+    }
+
+    @Test
+    fun `backup from a newer format version is rejected`() {
+        val json = ExportUtils.exportToJson(
+            BackupData(
+                version = ExportUtils.BACKUP_FORMAT_VERSION + 1,
+                projects = listOf(sampleProject),
+            ),
+        )
+        assertThrows(ExportUtils.InvalidBackupException::class.java) {
+            ExportUtils.importFromJson(json)
+        }
+    }
+
+    @Test
+    fun `round trips a real backup`() {
+        val original = BackupData(projects = listOf(sampleProject))
+        val restored = ExportUtils.importFromJson(ExportUtils.exportToJson(original))
+
+        assertEquals(1, restored.projects.size)
+        assertEquals("Reading", restored.projects.first().name)
+        // Absent collections normalize to empty rather than staying null.
+        assertTrue(restored.logs.isEmpty())
+        assertTrue(restored.settings.isEmpty())
+    }
+
+    @Test
+    fun `missing collections in an otherwise valid backup normalize to empty`() {
+        val restored = ExportUtils.importFromJson(
+            """{"version":1,"projects":[{"id":"p1","name":"Reading","createdAt":"2026-03-01"}]}""",
+        )
+
+        assertEquals(1, restored.projects.size)
+        assertTrue(restored.tasks.isEmpty())
+        assertTrue(restored.tagMappings.isEmpty())
+        assertTrue(restored.timerSessions.isEmpty())
+    }
+
+    @Test
+    fun `habits and their logs round trip`() {
+        val habit = HabitEntity(id = "h1", name = "Walk", startDate = "2026-03-01", createdAt = "2026-03-01")
+        val original = BackupData(
+            habits = listOf(habit),
+            habitLogs = listOf(HabitLogEntity("h1", "2026-03-02", 1)),
+        )
+        val restored = ExportUtils.importFromJson(ExportUtils.exportToJson(original))
+
+        assertEquals(listOf(habit), restored.habits)
+        assertEquals(1, restored.habitLogs.single().count)
+    }
+
+    @Test
+    fun `notes and journal entries round trip`() {
+        val note = NoteEntity(id = "n1", title = "List", body = "Milk", createdAt = "2026-03-01", updatedAt = "2026-03-01T09:00")
+        val entry = JournalEntryEntity(date = "2026-03-01", body = "A good day", mood = 4, updatedAt = "2026-03-01T21:00")
+        val restored = ExportUtils.importFromJson(
+            ExportUtils.exportToJson(BackupData(notes = listOf(note), journal = listOf(entry))),
+        )
+
+        assertEquals(listOf(note), restored.notes)
+        assertEquals(listOf(entry), restored.journal)
+    }
+
+    @Test
+    fun `a version 1 backup, from before habits, restores with none`() {
+        val restored = ExportUtils.importFromJson(
+            """{"version":1,"projects":[{"id":"p1","name":"Reading","createdAt":"2026-03-01"}]}""",
+        )
+
+        assertTrue(restored.habits.isEmpty())
+        assertTrue(restored.habitLogs.isEmpty())
+        assertTrue(restored.notes.isEmpty())
+        assertTrue(restored.journal.isEmpty())
+    }
+
+    private val sampleProject = ProjectEntity(
+        id = "p1",
+        name = "Reading",
+        totalTarget = 100.0,
+        startDate = "2026-03-01",
+        deadline = "2026-03-31",
+        unit = "pages",
+        createdAt = "2026-03-01",
+    )
+}

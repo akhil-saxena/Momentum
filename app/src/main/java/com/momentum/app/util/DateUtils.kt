@@ -10,6 +10,15 @@ fun formatNum(value: Double): String =
     else "%.1f".format(value)
 
 /**
+ * Formats an amount with its unit, using the singular for exactly one: "1 book", "2 books",
+ * "1.5 hours". Units are whatever the user typed, so only a plain trailing "s" is dropped.
+ */
+fun formatAmount(value: Double, unit: String): String {
+    val singular = value == 1.0 && unit.length > 2 && unit.endsWith("s") && !unit.endsWith("ss")
+    return "${formatNum(value)} ${if (singular) unit.dropLast(1) else unit}".trim()
+}
+
+/**
  * Date manipulation and formatting utilities for the Momentum app.
  *
  * All date strings use ISO-8601 local date format (yyyy-MM-dd) as the canonical
@@ -145,4 +154,17 @@ object DateUtils {
         }
         return dates
     }
+}
+
+/**
+ * Formats a stored 24-hour "HH:mm" time for display as a 12-hour clock, e.g. "14:30" to
+ * "2:30 PM". Returns the input unchanged if it is not in that form.
+ */
+fun formatClockTime(time: String): String {
+    val parts = time.split(":")
+    val hour = parts.getOrNull(0)?.toIntOrNull()
+    val minute = parts.getOrNull(1)?.toIntOrNull()
+    if (parts.size != 2 || hour == null || minute == null || hour !in 0..23 || minute !in 0..59) return time
+    val hour12 = if (hour % 12 == 0) 12 else hour % 12
+    return "%d:%02d %s".format(hour12, minute, if (hour < 12) "AM" else "PM")
 }

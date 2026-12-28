@@ -154,6 +154,7 @@ class TasksViewModel @Inject constructor(
         notes: String?,
         recurring: String? = null,
         important: Boolean = false,
+        checklist: String = "",
     ) {
         viewModelScope.launch {
             taskRepo.create(
@@ -166,6 +167,7 @@ class TasksViewModel @Inject constructor(
                     notes = notes,
                     recurring = recurring,
                     priority = if (important) 1 else 0,
+                    checklist = checklist,
                     createdAt = DateUtils.today(),
                 )
             )

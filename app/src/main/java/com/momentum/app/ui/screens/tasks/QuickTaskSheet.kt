@@ -1,5 +1,8 @@
 package com.momentum.app.ui.screens.tasks
 
+import com.momentum.app.ui.components.ChecklistEditor
+import com.momentum.app.util.Checklist
+import com.momentum.app.util.ChecklistItem
 import com.momentum.app.util.formatClockTime
 import com.momentum.app.ui.components.MomentumSegmented
 import com.momentum.app.ui.theme.parseHexColor
@@ -32,7 +35,8 @@ import com.momentum.app.ui.theme.Spacing
  *
  * @param visible controls sheet visibility
  * @param onDismiss called when the sheet should close
- * @param onSubmit called with (title, dueDate, dueTime, goalId, notes, recurring, important) on task creation
+ * @param onSubmit called with (title, dueDate, dueTime, goalId, notes, recurring, important, checklist) on task creation;
+ *   checklist is in the stored text form, empty for none
  * @param goals list of active goals for the goal-picker chips
  * @param initialDate date the sheet starts with, shown on the Date chip; null starts undated
  */
@@ -41,7 +45,7 @@ import com.momentum.app.ui.theme.Spacing
 fun QuickTaskSheet(
     visible: Boolean,
     onDismiss: () -> Unit,
-    onSubmit: (title: String, dueDate: String?, dueTime: String?, goalId: String?, notes: String?, recurring: String?, important: Boolean) -> Unit,
+    onSubmit: (title: String, dueDate: String?, dueTime: String?, goalId: String?, notes: String?, recurring: String?, important: Boolean, checklist: String) -> Unit,
     goals: List<ProjectEntity>,
     initialDate: String? = null,
 ) {
@@ -52,15 +56,19 @@ fun QuickTaskSheet(
     var notes by remember { mutableStateOf("") }
     var recurring by remember { mutableStateOf("none") }
     var important by remember { mutableStateOf(false) }
+    var checklist by remember { mutableStateOf(emptyList<ChecklistItem>()) }
+    var newStep by remember { mutableStateOf("") }
     var showDatePicker by remember { mutableStateOf(false) }
     var showTimePicker by remember { mutableStateOf(false) }
     var showDiscardDialog by remember { mutableStateOf(false) }
 
     val hasChanges = title.isNotBlank() || dueDate != null || dueTime.isNotBlank() ||
-        selectedGoalId != null || notes.isNotBlank() || recurring != "none"
+        selectedGoalId != null || notes.isNotBlank() || recurring != "none" ||
+        important || checklist.isNotEmpty() || newStep.isNotBlank()
 
     fun resetFields() {
         title = ""; dueDate = null; dueTime = ""; selectedGoalId = null; notes = ""; recurring = "none"; important = false
+        checklist = emptyList(); newStep = ""
     }
 
     fun handleDismiss() {
@@ -154,6 +162,13 @@ fun QuickTaskSheet(
                 )
             }
 
+            ChecklistEditor(
+                checklist = checklist,
+                onChange = { checklist = it },
+                newItem = newStep,
+                onNewItemChange = { newStep = it },
+            )
+
             MomentumTextField(
                 value = notes,
                 onValueChange = { notes = it },
@@ -173,6 +188,10 @@ fun QuickTaskSheet(
                             notes.ifBlank { null },
                             if (recurring == "none") null else recurring,
                             important,
+                            // A step typed but not added still counts.
+                            Checklist.format(
+                                if (newStep.isBlank()) checklist else checklist + ChecklistItem(newStep.trim(), false),
+                            ),
                         )
                         resetFields()
                         onDismiss()

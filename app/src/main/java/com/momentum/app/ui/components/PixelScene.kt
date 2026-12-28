@@ -302,6 +302,11 @@ fun PixelScene(
         // Both rise at the left, peak in the middle and set at the right. The arc keeps clear
         // of the greeting on the left and the settings button in the top right corner.
         val r = 5
+        // A pixel disc reads as round when its edge is taken half a pixel out (r squared plus
+        // r): the rows then step 5, 7, 9, 11 wide. Cut at r squared exactly it has three equal
+        // rows down each side and a lone pixel at each extreme, which looks like a square.
+        val disc = r * r + r
+        val glowRing = (r + 1) * (r + 1) + (r + 1)
         fun arc(progress: Float): Pair<Int, Int> {
             val x = columns * (0.42f + 0.46f * progress)
             val y = rows * (0.66f - 0.40f * sin(progress * PI.toFloat())) + (1f - intro) * 6f
@@ -318,8 +323,8 @@ fun PixelScene(
             for (dy in -r - 1..r + 1) for (dx in -r - 1..r + 1) {
                 val d = dx * dx + dy * dy
                 when {
-                    d <= r * r -> cell(cx + dx, cy + dy, palette.orb)
-                    d <= (r + 1) * (r + 1) + 1 -> cell(cx + dx, cy + dy, palette.orbGlow.copy(alpha = glowAlpha))
+                    d <= disc -> cell(cx + dx, cy + dy, palette.orb)
+                    d <= glowRing -> cell(cx + dx, cy + dy, palette.orbGlow.copy(alpha = glowAlpha))
                 }
             }
         }
@@ -333,8 +338,8 @@ fun PixelScene(
             // The unlit part shows as a faint disc against the sky, as earthshine does.
             val dark = lerp(palette.sky[1], lit, 0.16f)
             for (dy in -r..r) for (dx in -r..r) {
-                if (dx * dx + dy * dy > r * r) continue
-                val half = sqrt((r * r - dy * dy).toFloat())
+                if (dx * dx + dy * dy > disc) continue
+                val half = sqrt((disc - dy * dy).toFloat())
                 val mirrored = if (southern) -dx else dx
                 val isLit = if (waxing) mirrored >= half * edge else mirrored <= -half * edge
                 cell(cx + dx, cy + dy, if (isLit) lit else dark)

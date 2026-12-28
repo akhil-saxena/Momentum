@@ -61,6 +61,8 @@ data class WidgetGoalData(
     val loggedToday: Double,
     val totalLogged: Double,
     val totalTarget: Double,
+    /** Goal icon name; defaulted so widget data saved by older versions still loads. */
+    val icon: String = "target",
 )
 
 @Serializable

@@ -10,7 +10,11 @@ import android.view.View
 import android.widget.RemoteViews
 import com.momentum.app.MainActivity
 import com.momentum.app.R
+import com.momentum.app.di.DatabaseEntryPoint
 import com.momentum.app.util.DateUtils
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 class TasksWidget : AppWidgetProvider() {
 
@@ -37,16 +41,26 @@ class TasksWidget : AppWidgetProvider() {
                     if (it.id == taskId) it.copy(isCompleted = !wasCompleted) else it
                 }
                 WidgetDataProvider.writeTasks(context, tasks)
-                // Write to Room DB
-                Thread {
+
+                // Persist through the singleton (migrated) database. Building a private Room
+                // instance here would bypass the migration chain — and it used to be configured
+                // with fallbackToDestructiveMigration(), which could wipe the user's entire
+                // database if the widget was tapped before the app had migrated the schema.
+                // goAsync() keeps the receiver alive until the write commits.
+                val pending = goAsync()
+                val appContext = context.applicationContext
+                CoroutineScope(Dispatchers.IO).launch {
                     try {
-                        val db = androidx.room.Room.databaseBuilder(context.applicationContext, com.momentum.app.data.db.MomentumDatabase::class.java, "momentum.db").fallbackToDestructiveMigration().build()
-                        kotlinx.coroutines.runBlocking {
-                            db.taskDao().setCompleted(taskId, if (wasCompleted) null else DateUtils.today())
-                        }
-                        db.close()
-                    } catch (_: Exception) {}
-                }.start()
+                        DatabaseEntryPoint.get(appContext).taskDao()
+                            .setCompleted(taskId, if (wasCompleted) null else DateUtils.today())
+                    } catch (_: Exception) {
+                        // Best-effort: the optimistic SharedPreferences update above still stands,
+                        // and the next app launch rewrites widget data from the database.
+                    } finally {
+                        pending.finish()
+                    }
+                }
+
                 // Refresh
                 val manager = AppWidgetManager.getInstance(context)
                 val ids = manager.getAppWidgetIds(android.content.ComponentName(context, TasksWidget::class.java))
@@ -63,10 +77,6 @@ class TasksWidget : AppWidgetProvider() {
         val goalFilter = WidgetDataProvider.readWidgetGoalId(context, id)
         val tasks = WidgetDataProvider.readTasks(context)
         val activeCount = tasks.count { !it.isCompleted }
-
-        views.setInt(R.id.widget_tasks_root, "setBackgroundColor", WidgetTheme.backgroundColor(context))
-        views.setTextColor(R.id.tasks_title, WidgetTheme.textPrimary(context))
-        views.setTextColor(R.id.empty_text, WidgetTheme.textSecondary(context))
         views.setTextViewText(R.id.task_count, "$activeCount")
 
         // Title reflects filter

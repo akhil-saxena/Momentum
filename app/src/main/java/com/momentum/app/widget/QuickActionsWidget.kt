@@ -19,8 +19,8 @@ class QuickActionsWidget : AppWidgetProvider() {
     private fun updateWidget(context: Context, manager: AppWidgetManager, id: Int) {
         val views = RemoteViews(context.packageName, R.layout.widget_quick_actions)
 
-        views.setInt(R.id.widget_quick_actions_root, "setBackgroundColor", WidgetTheme.backgroundColor(context))
-
+        // Colours are night-aware resources in the layout, so the launcher re-resolves them
+        // when the system theme changes; setting them here would freeze the current theme.
         // Log Progress → QuickLogActivity (first goal)
         val firstGoal = WidgetDataProvider.readGoals(context).firstOrNull()
         val logIntent = if (firstGoal != null) {

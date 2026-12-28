@@ -31,17 +31,13 @@ private class GoalListFactory(private val context: Context) : RemoteViewsService
     override fun getViewAt(position: Int): RemoteViews {
         val goal = goals[position]
         val views = RemoteViews(context.packageName, R.layout.widget_goal_row)
-        val textPrimary = WidgetTheme.textPrimary(context)
-        val textSecondary = WidgetTheme.textSecondary(context)
 
         views.setTextViewText(R.id.goal_name, goal.name)
-        views.setTextColor(R.id.goal_name, textPrimary)
         views.setTextViewText(R.id.goal_percent, "${(goal.progress * 100).toInt()}%")
-        views.setTextColor(R.id.goal_percent, textSecondary)
         views.setProgressBar(R.id.goal_progress, 100, (goal.progress * 100).toInt(), false)
-        try { views.setInt(R.id.goal_dot, "setBackgroundColor", android.graphics.Color.parseColor(goal.color)) } catch (_: Exception) {}
+        views.setImageViewResource(R.id.goal_dot, WidgetIcons.resFor(goal.icon))
+        try { views.setInt(R.id.goal_dot, "setColorFilter", android.graphics.Color.parseColor(goal.color)) } catch (_: Exception) {}
         views.setTextViewText(R.id.goal_subtitle, "${formatNum(goal.loggedToday)} ${goal.unit} today")
-        views.setTextColor(R.id.goal_subtitle, textSecondary)
 
         // Fill intent for click — GoalDetailsWidget sets the template
         val fillIntent = Intent().putExtra("goal_id", goal.id)

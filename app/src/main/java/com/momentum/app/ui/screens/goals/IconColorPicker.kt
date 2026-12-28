@@ -1,5 +1,9 @@
 package com.momentum.app.ui.screens.goals
 
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -13,14 +17,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.momentum.app.ui.components.MomentumBottomSheet
-import com.momentum.app.ui.theme.FeatherIcon
+import com.momentum.app.ui.theme.AppIcons
 import com.momentum.app.ui.theme.IconSize
 import com.momentum.app.ui.theme.ProjectDefaults
 import com.momentum.app.ui.theme.Spacing
 
 /**
  * Bottom sheet picker for selecting a goal's icon and accent color.
- * Displays a grid of predefined colors and Feather icons from [ProjectDefaults].
+ * Displays a grid of predefined colors and icons from [ProjectDefaults].
  *
  * @param visible controls sheet visibility
  * @param onDismiss called when the sheet should close
@@ -42,10 +46,11 @@ fun IconColorPicker(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = Spacing.xxl, vertical = Spacing.lg),
+                .padding(start = Spacing.sheet, end = Spacing.sheet, top = Spacing.xs, bottom = Spacing.sheet),
             verticalArrangement = Arrangement.spacedBy(Spacing.lg),
         ) {
-            Text("Choose Color", style = MaterialTheme.typography.titleMedium)
+            Text("Icon and color", style = MaterialTheme.typography.headlineSmall)
+            Text("Color", style = MaterialTheme.typography.titleSmall)
 
             // Color grid — fixed rows, no scroll conflict
             Row(
@@ -65,7 +70,7 @@ fun IconColorPicker(
                 }
             }
 
-            Text("Choose Icon", style = MaterialTheme.typography.titleMedium)
+            Text("Icon", style = MaterialTheme.typography.titleSmall)
 
             // Icon grid — fixed rows, no scroll conflict
             Row(
@@ -99,7 +104,8 @@ private fun ColorCircle(colorHex: String, isSelected: Boolean, onClick: () -> Un
             .clip(CircleShape)
             .background(color)
             .then(if (isSelected) Modifier.border(2.dp, MaterialTheme.colorScheme.onSurface, CircleShape) else Modifier)
-            .clickable(onClick = onClick),
+            .selectable(selected = isSelected, role = Role.RadioButton, onClick = onClick)
+            .semantics { contentDescription = "Color $colorHex" },
     )
 }
 
@@ -112,12 +118,12 @@ private fun IconCircle(iconName: String, isSelected: Boolean, onClick: () -> Uni
             .size(40.dp)
             .clip(CircleShape)
             .background(bgColor)
-            .clickable(onClick = onClick),
+            .selectable(selected = isSelected, role = Role.RadioButton, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
-            imageVector = FeatherIcon.resolve(iconName),
-            contentDescription = iconName,
+            imageVector = AppIcons.resolve(iconName),
+            contentDescription = iconName.replace('-', ' ') + " icon",
             tint = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer
             else MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(IconSize.md),

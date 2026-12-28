@@ -1,5 +1,7 @@
 package com.momentum.app.ui.screens.calendar
 
+import com.momentum.app.ui.sound.SoundEvent
+import com.momentum.app.ui.sound.Sfx
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
@@ -8,25 +10,27 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.momentum.app.ui.components.MomentumChip
-import com.momentum.app.ui.components.MomentumIconButton
+import com.momentum.app.ui.components.MomentumCard
+import com.momentum.app.ui.components.MomentumCircleButton
+import com.momentum.app.ui.components.MomentumLargeTopBar
 import com.momentum.app.ui.components.OnboardingTip
 import com.momentum.app.util.Analytics
-import com.momentum.app.ui.theme.FeatherIcon
-import com.momentum.app.ui.theme.momentumTopAppBarColors
+import com.momentum.app.ui.theme.AppIcons
 import com.momentum.app.ui.theme.Spacing
 import com.momentum.app.util.HapticUtils
 import kotlinx.coroutines.launch
-import java.time.Month
+import java.time.YearMonth
 import java.time.format.TextStyle
 import java.util.Locale
 
@@ -35,60 +39,49 @@ import java.util.Locale
  * Supports horizontal paging between months, goal selection for progress mode,
  * and tapping a day to view its detail in a bottom sheet.
  *
- * @param onNavigateToSettings called when the settings icon is tapped
  * @param onNavigateToLogHistory called with a project ID to view full log history
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CalendarScreen(
-    onNavigateToSettings: () -> Unit = {},
     onNavigateToLogHistory: (String) -> Unit = {},
     onNavigateToTasksForDate: (String) -> Unit = {},
+    onNavigateToJournal: (String) -> Unit = {},
     viewModel: CalendarViewModel = hiltViewModel(),
 ) {
     val context = LocalContext.current
     LaunchedEffect(Unit) { Analytics.screenView("CalendarScreen") }
 
-    val year by viewModel.year.collectAsState()
-    val month by viewModel.month.collectAsState()
     val dayData by viewModel.dayData.collectAsState()
     val selectedDay by viewModel.selectedDay.collectAsState()
     val dayDetail by viewModel.dayDetail.collectAsState()
+    val dayJournal by viewModel.dayJournal.collectAsState()
+    val dayHabits by viewModel.dayHabits.collectAsState()
     val projects by viewModel.projects.collectAsState()
     val selectedProject by viewModel.selectedProject.collectAsState()
 
     val scope = rememberCoroutineScope()
-    val monthName = Month.of(month).getDisplayName(TextStyle.FULL, Locale.getDefault())
 
     // Accent color: selected goal color or default primary
     val goalAccentColor = selectedProject?.color?.let {
         try { androidx.compose.ui.graphics.Color(android.graphics.Color.parseColor(it)) } catch (_: Exception) { null }
     } ?: MaterialTheme.colorScheme.primary
 
-    val pagerState = rememberPagerState(initialPage = 100, pageCount = { 201 })
-    var lastPage by remember { mutableIntStateOf(100) }
+    // Each page is a month, counted from the month the screen was opened in, so a page
+    // always draws its own month, including the one sliding in during a swipe.
+    val baseMonth = remember { YearMonth.now() }
+    val pagerState = rememberPagerState(initialPage = TODAY_PAGE, pageCount = { TODAY_PAGE * 2 + 1 })
+    fun monthOf(page: Int): YearMonth = baseMonth.plusMonths((page - TODAY_PAGE).toLong())
 
-    LaunchedEffect(pagerState.currentPage) {
-        val diff = pagerState.currentPage - lastPage
-        if (diff != 0) {
-            if (diff > 0) viewModel.nextMonth() else viewModel.prevMonth()
-            lastPage = pagerState.currentPage
-        }
-    }
+    val shownMonth = monthOf(pagerState.currentPage)
+    val monthName = shownMonth.month.getDisplayName(TextStyle.FULL, Locale.getDefault())
+    LaunchedEffect(shownMonth) { viewModel.setMonth(shownMonth.year, shownMonth.monthValue) }
 
     Scaffold(
+        // The app shell insets for the nav bar and each header insets for the status bar.
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
-            TopAppBar(
-                colors = momentumTopAppBarColors(),
-                title = { Text("Calendar", style = MaterialTheme.typography.headlineSmall) },
-                actions = {
-                    MomentumIconButton(
-                        icon = FeatherIcon.resolve("settings"),
-                        onClick = onNavigateToSettings,
-                        contentDescription = "Settings",
-                    )
-                },
-            )
+            MomentumLargeTopBar(title = "Calendar")
         },
     ) { padding ->
         Column(
@@ -106,13 +99,13 @@ fun CalendarScreen(
                 }
                 LazyRow(
                     state = chipListState,
-                    modifier = Modifier.padding(horizontal = Spacing.lg),
+                    modifier = Modifier.padding(horizontal = Spacing.screen),
                     horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
                 ) {
                     item {
                         MomentumChip(
                             selected = selectedProject == null,
-                            onClick = { HapticUtils.light(context); viewModel.selectProject(null) },
+                            onClick = { viewModel.selectProject(null) },
                             label = "All",
                         )
                     }
@@ -122,9 +115,9 @@ fun CalendarScreen(
                         } catch (_: Exception) { null }
                         MomentumChip(
                             selected = selectedProject?.id == project.id,
-                            onClick = { HapticUtils.light(context); viewModel.selectProject(project) },
+                            onClick = { viewModel.selectProject(project) },
                             label = project.name,
-                            leadingIcon = FeatherIcon.resolve(project.icon),
+                            leadingIcon = AppIcons.resolve(project.icon),
                             accentColor = chipColor,
                         )
                     }
@@ -135,54 +128,53 @@ fun CalendarScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = Spacing.lg),
+                    .padding(horizontal = Spacing.screen, vertical = Spacing.md),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                MomentumIconButton(
-                    icon = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
-                    onClick = {
-                        viewModel.prevMonth()
-                        scope.launch { pagerState.animateScrollToPage(pagerState.currentPage - 1) }
-                    },
+                MomentumCircleButton(
+                    size = 40.dp,
+                    icon = Icons.AutoMirrored.Rounded.KeyboardArrowLeft,
+                    onClick = { scope.launch { pagerState.animateScrollToPage(pagerState.currentPage - 1) } },
                     contentDescription = "Previous month",
                 )
                 Text(
-                    "$monthName $year",
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.clickable {
-                        viewModel.goToToday()
-                        scope.launch { pagerState.scrollToPage(100) }
-                        lastPage = 100
+                    "$monthName ${shownMonth.year}",
+                    style = MaterialTheme.typography.headlineSmall,
+                    modifier = Modifier.clickable(onClickLabel = "Go to this month") {
+                        scope.launch { pagerState.animateScrollToPage(TODAY_PAGE) }
                     },
                 )
-                MomentumIconButton(
-                    icon = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                    onClick = {
-                        viewModel.nextMonth()
-                        scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) }
-                    },
+                MomentumCircleButton(
+                    size = 40.dp,
+                    icon = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                    onClick = { scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) } },
                     contentDescription = "Next month",
                 )
             }
-
-            Spacer(Modifier.height(Spacing.sm))
 
             // Calendar grid
             HorizontalPager(
                 state = pagerState,
                 modifier = Modifier.fillMaxWidth(),
-            ) {
-                CalendarGrid(
-                    year = year,
-                    month = month,
-                    dayData = dayData,
-                    selectedDay = selectedDay,
-                    accentColor = goalAccentColor,
-                    onDayClick = { HapticUtils.light(context); viewModel.selectDay(it) },
-                    modifier = Modifier.padding(horizontal = Spacing.sm),
-                )
+            ) { page ->
+                val pageMonth = monthOf(page)
+                // Vertical padding keeps the card's shadow from being clipped by the pager.
+                MomentumCard(
+                    modifier = Modifier.padding(horizontal = Spacing.screen, vertical = Spacing.sm),
+                    padding = Spacing.md,
+                ) {
+                    CalendarGrid(
+                        year = pageMonth.year,
+                        month = pageMonth.monthValue,
+                        dayData = dayData,
+                        selectedDay = selectedDay,
+                        accentColor = goalAccentColor,
+                        onDayClick = { HapticUtils.light(context); Sfx.play(SoundEvent.DAY_SELECT); viewModel.selectDay(it) },
+                    )
+                    Spacer(Modifier.height(Spacing.md))
+                    CalendarLegend()
+                }
             }
 
         }
@@ -201,5 +193,15 @@ fun CalendarScreen(
             onNavigateToTasksForDate(date)
         },
         onToggleTask = { taskId -> viewModel.toggleTask(taskId) },
+        journal = dayJournal,
+        habits = dayHabits,
+        onStepHabit = { viewModel.stepHabit(it) },
+        onOpenJournal = { date ->
+            viewModel.dismissDayDetail()
+            onNavigateToJournal(date)
+        },
     )
 }
+
+/** The pager page that shows the month the screen was opened in. */
+private const val TODAY_PAGE = 600

@@ -53,15 +53,16 @@ fun EditLogModal(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = Spacing.xxl, vertical = Spacing.lg),
-            verticalArrangement = Arrangement.spacedBy(Spacing.md),
+                .padding(start = Spacing.sheet, end = Spacing.sheet, top = Spacing.xs, bottom = Spacing.sheet),
+            verticalArrangement = Arrangement.spacedBy(Spacing.field),
         ) {
-            Text("Edit Log", style = MaterialTheme.typography.titleMedium)
+            Text("Edit Log", style = MaterialTheme.typography.headlineSmall)
 
             MomentumTextField(
                 value = amountText,
                 onValueChange = { amountText = it },
-                label = "Amount ($unit)",
+                label = "Amount",
+                suffix = unit,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
                 singleLine = true,

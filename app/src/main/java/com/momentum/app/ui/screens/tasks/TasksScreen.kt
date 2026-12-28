@@ -1,5 +1,11 @@
 package com.momentum.app.ui.screens.tasks
 
+import com.momentum.app.ui.sound.Sfx
+import com.momentum.app.ui.components.ArchiveBar
+import com.momentum.app.ui.theme.parseHexColor
+import com.momentum.app.ui.components.SheetAction
+import com.momentum.app.ui.components.ActionSheet
+import com.momentum.app.ui.theme.Ui
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.CircleShape
@@ -13,7 +19,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import com.momentum.app.ui.animation.fadingEdges
 import com.momentum.app.ui.animation.staggeredFadeIn
-import com.momentum.app.ui.animation.bounceOnClick
 import com.momentum.app.ui.sound.SoundEvent
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -30,13 +35,12 @@ import com.momentum.app.data.model.TaskEntity
 import com.momentum.app.data.model.TaskWithGoal
 import com.momentum.app.ui.components.EmptyState
 import com.momentum.app.ui.components.MomentumChip
-import com.momentum.app.ui.components.MomentumIconButton
+import com.momentum.app.ui.components.MomentumLargeTopBar
 import com.momentum.app.ui.components.OnboardingTip
 import com.momentum.app.ui.components.TaskCard
 import com.momentum.app.ui.components.TaskDisplayData
-import com.momentum.app.ui.theme.FeatherIcon
+import com.momentum.app.ui.theme.AppIcons
 import com.momentum.app.ui.theme.MomentumColors
-import com.momentum.app.ui.theme.momentumTopAppBarColors
 import com.momentum.app.ui.theme.Radius
 import com.momentum.app.ui.theme.Spacing
 import com.momentum.app.util.Analytics
@@ -48,21 +52,19 @@ import com.momentum.app.util.HapticUtils
  * swipe-to-archive gestures. Provides a FAB for creating new tasks and supports
  * deep-linking to open the new-task sheet from goal detail.
  *
- * @param onNavigateToSettings called when the settings icon is tapped
  * @param openNewTask when true, auto-opens the quick-task creation sheet
  * @param onNewTaskConsumed called after the [openNewTask] flag has been consumed
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TasksScreen(
-    onNavigateToSettings: () -> Unit = {},
     openNewTask: Boolean = false,
     onNewTaskConsumed: () -> Unit = {},
     pendingGoalFilter: String? = null,
     onGoalFilterConsumed: () -> Unit = {},
     pendingDateFilter: String? = null,
     onDateFilterConsumed: () -> Unit = {},
-    onActiveTaskCountChanged: (Int) -> Unit = {},
+    hubSwitch: @Composable () -> Unit = {},
     viewModel: TasksViewModel = hiltViewModel(),
 ) {
     val context = LocalContext.current
@@ -91,9 +93,8 @@ fun TasksScreen(
         onDateFilterConsumed()
     }
 
-    // Report active task count to parent for badge
+    // Open tasks, shown in the header
     val activeCount = tasks.count { it.task.completedAt == null }
-    LaunchedEffect(activeCount) { onActiveTaskCountChanged(activeCount) }
 
     // Tasks for a specific date (includes completed/past tasks not in main list)
     val tasksForDate by viewModel.tasksForDate.collectAsState()
@@ -135,10 +136,11 @@ fun TasksScreen(
         viewModel.toggleEvent.collect { result ->
             if (result.completed) {
                 HapticUtils.success(context)
-                viewModel.soundManager.play(SoundEvent.TASK_COMPLETE)
+                Sfx.play(SoundEvent.TASK_COMPLETE)
                 Toast.makeText(context, "Task completed", Toast.LENGTH_SHORT).show()
             } else {
                 HapticUtils.light(context)
+                Sfx.play(SoundEvent.TASK_UNDO)
                 Toast.makeText(context, "Task restored", Toast.LENGTH_SHORT).show()
             }
         }
@@ -147,6 +149,7 @@ fun TasksScreen(
     LaunchedEffect(Unit) {
         viewModel.archiveEvent.collect {
             HapticUtils.light(context)
+            Sfx.play(SoundEvent.ARCHIVED)
             Toast.makeText(context, "Task archived", Toast.LENGTH_SHORT).show()
         }
     }
@@ -161,28 +164,19 @@ fun TasksScreen(
     } else completedNotArchived.isNotEmpty()
 
     Scaffold(
+        // The app shell insets for the nav bar and each header insets for the status bar.
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
-            TopAppBar(
-                colors = momentumTopAppBarColors(),
-                title = {
-                    Text("Tasks", style = MaterialTheme.typography.headlineSmall)
-                },
-                actions = {
-                    MomentumIconButton(
-                        icon = FeatherIcon.resolve("settings"),
-                        onClick = onNavigateToSettings,
-                        contentDescription = "Settings",
-                    )
-                },
-            )
-        },
-        floatingActionButton = {
-            FloatingActionButton(
-                onClick = { showQuickTask = true },
-                containerColor = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.bounceOnClick(),
-            ) {
-                Icon(FeatherIcon.resolve("plus"), contentDescription = "New Task")
+            Column {
+                MomentumLargeTopBar(
+                    title = "Tasks",
+                    subtitle = when (activeCount) {
+                        0 -> "Nothing left to do"
+                        1 -> "1 task to do"
+                        else -> "$activeCount tasks to do"
+                    },
+                )
+                hubSwitch()
             }
         },
     ) { padding ->
@@ -193,7 +187,7 @@ fun TasksScreen(
                     subtitle = "Add your first task to stay organized",
                     ctaText = "Add Task",
                     onCta = { showQuickTask = true },
-                    icon = FeatherIcon.resolve("check-circle"),
+                    icon = AppIcons.resolve("check-circle"),
                 )
             }
         } else {
@@ -205,7 +199,7 @@ fun TasksScreen(
                 // Active date filter banner
                 if (selectedDateFilter != null) {
                     Row(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.lg, vertical = Spacing.xs),
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.screen, vertical = Spacing.xs),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         val dateLabel = try {
@@ -228,7 +222,7 @@ fun TasksScreen(
                     }
                     LazyRow(
                         state = chipListState,
-                        modifier = Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.xs),
+                        modifier = Modifier.padding(horizontal = Spacing.screen, vertical = Spacing.xs),
                         horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
                     ) {
                         item {
@@ -246,7 +240,7 @@ fun TasksScreen(
                                 selected = selectedGoalFilter == goal.id,
                                 onClick = { selectedGoalFilter = if (selectedGoalFilter == goal.id) null else goal.id },
                                 label = goal.name,
-                                leadingIcon = FeatherIcon.resolve(goal.icon),
+                                leadingIcon = AppIcons.resolve(goal.icon),
                                 accentColor = chipColor,
                             )
                         }
@@ -260,14 +254,14 @@ fun TasksScreen(
                             subtitle = "Tap another goal or add a task",
                             ctaText = "Add Task",
                             onCta = { showQuickTask = true },
-                            icon = FeatherIcon.resolve("check-circle"),
+                            icon = AppIcons.resolve("check-circle"),
                         )
                     }
                 } else {
                 LazyColumn(
                     modifier = Modifier.weight(1f).fadingEdges(),
-                    contentPadding = PaddingValues(top = Spacing.sm, bottom = 72.dp),
-                    verticalArrangement = Arrangement.spacedBy(Spacing.sm),
+                    contentPadding = PaddingValues(top = Spacing.sm, bottom = Spacing.lg),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.md),
                 ) {
                     item {
                         OnboardingTip(
@@ -282,7 +276,8 @@ fun TasksScreen(
                         val isOverdue = twg.task.dueDate != null && twg.task.completedAt == null &&
                             DateUtils.isBefore(twg.task.dueDate, today)
 
-                        Box {
+                        // animateItem only works on the item's own root, which is this Box.
+                        Box(modifier = Modifier.animateItem()) {
                             SwipeToDismissTaskCard(
                                 twg = twg,
                                 isOverdue = isOverdue,
@@ -292,99 +287,23 @@ fun TasksScreen(
                                 onArchive = { viewModel.archiveTask(twg.task.id) },
                                 onClick = { selectedTask = twg.task },
                                 onLongPress = { HapticUtils.medium(context); longPressedTask = twg.task },
-                                modifier = Modifier.padding(horizontal = Spacing.lg).staggeredFadeIn(index).animateItem(),
+                                modifier = Modifier.padding(horizontal = Spacing.screen).staggeredFadeIn(index),
                             )
-                            // Long-press context menu
-                            DropdownMenu(
-                                expanded = longPressedTask?.id == twg.task.id,
-                                onDismissRequest = { longPressedTask = null },
-                            ) {
-                                DropdownMenuItem(
-                                    text = { Text("Edit") },
-                                    onClick = {
-                                        longPressedTask = null
-                                        selectedTask = twg.task
-                                    },
-                                    leadingIcon = { Icon(FeatherIcon.resolve("edit-3"), contentDescription = null, modifier = Modifier.size(16.dp)) },
-                                )
-                                DropdownMenuItem(
-                                    text = { Text("Archive") },
-                                    onClick = {
-                                        longPressedTask = null
-                                        viewModel.archiveTask(twg.task.id)
-                                    },
-                                    leadingIcon = { Icon(FeatherIcon.resolve("inbox"), contentDescription = null, modifier = Modifier.size(16.dp)) },
-                                )
-                                // Move to goal submenu
-                                if (goals.isNotEmpty()) {
-                                    HorizontalDivider()
-                                    goals.forEach { goal ->
-                                        val isLinked = twg.task.goalId == goal.id
-                                        DropdownMenuItem(
-                                            text = {
-                                                Text(
-                                                    goal.name,
-                                                    fontWeight = if (isLinked) FontWeight.Bold else FontWeight.Normal,
-                                                )
-                                            },
-                                            onClick = {
-                                                longPressedTask = null
-                                                viewModel.moveTaskToGoal(twg.task.id, if (isLinked) null else goal.id)
-                                            },
-                                            leadingIcon = {
-                                                val dotColor = try {
-                                                    androidx.compose.ui.graphics.Color(android.graphics.Color.parseColor(goal.color))
-                                                } catch (_: Exception) { MaterialTheme.colorScheme.primary }
-                                                Box(
-                                                    Modifier
-                                                        .size(8.dp)
-                                                        .clip(CircleShape)
-                                                        .background(dotColor)
-                                                )
-                                            },
-                                        )
-                                    }
-                                    // Unlink option if currently linked
-                                    if (twg.task.goalId != null) {
-                                        DropdownMenuItem(
-                                            text = { Text("Unlink from goal", color = MaterialTheme.colorScheme.onSurfaceVariant) },
-                                            onClick = {
-                                                longPressedTask = null
-                                                viewModel.moveTaskToGoal(twg.task.id, null)
-                                            },
-                                            leadingIcon = { Icon(FeatherIcon.resolve("x"), contentDescription = null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant) },
-                                        )
-                                    }
-                                }
-                            }
                         }
                     }
 
-                    // Single row: Archive completed (left) | Archived count + Show/Hide (right)
+                    // Foot of the list: archive what is finished, and open the archived tasks
                     if (hasCompletedToArchive || filteredArchivedTasks.isNotEmpty()) {
                         item {
-                            Row(
-                                modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.lg, vertical = Spacing.xs),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                if (hasCompletedToArchive) {
-                                    TextButton(onClick = { viewModel.archiveCompleted(selectedGoalFilter) }) {
-                                        Text("Archive completed", style = MaterialTheme.typography.labelSmall)
-                                    }
-                                } else {
-                                    Spacer(Modifier)
-                                }
-                                if (filteredArchivedTasks.isNotEmpty()) {
-                                    TextButton(onClick = { showArchived = !showArchived }) {
-                                        Text(
-                                            if (showArchived) "Hide archived (${filteredArchivedTasks.size})" else "Archived (${filteredArchivedTasks.size})",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        )
-                                    }
-                                }
-                            }
+                            ArchiveBar(
+                                archivedCount = filteredArchivedTasks.size,
+                                expanded = showArchived,
+                                onToggle = { showArchived = !showArchived },
+                                modifier = Modifier.padding(horizontal = Spacing.screen, vertical = Spacing.xs),
+                                onArchiveCompleted = if (hasCompletedToArchive) {
+                                    { viewModel.archiveCompleted(selectedGoalFilter) }
+                                } else null,
+                            )
                         }
                     }
                     if (showArchived) {
@@ -394,7 +313,7 @@ fun TasksScreen(
                                 onRestore = { viewModel.unarchiveTask(twg.task.id) },
                                 onDelete = { viewModel.deleteTask(twg.task.id) },
                                 onClick = { selectedTask = twg.task; viewArchivedTask = true },
-                                modifier = Modifier.padding(horizontal = Spacing.lg).animateItem(),
+                                modifier = Modifier.padding(horizontal = Spacing.screen).animateItem(),
                             )
                         }
                     }
@@ -405,12 +324,40 @@ fun TasksScreen(
         }
     }
 
+    // Long-press actions for a task
+    longPressedTask?.let { task ->
+        val linkedGoal = goals.firstOrNull { it.id == task.goalId }
+        ActionSheet(
+            visible = true,
+            title = task.title,
+            onDismiss = { longPressedTask = null },
+            actions = buildList {
+                add(SheetAction("Edit", AppIcons.resolve("edit-3")) { selectedTask = task })
+                add(SheetAction("Archive", AppIcons.resolve("archive")) { viewModel.archiveTask(task.id) })
+                if (linkedGoal != null) {
+                    add(SheetAction("Unlink from ${linkedGoal.name}", AppIcons.resolve("link-off")) {
+                        viewModel.moveTaskToGoal(task.id, null)
+                    })
+                }
+                goals.filter { it.id != task.goalId }.forEach { goal ->
+                    add(
+                        SheetAction(
+                            label = "Link to ${goal.name}",
+                            icon = AppIcons.resolve(goal.icon),
+                            color = parseHexColor(goal.color),
+                        ) { viewModel.moveTaskToGoal(task.id, goal.id) }
+                    )
+                }
+            },
+        )
+    }
+
     // Quick task bottom sheet
     QuickTaskSheet(
         visible = showQuickTask,
         onDismiss = { showQuickTask = false },
         onSubmit = { title, dueDate, dueTime, goalId, notes, recurring ->
-            HapticUtils.success(context)
+            HapticUtils.success(context); Sfx.play(SoundEvent.CREATED)
             viewModel.createTask(title, dueDate, dueTime, goalId, notes, recurring)
             Toast.makeText(context, "Task added", Toast.LENGTH_SHORT).show()
         },
@@ -434,7 +381,7 @@ fun TasksScreen(
             onDismiss = { selectedTask = null },
             onSave = { viewModel.updateTask(it) },
             onDelete = {
-                HapticUtils.error(context)
+                HapticUtils.error(context); Sfx.play(SoundEvent.DELETED)
                 viewModel.deleteTask(it)
                 Toast.makeText(context, "Task deleted", Toast.LENGTH_SHORT).show()
             },
@@ -494,7 +441,7 @@ private fun SwipeToDismissTaskCard(
                     modifier = modifier
                         .fillMaxHeight()
                         .fillMaxWidth()
-                        .background(color, RoundedCornerShape(Radius.lg))
+                        .background(color, Ui.card)
                         .padding(horizontal = Spacing.xl),
                     contentAlignment = alignment,
                 ) {
@@ -566,7 +513,7 @@ private fun ArchivedTaskCard(
                 modifier = modifier
                     .fillMaxHeight()
                     .fillMaxWidth()
-                    .background(color, RoundedCornerShape(Radius.lg))
+                    .background(color, Ui.card)
                     .padding(horizontal = Spacing.xl),
                 contentAlignment = alignment,
             ) {

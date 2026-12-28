@@ -1,5 +1,10 @@
 package com.momentum.app.ui.screens.goals
 
+import com.momentum.app.ui.sound.SoundEvent
+import com.momentum.app.ui.sound.Sfx
+import com.momentum.app.ui.components.ArchiveBar
+import com.momentum.app.ui.theme.Ui
+import com.momentum.app.ui.theme.Hue
 import android.widget.Toast
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
@@ -9,7 +14,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import com.momentum.app.ui.animation.fadingEdges
 import com.momentum.app.ui.animation.staggeredFadeIn
-import com.momentum.app.ui.animation.bounceOnClick
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -20,10 +24,10 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -33,23 +37,21 @@ import com.momentum.app.data.model.ProjectDashboardItem
 import com.momentum.app.data.model.ProjectEntity
 import com.momentum.app.ui.components.ChipItem
 import com.momentum.app.ui.components.ChipRow
-import com.momentum.app.ui.components.MomentumButton
 import com.momentum.app.ui.components.MomentumCard
+import com.momentum.app.ui.components.EmptyState
 import com.momentum.app.ui.components.MomentumChip
 import com.momentum.app.ui.components.MomentumDialog
-import com.momentum.app.ui.components.MomentumIconButton
+import com.momentum.app.ui.components.MomentumLargeTopBar
 import com.momentum.app.ui.components.OnboardingTip
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
-import com.momentum.app.ui.theme.FeatherIcon
-import com.momentum.app.ui.theme.momentumTopAppBarColors
+import com.momentum.app.ui.theme.AppIcons
 import com.momentum.app.ui.theme.IconSize
 import com.momentum.app.ui.theme.Radius
 import com.momentum.app.ui.theme.Spacing
 import com.momentum.app.util.Analytics
 import com.momentum.app.util.DateUtils
 import com.momentum.app.util.HapticUtils
-import com.momentum.app.util.TimeOfDay
 import kotlinx.coroutines.launch
 
 private data class GoalTemplate(
@@ -61,10 +63,10 @@ private data class GoalTemplate(
 )
 
 private val goalTemplates = listOf(
-    GoalTemplate("\uD83D\uDCDA Read 12 Books", "Read 12 Books", "book", "books", "12"),
-    GoalTemplate("\uD83C\uDFC3 Run 100km", "Run 100km", "activity", "km", "100"),
-    GoalTemplate("\u270D\uFE0F Write 50 Essays", "Write 50 Essays", "edit-3", "essays", "50"),
-    GoalTemplate("\uD83E\uDDD8 Meditate 100 Hours", "Meditate 100 Hours", "sun", "hours", "100"),
+    GoalTemplate("Read 12 books", "Read 12 books", "book", "books", "12"),
+    GoalTemplate("Run 100 km", "Run 100 km", "activity", "km", "100"),
+    GoalTemplate("Write 50 essays", "Write 50 essays", "edit-3", "essays", "50"),
+    GoalTemplate("Meditate 100 hours", "Meditate 100 hours", "sun", "hours", "100"),
 )
 
 /**
@@ -74,36 +76,25 @@ private val goalTemplates = listOf(
  *
  * @param onNavigateToGoal called with a project ID when a goal card is tapped
  * @param onNavigateToNewGoal called with a route string to open the new-goal screen (may include template prefills)
- * @param onNavigateToSettings called when the settings icon is tapped
+ * @param hubSwitch the Goals / Habits switch, drawn under the title
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class, ExperimentalFoundationApi::class)
 @Composable
 fun GoalsScreen(
     onNavigateToGoal: (String) -> Unit = {},
     onNavigateToNewGoal: (String) -> Unit = {},
-    onNavigateToSettings: () -> Unit = {},
-    pendingInsightsGoalId: String? = null,
-    onInsightsGoalConsumed: () -> Unit = {},
+    hubSwitch: @Composable () -> Unit = {},
     viewModel: GoalsViewModel = hiltViewModel(),
 ) {
     val context = LocalContext.current
 
-    // Handle deep-link to Insights for a specific goal
-    LaunchedEffect(pendingInsightsGoalId) {
-        val goalId = pendingInsightsGoalId ?: return@LaunchedEffect
-        viewModel.setInsightsMode(true)
-        // Find the matching goal and select it
-        val goal = viewModel.projects.value.find { it.project.id == goalId }
-        if (goal != null) viewModel.selectInsightGoal(goal)
-        onInsightsGoalConsumed()
-    }
     LaunchedEffect(Unit) { Analytics.screenView("GoalsScreen") }
 
     val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
         val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
             if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
-                viewModel.refresh(refreshQuote = false)
+                viewModel.refresh()
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -113,23 +104,10 @@ fun GoalsScreen(
     val projects by viewModel.filteredProjects.collectAsState()
     val archivedProjects by viewModel.archivedProjects.collectAsState()
     val tags by viewModel.tags.collectAsState()
+    val firstTagNames by viewModel.firstTagNames.collectAsState()
     val selectedTagId by viewModel.selectedTagId.collectAsState()
-    val quote by viewModel.quote.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
-    val insightsMode by viewModel.insightsMode.collectAsState()
-    val productivityScore by viewModel.productivityScore.collectAsState()
-    val weeklyTrend by viewModel.weeklyTrend.collectAsState()
-    val goalDistribution by viewModel.goalDistribution.collectAsState()
-    val dayOfWeek by viewModel.dayOfWeek.collectAsState()
-    val topStreaks by viewModel.topStreaks.collectAsState()
     val tipDismissed by viewModel.tipDismissed.collectAsState()
-    val smartInsights by viewModel.smartInsights.collectAsState()
-    val completionRate by viewModel.completionRate.collectAsState()
-    val goalStrength by viewModel.goalStrength.collectAsState()
-    val selectedInsightGoal by viewModel.selectedInsightGoal.collectAsState()
-    val goalTrendData by viewModel.goalTrendData.collectAsState()
-    val goalHeatmapData by viewModel.goalHeatmapData.collectAsState()
-    val goalStats by viewModel.goalStats.collectAsState()
     val allProjects by viewModel.projects.collectAsState()
 
     var showArchived by remember { mutableStateOf(false) }
@@ -141,40 +119,20 @@ fun GoalsScreen(
     val scope = rememberCoroutineScope()
 
     Scaffold(
+        // The app shell insets for the nav bar and each header insets for the status bar.
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
-            TopAppBar(
-                colors = momentumTopAppBarColors(),
-                title = {
-                    val today = remember {
-                        java.time.LocalDate.now().format(
-                            java.time.format.DateTimeFormatter.ofPattern("EEEE, d MMMM", java.util.Locale.getDefault())
-                        )
-                    }
-                    Column {
-                        Text(
-                            text = today,
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.SemiBold,
-                        )
-                    }
-                },
-                actions = {
-                    MomentumIconButton(
-                        icon = FeatherIcon.resolve("settings"),
-                        onClick = onNavigateToSettings,
-                        contentDescription = "Settings",
-                    )
-                },
-            )
-        },
-        floatingActionButton = {
-                FloatingActionButton(
-                    onClick = { onNavigateToNewGoal("goal/new") },
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.bounceOnClick(),
-                ) {
-                    Icon(FeatherIcon.resolve("plus"), contentDescription = "New Goal")
-                }
+            Column {
+                MomentumLargeTopBar(
+                    title = "Goals",
+                    subtitle = when (allProjects.size) {
+                        0 -> "Nothing in progress"
+                        1 -> "1 goal in progress"
+                        else -> "${allProjects.size} goals in progress"
+                    },
+                )
+                hubSwitch()
+            }
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { padding ->
@@ -183,44 +141,16 @@ fun GoalsScreen(
                 .fillMaxSize()
                 .padding(padding)
                 .fadingEdges(),
-            contentPadding = PaddingValues(top = Spacing.sm, bottom = 72.dp),
+            contentPadding = PaddingValues(top = Spacing.sm, bottom = Spacing.lg),
             verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
-                        // Quote card
-                        if (quote != null) {
-                            item {
-                                Surface(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(horizontal = Spacing.lg)
-                                        .combinedClickable(
-                                            onClick = {},
-                                            onLongClick = {
-                                                HapticUtils.light(context)
-                                                viewModel.refreshQuote()
-                                            },
-                                        ),
-                                    shape = RoundedCornerShape(Radius.md),
-                                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                                ) {
-                                    Text(
-                                        text = "\u201C${quote!!.text}\u201D \u2014 ${quote!!.author}",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        fontStyle = FontStyle.Italic,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        modifier = Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.md),
-                                    )
-                                }
-                            }
-                        }
-
                         // Tag filter
                         if (tags.isNotEmpty()) {
                             item {
                                 ChipRow(
                                     chips = tags.map { ChipItem(it.id, it.name) },
                                     selectedId = selectedTagId,
-                                    onSelect = { HapticUtils.light(context); viewModel.selectTag(it) },
+                                    onSelect = { viewModel.selectTag(it) },
                                     modifier = Modifier.animateItem(),
                                 )
                             }
@@ -230,7 +160,7 @@ fun GoalsScreen(
                         if (projects.isNotEmpty()) {
                             item {
                                 OnboardingTip(
-                                    text = "Tap a goal to log progress and see detailed analytics",
+                                    text = "Tap a goal to open it. Press and hold to archive or delete.",
                                     settingsKey = "tip_goals_shown",
                                     dismissed = tipDismissed,
                                     onDismiss = { viewModel.dismissTip() },
@@ -241,34 +171,29 @@ fun GoalsScreen(
                         // Project cards
                         if (projects.isEmpty() && !isLoading) {
                             item {
+                                // Same empty state as the other tabs, plus a few starting points.
                                 Column(
                                     modifier = Modifier
+                                        .fillParentMaxHeight(0.85f)
                                         .fillMaxWidth()
-                                        .padding(Spacing.lg),
+                                        .padding(horizontal = Spacing.screen),
                                     horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.spacedBy(Spacing.sm),
+                                    verticalArrangement = Arrangement.Center,
                                 ) {
-                                    Icon(
-                                        imageVector = FeatherIcon.resolve("target"),
-                                        contentDescription = null,
-                                        modifier = Modifier.size(IconSize.xxl),
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    EmptyState(
+                                        title = "No goals yet",
+                                        subtitle = "Track reading, fitness, learning: anything you can measure",
+                                        ctaText = "Create a Goal",
+                                        onCta = { onNavigateToNewGoal("goal/new") },
+                                        icon = AppIcons.resolve("target"),
                                     )
-                                    Text(
-                                        text = "What do you want to achieve?",
-                                        style = MaterialTheme.typography.titleMedium,
-                                        color = MaterialTheme.colorScheme.onSurface,
-                                        textAlign = TextAlign.Center,
-                                    )
-                                    Text(
-                                        text = "Track reading, fitness, learning \u2014 anything with measurable progress",
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        textAlign = TextAlign.Center,
-                                    )
-
                                     Spacer(modifier = Modifier.height(Spacing.md))
-
+                                    Text(
+                                        text = "Or start from an idea",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                    Spacer(modifier = Modifier.height(Spacing.md))
                                     FlowRow(
                                         horizontalArrangement = Arrangement.spacedBy(Spacing.sm, Alignment.CenterHorizontally),
                                         verticalArrangement = Arrangement.spacedBy(Spacing.sm),
@@ -282,16 +207,10 @@ fun GoalsScreen(
                                                     onNavigateToNewGoal(route)
                                                 },
                                                 label = template.label,
+                                                leadingIcon = AppIcons.resolve(template.icon),
                                             )
                                         }
                                     }
-
-                                    Spacer(modifier = Modifier.height(Spacing.sm))
-
-                                    MomentumButton(
-                                        text = "Create a Goal",
-                                        onClick = { onNavigateToNewGoal("goal/new") },
-                                    )
                                 }
                             }
                         } else {
@@ -299,6 +218,7 @@ fun GoalsScreen(
                                 ProjectCard(
                                     item = item,
                                     onClick = { onNavigateToGoal(item.project.id) },
+                                    tagName = firstTagNames[item.project.id],
                                     onMenuAction = { action ->
                                         when (action) {
                                             ProjectAction.ARCHIVE -> {
@@ -322,7 +242,7 @@ fun GoalsScreen(
                                         }
                                     },
                                     modifier = Modifier
-                                        .padding(horizontal = Spacing.lg)
+                                        .padding(horizontal = Spacing.screen)
                                         .staggeredFadeIn(index)
                                         .animateItem(),
                                 )
@@ -340,7 +260,7 @@ fun GoalsScreen(
                                         showDeleteDialog = true
                                     },
                                     modifier = Modifier
-                                        .padding(horizontal = Spacing.lg)
+                                        .padding(horizontal = Spacing.screen)
                                         .animateItem(),
                                 )
                             }
@@ -353,31 +273,18 @@ fun GoalsScreen(
                         }
                         if (completedGoals.isNotEmpty() || archivedProjects.isNotEmpty()) {
                             item {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.lg, vertical = Spacing.xs),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically,
-                                ) {
-                                    if (completedGoals.isNotEmpty()) {
-                                        TextButton(onClick = {
+                                ArchiveBar(
+                                    archivedCount = archivedProjects.size,
+                                    expanded = showArchived,
+                                    onToggle = { showArchived = !showArchived },
+                                    modifier = Modifier.padding(horizontal = Spacing.screen, vertical = Spacing.xs),
+                                    onArchiveCompleted = if (completedGoals.isNotEmpty()) {
+                                        {
                                             completedGoals.forEach { viewModel.archiveProject(it.project.id) }
                                             Toast.makeText(context, "${completedGoals.size} completed ${if (completedGoals.size == 1) "goal" else "goals"} archived", Toast.LENGTH_SHORT).show()
-                                        }) {
-                                            Text("Archive completed", style = MaterialTheme.typography.labelSmall)
                                         }
-                                    } else {
-                                        Spacer(Modifier)
-                                    }
-                                    if (archivedProjects.isNotEmpty()) {
-                                        TextButton(onClick = { showArchived = !showArchived }) {
-                                            Text(
-                                                if (showArchived) "Hide archived (${archivedProjects.size})" else "Archived (${archivedProjects.size})",
-                                                style = MaterialTheme.typography.labelSmall,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            )
-                                        }
-                                    }
-                                }
+                                    } else null,
+                                )
                             }
                         }
                     }
@@ -405,7 +312,7 @@ fun GoalsScreen(
             confirmButton = {
                 TextButton(
                     onClick = {
-                        HapticUtils.error(context)
+                        HapticUtils.error(context); Sfx.play(SoundEvent.DELETED)
                         viewModel.deleteProject(deleteId)
                         Toast.makeText(context, "Goal deleted permanently", Toast.LENGTH_SHORT).show()
                         showDeleteDialog = false
@@ -457,7 +364,7 @@ private fun ArchivedGoalCard(
             modifier = Modifier.fillMaxWidth(),
         ) {
             Icon(
-                imageVector = FeatherIcon.resolve(project.icon),
+                imageVector = AppIcons.resolve(project.icon),
                 contentDescription = null,
                 tint = projectColor.copy(alpha = 0.5f),
                 modifier = Modifier.size(IconSize.md),
@@ -476,7 +383,7 @@ private fun ArchivedGoalCard(
             modifier = Modifier.fillMaxWidth(),
         ) {
             TextButton(onClick = onRestore) {
-                Text("Restore", style = MaterialTheme.typography.labelSmall)
+                Text("Restore", style = MaterialTheme.typography.labelMedium)
             }
             TextButton(onClick = onDelete) {
                 Text(

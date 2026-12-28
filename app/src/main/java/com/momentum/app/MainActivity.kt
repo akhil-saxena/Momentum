@@ -1,5 +1,9 @@
 package com.momentum.app
 
+import com.momentum.app.ui.theme.WeekStart
+import com.momentum.app.ui.theme.LocalWeekStart
+import com.momentum.app.ui.theme.localeWeekStart
+import androidx.compose.runtime.CompositionLocalProvider
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -35,22 +39,64 @@ class MainActivity : ComponentActivity() {
 
     @Inject lateinit var settingsDao: SettingsDao
     @Inject lateinit var sampleDataSeeder: SampleDataSeeder
+    @Inject lateinit var widgetSync: com.momentum.app.widget.WidgetSync
+    private val widgetSyncScope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO)
+
+    /**
+     * The navigation instructions carried by the launching intent (widget deep links,
+     * notification taps). Re-assigned on [onNewIntent] so a tap on a widget while the app is
+     * already in the foreground still navigates.
+     *
+     * @property nonce distinguishes two otherwise-identical requests so repeating the same
+     *   widget tap re-triggers navigation instead of being swallowed as "unchanged state".
+     */
+    private data class LaunchRequest(
+        val goalId: String? = null,
+        val habitId: String? = null,
+        val tab: Int? = null,
+        val newTask: Boolean = false,
+        val nonce: Long = 0L,
+    ) {
+        companion object {
+            private var counter = 0L
+
+            fun from(intent: Intent?): LaunchRequest = LaunchRequest(
+                goalId = intent?.getStringExtra("goal_id"),
+                habitId = intent?.getStringExtra("habit_id"),
+                tab = intent?.getIntExtra("open_tab", -1)?.takeIf { it >= 0 },
+                newTask = intent?.getBooleanExtra("open_new_task", false) == true,
+                nonce = ++counter,
+            )
+        }
+    }
+
+    private var launchRequest by mutableStateOf(LaunchRequest())
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val splash = installSplashScreen()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
-        val goalId = intent?.getStringExtra("goal_id")
-        val openTab = intent?.getIntExtra("open_tab", -1)?.takeIf { it >= 0 }
-        val openNewTask = intent?.getBooleanExtra("open_new_task", false) == true
+        // Held as state so a widget tap that arrives via onNewIntent (app already running)
+        // is honoured too — reading the extras once in onCreate meant those taps did nothing.
+        // Only on a fresh start: after a rotation or theme change the activity is recreated
+        // with the same intent, and replaying it would reopen the sheet or push the goal again.
+        if (savedInstanceState == null) launchRequest = LaunchRequest.from(intent)
+        applyDesignPreview(intent)
 
         // Read the onboarding flag off the main thread (a cold DB read here can ANR). Keep the
         // splash visible until it resolves; null = still loading.
         var showOnboarding by mutableStateOf<Boolean?>(null)
         splash.setKeepOnScreenCondition { showOnboarding == null }
+        // Debug builds can force the onboarding flow with `--ez show_onboarding true`.
+        val forceOnboarding = isDebuggable() && intent?.getBooleanExtra("show_onboarding", false) == true
+        // Debug builds can load the demo dataset with `--ez demo_data true`. This replaces
+        // everything in the database, so it runs before any screen reads from it.
+        val loadDemoData = isDebuggable() && savedInstanceState == null &&
+            intent?.getBooleanExtra("demo_data", false) == true
         lifecycleScope.launch {
-            showOnboarding = withContext(Dispatchers.IO) {
+            showOnboarding = forceOnboarding || withContext(Dispatchers.IO) {
+                if (loadDemoData) sampleDataSeeder.seedDemo()
                 settingsDao.get("onboarding_complete") == null
             }
         }
@@ -60,13 +106,21 @@ class MainActivity : ComponentActivity() {
                 .map { it?.value ?: "system" }
                 .collectAsStateWithLifecycle(initialValue = "system")
 
+            val weekStart by settingsDao.observeValue(WeekStart.KEY)
+                .map { WeekStart.parse(it?.value) }
+                .collectAsStateWithLifecycle(initialValue = localeWeekStart())
+
             val onboarding = showOnboarding
+            val request = launchRequest
             MomentumTheme(themeMode = themeMode) {
+              CompositionLocalProvider(LocalWeekStart provides weekStart) {
                 if (onboarding != null) {
                     MomentumApp(
-                        deepLinkGoalId = goalId,
-                        initialTab = openTab,
-                        openNewTask = openNewTask,
+                        deepLinkGoalId = request.goalId,
+                        deepLinkHabitId = request.habitId,
+                        initialTab = request.tab,
+                        openNewTask = request.newTask,
+                        navigationNonce = request.nonce,
                         showOnboarding = onboarding,
                         onOnboardingComplete = {
                             lifecycleScope.launch(Dispatchers.IO) {
@@ -75,8 +129,32 @@ class MainActivity : ComponentActivity() {
                         },
                     )
                 }
+              }
             }
         }
+    }
+
+    private fun isDebuggable(): Boolean =
+        (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0
+
+    /**
+     * Debug builds only: lets a launch intent pick the home landscape's time of day, e.g.
+     * `adb shell am start -n <activity> --es scene_time MORNING`.
+     */
+    private fun applyDesignPreview(intent: Intent?) {
+        if (!isDebuggable() || intent == null) return
+        if (intent.getBooleanExtra("celebrate", false)) com.momentum.app.ui.theme.DesignPreview.celebrateOnOpen = true
+        intent.getStringExtra("scene_time")?.let { name ->
+            com.momentum.app.ui.theme.DesignPreview.sceneTime =
+                runCatching { com.momentum.app.util.TimeOfDay.valueOf(name) }.getOrNull()
+        }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        // Whatever changed while the app was open (on any tab), the widgets show it as soon
+        // as the app is left. Runs on the app's scope so it outlives this activity.
+        widgetSyncScope.launch { widgetSync.sync() }
     }
 
     override fun onResume() {
@@ -106,5 +184,6 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        launchRequest = LaunchRequest.from(intent)
     }
 }

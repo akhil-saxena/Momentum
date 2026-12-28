@@ -1,5 +1,7 @@
 package com.momentum.app.ui.screens.settings
 
+import com.momentum.app.ui.theme.WeekStart
+import com.momentum.app.ui.theme.localeWeekStart
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -87,6 +89,15 @@ class SettingsViewModel @Inject constructor(
     private val _themeMode = MutableStateFlow("system")
     val themeMode: StateFlow<String> = _themeMode.asStateFlow()
 
+    /** First day of the week: [WeekStart.SUNDAY] or [WeekStart.MONDAY]. */
+    private val _weekStart = MutableStateFlow(WeekStart.toSetting(localeWeekStart()))
+    val weekStart: StateFlow<String> = _weekStart.asStateFlow()
+
+    fun setWeekStart(value: String) {
+        _weekStart.value = value
+        viewModelScope.launch { settingsDao.set(SettingsEntity(WeekStart.KEY, value)) }
+    }
+
     // Notification state
     private val _notificationsEnabled = MutableStateFlow(false)
     val notificationsEnabled: StateFlow<Boolean> = _notificationsEnabled.asStateFlow()
@@ -139,6 +150,7 @@ class SettingsViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
+            _weekStart.value = WeekStart.toSetting(WeekStart.parse(settingsDao.get(WeekStart.KEY)))
             val savedTheme = settingsDao.get("theme_mode")
             _themeMode.value = savedTheme ?: "system"
             _notificationsEnabled.value = settingsDao.get("notifications_enabled") == "true"
@@ -339,9 +351,13 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
-    /** Signs out from Google Drive and clears the stored email. */
+    /** Signs out from Google Drive, clears the stored email, and tears down the Drive client. */
     fun signOut() {
         _driveEmail.value = null
+        // Without this the singleton repository stays "initialized" and the periodic
+        // BackupWorker keeps uploading to the account the user just disconnected.
+        driveRepo.clear()
+        _lastBackupTime.value = null
         viewModelScope.launch {
             settingsDao.set(SettingsEntity("drive_email", ""))
         }
@@ -406,20 +422,35 @@ class SettingsViewModel @Inject constructor(
                 onIntent(intent)
             } catch (e: Exception) {
                 android.util.Log.e("Settings", "Export failed", e)
+                _backupMessage.value = "Export failed: ${e.message ?: e.javaClass.simpleName}"
             }
         }
     }
 
-    /** Imports database from a JSON backup file URI. */
+    /**
+     * Imports the database from a JSON backup file URI, replacing all existing data.
+     *
+     * Reports the outcome through [backupMessage]; previously a failed import was only written
+     * to logcat, so from the user's side a bad file looked identical to a successful restore
+     * that had wiped nothing.
+     */
     fun importJsonBackup(context: Context, uri: android.net.Uri) {
         viewModelScope.launch {
             try {
-                val inputStream = context.contentResolver.openInputStream(uri) ?: return@launch
-                val json = inputStream.bufferedReader().use { it.readText() }
+                val json = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
+                } ?: run {
+                    _backupMessage.value = "Could not open the selected file."
+                    return@launch
+                }
                 com.momentum.app.util.ExportUtils.importJson(database, json)
                 Analytics.backupRestored("json_local")
+                _backupMessage.value = "Backup restored."
+            } catch (e: com.momentum.app.util.ExportUtils.InvalidBackupException) {
+                _backupMessage.value = "Restore failed: ${e.message}"
             } catch (e: Exception) {
                 android.util.Log.e("Settings", "Import failed", e)
+                _backupMessage.value = "Restore failed: ${e.message ?: e.javaClass.simpleName}"
             }
         }
     }

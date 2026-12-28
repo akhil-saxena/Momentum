@@ -1,5 +1,6 @@
 package com.momentum.app.ui
 
+import com.momentum.app.ui.theme.Ui
 import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
@@ -90,7 +91,7 @@ private fun QuickLogDialog(
 
     Dialog(onDismissRequest = onDismiss) {
         Card(
-            shape = RoundedCornerShape(Radius.lg),
+            shape = Ui.card,
             colors = CardDefaults.cardColors(
                 containerColor = MaterialTheme.colorScheme.surface,
             ),

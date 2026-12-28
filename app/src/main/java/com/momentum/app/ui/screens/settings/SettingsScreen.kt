@@ -1,5 +1,18 @@
 package com.momentum.app.ui.screens.settings
 
+import com.momentum.app.ui.sound.Sfx
+import com.momentum.app.ui.theme.WeekStart
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.toggleable
+import com.momentum.app.ui.theme.Hue
+import com.momentum.app.ui.theme.AppIcons
+import com.momentum.app.ui.components.IconBadge
+import com.momentum.app.ui.theme.ComponentSize
+import androidx.compose.foundation.BorderStroke
+import com.momentum.app.ui.components.MomentumSegmented
+import com.momentum.app.ui.theme.Ui
+import com.momentum.app.ui.theme.cardBorder
+import com.momentum.app.ui.components.MomentumTopBar
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
@@ -11,11 +24,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.DarkMode
-import androidx.compose.material.icons.filled.LightMode
-import androidx.compose.material.icons.filled.PhoneAndroid
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.DarkMode
+import androidx.compose.material.icons.rounded.LightMode
+import androidx.compose.material.icons.rounded.PhoneAndroid
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.mutableIntStateOf
@@ -32,8 +45,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.momentum.app.ui.components.MomentumDialog
 import com.momentum.app.ui.components.MomentumDivider
 import com.momentum.app.ui.components.MomentumIconButton
-import com.momentum.app.ui.theme.Elevation
-import com.momentum.app.ui.theme.momentumTopAppBarColors
+import com.momentum.app.ui.theme.raised
 import com.momentum.app.ui.theme.momentumSwitchColors
 import com.momentum.app.ui.theme.IconSize
 import com.momentum.app.ui.theme.Radius
@@ -62,6 +74,7 @@ fun SettingsScreen(
     LaunchedEffect(Unit) { Analytics.screenView("SettingsScreen") }
 
     val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
+    val weekStart by viewModel.weekStart.collectAsStateWithLifecycle()
     val notificationsEnabled by viewModel.notificationsEnabled.collectAsStateWithLifecycle()
     val taskAlertsEnabled by viewModel.taskAlertsEnabled.collectAsStateWithLifecycle()
     val reminderHour by viewModel.reminderHour.collectAsStateWithLifecycle()
@@ -109,24 +122,14 @@ fun SettingsScreen(
     ) { uri ->
         if (uri != null) {
             viewModel.importJsonBackup(context, uri)
-            HapticUtils.success(context)
+            HapticUtils.success(context); Sfx.play(SoundEvent.CREATED)
             Toast.makeText(context, "Backup restored", Toast.LENGTH_SHORT).show()
         }
     }
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                colors = momentumTopAppBarColors(),
-                title = { Text("Settings") },
-                navigationIcon = {
-                    MomentumIconButton(
-                        icon = Icons.AutoMirrored.Filled.ArrowBack,
-                        onClick = onNavigateBack,
-                        contentDescription = "Back",
-                    )
-                },
-            )
+            MomentumTopBar(title = "Settings", onBack = onNavigateBack)
         },
     ) { padding ->
         Column(
@@ -134,113 +137,132 @@ fun SettingsScreen(
                 .fillMaxSize()
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
-                .padding(Spacing.lg),
-            verticalArrangement = Arrangement.spacedBy(Spacing.xl),
+                .padding(horizontal = Spacing.screen, vertical = Spacing.lg),
+            verticalArrangement = Arrangement.spacedBy(Spacing.xxl),
         ) {
             // ── Preferences ──────────────────────────────────────
-            SectionLabel("Preferences")
-            SettingsCard {
+            SettingsSection("Preferences") {
                 // Theme — segmented button style
-                SettingsRow(title = "Theme")
-                SingleChoiceSegmentedButtonRow(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = Spacing.lg)
-                        .padding(bottom = Spacing.sm),
-                ) {
-                    val themes = buildList {
-                        add("light" to "Light")
-                        add("system" to "System")
-                        add("dark" to "Dark")
-                        if (midnightUnlocked) add("midnight" to "Midnight")
-                    }
-                    themes.forEachIndexed { index, (mode, label) ->
-                        SegmentedButton(
-                            selected = themeMode == mode,
-                            onClick = { HapticUtils.light(context); viewModel.setThemeMode(mode) },
-                            shape = SegmentedButtonDefaults.itemShape(index, themes.size),
-                        ) { Text(label, style = MaterialTheme.typography.labelSmall) }
-                    }
+                SettingsRow(title = "Theme", icon = AppIcons.resolve("palette"), iconColor = Hue.Grape)
+                val themes = buildList {
+                    add("light" to "Light")
+                    add("system" to "System")
+                    add("dark" to "Dark")
+                    if (midnightUnlocked) add("midnight" to "Midnight")
                 }
+                MomentumSegmented(
+                    options = themes,
+                    selected = themeMode,
+                    onSelect = { viewModel.setThemeMode(it) },
+                    modifier = Modifier.padding(horizontal = Spacing.lg).padding(bottom = Spacing.md),
+                )
+                Div()
+                SettingsRow(title = "Week starts on", icon = AppIcons.resolve("calendar"), iconColor = Hue.Grape)
+                MomentumSegmented(
+                    options = listOf(WeekStart.SUNDAY to "Sunday", WeekStart.MONDAY to "Monday"),
+                    selected = weekStart,
+                    onSelect = { viewModel.setWeekStart(it) },
+                    modifier = Modifier.padding(horizontal = Spacing.lg).padding(bottom = Spacing.md),
+                )
                 Div()
                 // Sound toggle
                 val phoneSilent = viewModel.soundManager.isPhoneSilent()
                 SettingsRow(
-                    title = "Sound",
+                    title = "Sound", icon = AppIcons.resolve("volume"), iconColor = Hue.Berry,
                     subtitle = when {
                         phoneSilent -> "Muted by phone settings"
                         soundEnabled -> soundPack.label
                         else -> "Off"
                     },
-                    trailing = {
-                        Switch(
-                            colors = momentumSwitchColors(),
-                            checked = soundEnabled,
-                            onCheckedChange = { HapticUtils.light(context); viewModel.setSoundEnabled(it) },
-                        )
-                    },
+                    checked = soundEnabled,
+                    onCheckedChange = { HapticUtils.light(context); viewModel.setSoundEnabled(it) },
                 )
                 if (soundEnabled) {
                     // Sound pack — same segmented style as theme
-                    SingleChoiceSegmentedButtonRow(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = Spacing.lg, vertical = Spacing.xs),
-                    ) {
-                        SoundPack.entries.forEachIndexed { index, pack ->
-                            SegmentedButton(
-                                selected = soundPack == pack,
-                                onClick = {
-                                    HapticUtils.light(context)
-                                    viewModel.setSoundPack(pack)
-                                    viewModel.soundManager.play(SoundEvent.TASK_COMPLETE)
-                                },
-                                shape = SegmentedButtonDefaults.itemShape(index, SoundPack.entries.size),
-                            ) { Text(pack.label, style = MaterialTheme.typography.labelSmall) }
-                        }
-                    }
-                    Slider(
-                        value = soundVolume,
-                        onValueChange = { viewModel.setSoundVolume(it) },
-                        onValueChangeFinished = {
-                            HapticUtils.light(context)
-                            viewModel.soundManager.play(SoundEvent.TASK_COMPLETE)
+                    MomentumSegmented(
+                        options = SoundPack.entries.map { it to it.label },
+                        selected = soundPack,
+                        onSelect = {
+                            viewModel.setSoundPack(it)
+                            viewModel.soundManager.play(SoundEvent.HABIT_DONE)
                         },
-                        valueRange = 0f..1f,
-                        modifier = Modifier.padding(horizontal = Spacing.lg),
+                        modifier = Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.xs),
                     )
+                    // Volume, with quiet and loud marks so the slider explains itself
+                    Row(
+                        modifier = Modifier.padding(horizontal = Spacing.lg).padding(bottom = Spacing.sm),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                    ) {
+                        Icon(
+                            AppIcons.resolve("volume-low"),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(IconSize.md),
+                        )
+                        Slider(
+                            value = soundVolume,
+                            onValueChange = { viewModel.setSoundVolume(it) },
+                            onValueChangeFinished = {
+                                HapticUtils.light(context)
+                                viewModel.soundManager.play(SoundEvent.HABIT_DONE)
+                            },
+                            valueRange = 0f..1f,
+                            modifier = Modifier.weight(1f),
+                            thumb = {
+                                Box(
+                                    Modifier
+                                        .size(22.dp)
+                                        .raised(CircleShape)
+                                        .background(MaterialTheme.colorScheme.primary, CircleShape)
+                                )
+                            },
+                            track = { state ->
+                                SliderDefaults.Track(
+                                    sliderState = state,
+                                    modifier = Modifier.height(6.dp),
+                                    colors = SliderDefaults.colors(
+                                        activeTrackColor = MaterialTheme.colorScheme.primary,
+                                        inactiveTrackColor = MaterialTheme.colorScheme.outlineVariant,
+                                    ),
+                                    drawStopIndicator = null,
+                                    thumbTrackGapSize = 0.dp,
+                                )
+                            },
+                        )
+                        Icon(
+                            AppIcons.resolve("volume"),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(IconSize.md),
+                        )
+                    }
                 }
             }
 
             // ── Reminders ─────────────────────────────────────────
-            SectionLabel("Reminders")
-            SettingsCard {
+            SettingsSection("Reminders") {
                 SettingsRow(
-                    title = "Daily Reminder",
-                    subtitle = if (notificationsEnabled) formatTime(reminderHour, reminderMinute) else "Off",
-                    trailing = {
-                        Switch(
-                            colors = momentumSwitchColors(),
-                            checked = notificationsEnabled,
-                            onCheckedChange = { enabled ->
-                                HapticUtils.light(context)
-                                if (enabled) {
-                                    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
-                                        notificationPermissionLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
-                                    } else {
-                                        viewModel.setNotificationsEnabled(true)
-                                    }
-                                } else {
-                                    viewModel.setNotificationsEnabled(false)
-                                }
-                            },
-                        )
+                    title = "Daily Reminder", icon = AppIcons.resolve("bell"), iconColor = Hue.Sun,
+                    subtitle = if (notificationsEnabled) "On" else "Off",
+                    checked = notificationsEnabled,
+                    onCheckedChange = { enabled ->
+                        HapticUtils.light(context)
+                        if (enabled) {
+                            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+                                notificationPermissionLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+                            } else {
+                                viewModel.setNotificationsEnabled(true)
+                            }
+                        } else {
+                            viewModel.setNotificationsEnabled(false)
+                        }
                     },
                 )
                 if (notificationsEnabled) {
                     Div()
                     SettingsRow(
-                        title = "Reminder Time",
+                        title = "Reminder Time", icon = AppIcons.resolve("clock"), iconColor = Hue.Sun,
                         subtitle = formatTime(reminderHour, reminderMinute),
                         onClick = { showTimePicker = true },
                         showChevron = true,
@@ -248,40 +270,32 @@ fun SettingsScreen(
                 }
                 Div()
                 SettingsRow(
-                    title = "Task Due Alerts",
+                    title = "Task Due Alerts", icon = AppIcons.resolve("alarm"), iconColor = Hue.Sun,
                     subtitle = if (taskAlertsEnabled) formatLeadTime(taskAlertLeadMinutes) + " before" else "Off",
-                    trailing = {
-                        Switch(
-                            colors = momentumSwitchColors(),
-                            checked = taskAlertsEnabled,
-                            onCheckedChange = { HapticUtils.light(context); viewModel.setTaskAlertsEnabled(it) },
-                        )
-                    },
+                    checked = taskAlertsEnabled,
+                    onCheckedChange = { HapticUtils.light(context); viewModel.setTaskAlertsEnabled(it) },
                 )
                 if (taskAlertsEnabled) {
-                    SingleChoiceSegmentedButtonRow(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = Spacing.lg, vertical = Spacing.xs)
-                            .padding(bottom = Spacing.sm),
-                    ) {
-                        val options = listOf(5 to "5m", 30 to "30m", 60 to "1hr", 360 to "6hr")
-                        options.forEachIndexed { index, (minutes, label) ->
-                            SegmentedButton(
-                                selected = taskAlertLeadMinutes == minutes,
-                                onClick = { HapticUtils.light(context); viewModel.setTaskAlertLeadMinutes(minutes) },
-                                shape = SegmentedButtonDefaults.itemShape(index, options.size),
-                            ) { Text(label, style = MaterialTheme.typography.labelSmall) }
-                        }
-                    }
+                    MomentumSegmented(
+                        options = listOf(5 to "5 min", 30 to "30 min", 60 to "1 hr", 360 to "6 hr"),
+                        selected = taskAlertLeadMinutes,
+                        onSelect = { viewModel.setTaskAlertLeadMinutes(it) },
+                        modifier = Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.xs).padding(bottom = Spacing.md),
+                    )
                 }
+                Div()
+                SettingsRow(
+                    title = "Notification types", icon = AppIcons.resolve("bell"), iconColor = Hue.Sun,
+                    subtitle = "Daily summary, task alerts, habit reminders",
+                    onClick = { com.momentum.app.util.NotificationChannels.openSystemSettings(context) },
+                    showChevron = true,
+                )
             }
 
             // ── Data ──────────────────────────────────────────────
-            SectionLabel("Data")
-            SettingsCard {
+            SettingsSection("Data") {
                 SettingsRow(
-                    title = "Cloud Sync",
+                    title = "Cloud Sync", icon = AppIcons.resolve("cloud"), iconColor = Hue.Sky,
                     subtitle = if (driveEmail != null) {
                         "$driveEmail \u00B7 ${formatTime(syncHour, syncMinute)}"
                     } else {
@@ -292,7 +306,7 @@ fun SettingsScreen(
                 )
                 Div()
                 SettingsRow(
-                    title = "Export",
+                    title = "Export", icon = AppIcons.resolve("upload"), iconColor = Hue.Sky,
                     subtitle = "Save a local backup",
                     onClick = {
                         HapticUtils.light(context)
@@ -304,7 +318,7 @@ fun SettingsScreen(
                 )
                 Div()
                 SettingsRow(
-                    title = "Import",
+                    title = "Import", icon = AppIcons.resolve("download"), iconColor = Hue.Sky,
                     subtitle = "Restore from a backup",
                     onClick = {
                         HapticUtils.light(context)
@@ -315,10 +329,9 @@ fun SettingsScreen(
             }
 
             // ── About ─────────────────────────────────────────────
-            SectionLabel("About")
-            SettingsCard {
+            SettingsSection("About") {
                 SettingsRow(
-                    title = "Version",
+                    title = "Version", icon = AppIcons.resolve("info"), iconColor = Hue.Teal,
                     subtitle = "v${com.momentum.app.BuildConfig.VERSION_NAME}",
                     onClick = {
                         val now = System.currentTimeMillis()
@@ -329,7 +342,7 @@ fun SettingsScreen(
                         }
                         lastTapTime = now
                         if (tapCount >= 3 && !midnightUnlocked) {
-                            HapticUtils.success(context)
+                            HapticUtils.success(context); Sfx.play(SoundEvent.CREATED)
                             viewModel.unlockMidnight()
                             Toast.makeText(context, "\uD83C\uDF19 Midnight theme unlocked!", Toast.LENGTH_LONG).show()
                         }
@@ -337,19 +350,19 @@ fun SettingsScreen(
                 )
                 Div()
                 SettingsRow(
-                    title = "Terms of Service",
+                    title = "Terms of Service", icon = AppIcons.resolve("file-text"), iconColor = Hue.Teal,
                     onClick = onNavigateToTerms,
                     showChevron = true,
                 )
                 Div()
                 SettingsRow(
-                    title = "Privacy Policy",
+                    title = "Privacy Policy", icon = AppIcons.resolve("shield"), iconColor = Hue.Teal,
                     onClick = onNavigateToPrivacy,
                     showChevron = true,
                 )
                 Div()
                 SettingsRow(
-                    title = "Rate this app",
+                    title = "Rate this app", icon = AppIcons.resolve("star"), iconColor = Hue.Teal,
                     onClick = {
                         context.startActivity(
                             Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=com.momentum.app"))
@@ -359,7 +372,7 @@ fun SettingsScreen(
                 )
                 Div()
                 SettingsRow(
-                    title = "Send Feedback",
+                    title = "Send Feedback", icon = AppIcons.resolve("mail"), iconColor = Hue.Teal,
                     onClick = {
                         val emailIntent = Intent(Intent.ACTION_SENDTO).apply {
                             data = Uri.parse("mailto:feedback@momentum-app.com")
@@ -372,12 +385,15 @@ fun SettingsScreen(
             }
 
             // ── Delete ────────────────────────────────────────────
-            TextButton(
+            Spacer(Modifier.height(Spacing.sm))
+            OutlinedButton(
                 onClick = { viewModel.requestDeleteAll() },
-                modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                modifier = Modifier.fillMaxWidth().height(ComponentSize.buttonHeight),
+                shape = Ui.control,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.4f)),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
             ) {
-                Text("Delete All Data")
+                Text("Delete all data", style = MaterialTheme.typography.labelLarge)
             }
 
             Spacer(Modifier.height(Spacing.sm))
@@ -414,6 +430,7 @@ fun SettingsScreen(
             dismissText = "Cancel",
             onConfirm = { viewModel.confirmDeleteStep1() },
             onDismiss = { viewModel.cancelDelete() },
+            isDanger = true,
         )
     }
     if (deleteStep == 2) {
@@ -442,7 +459,7 @@ fun SettingsScreen(
         syncMinute = syncMinute,
         onSignedIn = { viewModel.onSignedIn(it) },
         onSignOut = { viewModel.signOut() },
-        onBackupNow = { HapticUtils.success(context); viewModel.backupNow() },
+        onBackupNow = { HapticUtils.success(context); Sfx.play(SoundEvent.CREATED); viewModel.backupNow() },
         onSyncTimeChanged = { h, m -> viewModel.setSyncTime(h, m) },
         onOpenRestore = {
             showDriveSheet = false
@@ -457,7 +474,7 @@ fun SettingsScreen(
         backupRepo = viewModel.getBackupRepository(),
         onRestoreComplete = {
             showRestoreSheet = false
-            HapticUtils.success(context)
+            HapticUtils.success(context); Sfx.play(SoundEvent.CREATED)
             Toast.makeText(context, "Data restored", Toast.LENGTH_SHORT).show()
         },
     )
@@ -477,7 +494,7 @@ private fun ThemeOption(
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
-            .clip(RoundedCornerShape(Radius.md))
+            .clip(Ui.field)
             .clickable(onClick = onClick)
             .padding(horizontal = Spacing.lg, vertical = Spacing.sm),
     ) {
@@ -521,60 +538,85 @@ private fun formatTime(hour: Int, minute: Int): String {
     return "%d:%02d %s".format(h, minute, amPm)
 }
 
+/** A titled group of settings: a small label with its card directly beneath. */
 @Composable
-private fun SectionLabel(title: String) {
-    Text(
-        text = title,
-        style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
-}
-
-@Composable
-private fun SettingsCard(content: @Composable ColumnScope.() -> Unit) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(Radius.lg),
-        elevation = CardDefaults.cardElevation(defaultElevation = Elevation.miniCard),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-    ) {
-        Column(content = content)
+private fun SettingsSection(title: String, content: @Composable ColumnScope.() -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(start = Spacing.xs),
+        )
+        val shape = Ui.card
+        Surface(
+            modifier = Modifier.fillMaxWidth().raised(shape),
+            shape = shape,
+            color = MaterialTheme.colorScheme.surface,
+            border = cardBorder(),
+        ) {
+            Column(modifier = Modifier.padding(vertical = Spacing.xs), content = content)
+        }
     }
 }
 
+/** Divider between rows, inset to line up with the row text. */
 @Composable
 private fun Div() {
-    MomentumDivider(withPadding = false, modifier = Modifier.padding(horizontal = Spacing.lg))
+    MomentumDivider(
+        withPadding = false,
+        modifier = Modifier.padding(start = Spacing.lg + 40.dp + Spacing.md, end = Spacing.lg),
+    )
 }
 
+/**
+ * One settings row: a tinted icon, a title with an optional value under it, and either a
+ * switch or a chevron at the end. Pass [checked] and [onCheckedChange] for a switch row.
+ */
 @Composable
 private fun SettingsRow(
     title: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    iconColor: androidx.compose.ui.graphics.Color,
     subtitle: String? = null,
-    titleColor: androidx.compose.ui.graphics.Color = MaterialTheme.colorScheme.onSurface,
     onClick: (() -> Unit)? = null,
-    trailing: @Composable (() -> Unit)? = null,
+    checked: Boolean? = null,
+    onCheckedChange: ((Boolean) -> Unit)? = null,
     showChevron: Boolean = false,
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+            .then(
+                when {
+                    // A switch row toggles from anywhere on the row, not just the switch.
+                    checked != null && onCheckedChange != null ->
+                        Modifier.toggleable(
+                            value = checked, role = Role.Switch,
+                            onValueChange = { Sfx.play(SoundEvent.TOGGLE); onCheckedChange(it) },
+                        )
+                    onClick != null -> Modifier.clickable { Sfx.play(SoundEvent.TAP); onClick() }
+                    else -> Modifier
+                }
+            )
             .padding(horizontal = Spacing.lg, vertical = Spacing.md),
-        horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        IconBadge(icon = icon, color = iconColor, size = 40.dp)
+        Spacer(Modifier.width(Spacing.md))
         Column(modifier = Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.bodyLarge, color = titleColor)
+            Text(title, style = MaterialTheme.typography.titleMedium)
             if (subtitle != null) {
                 Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
-        if (trailing != null) {
-            trailing()
+        if (checked != null) {
+            Spacer(Modifier.width(Spacing.sm))
+            // The row handles the tap; the switch only shows the state.
+            Switch(checked = checked, onCheckedChange = null, colors = momentumSwitchColors())
         } else if (showChevron) {
             Icon(
-                Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                AppIcons.resolve("chevron-right"),
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(IconSize.md),

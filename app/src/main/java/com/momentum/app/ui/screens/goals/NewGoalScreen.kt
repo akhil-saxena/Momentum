@@ -1,5 +1,13 @@
 package com.momentum.app.ui.screens.goals
 
+import com.momentum.app.ui.sound.SoundEvent
+import com.momentum.app.ui.sound.Sfx
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import com.momentum.app.ui.theme.Ui
+import com.momentum.app.ui.components.MomentumCard
+import com.momentum.app.ui.theme.raised
+import com.momentum.app.ui.components.MomentumPickerField
+import com.momentum.app.ui.components.MomentumTopBar
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
@@ -36,9 +44,8 @@ import com.momentum.app.ui.components.MomentumIconButton
 import com.momentum.app.ui.components.MomentumOutlinedButton
 import com.momentum.app.ui.components.MomentumTextField
 import com.momentum.app.ui.theme.ComponentSize
-import com.momentum.app.ui.theme.momentumTopAppBarColors
 import com.momentum.app.ui.theme.momentumSwitchColors
-import com.momentum.app.ui.theme.FeatherIcon
+import com.momentum.app.ui.theme.AppIcons
 import com.momentum.app.ui.theme.IconSize
 import com.momentum.app.ui.theme.Radius
 import com.momentum.app.ui.theme.Spacing
@@ -134,18 +141,9 @@ fun NewGoalScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                colors = momentumTopAppBarColors(),
-                title = { Text("New Goal") },
-                navigationIcon = {
-                    MomentumIconButton(
-                        icon = Icons.AutoMirrored.Filled.ArrowBack,
-                        onClick = {
-                            if (hasChanges) showDiscardDialog = true else onNavigateBack()
-                        },
-                        contentDescription = "Back",
-                    )
-                },
+            MomentumTopBar(
+                title = "New Goal",
+                onBack = { if (hasChanges) showDiscardDialog = true else onNavigateBack() },
             )
         },
     ) { padding ->
@@ -154,8 +152,8 @@ fun NewGoalScreen(
                 .fillMaxSize()
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
-                .padding(Spacing.lg),
-            verticalArrangement = Arrangement.spacedBy(Spacing.md),
+                .padding(horizontal = Spacing.screen, vertical = Spacing.lg),
+            verticalArrangement = Arrangement.spacedBy(Spacing.field),
         ) {
             val targetFocusRequester = remember { FocusRequester() }
 
@@ -170,13 +168,13 @@ fun NewGoalScreen(
                     modifier = Modifier
                         .padding(top = Spacing.sm)
                         .size(ComponentSize.goalIconSize)
-                        .clip(CircleShape)
+                        .clip(Ui.badge)
                         .background(selectedColor.copy(alpha = 0.15f))
                         .clickable { showIconPicker = true },
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
-                        imageVector = FeatherIcon.resolve(icon),
+                        imageVector = AppIcons.resolve(icon),
                         contentDescription = "Goal icon",
                         tint = selectedColor,
                         modifier = Modifier.size(ComponentSize.goalIconInnerSize),
@@ -190,7 +188,7 @@ fun NewGoalScreen(
                     modifier = Modifier.weight(1f),
                     isError = nameError,
                     supportingText = if (nameError) "Goal name is required" else null,
-                    keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Next),
+                    keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Next, capitalization = KeyboardCapitalization.Sentences),
                     keyboardActions = KeyboardActions(
                         onNext = { targetFocusRequester.requestFocus() },
                     ),
@@ -198,7 +196,7 @@ fun NewGoalScreen(
             }
 
             // 3. Unit selection — scrollable chips, custom text field when none selected
-            Text("Unit", style = MaterialTheme.typography.labelMedium)
+            Text("Unit", style = MaterialTheme.typography.titleSmall)
             Row(
                 modifier = Modifier.horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
@@ -227,6 +225,7 @@ fun NewGoalScreen(
                 value = targetAmount,
                 onValueChange = { targetAmount = it; targetTouched = true },
                 label = "Total target",
+                suffix = unit.ifBlank { null },
                 modifier = Modifier.focusRequester(targetFocusRequester),
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Decimal,
@@ -241,96 +240,90 @@ fun NewGoalScreen(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
             ) {
-                OutlinedButton(
+                MomentumPickerField(
+                    label = "Start",
+                    value = DateUtils.formatShort(startDate),
                     onClick = { showStartDatePicker = true },
+                    icon = AppIcons.resolve("calendar"),
                     modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(Radius.md),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                ) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("Start", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text(DateUtils.formatShort(startDate), style = MaterialTheme.typography.bodySmall)
-                    }
-                }
-                OutlinedButton(
+                )
+                MomentumPickerField(
+                    label = "Deadline",
+                    value = if (deadline.isNotBlank()) DateUtils.formatShort(deadline) else "None",
                     onClick = { showDeadlinePicker = true },
+                    icon = AppIcons.resolve("flag"),
                     modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(Radius.md),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                ) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("Deadline", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text(
-                            if (deadline.isNotBlank()) DateUtils.formatShort(deadline) else "None",
-                            style = MaterialTheme.typography.bodySmall,
+                )
+            }
+
+            // Planning options, grouped in one card
+            MomentumCard {
+                Column(verticalArrangement = Arrangement.spacedBy(Spacing.field)) {
+                    // 6. Planning mode — toggle
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("Smart Planning", style = MaterialTheme.typography.titleSmall)
+                            Text(
+                                if (planningMode == "smart") "Recalculates daily target based on progress"
+                                else "Fixed daily amount regardless of progress",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        Switch(
+                            colors = momentumSwitchColors(),
+                            checked = planningMode == "smart",
+                            onCheckedChange = { planningMode = if (it) "smart" else "fixed" },
                         )
                     }
-                }
-            }
 
-            // 6. Planning mode — toggle
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text("Smart Planning", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
-                    Text(
-                        if (planningMode == "smart") "Recalculates daily target based on progress"
-                        else "Fixed daily amount regardless of progress",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                Switch(
-                    colors = momentumSwitchColors(),
-                    checked = planningMode == "smart",
-                    onCheckedChange = { planningMode = if (it) "smart" else "fixed" },
-                )
-            }
-
-            // 7. Rest days — toggle to enable, then show weekday picker
-            var restDaysEnabled by remember { mutableStateOf(selectedDays.isNotEmpty()) }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text("Rest Days", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
-                    Text("Take days off from your goal", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                Switch(
-                    colors = momentumSwitchColors(),
-                    checked = restDaysEnabled,
-                    onCheckedChange = {
-                        restDaysEnabled = it
-                        if (!it) { selectedDays.clear(); restDays = "[]"; restPreset = "every_day" }
-                    },
-                )
-            }
-            if (restDaysEnabled) {
-                val dayNames = listOf("S", "M", "T", "W", "T", "F", "S")
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceEvenly,
-                ) {
-                    dayNames.forEachIndexed { index, dayName ->
-                        MomentumChip(
-                            selected = index in selectedDays,
-                            onClick = {
-                                if (index in selectedDays) selectedDays.remove(index) else selectedDays.add(index)
-                                restDays = selectedDays.sorted().toString()
+                    // 7. Rest days — toggle to enable, then show weekday picker
+                    var restDaysEnabled by remember { mutableStateOf(selectedDays.isNotEmpty()) }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("Rest Days", style = MaterialTheme.typography.titleSmall)
+                            Text("Take days off from your goal", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        Switch(
+                            colors = momentumSwitchColors(),
+                            checked = restDaysEnabled,
+                            onCheckedChange = {
+                                restDaysEnabled = it
+                                if (!it) { selectedDays.clear(); restDays = "[]"; restPreset = "every_day" }
                             },
-                            label = dayName,
                         )
+                    }
+                    if (restDaysEnabled) {
+                        val dayNames = listOf("S", "M", "T", "W", "T", "F", "S")
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceEvenly,
+                        ) {
+                            dayNames.forEachIndexed { index, dayName ->
+                                MomentumChip(
+                                    selected = index in selectedDays,
+                                    onClick = {
+                                        if (index in selectedDays) selectedDays.remove(index) else selectedDays.add(index)
+                                        restDays = selectedDays.sorted().toString()
+                                    },
+                                    label = dayName,
+                                )
+                            }
+                        }
                     }
                 }
             }
 
             // 8. Tags section
-            Text("Tags", style = MaterialTheme.typography.labelMedium)
+            Text("Tags", style = MaterialTheme.typography.titleSmall)
             Row(
                 modifier = Modifier.horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
@@ -354,7 +347,8 @@ fun NewGoalScreen(
                 MomentumChip(
                     selected = false,
                     onClick = { showNewTagField = !showNewTagField },
-                    label = "+",
+                    label = "Add tag",
+                    leadingIcon = AppIcons.resolve("plus"),
                 )
             }
             if (showNewTagField) {
@@ -368,7 +362,7 @@ fun NewGoalScreen(
                         onValueChange = { newTagName = it },
                         label = "New tag name",
                         modifier = Modifier.weight(1f),
-                        keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Done),
+                        keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Done, capitalization = KeyboardCapitalization.Sentences),
                         keyboardActions = KeyboardActions(
                             onDone = {
                                 if (newTagName.isNotBlank()) {
@@ -391,9 +385,11 @@ fun NewGoalScreen(
                                 showNewTagField = false
                             }
                         },
-                        shape = RoundedCornerShape(Radius.md),
+                        shape = Ui.control,
+                        modifier = Modifier.height(ComponentSize.pillButtonHeight),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                     ) {
-                        Text("Add")
+                        Text("Add", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
                     }
                 }
             }
@@ -419,18 +415,21 @@ fun NewGoalScreen(
                         ),
                         selectedTagIds.toSet(),
                     )
-                    HapticUtils.success(context)
+                    HapticUtils.success(context); Sfx.play(SoundEvent.CREATED)
                     Toast.makeText(context, "Goal created", Toast.LENGTH_SHORT).show()
                     onNavigateBack()
                 },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(ComponentSize.buttonHeight),
+                    .height(ComponentSize.buttonHeight)
+                    .then(
+                        if (createEnabled) Modifier.raised(Ui.control, 6.dp)
+                        else Modifier
+                    ),
                 enabled = createEnabled,
-                shape = RoundedCornerShape(Radius.xxl),
-                colors = ButtonDefaults.buttonColors(containerColor = selectedColor),
+                shape = Ui.control,
             ) {
-                Text("Create Goal", fontWeight = FontWeight.SemiBold)
+                Text("Create Goal", style = MaterialTheme.typography.labelLarge)
             }
         }
     }
@@ -459,7 +458,7 @@ fun NewGoalScreen(
             confirmButton = {
                 TextButton(onClick = {
                     state.selectedDateMillis?.let {
-                        startDate = Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()).toLocalDate().toString()
+                        startDate = Instant.ofEpochMilli(it).atZone(java.time.ZoneOffset.UTC).toLocalDate().toString()
                     }
                     showStartDatePicker = false
                 }) { Text("OK") }
@@ -480,7 +479,7 @@ fun NewGoalScreen(
             confirmButton = {
                 TextButton(onClick = {
                     state.selectedDateMillis?.let {
-                        deadline = Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()).toLocalDate().toString()
+                        deadline = Instant.ofEpochMilli(it).atZone(java.time.ZoneOffset.UTC).toLocalDate().toString()
                     }
                     showDeadlinePicker = false
                 }) { Text("OK") }

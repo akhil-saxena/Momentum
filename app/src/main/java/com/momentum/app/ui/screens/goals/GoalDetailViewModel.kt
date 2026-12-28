@@ -42,9 +42,16 @@ class GoalDetailViewModel @Inject constructor(
     private val logDao: LogDao,
     private val milestoneDao: MilestoneDao,
     private val taskDao: TaskDao,
+    private val taskRepo: com.momentum.app.data.repository.TaskRepository,
     @ApplicationContext private val appContext: Context,
     val soundManager: SoundManager,
 ) : ViewModel() {
+
+    private companion object {
+        /** How far back the activity grid's data goes; wider than any phone can display. */
+        const val HEATMAP_DAYS = 220L
+    }
+
 
     private val projectId: String = savedStateHandle["id"] ?: ""
 
@@ -188,9 +195,14 @@ class GoalDetailViewModel @Inject constructor(
                     val daysLeft = DateUtils.daysFromNow(projectEntity.deadline ?: today)
                     if (daysLeft > 0) ((projectEntity.totalTarget ?: 0.0) - _totalLogged.value) / daysLeft else null
                 } else null,
+                // Two weeks, so the chart's 14-day range has data to show
+                daysBack = 14,
                 todayStr = today,
             )
-            _heatmapData.value = dailyTotals
+            // The activity grid shows up to about half a year, more than the 90 days the
+            // statistics use, so it gets its own range.
+            val heatmapStart = java.time.LocalDate.parse(today).minusDays(HEATMAP_DAYS).toString()
+            _heatmapData.value = projectRepo.getGoalDailyTotals(projectEntity.id, heatmapStart, today)
             _goalStats.value = AnalyticsEngine.computeGoalStats(
                 dailyTotals = dailyTotals,
                 todayStr = today,
@@ -304,10 +316,16 @@ class GoalDetailViewModel @Inject constructor(
         }
     }
 
-    /** Marks a task as completed with today's date. */
+    /**
+     * Marks a task as completed with today's date.
+     *
+     * Goes through [com.momentum.app.data.repository.TaskRepository] rather than the DAO so a
+     * recurring task still spawns its next occurrence and its pending due-date alert is
+     * cancelled — completing from this screen previously did neither.
+     */
     fun completeTask(id: String) {
         viewModelScope.launch {
-            taskDao.setCompleted(id, DateUtils.today())
+            taskRepo.completeWithRecurrence(id)
             Analytics.taskCompleted()
             _tasks.value = taskDao.getTasksForGoal(projectId)
         }
@@ -348,7 +366,9 @@ class GoalDetailViewModel @Inject constructor(
                 notes = notes,
                 createdAt = DateUtils.today(),
             )
-            taskDao.upsert(task)
+            // Via the repository so the due-date alert gets scheduled; a bare DAO upsert
+            // created tasks that never notified.
+            taskRepo.create(task)
             _tasks.value = taskDao.getTasksForGoal(projectId)
         }
     }

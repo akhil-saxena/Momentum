@@ -1,5 +1,6 @@
 package com.momentum.app.ui.screens.review
 
+import com.momentum.app.ui.screens.journal.LocalJournalLocked
 import com.momentum.app.ui.components.IconLabel
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -82,6 +83,8 @@ fun ReviewScreen(
     val review by viewModel.review.collectAsState()
 
     val range = DateTimeFormatter.ofPattern("d MMM", Locale.getDefault())
+    val journalLocked = LocalJournalLocked.current
+
     Scaffold(
         topBar = {
             MomentumTopBar(
@@ -125,7 +128,8 @@ fun ReviewScreen(
                 verticalArrangement = Arrangement.spacedBy(Spacing.cardGap),
             ) {
                 item { Headline(week) }
-                if (week.moods.any { it != null }) {
+                // How the days felt comes from the journal, so it stays hidden while that is locked.
+                if (week.moods.any { it != null } && !journalLocked) {
                     item { MomentumSectionHeader(title = "How the days felt") }
                     item { MoodWeek(week) }
                 }

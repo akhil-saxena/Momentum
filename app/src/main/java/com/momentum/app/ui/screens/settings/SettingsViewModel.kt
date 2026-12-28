@@ -416,7 +416,9 @@ class SettingsViewModel @Inject constructor(
     fun exportJsonBackup(context: Context, onIntent: (android.content.Intent) -> Unit) {
         viewModelScope.launch {
             try {
-                val json = com.momentum.app.util.ExportUtils.exportJson(database)
+                val json = com.momentum.app.util.ExportUtils.exportJson(
+                    database, com.momentum.app.util.JournalPhotos.folder(context),
+                )
                 val file = java.io.File(context.cacheDir, "momentum_backup_${java.time.LocalDate.now()}.json")
                 file.writeText(json)
                 val uri = androidx.core.content.FileProvider.getUriForFile(
@@ -454,7 +456,9 @@ class SettingsViewModel @Inject constructor(
                     _backupMessage.value = "Could not open the selected file."
                     return@launch
                 }
-                com.momentum.app.util.ExportUtils.importJson(database, json)
+                com.momentum.app.util.ExportUtils.importJson(
+                    database, json, com.momentum.app.util.JournalPhotos.folder(context),
+                )
                 Analytics.backupRestored("json_local")
                 _backupMessage.value = "Backup restored."
             } catch (e: com.momentum.app.util.ExportUtils.InvalidBackupException) {

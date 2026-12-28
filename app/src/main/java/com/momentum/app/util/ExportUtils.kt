@@ -8,6 +8,7 @@ import com.google.gson.Gson
 import com.momentum.app.data.db.MomentumDatabase
 import com.momentum.app.data.model.*
 import java.io.File
+import java.util.Base64
 
 /**
  * Complete snapshot of all application data used for backup and restore operations.
@@ -30,6 +31,7 @@ import java.io.File
  * @property habitLogs each habit's per-day counts (format version 2 and later)
  * @property notes all notes (format version 2 and later)
  * @property journal all journal entries (format version 2 and later)
+ * @property journalPhotos the photos those entries name, so they restore on another phone
  */
 data class BackupData(
     val version: Int = ExportUtils.BACKUP_FORMAT_VERSION,
@@ -46,6 +48,8 @@ data class BackupData(
     val habitLogs: List<HabitLogEntity> = emptyList(),
     val notes: List<NoteEntity> = emptyList(),
     val journal: List<JournalEntryEntity> = emptyList(),
+    /** Journal photos by file name, each a Base64 JPEG; absent from backups made without them. */
+    val journalPhotos: Map<String, String> = emptyMap(),
 )
 
 /**
@@ -106,6 +110,7 @@ object ExportUtils {
             habitLogs = parsed.habitLogs ?: emptyList(),
             notes = parsed.notes ?: emptyList(),
             journal = parsed.journal ?: emptyList(),
+            journalPhotos = parsed.journalPhotos ?: emptyMap(),
         )
 
         val isEmpty = normalized.projects.isEmpty() && normalized.tasks.isEmpty() &&
@@ -186,10 +191,29 @@ object ExportUtils {
      * Convenience method that builds backup data and serializes it to JSON in one step.
      *
      * @param db the Room database instance
+     * @param photoDir the journal's photo folder; when given, the photos go into the backup
      * @return the complete backup as a JSON string
      */
-    suspend fun exportJson(db: MomentumDatabase): String {
-        return exportToJson(buildBackupData(db))
+    suspend fun exportJson(db: MomentumDatabase, photoDir: File? = null): String {
+        val data = buildBackupData(db)
+        val photos = photoDir?.let { dir -> readPhotos(dir, data.journal.mapNotNull { it.photo }) }.orEmpty()
+        return exportToJson(data.copy(journalPhotos = photos))
+    }
+
+    /** Reads the named photo files as Base64; a file that is missing is left out. */
+    internal fun readPhotos(dir: File, names: List<String>): Map<String, String> =
+        names.distinct().mapNotNull { name ->
+            val file = File(dir, File(name).name)
+            if (!file.isFile) return@mapNotNull null
+            runCatching { name to Base64.getEncoder().encodeToString(file.readBytes()) }.getOrNull()
+        }.toMap()
+
+    /** Writes backed-up photos into [dir]. Names are reduced to a bare file name first. */
+    internal fun writePhotos(dir: File, photos: Map<String, String>) {
+        dir.mkdirs()
+        photos.forEach { (name, encoded) ->
+            runCatching { File(dir, File(name).name).writeBytes(Base64.getDecoder().decode(encoded)) }
+        }
     }
 
     /**
@@ -197,10 +221,12 @@ object ExportUtils {
      *
      * @param db the Room database instance
      * @param jsonStr the JSON backup string to import
+     * @param photoDir the journal's photo folder; when given, backed-up photos are restored to it
      */
-    suspend fun importJson(db: MomentumDatabase, jsonStr: String) {
+    suspend fun importJson(db: MomentumDatabase, jsonStr: String, photoDir: File? = null) {
         val data = importFromJson(jsonStr)
         restoreBackupData(db, data)
+        if (photoDir != null) writePhotos(photoDir, data.journalPhotos)
     }
 
     /**

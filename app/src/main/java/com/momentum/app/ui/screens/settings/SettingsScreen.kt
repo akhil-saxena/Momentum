@@ -300,6 +300,7 @@ fun SettingsScreen(
                 SettingsRow(
                     title = "Lock journal", icon = AppIcons.resolve("lock"), iconColor = Hue.Journal,
                     subtitle = when {
+                        !lockAvailable && journalLock -> "Not in force: this phone has no screen lock"
                         !lockAvailable -> "Set a screen lock on this phone first"
                         journalLock -> "Opens with fingerprint or screen lock"
                         else -> "Off"
@@ -313,6 +314,9 @@ fun SettingsScreen(
                             JournalLock.authenticate(context, if (on) "Lock journal" else "Turn off journal lock") { ok ->
                                 if (ok) viewModel.setJournalLock(on)
                             }
+                        } else if (!on) {
+                            // Nothing to confirm against, and the lock is not holding anyway.
+                            viewModel.setJournalLock(false)
                         }
                     },
                 )

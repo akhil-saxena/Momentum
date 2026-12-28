@@ -213,13 +213,14 @@ task from `TasksWidget` — goes through `DatabaseEntryPoint` inside `goAsync()`
 
 6. **Journal photos are files, not rows** — `JournalPhotos` copies a picked picture
    into the app's private `journal/` folder at a reduced size; the entry stores only
-   the file name. Photos are not part of a backup file, so a restored entry whose
-   photo is missing simply shows none.
+   the file name. A backup carries the photos inside its JSON as Base64, so they
+   restore on another phone; a large journal makes a large backup file.
 
 7. **The journal lock uses the phone's own lock** — `JournalLock` asks the system
    prompt (fingerprint, face or screen lock) and keeps no PIN of its own.
    `LocalJournalLocked` tells screens and previews to hide journal text; the lock
-   reopens after thirty seconds in the background. Needs Android 9 or later.
+   reopens after thirty seconds in the background. Android 8 has no prompt API, so
+   there `MainActivity` shows the system's screen-lock confirmation instead.
 
 8. **Layout follows the window** — `MainActivity` measures the window into a
    `WindowLayout` (`LocalWindowLayout`). `wide` (700dp and up) gives card lists two

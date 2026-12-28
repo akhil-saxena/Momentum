@@ -47,12 +47,14 @@ object JournalLock {
     }
 
     /**
-     * Whether the lock can be used here: the phone needs a screen lock, and Android 9 or
-     * later for the system's confirmation prompt.
+     * Confirms the owner on Android 8, which has no system prompt to call directly: the
+     * activity shows the screen-lock confirmation and reports back. Set by the activity.
      */
+    var legacyConfirm: ((title: String, onResult: (Boolean) -> Unit) -> Unit)? = null
+
+    /** Whether the lock can be used here: the phone needs a screen lock of its own. */
     fun isAvailable(context: Context): Boolean =
-        Build.VERSION.SDK_INT >= Build.VERSION_CODES.P &&
-            context.getSystemService(KeyguardManager::class.java)?.isDeviceSecure == true
+        context.getSystemService(KeyguardManager::class.java)?.isDeviceSecure == true
 
     /**
      * Asks the phone to confirm its owner, by fingerprint or face where set up and otherwise
@@ -66,7 +68,18 @@ object JournalLock {
             onResult(false)
             return
         }
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) {
+            val confirm = legacyConfirm
+            if (confirm == null) {
+                onResult(false)
+            } else {
+                confirm(title) { ok ->
+                    if (ok) _unlocked.value = true
+                    onResult(ok)
+                }
+            }
+            return
+        }
         val builder = BiometricPrompt.Builder(activity)
             .setTitle(title)
             .setSubtitle("Confirm it is you")

@@ -18,6 +18,9 @@ import kotlin.math.roundToInt
  */
 object AnalyticsEngine {
 
+    /** How far back [computeGoalStrength] walks — matches the daily-totals window callers fetch. */
+    private const val STRENGTH_WINDOW_DAYS = 90L
+
     /**
      * Computes a 0-100 productivity score.
      * Consistency (40%) + Pace (30%) + Streak (30%)
@@ -355,7 +358,14 @@ object AnalyticsEngine {
         startDate: String?,
     ): GoalStrength {
         val today = LocalDate.parse(todayStr)
-        val start = if (startDate != null) LocalDate.parse(startDate) else today.minusDays(60)
+        // Callers supply at most STRENGTH_WINDOW_DAYS of daily totals, so walking back further
+        // than that would score days with no data as "missed" and understate long-running goals
+        // (as well as looping thousands of times for a goal started years ago).
+        val earliest = today.minusDays(STRENGTH_WINDOW_DAYS)
+        val declaredStart = startDate
+            ?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+            ?: today.minusDays(60)
+        val start = maxOf(declaredStart, earliest)
         val lookup = dailyTotals.associate { it.date to it.total }
 
         val alpha = 0.1
@@ -448,10 +458,17 @@ object AnalyticsEngine {
             }
         }
 
-        // 2. Projected completion for goals with targets
-        projects.filter { (it.project.totalTarget ?: 0.0) > 0 && it.totalLogged > 0 && it.totalLogged < it.project.totalTarget!! }.take(2).forEach { item ->
+        // 2. Projected completion for goals with targets.
+        // startDate is nullable — goals created without one used to crash this whole screen on
+        // LocalDate.parse(null), so they are filtered out rather than parsed optimistically.
+        projects.filter {
+            (it.project.totalTarget ?: 0.0) > 0 &&
+                it.totalLogged > 0 &&
+                it.totalLogged < it.project.totalTarget!! &&
+                it.project.startDate != null
+        }.take(2).forEach { item ->
             val project = item.project
-            val startDate = LocalDate.parse(project.startDate)
+            val startDate = runCatching { LocalDate.parse(project.startDate) }.getOrNull() ?: return@forEach
             val daysElapsed = ChronoUnit.DAYS.between(startDate, today).coerceAtLeast(1)
             val ratePerDay = item.totalLogged / daysElapsed
             if (ratePerDay > 0) {

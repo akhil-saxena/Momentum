@@ -21,7 +21,11 @@ data class ProjectEntity(
     val planningMode: String = "fixed",
     val unit: String = "hours",
     val dailyTarget: Double = 0.0,
-    /** JSON array of day-of-week indices (0=Mon) when no work is planned. */
+    /**
+     * JSON array of day-of-week indices when no work is planned, e.g. `"[0,6]"` for weekends.
+     * Indices are **Sunday-based** (0=Sunday … 6=Saturday), matching both the weekday picker in
+     * the goal editor and [com.momentum.app.engine.StreakEngine].
+     */
     val restDays: String = "[]",
     val reminderEnabled: Int = 0,
     val reminderHour: Int = 20,
@@ -147,4 +151,79 @@ data class TimerSessionEntity(
 data class SettingsEntity(
     @PrimaryKey val key: String,
     val value: String,
+)
+
+/**
+ * Room entity for a habit: something done repeatedly on chosen weekdays, with no end total.
+ *
+ * A goal counts towards a finish line; a habit only asks "did you do it today?".
+ */
+@Entity(tableName = "habits")
+data class HabitEntity(
+    @PrimaryKey val id: String,
+    val name: String,
+    val icon: String = "sun",
+    val color: String = "#3F9160",
+    /**
+     * Scheduled weekdays as a bitmask: bit 0 = Monday … bit 6 = Sunday, so 127 is every day.
+     * See [com.momentum.app.engine.HabitEngine] for reading and writing it.
+     */
+    val days: Int = 127,
+    /** How many times it should be done on a scheduled day; 1 is a plain check-off. */
+    val targetCount: Int = 1,
+    /** What is being counted when [targetCount] is above 1 ("glasses"); blank otherwise. */
+    val unit: String = "",
+    /** First day the habit applies, ISO date. Days before it never count as missed. */
+    val startDate: String,
+    /** ISO date the habit was archived, or null while it is active. */
+    val archivedAt: String? = null,
+    val createdAt: String,
+    /** Time of day for a reminder on scheduled days, as "HH:mm"; null for no reminder. */
+    val reminderTime: String? = null,
+)
+
+/**
+ * How many times a habit was done on one day. A day with no row means "not done"; rows are
+ * deleted, never stored with a zero count.
+ */
+@Entity(
+    tableName = "habit_logs",
+    primaryKeys = ["habitId", "date"],
+    indices = [Index(value = ["date"])],
+)
+data class HabitLogEntity(
+    val habitId: String,
+    val date: String,
+    val count: Int,
+)
+
+/**
+ * Room entity for a note: free text the user wants to keep, optionally about one goal.
+ */
+@Entity(tableName = "notes", indices = [Index(value = ["goalId"])])
+data class NoteEntity(
+    @PrimaryKey val id: String,
+    val title: String,
+    val body: String,
+    /** The goal this note is about, or null. Cleared, not cascaded, when the goal is deleted. */
+    val goalId: String? = null,
+    /** 1 keeps the note at the top of the list. */
+    val pinned: Int = 0,
+    /** ISO date the note was created. */
+    val createdAt: String,
+    /** ISO date-time of the last change; the list is ordered by it. */
+    val updatedAt: String,
+)
+
+/**
+ * Room entity for a journal entry. There is at most one per day, keyed by its ISO date.
+ */
+@Entity(tableName = "journal_entries")
+data class JournalEntryEntity(
+    @PrimaryKey val date: String,
+    val body: String,
+    /** How the day felt, 1 (rough) to 5 (great); null if not chosen. */
+    val mood: Int? = null,
+    /** ISO date-time of the last change. */
+    val updatedAt: String,
 )

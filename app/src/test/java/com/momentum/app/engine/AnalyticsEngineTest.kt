@@ -33,6 +33,50 @@ class AnalyticsEngineTest {
     )
 
     @Test
+    fun `smart insights tolerate a goal with no start date`() {
+        // startDate is nullable on ProjectEntity; parsing it unconditionally used to throw an
+        // NPE that took down the entire Insights screen.
+        val dated = project(name = "Dated", totalLogged = 40.0)
+        val undated = project(name = "Undated", totalLogged = 40.0).let {
+            it.copy(project = it.project.copy(startDate = null))
+        }
+        val totals = (0..20).map { DailyTotal(LocalDate.parse("2026-03-01").plusDays(it.toLong()).toString(), 3.0) }
+
+        val insights = AnalyticsEngine.computeSmartInsights(totals, listOf(undated, dated), "2026-03-20")
+
+        // No crash. Completion projections need an elapsed span, so the undated goal is skipped
+        // while the dated one is still projected. (Other card types, e.g. the streak callout,
+        // legitimately mention either goal.)
+        assertTrue(insights.none { it.title.startsWith("You'll finish Undated") })
+        assertTrue(
+            "dated goal should still be projected, got ${insights.map { it.title }}",
+            insights.any { it.title.startsWith("You'll finish Dated") },
+        )
+    }
+
+    @Test
+    fun `goal strength ignores days outside the supplied data window`() {
+        // Callers fetch 90 days of totals. A goal started years ago should not be scored against
+        // hundreds of unknown days that would read as "missed".
+        val today = "2026-03-20"
+        val totals = (0..29).map {
+            DailyTotal(LocalDate.parse(today).minusDays(it.toLong()).toString(), 2.0)
+        }
+
+        val recent = AnalyticsEngine.computeGoalStrength(totals, today, startDate = "2026-02-19")
+        val ancient = AnalyticsEngine.computeGoalStrength(totals, today, startDate = "2019-01-01")
+
+        assertEquals(recent.strengthPercent, ancient.strengthPercent)
+        assertTrue("consistent logging should score strongly, was ${ancient.strengthPercent}", ancient.strengthPercent > 50)
+    }
+
+    @Test
+    fun `goal strength survives a malformed start date`() {
+        val strength = AnalyticsEngine.computeGoalStrength(emptyList(), "2026-03-20", startDate = "not-a-date")
+        assertEquals(0, strength.strengthPercent)
+    }
+
+    @Test
     fun `productivity score is 0 with no data`() {
         val score = AnalyticsEngine.computeProductivityScore(emptyList(), emptyList(), "2026-03-20")
         assertEquals(0, score.score)

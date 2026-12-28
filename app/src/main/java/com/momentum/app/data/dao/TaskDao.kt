@@ -13,12 +13,16 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface TaskDao {
     /**
-     * Observes tasks for a specific date, including undated incomplete tasks.
+     * Observes non-archived tasks for a specific date, including undated incomplete tasks.
      * Completed tasks sort after incomplete ones.
      *
      * @param date ISO date string (yyyy-MM-dd).
      */
-    @Query("SELECT * FROM tasks WHERE dueDate = :date OR (dueDate IS NULL AND completedAt IS NULL) ORDER BY completedAt IS NOT NULL, createdAt DESC")
+    @Query(
+        "SELECT * FROM tasks WHERE archivedAt IS NULL AND " +
+            "(dueDate = :date OR (dueDate IS NULL AND completedAt IS NULL)) " +
+            "ORDER BY completedAt IS NOT NULL, createdAt DESC",
+    )
     fun getTasksForDate(date: String): Flow<List<TaskEntity>>
 
     /** Observes all incomplete, non-archived tasks ordered by due date. */
@@ -64,12 +68,15 @@ interface TaskDao {
     suspend fun archiveAllCompleted(date: String)
 
     /**
-     * Returns tasks whose due date falls within the given range (inclusive).
+     * Returns non-archived tasks whose due date falls within the given range (inclusive).
+     *
+     * Archived tasks are excluded so they stop appearing as dots on the calendar grid and in
+     * the day-detail sheet after the user has archived them.
      *
      * @param start range start (yyyy-MM-dd).
      * @param end range end (yyyy-MM-dd).
      */
-    @Query("SELECT * FROM tasks WHERE dueDate >= :start AND dueDate <= :end ORDER BY dueDate ASC")
+    @Query("SELECT * FROM tasks WHERE archivedAt IS NULL AND dueDate >= :start AND dueDate <= :end ORDER BY dueDate ASC")
     suspend fun getTasksForRange(start: String, end: String): List<TaskEntity>
 
     /**
@@ -123,11 +130,11 @@ interface TaskDao {
     suspend fun getCompletedTasksForDateRange(start: String, end: String): List<TaskEntity>
 
     /**
-     * Returns all tasks due on a specific date.
+     * Returns all non-archived tasks due on a specific date.
      *
      * @param date ISO date string (yyyy-MM-dd).
      */
-    @Query("SELECT * FROM tasks WHERE dueDate = :date")
+    @Query("SELECT * FROM tasks WHERE archivedAt IS NULL AND dueDate = :date")
     suspend fun getTasksDueOn(date: String): List<TaskEntity>
 
     /**

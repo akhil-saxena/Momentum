@@ -1,5 +1,6 @@
 package com.momentum.app.data.repository
 
+import com.momentum.app.data.dao.DailyTotal
 import com.momentum.app.data.dao.LogDao
 import com.momentum.app.data.dao.MilestoneDao
 import com.momentum.app.data.dao.ProjectDao
@@ -30,6 +31,7 @@ class ProjectRepository @Inject constructor(
     private val taskDao: TaskDao,
     private val timerDao: TimerDao,
     private val tagDao: TagDao,
+    private val noteDao: com.momentum.app.data.dao.NoteDao,
 ) {
     private val dateFmt = DateTimeFormatter.ISO_LOCAL_DATE
 
@@ -60,6 +62,8 @@ class ProjectRepository @Inject constructor(
         milestoneDao.deleteForProject(id)
         timerDao.deleteForProject(id)
         tagDao.removeAllMappingsForProject(id)
+        // Notes about the goal are kept; they just stop pointing at it.
+        noteDao.unlinkGoal(id)
         projectDao.delete(id)
     }
 
@@ -84,11 +88,30 @@ class ProjectRepository @Inject constructor(
      */
     suspend fun getDashboard(todayStr: String = LocalDate.now().format(dateFmt)): List<ProjectDashboardItem> {
         val projects = projectDao.getAllProjects().filter { it.archived == 0 }
+        if (projects.isEmpty()) return emptyList()
+
+        // Fetch everything in a fixed number of queries rather than four per goal. This runs on
+        // every log, archive and delete, so the old N+1 grew linearly with the user's goal count.
+        val totalsByProject = logDao.getTotalsByProject().associate { it.projectId to it.total }
+        val todayByProject = logDao.getTotalsByProjectForDate(todayStr)
+            .associate { it.projectId to it.total }
+        val milestonesByProject = milestoneDao.getAll().groupBy { it.projectId }
+        // StreakEngine never looks back further than STREAK_LOOKBACK_DAYS from today.
+        val streakWindowStart = LocalDate.parse(todayStr, dateFmt)
+            .minusDays(StreakEngine.STREAK_LOOKBACK_DAYS)
+            .format(dateFmt)
+        val dailyTotalsByProject = logDao.getDailyTotalsByProjectSince(streakWindowStart)
+            .groupBy({ it.projectId }, { DailyTotal(it.date, it.total) })
+
         return projects.map { project ->
-            val totalLogged = logDao.getTotalLogged(project.id)
-            val loggedToday = logDao.getLoggedForDate(project.id, todayStr)
-            val milestones = milestoneDao.getForProject(project.id)
-            val streak = StreakEngine.computeStreak(project.id, logDao, project.restDays, todayStr)
+            val totalLogged = totalsByProject[project.id] ?: 0.0
+            val loggedToday = todayByProject[project.id] ?: 0.0
+            val milestones = (milestonesByProject[project.id] ?: emptyList()).sortedBy { it.date }
+            val streak = StreakEngine.computeFromDailyTotals(
+                dailyTotals = dailyTotalsByProject[project.id] ?: emptyList(),
+                todayStr = todayStr,
+                restDaysJson = project.restDays,
+            )
             val daily = DailyTargetEngine.compute(
                 project = project,
                 totalLogged = totalLogged,

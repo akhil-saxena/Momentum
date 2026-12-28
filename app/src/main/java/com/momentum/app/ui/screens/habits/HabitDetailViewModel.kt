@@ -1,5 +1,7 @@
 package com.momentum.app.ui.screens.habits
 
+import com.momentum.app.engine.HabitEngine
+import com.momentum.app.engine.HabitInsights
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -26,6 +28,7 @@ data class HabitDetailState(
     val item: HabitItem? = null,
     val history: List<DailyTotal> = emptyList(),
     val today: LocalDate = LocalDate.now(),
+    val insights: HabitInsights? = null,
 )
 
 /** Backs the habit detail screen: today's check, streaks, the past week and the full history. */
@@ -48,6 +51,12 @@ class HabitDetailViewModel @Inject constructor(
             item = habit?.let { buildHabitItem(it, logs, day) },
             history = logs.map { DailyTotal(it.date, it.count.toDouble()) },
             today = day,
+            insights = habit?.let { h ->
+                val done = logs.filter { it.count >= h.targetCount }
+                    .mapNotNull { runCatching { LocalDate.parse(it.date) }.getOrNull() }.toSet()
+                val start = runCatching { LocalDate.parse(h.startDate) }.getOrDefault(day)
+                HabitEngine.insights(h.days, start, done, day)
+            },
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), HabitDetailState())
 

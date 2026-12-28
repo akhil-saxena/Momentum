@@ -1,7 +1,18 @@
 package com.momentum.app.ui.screens.habits
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import com.momentum.app.engine.HabitInsights
+import com.momentum.app.ui.theme.LocalWeekStart
+import java.time.DayOfWeek
+import java.util.Locale
+import kotlin.math.roundToInt
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -10,7 +21,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -157,6 +167,13 @@ fun HabitDetailScreen(
                 }
             }
 
+            // Patterns: which weekdays hold, and this month against the last
+            state.insights?.takeIf { insights -> insights.weekdayRates.count { it != null } > 0 && state.history.size >= 7 }
+                ?.let { insights ->
+                    item { MomentumSectionHeader(title = "Patterns") }
+                    item { HabitPatterns(insights = insights, color = item.color) }
+                }
+
             // Whole history
             item {
                 if (state.history.isEmpty()) {
@@ -188,5 +205,73 @@ private fun Stat(label: String, value: String, modifier: Modifier = Modifier) {
         Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(2.dp))
         Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+
+/**
+ * A bar for each weekday showing how often the habit is kept on it, with the strongest and
+ * hardest days named and this month set against the last.
+ */
+@Composable
+private fun HabitPatterns(insights: HabitInsights, color: Color) {
+    val weekStart = LocalWeekStart.current
+    val order = (0L..6L).map { weekStart.plus(it) }
+    val track = MaterialTheme.colorScheme.surfaceVariant
+    fun plural(day: DayOfWeek) = day.getDisplayName(java.time.format.TextStyle.FULL, Locale.getDefault()) + "s"
+    fun percent(rate: Float) = "${(rate * 100).roundToInt()}%"
+
+    MomentumCard {
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            order.forEach { day ->
+                val rate = insights.weekdayRates[day.value - 1]
+                val name = day.getDisplayName(java.time.format.TextStyle.FULL, Locale.getDefault())
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier.semantics(mergeDescendants = true) {
+                        contentDescription = if (rate == null) "$name: not scheduled" else "$name: kept ${percent(rate)} of the time"
+                    },
+                ) {
+                    Box(
+                        modifier = Modifier.width(22.dp).height(64.dp).clip(Ui.small).background(track),
+                        contentAlignment = Alignment.BottomCenter,
+                    ) {
+                        if (rate != null) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    // A sliver even at zero, so a missed day reads as missed, not unscheduled.
+                                    .fillMaxHeight(rate.coerceIn(0.06f, 1f))
+                                    .clip(Ui.small)
+                                    .background(color.copy(alpha = if (day == insights.bestDay) 1f else 0.55f)),
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(Spacing.xs))
+                    Text(
+                        text = day.getDisplayName(java.time.format.TextStyle.NARROW, Locale.getDefault()),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = if (rate == null) MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+        val best = insights.bestDay
+        val hardest = insights.hardestDay
+        val lines = listOfNotNull(
+            if (best != null && hardest != null) "Strongest on ${plural(best)}, hardest on ${plural(hardest)}" else null,
+            when {
+                insights.thisMonth != null && insights.lastMonth != null ->
+                    "This month ${percent(insights.thisMonth)}, last month ${percent(insights.lastMonth)}"
+                insights.thisMonth != null -> "This month ${percent(insights.thisMonth)}"
+                else -> null
+            },
+        )
+        if (lines.isNotEmpty()) {
+            Spacer(Modifier.height(Spacing.md))
+            lines.forEach {
+                Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
     }
 }

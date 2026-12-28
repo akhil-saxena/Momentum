@@ -6,6 +6,24 @@ import java.time.LocalDateTime
 import java.time.LocalTime
 
 /** What a habit's history adds up to on a given day. */
+/**
+ * How a habit has gone by weekday and by month.
+ *
+ * @property weekdayRates Share of scheduled days kept, Monday first; null for a weekday the
+ *   habit is not scheduled on (or has not come round yet).
+ * @property bestDay The weekday it is kept most, when one clearly stands out.
+ * @property hardestDay The weekday it is missed most, when one clearly stands out.
+ * @property thisMonth Share of this month's scheduled days kept so far; null with none yet.
+ * @property lastMonth The same for the month before.
+ */
+data class HabitInsights(
+    val weekdayRates: List<Float?>,
+    val bestDay: DayOfWeek?,
+    val hardestDay: DayOfWeek?,
+    val thisMonth: Float?,
+    val lastMonth: Float?,
+)
+
 data class HabitStats(
     /** Scheduled days done in a row, ending today (or yesterday if today is still open). */
     val currentStreak: Int,
@@ -111,6 +129,67 @@ object HabitEngine {
             bestStreak = best,
             recentRate = if (recentScheduled == 0) 0f else recentDone.toFloat() / recentScheduled,
             totalDone = total,
+        )
+    }
+
+    /**
+     * Patterns in how a habit has been kept: which weekdays it holds on and how this month
+     * compares with the last. Looks at the last [weeks] weeks for the weekdays, never before
+     * [startDate], and counts today only once it is done.
+     *
+     * @param doneDates Days on which the habit reached its target count.
+     */
+    fun insights(
+        mask: Int,
+        startDate: LocalDate,
+        doneDates: Set<LocalDate>,
+        today: LocalDate,
+        weeks: Int = 12,
+    ): HabitInsights {
+        // A day still in progress is not a miss.
+        fun counts(day: LocalDate) = isScheduled(mask, startDate, day) && (day != today || day in doneDates)
+
+        val scheduled = IntArray(7)
+        val done = IntArray(7)
+        var day = maxOf(startDate, today.minusWeeks(weeks.toLong()).plusDays(1))
+        while (!day.isAfter(today)) {
+            if (counts(day)) {
+                val index = day.dayOfWeek.value - 1
+                scheduled[index]++
+                if (day in doneDates) done[index]++
+            }
+            day = day.plusDays(1)
+        }
+        val rates = List(7) { if (scheduled[it] == 0) null else done[it].toFloat() / scheduled[it] }
+
+        fun month(first: LocalDate): Float? {
+            var total = 0
+            var kept = 0
+            var d = maxOf(first, startDate)
+            val last = minOf(first.plusMonths(1).minusDays(1), today)
+            while (!d.isAfter(last)) {
+                if (counts(d)) {
+                    total++
+                    if (d in doneDates) kept++
+                }
+                d = d.plusDays(1)
+            }
+            return if (total == 0) null else kept.toFloat() / total
+        }
+        val thisMonth = today.withDayOfMonth(1)
+
+        // Naming a best and a hardest day needs a couple of weeks behind it and a real gap.
+        val known = rates.withIndex().filter { it.value != null && scheduled[it.index] >= 2 }
+        val best = known.maxByOrNull { it.value!! }
+        val hardest = known.minByOrNull { it.value!! }
+        val distinct = best != null && hardest != null && best.value!! - hardest.value!! >= 0.15f
+
+        return HabitInsights(
+            weekdayRates = rates,
+            bestDay = best?.takeIf { distinct }?.let { DayOfWeek.of(it.index + 1) },
+            hardestDay = hardest?.takeIf { distinct }?.let { DayOfWeek.of(it.index + 1) },
+            thisMonth = month(thisMonth),
+            lastMonth = month(thisMonth.minusMonths(1)),
         )
     }
 }

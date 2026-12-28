@@ -66,6 +66,7 @@ class MomentumApp : Application(), Configuration.Provider {
         listOf(
             com.momentum.app.widget.GoalDetailsWidget::class.java,
             com.momentum.app.widget.TasksWidget::class.java,
+            com.momentum.app.widget.HabitsWidget::class.java,
             com.momentum.app.widget.LogProgressWidget::class.java,
         ).forEach { widgetClass ->
             val ids = manager.getAppWidgetIds(ComponentName(this, widgetClass))

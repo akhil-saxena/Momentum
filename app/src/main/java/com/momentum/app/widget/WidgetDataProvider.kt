@@ -28,6 +28,10 @@ object WidgetDataProvider {
         prefs(context).edit().putString("tasks", json.encodeToString(tasks)).apply()
     }
 
+    fun writeHabits(context: Context, habits: List<WidgetHabitData>) {
+        prefs(context).edit().putString("habits", json.encodeToString(habits)).apply()
+    }
+
     // ── Read (called from widget process) ──
 
     fun readGoals(context: Context): List<WidgetGoalData> {
@@ -37,6 +41,11 @@ object WidgetDataProvider {
 
     fun readTasks(context: Context): List<WidgetTaskData> {
         val raw = prefs(context).getString("tasks", null) ?: return emptyList()
+        return try { json.decodeFromString(raw) } catch (_: Exception) { emptyList() }
+    }
+
+    fun readHabits(context: Context): List<WidgetHabitData> {
+        val raw = prefs(context).getString("habits", null) ?: return emptyList()
         return try { json.decodeFromString(raw) } catch (_: Exception) { emptyList() }
     }
 
@@ -74,3 +83,18 @@ data class WidgetTaskData(
     val dueDate: String?,
     val isCompleted: Boolean,
 )
+
+/** A habit that applies today, as the Habits widget shows it. */
+@Serializable
+data class WidgetHabitData(
+    val id: String,
+    val name: String,
+    val color: String,
+    val icon: String = "heart",
+    /** Times done today, and how many make the day complete. */
+    val count: Int = 0,
+    val target: Int = 1,
+    val streak: Int = 0,
+) {
+    val done: Boolean get() = count >= target
+}

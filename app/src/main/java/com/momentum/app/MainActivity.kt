@@ -55,6 +55,7 @@ class MainActivity : ComponentActivity() {
         val habitId: String? = null,
         val tab: Int? = null,
         val newTask: Boolean = false,
+        val showHabits: Boolean = false,
         val nonce: Long = 0L,
     ) {
         companion object {
@@ -65,6 +66,7 @@ class MainActivity : ComponentActivity() {
                 habitId = intent?.getStringExtra("habit_id"),
                 tab = intent?.getIntExtra("open_tab", -1)?.takeIf { it >= 0 },
                 newTask = intent?.getBooleanExtra("open_new_task", false) == true,
+                showHabits = intent?.getBooleanExtra("open_habits", false) == true,
                 nonce = ++counter,
             )
         }
@@ -120,6 +122,7 @@ class MainActivity : ComponentActivity() {
                         deepLinkHabitId = request.habitId,
                         initialTab = request.tab,
                         openNewTask = request.newTask,
+                        openHabits = request.showHabits,
                         navigationNonce = request.nonce,
                         showOnboarding = onboarding,
                         onOnboardingComplete = {
@@ -168,6 +171,7 @@ class MainActivity : ComponentActivity() {
         listOf(
             com.momentum.app.widget.GoalDetailsWidget::class.java,
             com.momentum.app.widget.TasksWidget::class.java,
+            com.momentum.app.widget.HabitsWidget::class.java,
             com.momentum.app.widget.LogProgressWidget::class.java,
         ).forEach { widgetClass ->
             val ids = manager.getAppWidgetIds(android.content.ComponentName(this, widgetClass))

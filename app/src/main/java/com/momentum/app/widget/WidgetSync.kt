@@ -14,7 +14,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Copies the current goals and tasks to where the home-screen widgets read them, then tells
+ * Copies the current goals, tasks and today's habits to where the home-screen widgets read them, then tells
  * the widgets to redraw.
  *
  * Widgets run without the app's view models, so they read a snapshot instead of the database.
@@ -27,6 +27,7 @@ class WidgetSync @Inject constructor(
     private val projectRepo: ProjectRepository,
     private val projectDao: ProjectDao,
     private val taskRepo: TaskRepository,
+    private val habitDao: com.momentum.app.data.dao.HabitDao,
 ) {
     suspend fun sync() = withContext(Dispatchers.IO) {
         try {
@@ -72,6 +73,23 @@ class WidgetSync @Inject constructor(
                     )
                 }
             WidgetDataProvider.writeTasks(context, tasks)
+
+            // Habits that apply today, with today's count and the current streak.
+            val day = java.time.LocalDate.now()
+            val habits = habitDao.getAll().filter { it.archivedAt == null }.mapNotNull { habit ->
+                val start = runCatching { java.time.LocalDate.parse(habit.startDate) }.getOrDefault(day)
+                if (!com.momentum.app.engine.HabitEngine.isScheduled(habit.days, start, day)) return@mapNotNull null
+                val logs = habitDao.getLogsFor(habit.id)
+                val done = logs.filter { it.count >= habit.targetCount }
+                    .mapNotNull { runCatching { java.time.LocalDate.parse(it.date) }.getOrNull() }.toSet()
+                WidgetHabitData(
+                    id = habit.id, name = habit.name, color = habit.color, icon = habit.icon,
+                    count = logs.firstOrNull { it.date == day.toString() }?.count ?: 0,
+                    target = habit.targetCount,
+                    streak = com.momentum.app.engine.HabitEngine.stats(habit.days, start, done, day).currentStreak,
+                )
+            }
+            WidgetDataProvider.writeHabits(context, habits)
 
             context.sendBroadcast(Intent(ACTION_REFRESH).setPackage(context.packageName))
         } catch (_: Exception) {

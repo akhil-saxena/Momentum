@@ -52,6 +52,11 @@
             android:exported="false" />
 
         <service
+            android:name=".widget.NoteListService"
+            android:permission="android.permission.BIND_REMOTEVIEWS"
+            android:exported="false" />
+
+        <service
             android:name=".widget.HabitListService"
             android:permission="android.permission.BIND_REMOTEVIEWS"
             android:exported="false" />
@@ -99,6 +104,19 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/goal_details_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.NotesWidget"
+            android:label="Notes"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.momentum.goals.WIDGET_REFRESH" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/notes_widget_info" />
         </receiver>
 
         <receiver

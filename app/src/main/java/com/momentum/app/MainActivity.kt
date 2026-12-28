@@ -1,5 +1,6 @@
 package com.momentum.app
 
+import com.momentum.app.widget.NotesWidget
 import androidx.activity.result.contract.ActivityResultContracts
 import com.momentum.app.ui.theme.WeekStart
 import com.momentum.app.ui.screens.journal.LocalJournalLocked
@@ -73,6 +74,9 @@ class MainActivity : ComponentActivity() {
         val newTask: Boolean = false,
         val showHabits: Boolean = false,
         val openJournal: Boolean = false,
+        val noteId: String? = null,
+        val newNote: Boolean = false,
+        val showNotes: Boolean = false,
         val nonce: Long = 0L,
     ) {
         companion object {
@@ -85,6 +89,9 @@ class MainActivity : ComponentActivity() {
                 newTask = intent?.getBooleanExtra("open_new_task", false) == true,
                 showHabits = intent?.getBooleanExtra("open_habits", false) == true,
                 openJournal = intent?.getBooleanExtra(JournalReminder.EXTRA_OPEN_JOURNAL, false) == true,
+                noteId = intent?.getStringExtra(NotesWidget.EXTRA_NOTE_ID),
+                newNote = intent?.getBooleanExtra(NotesWidget.EXTRA_NEW_NOTE, false) == true,
+                showNotes = intent?.getBooleanExtra(NotesWidget.EXTRA_OPEN_NOTES, false) == true,
                 nonce = ++counter,
             )
         }
@@ -166,6 +173,9 @@ class MainActivity : ComponentActivity() {
                         openNewTask = request.newTask,
                         openHabits = request.showHabits,
                         openJournal = request.openJournal,
+                        deepLinkNoteId = request.noteId,
+                        openNewNote = request.newNote,
+                        openNotes = request.showNotes,
                         navigationNonce = request.nonce,
                         showOnboarding = onboarding,
                         onOnboardingComplete = {

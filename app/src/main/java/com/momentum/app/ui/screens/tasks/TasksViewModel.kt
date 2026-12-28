@@ -1,5 +1,6 @@
 package com.momentum.app.ui.screens.tasks
 
+import com.momentum.app.util.TaskOrder
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.momentum.app.data.dao.SettingsDao
@@ -47,6 +48,17 @@ class TasksViewModel @Inject constructor(
         if (from < 0 || to < 0 || from == to) return
         list.add(to, list.removeAt(from))
         _tasks.value = list
+    }
+
+    /** The task [id] can change places with one step up or down, or null at the end of its run. */
+    fun neighbourOf(id: String, up: Boolean): String? =
+        TaskOrder.neighbour(_tasks.value.map { it.task }, id, up, DateUtils.today())?.id
+
+    /** Moves a task one place up or down among the tasks it can be ordered with, and saves. */
+    fun moveTaskBy(id: String, up: Boolean) {
+        val other = neighbourOf(id, up) ?: return
+        moveTask(id, other)
+        saveOrder()
     }
 
     /**
@@ -113,22 +125,7 @@ class TasksViewModel @Inject constructor(
         val today = DateUtils.today()
         tasksJob = viewModelScope.launch {
             taskRepo.getActiveAndCompletedToday(today).collect { tasks ->
-                _tasks.value = tasks.map { it.toTaskWithGoal() }.sortedWith(
-                    compareBy<TaskWithGoal> {
-                        val d = it.task.dueDate
-                        when {
-                            d == null -> 2
-                            DateUtils.isBefore(d, today) -> 0
-                            d == today -> 1
-                            else -> 3
-                        }
-                    }
-                        // Within a group, important tasks come first, then the order they
-                        // were dragged into, then by date.
-                        .thenByDescending { it.task.priority }
-                        .thenBy { it.task.sortOrder }
-                        .thenBy { it.task.dueDate ?: "" }
-                )
+                _tasks.value = tasks.sortedWith(TaskOrder.comparator(today)).map { it.toTaskWithGoal() }
                 widgetSync.sync()
             }
         }
@@ -156,6 +153,7 @@ class TasksViewModel @Inject constructor(
         goalId: String?,
         notes: String?,
         recurring: String? = null,
+        important: Boolean = false,
     ) {
         viewModelScope.launch {
             taskRepo.create(
@@ -167,6 +165,7 @@ class TasksViewModel @Inject constructor(
                     goalId = goalId,
                     notes = notes,
                     recurring = recurring,
+                    priority = if (important) 1 else 0,
                     createdAt = DateUtils.today(),
                 )
             )

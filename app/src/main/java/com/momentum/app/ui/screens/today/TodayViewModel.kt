@@ -192,6 +192,7 @@ class TodayViewModel @Inject constructor(
         goalId: String?,
         notes: String?,
         recurring: String?,
+        important: Boolean = false,
     ) {
         viewModelScope.launch {
             taskRepo.create(
@@ -203,6 +204,7 @@ class TodayViewModel @Inject constructor(
                     goalId = goalId,
                     notes = notes,
                     recurring = recurring,
+                    priority = if (important) 1 else 0,
                     createdAt = DateUtils.today(),
                 )
             )

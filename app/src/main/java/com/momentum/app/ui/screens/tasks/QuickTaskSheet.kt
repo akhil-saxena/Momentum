@@ -22,6 +22,7 @@ import com.momentum.app.ui.components.MomentumChip
 import com.momentum.app.ui.components.MomentumDialog
 import com.momentum.app.ui.components.MomentumTextField
 import com.momentum.app.ui.theme.AppIcons
+import com.momentum.app.ui.theme.Hue
 import com.momentum.app.util.DateUtils
 import com.momentum.app.ui.theme.Spacing
 
@@ -31,7 +32,7 @@ import com.momentum.app.ui.theme.Spacing
  *
  * @param visible controls sheet visibility
  * @param onDismiss called when the sheet should close
- * @param onSubmit called with (title, dueDate, dueTime, goalId, notes, recurring) on task creation
+ * @param onSubmit called with (title, dueDate, dueTime, goalId, notes, recurring, important) on task creation
  * @param goals list of active goals for the goal-picker chips
  * @param initialDate date the sheet starts with, shown on the Date chip; null starts undated
  */
@@ -40,7 +41,7 @@ import com.momentum.app.ui.theme.Spacing
 fun QuickTaskSheet(
     visible: Boolean,
     onDismiss: () -> Unit,
-    onSubmit: (title: String, dueDate: String?, dueTime: String?, goalId: String?, notes: String?, recurring: String?) -> Unit,
+    onSubmit: (title: String, dueDate: String?, dueTime: String?, goalId: String?, notes: String?, recurring: String?, important: Boolean) -> Unit,
     goals: List<ProjectEntity>,
     initialDate: String? = null,
 ) {
@@ -50,6 +51,7 @@ fun QuickTaskSheet(
     var selectedGoalId by remember { mutableStateOf<String?>(null) }
     var notes by remember { mutableStateOf("") }
     var recurring by remember { mutableStateOf("none") }
+    var important by remember { mutableStateOf(false) }
     var showDatePicker by remember { mutableStateOf(false) }
     var showTimePicker by remember { mutableStateOf(false) }
     var showDiscardDialog by remember { mutableStateOf(false) }
@@ -58,7 +60,7 @@ fun QuickTaskSheet(
         selectedGoalId != null || notes.isNotBlank() || recurring != "none"
 
     fun resetFields() {
-        title = ""; dueDate = null; dueTime = ""; selectedGoalId = null; notes = ""; recurring = "none"
+        title = ""; dueDate = null; dueTime = ""; selectedGoalId = null; notes = ""; recurring = "none"; important = false
     }
 
     fun handleDismiss() {
@@ -135,6 +137,13 @@ fun QuickTaskSheet(
                         leadingIcon = AppIcons.resolve("clock"),
                         accentColor = MaterialTheme.colorScheme.primary,
                     )
+                    MomentumChip(
+                        selected = important,
+                        onClick = { important = !important },
+                        label = "Important",
+                        leadingIcon = AppIcons.resolve("target"),
+                        accentColor = Hue.Berry,
+                    )
                 }
             }
             ChoiceGroup(label = "Repeat") {
@@ -163,6 +172,7 @@ fun QuickTaskSheet(
                             selectedGoalId,
                             notes.ifBlank { null },
                             if (recurring == "none") null else recurring,
+                            important,
                         )
                         resetFields()
                         onDismiss()

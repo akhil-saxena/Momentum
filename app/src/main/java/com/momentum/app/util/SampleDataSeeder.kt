@@ -208,6 +208,19 @@ class SampleDataSeeder @Inject constructor(
                 val day = today.minusDays(daysAgo)
                 notes.upsertEntry(JournalEntryEntity(day.toString(), body, mood, day.atTime(21, 40).toString()))
             }
+            // The same date a year back, for "on this day".
+            today.minusYears(1).let { day ->
+                notes.upsertEntry(
+                    JournalEntryEntity(
+                        day.toString(),
+                        "First week of running. Managed 2 km and had to walk the last bit. Signed up for Spanish too.",
+                        3, day.atTime(22, 5).toString(),
+                    ),
+                )
+            }
+            // A scattering of moods further back, so the mood chart has a month to draw.
+            listOf(10L to 3, 11L to 4, 13L to 4, 14L to 2, 16L to 3, 18L to 5, 19L to 4, 22L to 3, 24L to 4, 27L to 5)
+                .forEach { (daysAgo, mood) -> journal(daysAgo, mood, "") }
             journal(0, 4, "Good start to the week. The morning run felt easy for once, and I finally sent the passport forms.")
             journal(1, 5, "Long walk by the river with Sam. No phone, just talking. More days like this.")
             journal(2, 3, "Quiet day. Read two chapters and went to bed early.")

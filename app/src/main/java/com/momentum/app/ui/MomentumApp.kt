@@ -395,6 +395,7 @@ fun MomentumApp(
                     onOpenAll = {
                         if (!navController.popBackStack("journal", inclusive = false)) navController.navigate("journal")
                     },
+                    onOpenEntry = { date -> navController.navigate("journal/$date") },
                 )
             }
             composable(

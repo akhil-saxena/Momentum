@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 6,
-    "identityHash": "33651ea3c5a94729519323ed17f57256",
+    "identityHash": "7b63057db342afb425e7e051245d8055",
     "entities": [
       {
         "tableName": "projects",
@@ -716,7 +716,7 @@
       },
       {
         "tableName": "journal_entries",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`date` TEXT NOT NULL, `body` TEXT NOT NULL, `mood` INTEGER, `updatedAt` TEXT NOT NULL, PRIMARY KEY(`date`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`date` TEXT NOT NULL, `body` TEXT NOT NULL, `mood` INTEGER, `updatedAt` TEXT NOT NULL, `photo` TEXT, PRIMARY KEY(`date`))",
         "fields": [
           {
             "fieldPath": "date",
@@ -741,6 +741,12 @@
             "columnName": "updatedAt",
             "affinity": "TEXT",
             "notNull": true
+          },
+          {
+            "fieldPath": "photo",
+            "columnName": "photo",
+            "affinity": "TEXT",
+            "notNull": false
           }
         ],
         "primaryKey": {
@@ -756,7 +762,7 @@
     "views": [],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '33651ea3c5a94729519323ed17f57256')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '7b63057db342afb425e7e051245d8055')"
     ]
   }
 }

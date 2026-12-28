@@ -90,10 +90,10 @@ fun DriveBackupSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = Spacing.xxl, vertical = Spacing.lg),
-            verticalArrangement = Arrangement.spacedBy(Spacing.md),
+                .padding(start = Spacing.sheet, end = Spacing.sheet, top = Spacing.xs, bottom = Spacing.sheet),
+            verticalArrangement = Arrangement.spacedBy(Spacing.field),
         ) {
-            Text("Google Drive Backup", style = MaterialTheme.typography.titleMedium)
+            Text("Google Drive Backup", style = MaterialTheme.typography.headlineSmall)
 
             if (driveEmail == null) {
                 // Not signed in

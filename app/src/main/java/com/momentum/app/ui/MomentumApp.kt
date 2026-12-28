@@ -8,7 +8,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
-import com.momentum.app.ui.theme.Elevation
+import com.momentum.app.ui.components.BottomBarItem
+import com.momentum.app.ui.components.MomentumBottomBar
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -25,34 +26,52 @@ import com.momentum.app.ui.screens.goals.EditGoalScreen
 import com.momentum.app.ui.screens.goals.GoalDetailScreen
 import com.momentum.app.ui.screens.goals.GoalsScreen
 import com.momentum.app.ui.screens.goals.NewGoalScreen
+import com.momentum.app.ui.screens.habits.HabitDetailScreen
+import com.momentum.app.ui.screens.habits.HabitEditScreen
+import com.momentum.app.ui.screens.habits.HabitsScreen
+import com.momentum.app.ui.screens.journal.JournalEditScreen
+import com.momentum.app.ui.screens.journal.JournalScreen
+import com.momentum.app.ui.screens.notes.NoteEditScreen
+import com.momentum.app.ui.screens.notes.NotesScreen
+import com.momentum.app.ui.components.MomentumSegmented
+import com.momentum.app.ui.theme.Spacing
+import androidx.compose.runtime.saveable.rememberSaveable
 import com.momentum.app.ui.screens.onboarding.OnboardingScreen
 import com.momentum.app.ui.screens.tasks.TasksScreen
+import com.momentum.app.ui.screens.today.TodayScreen
 import com.momentum.app.ui.animation.ScreenTransitions
-import com.momentum.app.ui.theme.FeatherIcon
+import com.momentum.app.ui.theme.AppIcons
 import kotlinx.coroutines.launch
 
-/** Bottom navigation tabs for the main screen, each mapped to a Feather icon. */
+/** Bottom navigation tabs for the main screen, each mapped to an icon name. */
 enum class Tab(val route: String, val label: String, val iconName: String) {
-    Goals("goals", "Goals", "target"),
+    Today("today", "Today", "home"),
+    // Widgets open the Tasks tab by index (open_tab = 1), so Tasks must stay second.
     Tasks("tasks", "Tasks", "check-circle"),
+    Goals("goals", "Goals", "target"),
     Calendar("calendar", "Calendar", "calendar"),
 }
 
 /**
  * Root composable hosting the app's navigation graph and bottom navigation bar.
  *
- * The three main tabs (Goals, Tasks, Calendar) are displayed in a [HorizontalPager]
+ * The four main tabs (Today, Tasks, Goals, Calendar) are displayed in a [HorizontalPager]
  * for swipeable navigation, while detail screens (goal detail, edit, milestones,
  * log history, settings) are pushed onto the nav stack as separate destinations.
  *
  * @param deepLinkGoalId Optional goal ID from the widget deep link; navigates directly
  *   to the goal detail screen when provided.
+ * @param navigationNonce Increments on every incoming intent. Keying the deep-link effects on
+ *   it means tapping the same widget twice navigates twice, rather than the second tap being
+ *   ignored because the goal ID and tab are unchanged.
  */
 @Composable
 fun MomentumApp(
     deepLinkGoalId: String? = null,
+    deepLinkHabitId: String? = null,
     initialTab: Int? = null,
     openNewTask: Boolean = false,
+    navigationNonce: Long = 0L,
     showOnboarding: Boolean = false,
     onOnboardingComplete: () -> Unit = {},
 ) {
@@ -60,23 +79,46 @@ fun MomentumApp(
     val pagerState = rememberPagerState(pageCount = { Tab.entries.size })
     val coroutineScope = rememberCoroutineScope()
     var pendingNewTask by remember { mutableStateOf(openNewTask) }
-    var pendingInsightsGoalId by remember { mutableStateOf<String?>(null) }
+    var pendingTodayTask by remember { mutableStateOf(false) }
     var pendingTasksGoalId by remember { mutableStateOf<String?>(null) }
     var pendingTasksDateFilter by remember { mutableStateOf<String?>(null) }
-    var activeTaskCount by remember { mutableIntStateOf(0) }
+    // The Goals tab holds goals and habits; this is which of the two it is showing.
+    var showHabits by rememberSaveable { mutableStateOf(false) }
+    // Likewise the Tasks tab holds tasks and notes.
+    var showNotes by rememberSaveable { mutableStateOf(false) }
 
     // Handle deep link from widget
-    LaunchedEffect(deepLinkGoalId) {
+    LaunchedEffect(deepLinkGoalId, navigationNonce) {
         if (!deepLinkGoalId.isNullOrEmpty()) {
             navController.navigate("goal/$deepLinkGoalId")
         }
     }
 
+    // A tap on a habit reminder opens that habit
+    LaunchedEffect(deepLinkHabitId, navigationNonce) {
+        if (!deepLinkHabitId.isNullOrEmpty()) {
+            navController.popBackStack("home", inclusive = false)
+            navController.navigate("habit/$deepLinkHabitId")
+        }
+    }
+
     // Handle initial tab from widget
-    LaunchedEffect(initialTab) {
+    LaunchedEffect(initialTab, navigationNonce) {
         if (initialTab != null && initialTab in Tab.entries.indices) {
+            // Pop any detail screen so the requested tab is actually visible.
+            navController.popBackStack("home", inclusive = false)
             pagerState.scrollToPage(initialTab)
         }
+    }
+
+    // Handle "new task" requests arriving after first composition (widget tap while running).
+    LaunchedEffect(openNewTask, navigationNonce) {
+        if (openNewTask) { pendingNewTask = true; showNotes = false }
+    }
+
+    // Anything that sends the user to the Tasks tab to see tasks shows its tasks side.
+    LaunchedEffect(pendingNewTask, pendingTasksGoalId, pendingTasksDateFilter) {
+        if (pendingNewTask || pendingTasksGoalId != null || pendingTasksDateFilter != null) showNotes = false
     }
 
     val startDestination = if (showOnboarding) "onboarding" else "home"
@@ -88,27 +130,39 @@ fun MomentumApp(
     Scaffold(
         bottomBar = {
             if (showBottomBar) {
-                Surface(shadowElevation = Elevation.sheet, tonalElevation = Elevation.none) {
-                    NavigationBar(
-                        containerColor = MaterialTheme.colorScheme.background,
-                    ) {
-                        Tab.entries.forEachIndexed { index, tab ->
-                            NavigationBarItem(
-                                selected = pagerState.currentPage == index,
-                                onClick = {
-                                    coroutineScope.launch { pagerState.animateScrollToPage(index) }
-                                },
-                                icon = {
-                                    Icon(FeatherIcon.resolve(tab.iconName), contentDescription = tab.label)
-                                },
-                                label = { Text(tab.label) },
-                                colors = NavigationBarItemDefaults.colors(
-                                    indicatorColor = MaterialTheme.colorScheme.primaryContainer,
-                                ),
-                            )
+                MomentumBottomBar(
+                    items = Tab.entries.mapIndexed { index, tab ->
+                        BottomBarItem(
+                            label = tab.label,
+                            icon = AppIcons.resolveOutlined(tab.iconName),
+                            selectedIcon = AppIcons.resolve(tab.iconName),
+                            selected = pagerState.currentPage == index,
+                            onClick = { coroutineScope.launch { pagerState.animateScrollToPage(index) } },
+                        )
+                    },
+                    // The add button creates whatever the current tab is about: a goal or a
+                    // habit on Goals, a task or a note on Tasks, a task for the selected day
+                    // on Today, otherwise a task.
+                    onAdd = {
+                        when (pagerState.currentPage) {
+                            Tab.Goals.ordinal -> navController.navigate(if (showHabits) "habit/new" else "goal/new")
+                            Tab.Today.ordinal -> pendingTodayTask = true
+                            Tab.Tasks.ordinal -> if (showNotes) navController.navigate("note/new") else pendingNewTask = true
+                            else -> {
+                                showNotes = false
+                                pendingNewTask = true
+                                if (pagerState.currentPage != Tab.Tasks.ordinal) {
+                                    coroutineScope.launch { pagerState.animateScrollToPage(Tab.Tasks.ordinal) }
+                                }
+                            }
                         }
-                    }
-                }
+                    },
+                    addLabel = when (pagerState.currentPage) {
+                        Tab.Goals.ordinal -> if (showHabits) "New habit" else "New goal"
+                        Tab.Tasks.ordinal -> if (showNotes) "New note" else "New task"
+                        else -> "New task"
+                    },
+                )
             }
         }
     ) { padding ->
@@ -131,26 +185,72 @@ fun MomentumApp(
                         .padding(padding),
                 ) { page ->
                     when (Tab.entries[page]) {
-                        Tab.Goals -> GoalsScreen(
+                        Tab.Today -> TodayScreen(
                             onNavigateToGoal = { id -> navController.navigate("goal/$id") },
-                            onNavigateToNewGoal = { route -> navController.navigate(route) },
+                            onNavigateToHabit = { id -> navController.navigate("habit/$id") },
+                            onNavigateToJournal = { date -> navController.navigate("journal/$date") },
                             onNavigateToSettings = { navController.navigate("settings") },
-                            pendingInsightsGoalId = pendingInsightsGoalId,
-                            onInsightsGoalConsumed = { pendingInsightsGoalId = null },
+                            openNewTask = pendingTodayTask,
+                            onNewTaskConsumed = { pendingTodayTask = false },
                         )
-                        Tab.Tasks -> TasksScreen(
-                            onNavigateToSettings = { navController.navigate("settings") },
-                            openNewTask = pendingNewTask,
-                            onNewTaskConsumed = { pendingNewTask = false },
-                            pendingGoalFilter = pendingTasksGoalId,
-                            onGoalFilterConsumed = { pendingTasksGoalId = null },
-                            pendingDateFilter = pendingTasksDateFilter,
-                            onDateFilterConsumed = { pendingTasksDateFilter = null },
-                            onActiveTaskCountChanged = { activeTaskCount = it },
-                        )
+                        Tab.Goals -> {
+                            val hubSwitch: @Composable () -> Unit = {
+                                MomentumSegmented(
+                                    options = listOf(false to "Goals", true to "Habits"),
+                                    selected = showHabits,
+                                    onSelect = { showHabits = it },
+                                    modifier = Modifier.padding(
+                                        start = Spacing.screen, end = Spacing.screen, bottom = Spacing.sm,
+                                    ),
+                                )
+                            }
+                            if (showHabits) {
+                                HabitsScreen(
+                                    hubSwitch = hubSwitch,
+                                    onOpenHabit = { id -> navController.navigate("habit/$id") },
+                                    onNewHabit = { route -> navController.navigate(route) },
+                                    onEditHabit = { id -> navController.navigate("habit/edit/$id") },
+                                )
+                            } else {
+                                GoalsScreen(
+                                    onNavigateToGoal = { id -> navController.navigate("goal/$id") },
+                                    onNavigateToNewGoal = { route -> navController.navigate(route) },
+                                    hubSwitch = hubSwitch,
+                                )
+                            }
+                        }
+                        Tab.Tasks -> {
+                            val hubSwitch: @Composable () -> Unit = {
+                                MomentumSegmented(
+                                    options = listOf(false to "Tasks", true to "Notes"),
+                                    selected = showNotes,
+                                    onSelect = { showNotes = it },
+                                    modifier = Modifier.padding(
+                                        start = Spacing.screen, end = Spacing.screen, bottom = Spacing.sm,
+                                    ),
+                                )
+                            }
+                            if (showNotes) {
+                                NotesScreen(
+                                    hubSwitch = hubSwitch,
+                                    onOpenNote = { id -> navController.navigate("note/$id") },
+                                    onNewNote = { navController.navigate("note/new") },
+                                )
+                            } else {
+                                TasksScreen(
+                                    openNewTask = pendingNewTask,
+                                    onNewTaskConsumed = { pendingNewTask = false },
+                                    pendingGoalFilter = pendingTasksGoalId,
+                                    onGoalFilterConsumed = { pendingTasksGoalId = null },
+                                    pendingDateFilter = pendingTasksDateFilter,
+                                    onDateFilterConsumed = { pendingTasksDateFilter = null },
+                                    hubSwitch = hubSwitch,
+                                )
+                            }
+                        }
                         Tab.Calendar -> CalendarScreen(
-                            onNavigateToSettings = { navController.navigate("settings") },
                             onNavigateToLogHistory = { projectId -> navController.navigate("logs/$projectId") },
+                            onNavigateToJournal = { date -> navController.navigate("journal/$date") },
                             onNavigateToTasksForDate = { date ->
                                 pendingTasksDateFilter = date
                                 coroutineScope.launch { pagerState.animateScrollToPage(Tab.Tasks.ordinal) }
@@ -170,20 +270,10 @@ fun MomentumApp(
                     onNavigateBack = { navController.popBackStack() },
                     onNavigateToEdit = { id -> navController.navigate("goal/edit/$id") },
                     onNavigateToLogs = { id -> navController.navigate("logs/$id") },
-                    onNavigateToTasks = {
-                        pendingNewTask = true
-                        navController.popBackStack("home", inclusive = false)
-                        coroutineScope.launch { pagerState.animateScrollToPage(1) }
-                    },
-                    onNavigateToInsights = { goalId ->
-                        pendingInsightsGoalId = goalId
-                        navController.popBackStack("home", inclusive = false)
-                        coroutineScope.launch { pagerState.animateScrollToPage(0) }
-                    },
                     onNavigateToTasksFiltered = { goalId ->
                         pendingTasksGoalId = goalId
                         navController.popBackStack("home", inclusive = false)
-                        coroutineScope.launch { pagerState.animateScrollToPage(1) }
+                        coroutineScope.launch { pagerState.animateScrollToPage(Tab.Tasks.ordinal) }
                     },
                     onNavigateToAddMilestone = { id, unit -> navController.navigate("milestone/add/$id/$unit") },
                 )
@@ -219,6 +309,93 @@ fun MomentumApp(
                 EditGoalScreen(
                     onNavigateBack = { navController.popBackStack() },
                     onGoalDeleted = { navController.popBackStack("home", inclusive = false) },
+                )
+            }
+            composable(
+                route = "note/new",
+                enterTransition = { ScreenTransitions.goalDetailEnter },
+                exitTransition = { ScreenTransitions.fadeExit },
+                popEnterTransition = { ScreenTransitions.fadeEnter },
+                popExitTransition = { ScreenTransitions.goalDetailExit },
+            ) {
+                NoteEditScreen(onNavigateBack = { navController.popBackStack() })
+            }
+            composable(
+                route = "note/{id}",
+                enterTransition = { ScreenTransitions.goalDetailEnter },
+                exitTransition = { ScreenTransitions.fadeExit },
+                popEnterTransition = { ScreenTransitions.fadeEnter },
+                popExitTransition = { ScreenTransitions.goalDetailExit },
+            ) {
+                NoteEditScreen(onNavigateBack = { navController.popBackStack() })
+            }
+            composable(
+                route = "journal",
+                enterTransition = { ScreenTransitions.slideInFromRight },
+                exitTransition = { ScreenTransitions.fadeExit },
+                popEnterTransition = { ScreenTransitions.fadeEnter },
+                popExitTransition = { ScreenTransitions.slideOutToRight },
+            ) {
+                JournalScreen(
+                    onNavigateBack = { navController.popBackStack() },
+                    onOpenEntry = { date -> navController.navigate("journal/$date") },
+                )
+            }
+            composable(
+                route = "journal/{date}",
+                enterTransition = { ScreenTransitions.goalDetailEnter },
+                exitTransition = { ScreenTransitions.fadeExit },
+                popEnterTransition = { ScreenTransitions.fadeEnter },
+                popExitTransition = { ScreenTransitions.goalDetailExit },
+            ) {
+                JournalEditScreen(
+                    onNavigateBack = { navController.popBackStack() },
+                    // From the list, "all entries" goes back to it instead of stacking a second one.
+                    onOpenAll = {
+                        if (!navController.popBackStack("journal", inclusive = false)) navController.navigate("journal")
+                    },
+                )
+            }
+            composable(
+                route = "habit/{id}",
+                enterTransition = { ScreenTransitions.goalDetailEnter },
+                exitTransition = { ScreenTransitions.fadeExit },
+                popEnterTransition = { ScreenTransitions.fadeEnter },
+                popExitTransition = { ScreenTransitions.goalDetailExit },
+            ) {
+                HabitDetailScreen(
+                    onNavigateBack = { navController.popBackStack() },
+                    onNavigateToEdit = { id -> navController.navigate("habit/edit/$id") },
+                )
+            }
+            composable(
+                route = "habit/new?name={name}&icon={icon}",
+                enterTransition = { ScreenTransitions.goalDetailEnter },
+                exitTransition = { ScreenTransitions.fadeExit },
+                popEnterTransition = { ScreenTransitions.fadeEnter },
+                popExitTransition = { ScreenTransitions.goalDetailExit },
+                arguments = listOf(
+                    navArgument("name") { type = NavType.StringType; defaultValue = "" },
+                    navArgument("icon") { type = NavType.StringType; defaultValue = "" },
+                ),
+            ) { entry ->
+                HabitEditScreen(
+                    onClosed = { navController.popBackStack() },
+                    onRemoved = { navController.popBackStack("home", inclusive = false) },
+                    prefillName = entry.arguments?.getString("name") ?: "",
+                    prefillIcon = entry.arguments?.getString("icon") ?: "",
+                )
+            }
+            composable(
+                route = "habit/edit/{id}",
+                enterTransition = { ScreenTransitions.goalDetailEnter },
+                exitTransition = { ScreenTransitions.fadeExit },
+                popEnterTransition = { ScreenTransitions.fadeEnter },
+                popExitTransition = { ScreenTransitions.goalDetailExit },
+            ) {
+                HabitEditScreen(
+                    onClosed = { navController.popBackStack() },
+                    onRemoved = { navController.popBackStack("home", inclusive = false) },
                 )
             }
             composable(

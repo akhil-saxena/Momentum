@@ -1,24 +1,28 @@
 package com.momentum.app.ui.screens.goals
 
+import com.momentum.app.ui.components.SheetAction
+import com.momentum.app.ui.components.ActionSheet
+import com.momentum.app.util.HapticUtils
+import androidx.compose.ui.platform.LocalContext
+import com.momentum.app.ui.components.TagPill
+import com.momentum.app.ui.components.IconBadge
+import com.momentum.app.ui.theme.Ui
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.momentum.app.data.model.ProjectDashboardItem
 import com.momentum.app.ui.components.AnimatedProgressBar
 import com.momentum.app.ui.components.MomentumCard
-import com.momentum.app.ui.components.MomentumIconButton
 import com.momentum.app.ui.theme.ComponentSize
-import com.momentum.app.ui.theme.FeatherIcon
+import com.momentum.app.ui.theme.AppIcons
 import com.momentum.app.ui.theme.IconSize
 import com.momentum.app.ui.theme.Spacing
 import com.momentum.app.util.DateUtils
@@ -32,7 +36,8 @@ enum class ProjectAction { ARCHIVE, DELETE }
  *
  * @param item dashboard data including the project entity, total logged, and daily required message
  * @param onClick called when the card body is tapped to navigate to goal detail
- * @param onMenuAction called with [ProjectAction.ARCHIVE] or [ProjectAction.DELETE] from the overflow menu
+ * @param onMenuAction called with [ProjectAction.ARCHIVE] or [ProjectAction.DELETE] from the long-press menu
+ * @param tagName the goal's first tag, shown as a pill beside the title
  */
 @Composable
 fun ProjectCard(
@@ -40,6 +45,7 @@ fun ProjectCard(
     onClick: () -> Unit,
     onMenuAction: (ProjectAction) -> Unit,
     modifier: Modifier = Modifier,
+    tagName: String? = null,
 ) {
     val project = item.project
     val projectColor = try {
@@ -75,97 +81,107 @@ fun ProjectCard(
         }
     } else null
 
-    MomentumCard(modifier = modifier.clickable(onClick = onClick)) {
-        // Header: colored dot + name + menu
+    val isOverdue = daysText?.contains("overdue") == true
+    // A finished goal needs no pacing advice; the engine's message is about pace, not done-ness.
+    val showNudge = !isCompleted && item.requiredMessage.isNotBlank() &&
+        !(progress > 0f && item.requiredMessage.contains("not started", ignoreCase = true))
+
+    val context = LocalContext.current
+    var menuOpen by remember { mutableStateOf(false) }
+
+    Box(modifier = modifier) {
+    MomentumCard(
+        onClick = onClick,
+        onLongClick = { HapticUtils.medium(context); menuOpen = true },
+    ) {
+        // Header: tinted icon + name + menu
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.fillMaxWidth(),
         ) {
-            Box(
-                modifier = Modifier
-                    .size(36.dp)
-                    .clip(CircleShape)
-                    .background(projectColor.copy(alpha = 0.15f)),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    imageVector = FeatherIcon.resolve(project.icon),
-                    contentDescription = null,
-                    tint = projectColor,
-                    modifier = Modifier.size(IconSize.md),
-                )
-            }
-            Spacer(Modifier.width(Spacing.sm))
+            IconBadge(icon = AppIcons.resolve(project.icon), color = projectColor)
+            Spacer(Modifier.width(Spacing.md))
             Text(
                 text = project.name,
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.titleLarge,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
             )
-            ProjectMenu(onMenuAction)
+            if (tagName != null) {
+                Spacer(Modifier.width(Spacing.sm))
+                TagPill(text = tagName, color = projectColor)
+            }
+        }
+
+        // Today nudge, hidden when it says "not started" but there is progress
+        if (isCompleted) {
+            Spacer(Modifier.height(Spacing.xs))
+            Text(
+                text = "Goal reached",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.primary,
+            )
+        }
+        if (showNudge) {
+            Spacer(Modifier.height(Spacing.xs))
+            Text(
+                text = item.requiredMessage,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
 
         Spacer(Modifier.height(Spacing.md))
 
-        // Info row above progress bar
+        // Deadline on the left, amount and percentage on the right
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
         ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+            ) {
+                if (daysText != null) {
+                    val deadlineColor = if (isOverdue) MaterialTheme.colorScheme.error
+                        else MaterialTheme.colorScheme.onSurfaceVariant
+                    Icon(
+                        imageVector = AppIcons.resolve("calendar"),
+                        contentDescription = null,
+                        tint = deadlineColor,
+                        modifier = Modifier.size(IconSize.sm),
+                    )
+                    Text(daysText, style = MaterialTheme.typography.bodySmall, color = deadlineColor)
+                }
+            }
             Text(
-                text = loggedText ?: "",
-                style = MaterialTheme.typography.labelSmall,
+                text = listOfNotNull(
+                    loggedText,
+                    percentText.takeIf { (project.totalTarget ?: 0.0) > 0 },
+                ).joinToString(" \u00B7 "),
+                style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            if (daysText != null) {
-                Text(
-                    text = daysText,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = if (daysText.contains("overdue"))
-                        MaterialTheme.colorScheme.error
-                    else MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
         }
 
         Spacer(Modifier.height(Spacing.sm))
 
-        // Progress bar
         AnimatedProgressBar(
             progress = progress,
             color = projectColor,
         )
-
-        // Today nudge — hide "not started" if there's actual progress
-        if (item.requiredMessage.isNotBlank() && !(progress > 0f && item.requiredMessage.contains("not started", ignoreCase = true))) {
-            Spacer(Modifier.height(Spacing.xs))
-            Text(
-                text = item.requiredMessage,
-                style = MaterialTheme.typography.bodySmall,
-                color = projectColor,
-            )
-        }
     }
-}
-
-@Composable
-private fun ProjectMenu(onAction: (ProjectAction) -> Unit) {
-    var expanded by remember { mutableStateOf(false) }
-
-    Box {
-        MomentumIconButton(
-            icon = Icons.Default.MoreVert,
-            onClick = { expanded = true },
-            contentDescription = "Menu",
-        )
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            DropdownMenuItem(
-                text = { Text("Archive") },
-                onClick = { expanded = false; onAction(ProjectAction.ARCHIVE) },
-            )
-            DropdownMenuItem(
-                text = { Text("Delete", color = MaterialTheme.colorScheme.error) },
-                onClick = { expanded = false; onAction(ProjectAction.DELETE) },
-            )
-        }
-    }
+    // Archive and delete live behind a long press; both are also on the goal's edit screen.
+    ActionSheet(
+        visible = menuOpen,
+        title = project.name,
+        onDismiss = { menuOpen = false },
+        actions = listOf(
+            SheetAction("Archive", AppIcons.resolve("archive")) { onMenuAction(ProjectAction.ARCHIVE) },
+            SheetAction("Delete", AppIcons.resolve("trash-2"), destructive = true) { onMenuAction(ProjectAction.DELETE) },
+        ),
+    )
+    } // end Box
 }

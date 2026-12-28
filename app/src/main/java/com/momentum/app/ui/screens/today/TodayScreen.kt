@@ -1,0 +1,750 @@
+package com.momentum.app.ui.screens.today
+
+import com.momentum.app.ui.screens.journal.JournalRow
+import kotlinx.coroutines.delay
+import androidx.compose.runtime.mutableIntStateOf
+import com.momentum.app.ui.sound.SoundEvent
+import com.momentum.app.ui.sound.Sfx
+import com.momentum.app.ui.screens.habits.StreakLabel
+import com.momentum.app.ui.screens.habits.HabitCheck
+import com.momentum.app.ui.screens.habits.HabitItem
+import com.momentum.app.util.formatAmount
+import com.momentum.app.ui.theme.LocalWeekStart
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.runtime.saveable.rememberSaveable
+import com.momentum.app.ui.components.MomentumTextButton
+import com.momentum.app.ui.components.IconBadge
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
+import java.time.temporal.TemporalAdjusters
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.pager.PagerState
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.border
+import com.momentum.app.ui.theme.DesignPreview
+import com.momentum.app.ui.theme.Ui
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.WindowInsets
+import com.momentum.app.ui.components.sceneIsDark
+import com.momentum.app.ui.components.PixelScene
+import com.momentum.app.ui.theme.cardBorder
+import com.momentum.app.ui.theme.Hue
+import android.widget.Toast
+import androidx.compose.animation.animateColorAsState
+import com.momentum.app.ui.animation.bounceOnClick
+import com.momentum.app.ui.animation.staggeredFadeIn
+import com.momentum.app.ui.theme.raised
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import com.momentum.app.data.model.ProjectDashboardItem
+import com.momentum.app.data.model.TaskEntity
+import com.momentum.app.ui.animation.fadingEdges
+import com.momentum.app.ui.components.EmptyState
+import com.momentum.app.ui.components.MomentumCard
+import com.momentum.app.ui.components.MomentumCircleButton
+import com.momentum.app.ui.components.TaskCard
+import com.momentum.app.ui.components.TaskDisplayData
+import com.momentum.app.ui.screens.goals.SmartLogModal
+import com.momentum.app.ui.screens.tasks.QuickTaskSheet
+import com.momentum.app.ui.screens.tasks.TaskDetailSheet
+import com.momentum.app.ui.theme.AppIcons
+import com.momentum.app.ui.theme.IconSize
+import com.momentum.app.ui.theme.Spacing
+import com.momentum.app.util.DateUtils
+import com.momentum.app.util.HapticUtils
+import com.momentum.app.util.TimeOfDay
+import com.momentum.app.util.formatNum
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.time.format.TextStyle
+import java.util.Locale
+
+/**
+ * Home tab: a greeting, a scrollable strip of days, and one list that merges the selected
+ * day's tasks with the goals that want progress that day.
+ *
+ * @param onNavigateToGoal called with a project ID when a goal row is tapped
+ * @param onNavigateToSettings called when the settings button is tapped
+ * @param openNewTask when true, opens the new-task sheet prefilled with the selected day
+ * @param onNewTaskConsumed called once [openNewTask] has been handled
+ */
+@Composable
+fun TodayScreen(
+    onNavigateToGoal: (String) -> Unit = {},
+    onNavigateToHabit: (String) -> Unit = {},
+    onNavigateToJournal: (String) -> Unit = {},
+    onNavigateToSettings: () -> Unit = {},
+    openNewTask: Boolean = false,
+    onNewTaskConsumed: () -> Unit = {},
+    viewModel: TodayViewModel = hiltViewModel(),
+) {
+    val context = LocalContext.current
+    val selectedDate by viewModel.selectedDate.collectAsState()
+    val tasks by viewModel.tasks.collectAsState()
+    val goals by viewModel.goals.collectAsState()
+    val habits by viewModel.habits.collectAsState()
+    val journalEntry by viewModel.journalEntry.collectAsState()
+    val activeGoals by viewModel.activeGoals.collectAsState()
+    val loaded by viewModel.loaded.collectAsState()
+
+    // Saveable so the filters survive leaving the tab.
+    var showTasks by rememberSaveable { mutableStateOf(true) }
+    var showGoals by rememberSaveable { mutableStateOf(true) }
+    var showHabits by rememberSaveable { mutableStateOf(true) }
+    var showQuickTask by remember { mutableStateOf(false) }
+    var selectedTask by remember { mutableStateOf<TaskEntity?>(null) }
+    var loggingGoal by remember { mutableStateOf<ProjectDashboardItem?>(null) }
+
+    LaunchedEffect(openNewTask) {
+        if (openNewTask) { showQuickTask = true; onNewTaskConsumed() }
+    }
+
+    // Other tabs change the same data, so reload whenever this screen comes back.
+    val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) viewModel.refresh()
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
+    val today by viewModel.today.collectAsState()
+    val currentTimeOfDay by viewModel.timeOfDay.collectAsState()
+    val weekPager = rememberPagerState(initialPage = WEEKS_EACH_WAY) { WEEKS_EACH_WAY * 2 + 1 }
+    val scope = rememberCoroutineScope()
+    val isToday = selectedDate == today
+    val visibleTasks = if (showTasks) tasks else emptyList()
+    val visibleGoals = if (showGoals) goals else emptyList()
+    val visibleHabits = if (showHabits) habits else emptyList()
+    val isFuture = DateUtils.isAfter(selectedDate, today)
+
+    // What "done" means for the day: completed tasks, habits that reached their count,
+    // and goals that met their target.
+    // Goal targets are only known for the current day: for a past day the engine
+    // would count progress logged since, so those days count tasks alone.
+    val goalsWithTarget = if (isToday) goals.filter { it.requiredToday > 0 } else emptyList()
+    val total = tasks.size + habits.size + goalsWithTarget.size
+    val done = tasks.count { it.task.completedAt != null } + habits.count { it.done } +
+        goalsWithTarget.count { it.loggedToday >= it.requiredToday }
+
+    // Clearing the last open item of today sets off fireworks in the header. Only a change
+    // seen on this screen counts: opening the app with everything already done stays quiet.
+    var celebrate by remember { mutableIntStateOf(0) }
+    var lastProgress by remember { mutableStateOf<Triple<String, Int, Int>?>(null) }
+    // Debug builds can set the celebration off on opening (`--ez celebrate true`), to see it
+    // without clearing a whole day's list.
+    LaunchedEffect(Unit) {
+        if (DesignPreview.celebrateOnOpen) {
+            DesignPreview.celebrateOnOpen = false
+            delay(2600)
+            celebrate++
+        }
+    }
+    LaunchedEffect(selectedDate, done, total, loaded) {
+        if (!loaded) return@LaunchedEffect
+        val previous = lastProgress
+        lastProgress = Triple(selectedDate, done, total)
+        val wasOpen = previous != null && previous.first == selectedDate && previous.second < previous.third
+        if (isToday && wasOpen && total > 0 && done >= total) {
+            celebrate++
+            // A beat after the tick's own sound, so the two do not land on top of each other.
+            delay(280)
+            Sfx.play(SoundEvent.MILESTONE_HIT)
+        }
+    }
+
+    Scaffold(
+        // The app shell insets for the nav bar and each header insets for the status bar.
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        topBar = {
+            val timeOfDay = DesignPreview.sceneTime ?: currentTimeOfDay
+            SceneHeader(
+                timeOfDay = timeOfDay,
+                date = remember(today) {
+                    LocalDate.parse(today).format(DateTimeFormatter.ofPattern("EEEE, d MMMM", Locale.getDefault()))
+                },
+                onSettings = onNavigateToSettings,
+                celebrate = celebrate,
+            )
+        },
+    ) { padding ->
+        Column(modifier = Modifier.fillMaxSize().padding(padding)) {
+            // Vertical rhythm of the home screen: header, 16, week row, 24, section title, 12, list.
+            Spacer(Modifier.height(Spacing.lg))
+            WeekRow(
+                pagerState = weekPager,
+                today = today,
+                selectedDate = selectedDate,
+                onSelect = { HapticUtils.light(context); Sfx.play(SoundEvent.DAY_SELECT); viewModel.selectDate(it) },
+            )
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = Spacing.screen, end = Spacing.screen, top = Spacing.xxl, bottom = Spacing.md),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = DateUtils.formatFriendly(selectedDate),
+                        style = MaterialTheme.typography.headlineMedium,
+                    )
+                    Text(
+                        text = when {
+                            !loaded -> " "
+                            total == 0 -> "Nothing planned"
+                            done >= total -> "All $total done"
+                            else -> "$done of $total done"
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (total > 0 && done >= total) MaterialTheme.colorScheme.primary
+                            else MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                if (!isToday) {
+                    MomentumTextButton(
+                        text = "Today",
+                        onClick = {
+                            viewModel.selectDate(today)
+                            scope.launch { weekPager.animateScrollToPage(WEEKS_EACH_WAY) }
+                        },
+                    )
+                    Spacer(Modifier.width(Spacing.xs))
+                }
+                FilterToggle(
+                    icon = AppIcons.resolve("target"),
+                    label = "Goals",
+                    color = Hue.Goals,
+                    selected = showGoals,
+                    onClick = { showGoals = !showGoals },
+                )
+                Spacer(Modifier.width(Spacing.sm))
+                FilterToggle(
+                    icon = AppIcons.resolve("repeat"),
+                    label = "Habits",
+                    color = Hue.Habits,
+                    selected = showHabits,
+                    onClick = { showHabits = !showHabits },
+                )
+                Spacer(Modifier.width(Spacing.sm))
+                FilterToggle(
+                    icon = AppIcons.resolve("check-square"),
+                    label = "Tasks",
+                    color = Hue.Tasks,
+                    selected = showTasks,
+                    onClick = { showTasks = !showTasks },
+                )
+            }
+
+            val nothingPlanned = tasks.isEmpty() && goals.isEmpty() && habits.isEmpty()
+            if (loaded && visibleTasks.isEmpty() && visibleGoals.isEmpty() && visibleHabits.isEmpty()) {
+                Column(modifier = Modifier.fillMaxSize().padding(horizontal = Spacing.screen)) {
+                    Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                        if (nothingPlanned) {
+                            EmptyState(
+                                title = if (isToday) "Nothing planned for today" else "Nothing planned",
+                                subtitle = "Add a task for this day, or set a goal to work towards",
+                                ctaText = "Add Task",
+                                onCta = { showQuickTask = true },
+                                icon = AppIcons.resolve("sun"),
+                            )
+                        } else {
+                            // There are items; the toggles above are hiding them.
+                            EmptyState(
+                                title = "Everything is hidden",
+                                subtitle = "Turn Goals, Habits or Tasks back on to see this day's items",
+                                ctaText = "Show all",
+                                onCta = { showTasks = true; showGoals = true; showHabits = true },
+                                icon = AppIcons.resolve("check-square"),
+                            )
+                        }
+                    }
+                    // The journal belongs to the day whether or not anything was planned.
+                    if (!isFuture) {
+                        JournalRow(
+                            entry = journalEntry,
+                            prompt = if (isToday) "How was today?" else "How was the day?",
+                            onClick = { onNavigateToJournal(selectedDate) },
+                            modifier = Modifier.padding(bottom = Spacing.lg),
+                        )
+                    }
+                }
+            } else {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize().fadingEdges(),
+                    contentPadding = PaddingValues(
+                        start = Spacing.screen, end = Spacing.screen, top = Spacing.xs, bottom = Spacing.lg,
+                    ),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.cardGap),
+                ) {
+                    itemsIndexed(visibleTasks, key = { _, it -> "task_${it.task.id}" }) { index, twg ->
+                        val task = twg.task
+                        val overdue = task.completedAt == null && task.dueDate != null &&
+                            DateUtils.isBefore(task.dueDate, today)
+                        TaskCard(
+                            task = TaskDisplayData(
+                                id = task.id,
+                                title = task.title,
+                                isCompleted = task.completedAt != null,
+                                // The day is already on screen; only say it when the task is late.
+                                dueDate = if (overdue) DateUtils.formatFriendly(task.dueDate!!) else task.dueTime?.let { "" },
+                                dueTime = task.dueTime,
+                                goalName = twg.goalName,
+                                goalColor = twg.goalColor,
+                                recurring = task.recurring,
+                                isOverdue = overdue,
+                            ),
+                            onToggle = {
+                                viewModel.toggleTask(task.id) { completed ->
+                                    if (completed) {
+                                        HapticUtils.success(context); Sfx.play(SoundEvent.TASK_COMPLETE)
+                                    } else {
+                                        HapticUtils.light(context); Sfx.play(SoundEvent.TASK_UNDO)
+                                    }
+                                }
+                            },
+                            onClick = { selectedTask = task },
+                            modifier = Modifier.staggeredFadeIn(index).animateItem(),
+                        )
+                    }
+                    itemsIndexed(visibleHabits, key = { _, it -> "habit_${it.habit.id}" }) { index, item ->
+                        HabitTodayRow(
+                            item = item,
+                            // A day that has not happened yet shows its habits but cannot be ticked.
+                            enabled = !isFuture,
+                            onStep = { viewModel.stepHabit(item.habit) },
+                            onSetCount = { viewModel.setHabitCount(item.habit, it) },
+                            onClick = { onNavigateToHabit(item.habit.id) },
+                            modifier = Modifier.staggeredFadeIn(visibleTasks.size + index).animateItem(),
+                        )
+                    }
+                    itemsIndexed(visibleGoals, key = { _, it -> "goal_${it.project.id}" }) { index, item ->
+                        GoalTodayRow(
+                            item = item,
+                            isToday = isToday,
+                            onClick = { onNavigateToGoal(item.project.id) },
+                            onLog = { loggingGoal = item },
+                            modifier = Modifier.staggeredFadeIn(visibleTasks.size + visibleHabits.size + index).animateItem(),
+                        )
+                    }
+                    // The day's journal closes the list; a day that has not happened has none.
+                    if (!isFuture) {
+                        item(key = "journal") {
+                            JournalRow(
+                                entry = journalEntry,
+                                prompt = if (isToday) "How was today?" else "How was the day?",
+                                onClick = { onNavigateToJournal(selectedDate) },
+                                modifier = Modifier.animateItem(),
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    QuickTaskSheet(
+        visible = showQuickTask,
+        onDismiss = { showQuickTask = false },
+        onSubmit = { title, dueDate, dueTime, goalId, notes, recurring ->
+            HapticUtils.success(context); Sfx.play(SoundEvent.CREATED)
+            // A task added from a day's plan belongs to that day unless a date was picked.
+            viewModel.createTask(title, dueDate ?: selectedDate, dueTime, goalId, notes, recurring)
+            Toast.makeText(context, "Task added", Toast.LENGTH_SHORT).show()
+        },
+        goals = activeGoals,
+        initialDate = selectedDate,
+    )
+
+    TaskDetailSheet(
+        task = selectedTask,
+        goals = activeGoals,
+        onDismiss = { selectedTask = null },
+        onSave = { viewModel.updateTask(it) },
+        onDelete = {
+            HapticUtils.error(context); Sfx.play(SoundEvent.DELETED)
+            viewModel.deleteTask(it)
+            Toast.makeText(context, "Task deleted", Toast.LENGTH_SHORT).show()
+        },
+    )
+
+    loggingGoal?.let { item ->
+        SmartLogModal(
+            visible = true,
+            onDismiss = { loggingGoal = null },
+            onSubmit = { amount, note ->
+                HapticUtils.success(context); Sfx.play(SoundEvent.GOAL_LOGGED)
+                viewModel.logProgress(item.project, amount, note)
+            },
+            unit = item.project.unit,
+            projectName = item.project.name,
+            required = item.requiredToday,
+            logged = item.loggedToday,
+            accentColor = parseColor(item.project.color) ?: MaterialTheme.colorScheme.primary,
+        )
+    }
+}
+
+private fun parseColor(hex: String?): Color? = try {
+    hex?.let { Color(android.graphics.Color.parseColor(it)) }
+} catch (_: Exception) { null }
+
+/** Number of weeks the date row can page back and forward from the current week. */
+private const val WEEKS_EACH_WAY = 52
+
+/**
+ * One week of day chips that exactly fills the width, paged a week at a time. Showing whole
+ * weeks keeps the row aligned to the screen margins, with no chips cut off at the edges.
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun WeekRow(
+    pagerState: PagerState,
+    today: String,
+    selectedDate: String,
+    onSelect: (String) -> Unit,
+) {
+    val weekStart = LocalWeekStart.current
+    val firstDayOfThisWeek = remember(today, weekStart) {
+        LocalDate.parse(today).with(TemporalAdjusters.previousOrSame(weekStart))
+    }
+    HorizontalPager(
+        state = pagerState,
+        contentPadding = PaddingValues(horizontal = Spacing.screen),
+        pageSpacing = Spacing.screen,
+    ) { page ->
+        val start = firstDayOfThisWeek.plusWeeks((page - WEEKS_EACH_WAY).toLong())
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            for (offset in 0..6) {
+                val day = start.plusDays(offset.toLong())
+                val date = day.toString()
+                DayChip(
+                    day = day,
+                    selected = date == selectedDate,
+                    isToday = date == today,
+                    onClick = { onSelect(date) },
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun DayChip(
+    day: LocalDate,
+    selected: Boolean,
+    isToday: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val container by animateColorAsState(
+        when {
+            selected -> MaterialTheme.colorScheme.primary
+            isToday -> MaterialTheme.colorScheme.primaryContainer
+            else -> MaterialTheme.colorScheme.surface
+        },
+        label = "dayChip",
+    )
+    val content by animateColorAsState(
+        when {
+            selected -> MaterialTheme.colorScheme.onPrimary
+            isToday -> MaterialTheme.colorScheme.onPrimaryContainer
+            else -> MaterialTheme.colorScheme.onSurface
+        },
+        label = "dayChipText",
+    )
+    Surface(
+        onClick = onClick,
+        modifier = modifier
+            .height(64.dp)
+            .bounceOnClick(0.92f)
+            .semantics {
+                this.selected = selected
+                role = Role.Tab
+                contentDescription = day.format(DateTimeFormatter.ofPattern("EEEE d MMMM")) +
+                    if (isToday) ", today" else ""
+            },
+        shape = Ui.field,
+        color = container,
+        border = if (selected || isToday) null else cardBorder(),
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
+            Text(
+                text = day.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault()).take(3),
+                style = MaterialTheme.typography.labelSmall,
+                color = content.copy(alpha = if (selected || isToday) 0.85f else 0.6f),
+            )
+            Spacer(Modifier.height(2.dp))
+            Text(
+                text = day.dayOfMonth.toString(),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = content,
+            )
+        }
+    }
+}
+
+/** Round toggle that shows or hides one kind of item in the day's list. */
+@Composable
+private fun FilterToggle(
+    icon: ImageVector,
+    label: String,
+    color: Color,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    val context = LocalContext.current
+    val container by animateColorAsState(
+        if (selected) color.copy(alpha = 0.16f) else MaterialTheme.colorScheme.surfaceContainerHighest,
+        label = "filterContainer",
+    )
+    Surface(
+        onClick = { HapticUtils.light(context); Sfx.play(SoundEvent.TOGGLE); onClick() },
+        modifier = Modifier
+            .size(40.dp)
+            .bounceOnClick(0.9f)
+            .semantics {
+                this.selected = selected
+                contentDescription = if (selected) "Hide $label" else "Show $label"
+            },
+        shape = Ui.round,
+        color = container,
+        contentColor = if (selected) color else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Icon(icon, contentDescription = null, modifier = Modifier.size(IconSize.md))
+        }
+    }
+}
+
+/**
+ * A habit as it appears in a day's plan: its name, how the day or the streak stands, and the
+ * check that marks it done.
+ */
+@Composable
+private fun HabitTodayRow(
+    item: HabitItem,
+    enabled: Boolean,
+    onStep: () -> Unit,
+    onSetCount: (Int) -> Unit,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    MomentumCard(modifier = modifier, padding = 0.dp, onClick = onClick) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = Spacing.lg, top = Spacing.md, bottom = Spacing.md, end = Spacing.sm),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            IconBadge(
+                icon = AppIcons.resolve(item.habit.icon),
+                color = if (item.done) item.color.copy(alpha = 0.5f) else item.color,
+            )
+            Spacer(Modifier.width(Spacing.md))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = item.habit.name,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = if (item.done) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Spacer(Modifier.height(2.dp))
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                    Text(
+                        text = if (item.habit.targetCount > 1) item.statusText() else "Habit",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    StreakLabel(item.stats.currentStreak)
+                }
+            }
+            HabitCheck(item = item, onStep = onStep, size = 52.dp, enabled = enabled, onSetCount = onSetCount)
+        }
+    }
+}
+
+/**
+ * A goal as it appears in a day's plan: what was logged against what the day asks for,
+ * the current streak, and a button to log more.
+ */
+@Composable
+private fun GoalTodayRow(
+    item: ProjectDashboardItem,
+    isToday: Boolean,
+    onClick: () -> Unit,
+    onLog: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val project = item.project
+    val color = parseColor(project.color) ?: MaterialTheme.colorScheme.primary
+    // A past day shows only what was logged on it; its target cannot be reconstructed.
+    val hasTarget = isToday && item.requiredToday > 0
+    val done = hasTarget && item.loggedToday >= item.requiredToday
+    val subtitle = when {
+        hasTarget -> "${formatNum(item.loggedToday)} / ${formatNum(item.requiredToday)} ${project.unit}"
+        item.loggedToday > 0 -> "${formatAmount(item.loggedToday, project.unit)} logged"
+        isToday -> "Nothing logged yet"
+        else -> "Nothing logged"
+    }
+
+    MomentumCard(modifier = modifier, padding = 0.dp, onClick = onClick) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = Spacing.lg, top = Spacing.md, bottom = Spacing.md, end = Spacing.md),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            IconBadge(icon = AppIcons.resolve(project.icon), color = color)
+            Spacer(Modifier.width(Spacing.md))
+            Column(modifier = Modifier.weight(1f)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = project.name,
+                        style = MaterialTheme.typography.titleMedium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    if (item.streak > 0) {
+                        Spacer(Modifier.width(Spacing.sm))
+                        Row(
+                            modifier = Modifier
+                                .background(Hue.Sun.copy(alpha = 0.16f), Ui.chip)
+                                .padding(horizontal = Spacing.sm, vertical = 2.dp)
+                                .semantics { contentDescription = "${item.streak} day streak" },
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(2.dp),
+                        ) {
+                            Icon(
+                                AppIcons.resolve("flame"),
+                                contentDescription = null,
+                                tint = Hue.Sun,
+                                modifier = Modifier.size(14.dp),
+                            )
+                            Text(item.streak.toString(), style = MaterialTheme.typography.labelSmall)
+                        }
+                    }
+                }
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Spacer(Modifier.width(Spacing.sm))
+            if (isToday) {
+                MomentumCircleButton(
+                    icon = AppIcons.resolve(if (done) "check" else "plus"),
+                    onClick = onLog,
+                    contentDescription = "Log progress for ${project.name}",
+                    size = 40.dp,
+                    filled = true,
+                    containerColor = color,
+                )
+            } else if (done) {
+                Icon(
+                    AppIcons.resolve("check-circle"),
+                    contentDescription = "Target met",
+                    tint = color,
+                    modifier = Modifier.padding(end = Spacing.sm).size(IconSize.lg),
+                )
+            }
+        }
+    }
+}
+
+/**
+ * Home header: the pixel landscape for the current time of day, with the date and greeting
+ * over its sky and the settings button in the corner.
+ */
+@Composable
+private fun SceneHeader(timeOfDay: TimeOfDay, date: String, onSettings: () -> Unit, celebrate: Int = 0) {
+    val shape = Ui.card
+    // On a dark screen the scene is dimmed, so its text is always light there.
+    val darkTheme = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+    val textColor = if (darkTheme || timeOfDay.sceneIsDark()) Color(0xFFFFFEF8) else Color(0xFF172E42)
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .windowInsetsPadding(WindowInsets.statusBars)
+            .padding(start = Spacing.screen, end = Spacing.screen, top = Spacing.sm)
+            .height(140.dp)
+            .raised(shape)
+            .clip(shape)
+            .border(cardBorder(), shape),
+    ) {
+        PixelScene(
+            timeOfDay = timeOfDay, modifier = Modifier.fillMaxSize(),
+            dimmed = darkTheme && !timeOfDay.sceneIsDark(), celebrate = celebrate,
+        )
+        Column(modifier = Modifier.padding(start = Spacing.xl, top = Spacing.lg, end = 72.dp)) {
+            Text(date, style = MaterialTheme.typography.labelLarge, color = textColor.copy(alpha = 0.75f))
+            Spacer(Modifier.height(2.dp))
+            Text(
+                text = timeOfDay.greeting.lowercase().replaceFirstChar { it.uppercase() },
+                style = MaterialTheme.typography.headlineLarge,
+                color = textColor,
+                maxLines = 1,
+            )
+        }
+        MomentumCircleButton(
+            icon = AppIcons.resolve("settings"),
+            onClick = onSettings,
+            contentDescription = "Settings",
+            size = 40.dp,
+            modifier = Modifier.align(Alignment.TopEnd).padding(Spacing.md),
+        )
+    }
+}

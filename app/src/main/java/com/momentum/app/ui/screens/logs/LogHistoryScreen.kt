@@ -1,5 +1,25 @@
 package com.momentum.app.ui.screens.logs
 
+import java.util.Locale
+import java.time.format.TextStyle
+import java.time.format.DateTimeFormatter
+import java.time.LocalDate
+import com.momentum.app.ui.theme.parseHexColor
+import com.momentum.app.ui.theme.Hue
+import com.momentum.app.ui.components.TagPill
+import com.momentum.app.ui.components.SheetAction
+import com.momentum.app.ui.components.MomentumSectionHeader
+import com.momentum.app.ui.components.MomentumCard
+import com.momentum.app.ui.components.ActionSheet
+import com.momentum.app.ui.animation.fadingEdges
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.ExperimentalFoundationApi
+import com.momentum.app.ui.sound.SoundEvent
+import com.momentum.app.ui.sound.Sfx
+import com.momentum.app.util.formatAmount
+import com.momentum.app.ui.theme.Ui
+import com.momentum.app.ui.components.MomentumTopBar
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -7,9 +27,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -22,17 +39,12 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.momentum.app.data.model.LogEntity
 import com.momentum.app.ui.components.EmptyState
-import com.momentum.app.ui.components.MomentumDivider
-import com.momentum.app.ui.components.MomentumIconButton
-import com.momentum.app.ui.theme.FeatherIcon
-import com.momentum.app.ui.theme.momentumTopAppBarColors
+import com.momentum.app.ui.theme.AppIcons
 import com.momentum.app.ui.theme.IconSize
-import com.momentum.app.ui.theme.Radius
 import com.momentum.app.ui.theme.Spacing
 import com.momentum.app.util.Analytics
 import com.momentum.app.util.DateUtils
 import com.momentum.app.util.HapticUtils
-import com.momentum.app.util.formatNum
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -79,35 +91,25 @@ fun LogHistoryScreen(
     }
 
     val uniqueLogs = logs.distinctBy { it.id }
-    val grouped = uniqueLogs.groupBy { it.date }.toSortedMap(compareByDescending { it })
+    // Newest day first, under a heading for each month
+    val byMonth = uniqueLogs.groupBy { it.date }.toSortedMap(compareByDescending { it }).entries
+        .groupBy { it.key.take(7) }
+    val accent = parseHexColor(p?.color) ?: MaterialTheme.colorScheme.primary
+    var actionsFor by remember { mutableStateOf<LogEntity?>(null) }
 
     // Summary stats
     val totalEntries = uniqueLogs.size
     val totalAmount = uniqueLogs.sumOf { it.amount }
+    val activeDays = uniqueLogs.map { it.date }.distinct().size
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                colors = momentumTopAppBarColors(),
-                title = {
-                    Column {
-                        Text(p?.name ?: "Log History", maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        if (totalEntries > 0) {
-                            Text(
-                                "$totalEntries ${if (totalEntries == 1) "entry" else "entries"} · ${formatNum(totalAmount)} $unit total",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    }
-                },
-                navigationIcon = {
-                    MomentumIconButton(
-                        icon = Icons.AutoMirrored.Filled.ArrowBack,
-                        onClick = onNavigateBack,
-                        contentDescription = "Back",
-                    )
-                },
+            MomentumTopBar(
+                title = p?.name ?: "Log History",
+                onBack = onNavigateBack,
+                subtitle = "Log history",
+                titleIcon = p?.let { AppIcons.resolve(it.icon) },
+                titleIconTint = accent,
             )
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
@@ -119,65 +121,45 @@ fun LogHistoryScreen(
             ) {
                 EmptyState(
                     title = "No logs yet",
-                    icon = FeatherIcon.resolve("book-open"),
+                    subtitle = "Progress you log on this goal will be listed here",
+                    icon = AppIcons.resolve("book-open"),
                 )
             }
         } else {
             LazyColumn(
                 state = listState,
-                modifier = Modifier.fillMaxSize().padding(padding),
-                contentPadding = PaddingValues(horizontal = Spacing.lg, vertical = Spacing.sm),
+                modifier = Modifier.fillMaxSize().padding(padding).fadingEdges(),
+                contentPadding = PaddingValues(horizontal = Spacing.screen, vertical = Spacing.md),
+                verticalArrangement = Arrangement.spacedBy(Spacing.cardGap),
             ) {
-                grouped.forEach { (date, dateLogs) ->
-                    // Date header — clean, subtle
-                    item(key = "header_$date") {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(top = Spacing.md, bottom = Spacing.xs),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(
-                                DateUtils.formatDisplay(date),
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                            // Day total
-                            val dayTotal = dateLogs.sumOf { it.amount }
-                            Text(
-                                "${formatNum(dayTotal)} $unit",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.primary,
-                            )
+                // What it all adds up to
+                item(key = "summary") {
+                    MomentumCard {
+                        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                            SummaryStat(formatAmount(totalAmount, unit), "Logged", Modifier.weight(1.3f))
+                            SummaryStat(totalEntries.toString(), if (totalEntries == 1) "Entry" else "Entries", Modifier.weight(1f))
+                            SummaryStat(activeDays.toString(), if (activeDays == 1) "Day" else "Days", Modifier.weight(1f))
                         }
                     }
+                }
 
-                    // Grouped card for the day's logs
-                    item(key = "card_$date") {
-                        Card(
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(Radius.md),
-                            colors = CardDefaults.cardColors(
-                                containerColor = MaterialTheme.colorScheme.surface,
-                            ),
-                        ) {
-                            dateLogs.forEachIndexed { index, log ->
-                                LogRow(
-                                    log = log,
-                                    unit = unit,
-                                    onClick = { editingLog = log },
-                                    onDelete = { HapticUtils.error(context); viewModel.deleteLog(log) },
-                                )
-                                if (index < dateLogs.lastIndex) {
-                                    MomentumDivider(
-                                        withPadding = false,
-                                        modifier = Modifier.padding(horizontal = Spacing.md),
-                                    )
-                                }
-                            }
-                        }
+                byMonth.forEach { (month, days) ->
+                    item(key = "month_$month") {
+                        val first = LocalDate.parse("$month-01")
+                        MomentumSectionHeader(
+                            title = first.month.getDisplayName(TextStyle.FULL, Locale.getDefault()) + " " + first.year,
+                        )
+                    }
+                    items(days, key = { "day_${it.key}" }) { (date, dateLogs) ->
+                        DayLogCard(
+                            date = date,
+                            logs = dateLogs,
+                            unit = unit,
+                            accent = accent,
+                            onEdit = { editingLog = it },
+                            onActions = { HapticUtils.medium(context); Sfx.play(SoundEvent.SHEET_OPEN); actionsFor = it },
+                            modifier = Modifier.animateItem(),
+                        )
                     }
                 }
 
@@ -192,61 +174,114 @@ fun LogHistoryScreen(
         }
     }
 
+    actionsFor?.let { log ->
+        ActionSheet(
+            visible = true,
+            title = formatAmount(log.amount, unit) + " \u00B7 " + DateUtils.formatDisplay(log.date),
+            onDismiss = { actionsFor = null },
+            actions = listOf(
+                SheetAction("Edit", AppIcons.resolve("edit-3"), color = Hue.Sky) { editingLog = log },
+                SheetAction("Delete", AppIcons.resolve("trash-2"), destructive = true) {
+                    HapticUtils.error(context); Sfx.play(SoundEvent.DELETED); viewModel.deleteLog(log)
+                },
+            ),
+        )
+    }
+
     EditLogModal(
         log = editingLog,
         unit = unit,
         onDismiss = { editingLog = null },
         onSave = { id, amount, note ->
             HapticUtils.light(context)
+            Sfx.play(SoundEvent.CREATED)
             viewModel.editLog(id, amount, note)
             Toast.makeText(context, "Log updated", Toast.LENGTH_SHORT).show()
         },
     )
 }
 
+/** One figure in the summary card: the number, and what it counts. */
 @Composable
-private fun LogRow(
-    log: LogEntity,
-    unit: String,
-    onClick: () -> Unit,
-    onDelete: () -> Unit,
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(horizontal = Spacing.md, vertical = Spacing.sm),
-        verticalAlignment = Alignment.CenterVertically,
+private fun SummaryStat(value: String, label: String, modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier
+            .clip(Ui.field)
+            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .padding(horizontal = Spacing.sm, vertical = Spacing.md),
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        // Amount — bold, prominent
-        Text(
-            "${formatNum(log.amount)} $unit",
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.Medium,
-            modifier = Modifier.width(100.dp),
-        )
+        Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 1)
+        Spacer(Modifier.height(2.dp))
+        Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
 
-        // Note — fills remaining space
-        if (log.note.isNotBlank()) {
-            Text(
-                log.note,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
-            )
-        } else {
-            Spacer(Modifier.weight(1f))
+/**
+ * One day of logs: the date in a column, then each entry with its amount and note. Tap an
+ * entry to edit it; press and hold for edit and delete. A day with several entries shows
+ * their total.
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun DayLogCard(
+    date: String,
+    logs: List<LogEntity>,
+    unit: String,
+    accent: Color,
+    onEdit: (LogEntity) -> Unit,
+    onActions: (LogEntity) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val day = remember(date) { LocalDate.parse(date) }
+    MomentumCard(modifier = modifier, padding = 0.dp) {
+        Row(
+            modifier = Modifier.padding(start = Spacing.lg, end = Spacing.sm, top = Spacing.md, bottom = Spacing.md),
+            verticalAlignment = Alignment.Top,
+        ) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(40.dp).padding(top = Spacing.xs)) {
+                Text(
+                    day.format(DateTimeFormatter.ofPattern("EEE", Locale.getDefault())),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(day.dayOfMonth.toString(), style = MaterialTheme.typography.titleLarge)
+            }
+            Spacer(Modifier.width(Spacing.sm))
+            Column(modifier = Modifier.weight(1f)) {
+                logs.forEach { log ->
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(Ui.small)
+                            .combinedClickable(
+                                onClickLabel = "Edit",
+                                onLongClickLabel = "More actions",
+                                onClick = { Sfx.play(SoundEvent.TAP); onEdit(log) },
+                                onLongClick = { onActions(log) },
+                            )
+                            .padding(horizontal = Spacing.sm, vertical = Spacing.xs),
+                    ) {
+                        Text(formatAmount(log.amount, unit), style = MaterialTheme.typography.titleMedium)
+                        if (log.note.isNotBlank()) {
+                            Text(
+                                log.note,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
+                }
+            }
+            if (logs.size > 1) {
+                TagPill(
+                    text = formatAmount(logs.sumOf { it.amount }, unit),
+                    color = accent,
+                    modifier = Modifier.padding(top = Spacing.sm, end = Spacing.sm),
+                )
+            }
         }
-
-        // Delete button — subtle
-        MomentumIconButton(
-            icon = FeatherIcon.resolve("trash-2"),
-            onClick = onDelete,
-            contentDescription = "Delete",
-            iconSize = IconSize.sm,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
-        )
     }
 }

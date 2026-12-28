@@ -1,5 +1,7 @@
 package com.momentum.app
 
+import com.momentum.app.ui.sound.Sfx
+import kotlinx.coroutines.launch
 import android.app.Application
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
@@ -27,6 +29,8 @@ import javax.inject.Inject
 class MomentumApp : Application(), Configuration.Provider {
 
     @Inject lateinit var workerFactory: HiltWorkerFactory
+    @Inject lateinit var soundManager: com.momentum.app.ui.sound.SoundManager
+    @Inject lateinit var habitReminders: com.momentum.app.util.HabitReminderScheduler
 
     override val workManagerConfiguration: Configuration
         get() = Configuration.Builder()
@@ -35,8 +39,15 @@ class MomentumApp : Application(), Configuration.Provider {
 
     override fun onCreate() {
         super.onCreate()
+        Sfx.install(soundManager)
+        com.momentum.app.util.NotificationChannels.register(this)
         scheduleDailyBackup()
         registerWidgetThemeListener()
+        // Queue habit reminders again from the database: cheap, and it repairs anything a
+        // restored backup or a cleared work queue left out.
+        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+            runCatching { habitReminders.rescheduleAll() }
+        }
     }
 
     /** Listens for system configuration changes (including dark mode) and refreshes all widgets. */

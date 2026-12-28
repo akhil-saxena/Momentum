@@ -41,6 +41,7 @@ fun ProgressRing(
     strokeWidth: Dp = ComponentSize.progressRingStroke,
     centerText: String = "",
     centerSubtext: String = "",
+    centerTextStyle: androidx.compose.ui.text.TextStyle = MaterialTheme.typography.headlineMedium,
 ) {
     val trackColor = MaterialTheme.colorScheme.outlineVariant
     val animatedProgress = remember { Animatable(0f) }
@@ -91,7 +92,7 @@ fun ProgressRing(
             if (centerText.isNotBlank()) {
                 Text(
                     text = centerText,
-                    style = MaterialTheme.typography.headlineMedium,
+                    style = centerTextStyle,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
             }

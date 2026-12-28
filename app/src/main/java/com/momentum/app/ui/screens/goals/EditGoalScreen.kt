@@ -1,5 +1,16 @@
 package com.momentum.app.ui.screens.goals
 
+import com.momentum.app.ui.sound.SoundEvent
+import com.momentum.app.ui.sound.Sfx
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import com.momentum.app.ui.components.MomentumCircleButton
+import com.momentum.app.ui.components.SheetAction
+import com.momentum.app.ui.components.ActionSheet
+import com.momentum.app.ui.theme.Ui
+import com.momentum.app.ui.components.MomentumCard
+import com.momentum.app.ui.theme.raised
+import com.momentum.app.ui.components.MomentumPickerField
+import com.momentum.app.ui.components.MomentumTopBar
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -36,9 +47,8 @@ import com.momentum.app.ui.components.MomentumIconButton
 import com.momentum.app.ui.components.MomentumOutlinedButton
 import com.momentum.app.ui.components.MomentumTextField
 import com.momentum.app.ui.theme.ComponentSize
-import com.momentum.app.ui.theme.momentumTopAppBarColors
 import com.momentum.app.ui.theme.momentumSwitchColors
-import com.momentum.app.ui.theme.FeatherIcon
+import com.momentum.app.ui.theme.AppIcons
 import com.momentum.app.ui.theme.IconSize
 import com.momentum.app.ui.theme.Radius
 import com.momentum.app.ui.theme.Spacing
@@ -123,6 +133,8 @@ fun EditGoalScreen(
     // Track unsaved changes
     var hasChanges by remember { mutableStateOf(false) }
     var showDiscardDialog by remember { mutableStateOf(false) }
+    var showMoreActions by remember { mutableStateOf(false) }
+    var showDeleteDialog by remember { mutableStateOf(false) }
 
     LaunchedEffect(name, icon, color, unit, targetAmount, startDate, deadline, planningMode, restDays) {
         hasChanges = name != p.name || icon != p.icon || color != p.color || unit != p.unit ||
@@ -142,16 +154,14 @@ fun EditGoalScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                colors = momentumTopAppBarColors(),
-                title = { Text("Edit Goal") },
-                navigationIcon = {
-                    MomentumIconButton(
-                        icon = Icons.AutoMirrored.Filled.ArrowBack,
-                        onClick = {
-                            if (hasChanges) showDiscardDialog = true else onNavigateBack()
-                        },
-                        contentDescription = "Back",
+            MomentumTopBar(
+                title = "Edit Goal",
+                onBack = { if (hasChanges) showDiscardDialog = true else onNavigateBack() },
+                actions = {
+                    MomentumCircleButton(
+                        icon = AppIcons.resolve("more-horizontal"),
+                        onClick = { showMoreActions = true },
+                        contentDescription = "More actions",
                     )
                 },
             )
@@ -162,8 +172,8 @@ fun EditGoalScreen(
                 .fillMaxSize()
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
-                .padding(Spacing.lg),
-            verticalArrangement = Arrangement.spacedBy(Spacing.md),
+                .padding(horizontal = Spacing.screen, vertical = Spacing.lg),
+            verticalArrangement = Arrangement.spacedBy(Spacing.field),
         ) {
             val targetFocusRequester = remember { FocusRequester() }
 
@@ -178,13 +188,13 @@ fun EditGoalScreen(
                     modifier = Modifier
                         .padding(top = Spacing.sm)
                         .size(ComponentSize.goalIconSize)
-                        .clip(CircleShape)
+                        .clip(Ui.badge)
                         .background(selectedColor.copy(alpha = 0.15f))
                         .clickable { showIconPicker = true },
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
-                        imageVector = FeatherIcon.resolve(icon),
+                        imageVector = AppIcons.resolve(icon),
                         contentDescription = "Goal icon",
                         tint = selectedColor,
                         modifier = Modifier.size(ComponentSize.goalIconInnerSize),
@@ -198,7 +208,7 @@ fun EditGoalScreen(
                     modifier = Modifier.weight(1f),
                     isError = nameError,
                     supportingText = if (nameError) "Goal name is required" else null,
-                    keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Next),
+                    keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Next, capitalization = KeyboardCapitalization.Sentences),
                     keyboardActions = KeyboardActions(
                         onNext = { targetFocusRequester.requestFocus() },
                     ),
@@ -209,7 +219,8 @@ fun EditGoalScreen(
             MomentumTextField(
                 value = targetAmount,
                 onValueChange = { targetAmount = it; targetTouched = true },
-                label = "Total target ($unit)",
+                label = "Total target",
+                suffix = unit,
                 modifier = Modifier.focusRequester(targetFocusRequester),
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Decimal,
@@ -224,96 +235,90 @@ fun EditGoalScreen(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
             ) {
-                OutlinedButton(
+                MomentumPickerField(
+                    label = "Start",
+                    value = DateUtils.formatShort(startDate),
                     onClick = { showStartDatePicker = true },
+                    icon = AppIcons.resolve("calendar"),
                     modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(Radius.md),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                ) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("Start", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text(DateUtils.formatShort(startDate), style = MaterialTheme.typography.bodySmall)
-                    }
-                }
-                OutlinedButton(
+                )
+                MomentumPickerField(
+                    label = "Deadline",
+                    value = if (deadline.isNotBlank()) DateUtils.formatShort(deadline) else "None",
                     onClick = { showDeadlinePicker = true },
+                    icon = AppIcons.resolve("flag"),
                     modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(Radius.md),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                ) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("Deadline", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text(
-                            if (deadline.isNotBlank()) DateUtils.formatShort(deadline) else "None",
-                            style = MaterialTheme.typography.bodySmall,
+                )
+            }
+
+            // Planning options, grouped in one card
+            MomentumCard {
+                Column(verticalArrangement = Arrangement.spacedBy(Spacing.field)) {
+                    // 5. Planning mode — toggle
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("Smart Planning", style = MaterialTheme.typography.titleSmall)
+                            Text(
+                                if (planningMode == "smart") "Recalculates daily target based on progress"
+                                else "Fixed daily amount regardless of progress",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        Switch(
+                            colors = momentumSwitchColors(),
+                            checked = planningMode == "smart",
+                            onCheckedChange = { planningMode = if (it) "smart" else "fixed" },
                         )
                     }
-                }
-            }
 
-            // 5. Planning mode — toggle
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text("Smart Planning", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
-                    Text(
-                        if (planningMode == "smart") "Recalculates daily target based on progress"
-                        else "Fixed daily amount regardless of progress",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                Switch(
-                    colors = momentumSwitchColors(),
-                    checked = planningMode == "smart",
-                    onCheckedChange = { planningMode = if (it) "smart" else "fixed" },
-                )
-            }
-
-            // 6. Rest days — toggle to enable, then show weekday picker
-            var restDaysEnabled by remember(p.id) { mutableStateOf(selectedDays.isNotEmpty()) }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text("Rest Days", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
-                    Text("Take days off from your goal", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                Switch(
-                    colors = momentumSwitchColors(),
-                    checked = restDaysEnabled,
-                    onCheckedChange = {
-                        restDaysEnabled = it
-                        if (!it) { selectedDays.clear(); restDays = "[]"; restPreset = "every_day" }
-                    },
-                )
-            }
-            if (restDaysEnabled) {
-                val dayNames = listOf("S", "M", "T", "W", "T", "F", "S")
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceEvenly,
-                ) {
-                    dayNames.forEachIndexed { index, dayName ->
-                        MomentumChip(
-                            selected = index in selectedDays,
-                            onClick = {
-                                if (index in selectedDays) selectedDays.remove(index) else selectedDays.add(index)
-                                restDays = selectedDays.sorted().toString()
+                    // 6. Rest days — toggle to enable, then show weekday picker
+                    var restDaysEnabled by remember(p.id) { mutableStateOf(selectedDays.isNotEmpty()) }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("Rest Days", style = MaterialTheme.typography.titleSmall)
+                            Text("Take days off from your goal", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        Switch(
+                            colors = momentumSwitchColors(),
+                            checked = restDaysEnabled,
+                            onCheckedChange = {
+                                restDaysEnabled = it
+                                if (!it) { selectedDays.clear(); restDays = "[]"; restPreset = "every_day" }
                             },
-                            label = dayName,
-                    )
+                        )
+                    }
+                    if (restDaysEnabled) {
+                        val dayNames = listOf("S", "M", "T", "W", "T", "F", "S")
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceEvenly,
+                        ) {
+                            dayNames.forEachIndexed { index, dayName ->
+                                MomentumChip(
+                                    selected = index in selectedDays,
+                                    onClick = {
+                                        if (index in selectedDays) selectedDays.remove(index) else selectedDays.add(index)
+                                        restDays = selectedDays.sorted().toString()
+                                    },
+                                    label = dayName,
+                            )
+                        }
+                    }
+                    }
                 }
-            }
             }
 
             // 7. Tags section
-            Text("Tags", style = MaterialTheme.typography.labelMedium)
+            Text("Tags", style = MaterialTheme.typography.titleSmall)
             Row(
                 modifier = Modifier.horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
@@ -337,7 +342,8 @@ fun EditGoalScreen(
                 MomentumChip(
                     selected = false,
                     onClick = { showNewTagField = !showNewTagField },
-                    label = "+",
+                    label = "Add tag",
+                    leadingIcon = AppIcons.resolve("plus"),
                 )
             }
             if (showNewTagField) {
@@ -351,7 +357,7 @@ fun EditGoalScreen(
                         onValueChange = { newTagName = it },
                         label = "New tag name",
                         modifier = Modifier.weight(1f),
-                        keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Done),
+                        keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Done, capitalization = KeyboardCapitalization.Sentences),
                         keyboardActions = KeyboardActions(
                             onDone = {
                                 if (newTagName.isNotBlank()) {
@@ -376,9 +382,11 @@ fun EditGoalScreen(
                                 hasChanges = true
                             }
                         },
-                        shape = RoundedCornerShape(Radius.md),
+                        shape = Ui.control,
+                        modifier = Modifier.height(ComponentSize.pillButtonHeight),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                     ) {
-                        Text("Add")
+                        Text("Add", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
                     }
                 }
             }
@@ -401,62 +409,52 @@ fun EditGoalScreen(
                         ),
                         selectedTagIds.toSet(),
                     )
-                    HapticUtils.success(context)
+                    HapticUtils.success(context); Sfx.play(SoundEvent.CREATED)
                     Toast.makeText(context, "Changes saved", Toast.LENGTH_SHORT).show()
                     onNavigateBack()
                 },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(ComponentSize.buttonHeight),
+                    .height(ComponentSize.buttonHeight)
+                    .then(
+                        if (saveEnabled) Modifier.raised(Ui.control, 6.dp)
+                        else Modifier
+                    ),
                 enabled = saveEnabled,
-                shape = RoundedCornerShape(Radius.xxl),
-                colors = ButtonDefaults.buttonColors(containerColor = selectedColor),
+                shape = Ui.control,
             ) {
-                Text("Save Changes", fontWeight = FontWeight.SemiBold)
-            }
-
-            MomentumDivider()
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
-            ) {
-                OutlinedButton(
-                    onClick = { HapticUtils.medium(context); viewModel.archiveGoal(); onNavigateBack() },
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(ComponentSize.buttonHeight),
-                    shape = RoundedCornerShape(Radius.md),
-                ) { Text("Archive") }
-                var showDeleteDialog by remember { mutableStateOf(false) }
-                OutlinedButton(
-                    onClick = { showDeleteDialog = true },
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(ComponentSize.buttonHeight),
-                    shape = RoundedCornerShape(Radius.md),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.5f)),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                ) { Text("Delete") }
-
-                if (showDeleteDialog) {
-                    MomentumDialog(
-                        title = "Delete Goal",
-                        text = "Delete '${name}' and all its logs? This can't be undone.",
-                        confirmText = "Delete",
-                        dismissText = "Cancel",
-                        onConfirm = {
-                            HapticUtils.error(context)
-                            Toast.makeText(context, "Goal deleted permanently", Toast.LENGTH_SHORT).show()
-                            viewModel.deleteGoal()
-                            onGoalDeleted()
-                        },
-                        onDismiss = { showDeleteDialog = false },
-                        isDanger = true,
-                    )
-                }
+                Text("Save Changes", style = MaterialTheme.typography.labelLarge)
             }
         }
+    }
+
+    // Archive and delete sit behind the header's "more" button, away from Save
+    ActionSheet(
+        visible = showMoreActions,
+        title = name.ifBlank { "Goal" },
+        onDismiss = { showMoreActions = false },
+        actions = listOf(
+            SheetAction("Archive", AppIcons.resolve("archive")) {
+                HapticUtils.medium(context); Sfx.play(SoundEvent.ARCHIVED); viewModel.archiveGoal(); onNavigateBack()
+            },
+            SheetAction("Delete", AppIcons.resolve("trash-2"), destructive = true) { showDeleteDialog = true },
+        ),
+    )
+    if (showDeleteDialog) {
+        MomentumDialog(
+            title = "Delete goal?",
+            text = "Delete '${name}' and all its logs? This can't be undone.",
+            confirmText = "Delete",
+            dismissText = "Cancel",
+            onConfirm = {
+                HapticUtils.error(context); Sfx.play(SoundEvent.DELETED)
+                Toast.makeText(context, "Goal deleted permanently", Toast.LENGTH_SHORT).show()
+                viewModel.deleteGoal()
+                onGoalDeleted()
+            },
+            onDismiss = { showDeleteDialog = false },
+            isDanger = true,
+        )
     }
 
     // Icon/color picker
@@ -483,7 +481,7 @@ fun EditGoalScreen(
             confirmButton = {
                 TextButton(onClick = {
                     state.selectedDateMillis?.let {
-                        startDate = Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()).toLocalDate().toString()
+                        startDate = Instant.ofEpochMilli(it).atZone(java.time.ZoneOffset.UTC).toLocalDate().toString()
                     }
                     showStartDatePicker = false
                 }) { Text("OK") }
@@ -504,7 +502,7 @@ fun EditGoalScreen(
             confirmButton = {
                 TextButton(onClick = {
                     state.selectedDateMillis?.let {
-                        deadline = Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()).toLocalDate().toString()
+                        deadline = Instant.ofEpochMilli(it).atZone(java.time.ZoneOffset.UTC).toLocalDate().toString()
                     }
                     showDeadlinePicker = false
                 }) { Text("OK") }

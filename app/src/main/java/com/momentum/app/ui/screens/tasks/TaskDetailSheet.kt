@@ -1,10 +1,14 @@
 package com.momentum.app.ui.screens.tasks
 
+import com.momentum.app.util.formatClockTime
+import com.momentum.app.ui.components.MomentumSegmented
+import com.momentum.app.ui.theme.parseHexColor
+import com.momentum.app.ui.components.ChoiceGroup
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Repeat
+import androidx.compose.material.icons.rounded.Repeat
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -15,7 +19,7 @@ import com.momentum.app.ui.components.MomentumButton
 import com.momentum.app.ui.components.MomentumChip
 import com.momentum.app.ui.components.MomentumDialog
 import com.momentum.app.ui.components.MomentumTextField
-import com.momentum.app.ui.theme.FeatherIcon
+import com.momentum.app.ui.theme.AppIcons
 import com.momentum.app.ui.theme.Spacing
 import com.momentum.app.util.DateUtils
 
@@ -58,10 +62,10 @@ fun TaskDetailSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = Spacing.xxl, vertical = Spacing.lg),
-            verticalArrangement = Arrangement.spacedBy(Spacing.md),
+                .padding(start = Spacing.sheet, end = Spacing.sheet, top = Spacing.xs, bottom = Spacing.sheet),
+            verticalArrangement = Arrangement.spacedBy(Spacing.field),
         ) {
-            Text(if (readOnly) "Task Details" else "Edit Task", style = MaterialTheme.typography.titleMedium)
+            Text(if (readOnly) "Task Details" else "Edit Task", style = MaterialTheme.typography.headlineSmall)
 
             // Title
             if (readOnly) {
@@ -84,13 +88,26 @@ fun TaskDetailSheet(
                         Text("Goal: $goalName", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 } else {
-                    Row(
-                        modifier = Modifier.horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
-                    ) {
-                        MomentumChip(selected = selectedGoalId == null, onClick = { selectedGoalId = null }, label = "None")
-                        goals.forEach { goal ->
-                            MomentumChip(selected = selectedGoalId == goal.id, onClick = { selectedGoalId = goal.id }, label = goal.name)
+                    ChoiceGroup(label = "Goal") {
+                        Row(
+                            modifier = Modifier.horizontalScroll(rememberScrollState()),
+                            horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                        ) {
+                            MomentumChip(
+                                selected = selectedGoalId == null,
+                                onClick = { selectedGoalId = null },
+                                label = "None",
+                                accentColor = MaterialTheme.colorScheme.outline,
+                            )
+                            goals.forEach { goal ->
+                                MomentumChip(
+                                    selected = selectedGoalId == goal.id,
+                                    onClick = { selectedGoalId = goal.id },
+                                    label = goal.name,
+                                    leadingIcon = AppIcons.resolve(goal.icon),
+                                    accentColor = parseHexColor(goal.color) ?: MaterialTheme.colorScheme.primary,
+                                )
+                            }
                         }
                     }
                 }
@@ -107,46 +124,36 @@ fun TaskDetailSheet(
                     Text(details.joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             } else {
-                Row(
-                    modifier = Modifier.horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
-                ) {
-                    MomentumChip(
-                        selected = dueDate != null,
-                        onClick = { showDatePicker = true },
-                        label = dueDate?.let { DateUtils.formatFriendly(it) } ?: "Date",
-                        leadingIcon = FeatherIcon.resolve("calendar"),
-                    )
-                    MomentumChip(
-                        selected = dueTime.isNotBlank(),
-                        onClick = {
-                            if (dueDate == null) dueDate = DateUtils.today()
-                            showTimePicker = true
-                        },
-                        label = if (dueTime.isNotBlank()) dueTime else "Time",
-                        leadingIcon = FeatherIcon.resolve("clock"),
-                    )
-                    var showRecurrenceMenu by remember { mutableStateOf(false) }
-                    val recurrenceLabel = when (recurring) {
-                        "daily" -> "Daily"
-                        "weekly" -> "Weekly"
-                        "monthly" -> "Monthly"
-                        else -> "Repeat"
-                    }
-                    Box {
+                ChoiceGroup(label = "When") {
+                    Row(
+                        modifier = Modifier.horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                    ) {
                         MomentumChip(
-                            selected = recurring != "none",
-                            onClick = { showRecurrenceMenu = true },
-                            label = recurrenceLabel,
-                            leadingIcon = Icons.Default.Repeat,
+                            selected = dueDate != null,
+                            onClick = { showDatePicker = true },
+                            label = dueDate?.let { DateUtils.formatFriendly(it) } ?: "Date",
+                            leadingIcon = AppIcons.resolve("calendar"),
+                            accentColor = MaterialTheme.colorScheme.primary,
                         )
-                        DropdownMenu(expanded = showRecurrenceMenu, onDismissRequest = { showRecurrenceMenu = false }) {
-                            DropdownMenuItem(text = { Text("No repeat") }, onClick = { recurring = "none"; showRecurrenceMenu = false })
-                            DropdownMenuItem(text = { Text("Daily") }, onClick = { recurring = "daily"; showRecurrenceMenu = false })
-                            DropdownMenuItem(text = { Text("Weekly") }, onClick = { recurring = "weekly"; showRecurrenceMenu = false })
-                            DropdownMenuItem(text = { Text("Monthly") }, onClick = { recurring = "monthly"; showRecurrenceMenu = false })
-                        }
+                        MomentumChip(
+                            selected = dueTime.isNotBlank(),
+                            onClick = {
+                                if (dueDate == null) dueDate = DateUtils.today()
+                                showTimePicker = true
+                            },
+                            label = if (dueTime.isNotBlank()) formatClockTime(dueTime) else "Time",
+                            leadingIcon = AppIcons.resolve("clock"),
+                            accentColor = MaterialTheme.colorScheme.primary,
+                        )
                     }
+                }
+                ChoiceGroup(label = "Repeat") {
+                    MomentumSegmented(
+                        options = listOf("none" to "Never", "daily" to "Daily", "weekly" to "Weekly", "monthly" to "Monthly"),
+                        selected = recurring,
+                        onSelect = { recurring = it },
+                    )
                 }
             }
 
@@ -205,7 +212,7 @@ fun TaskDetailSheet(
                     TextButton(onClick = {
                         state.selectedDateMillis?.let { millis ->
                             dueDate = java.time.Instant.ofEpochMilli(millis)
-                                .atZone(java.time.ZoneId.systemDefault())
+                                .atZone(java.time.ZoneOffset.UTC)
                                 .toLocalDate().toString()
                         }
                         showDatePicker = false

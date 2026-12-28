@@ -1,5 +1,11 @@
 package com.momentum.app.ui.screens.onboarding
 
+import com.momentum.app.ui.components.IconBadge
+import com.momentum.app.ui.components.MomentumButton
+import com.momentum.app.ui.theme.Hue
+import androidx.compose.ui.graphics.Color
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -20,7 +26,7 @@ import androidx.compose.ui.unit.dp
 import com.momentum.app.ui.animation.MomentumMotion
 import com.momentum.app.ui.animation.bounceOnClick
 import com.momentum.app.ui.theme.ComponentSize
-import com.momentum.app.ui.theme.FeatherIcon
+import com.momentum.app.ui.theme.AppIcons
 import com.momentum.app.ui.theme.IconSize
 import com.momentum.app.ui.theme.Spacing
 import kotlinx.coroutines.delay
@@ -28,6 +34,7 @@ import kotlinx.coroutines.launch
 
 private data class OnboardingPage(
     val icon: ImageVector,
+    val color: Color,
     val title: String,
     val subtitle: String,
 )
@@ -46,18 +53,21 @@ fun OnboardingScreen(onComplete: () -> Unit) {
     val pages = remember {
         listOf(
             OnboardingPage(
-                icon = FeatherIcon.resolve("target"),
-                title = "Track What Matters",
+                icon = AppIcons.resolve("target"),
+                color = Hue.Berry,
+                title = "Track what matters",
                 subtitle = "Set goals for reading, fitness, learning \u2014 anything with measurable progress",
             ),
             OnboardingPage(
-                icon = FeatherIcon.resolve("trending-up"),
-                title = "Build Consistency",
+                icon = AppIcons.resolve("flame"),
+                color = Hue.Sun,
+                title = "Build consistency",
                 subtitle = "Log daily progress, build streaks, and watch your habits stick",
             ),
             OnboardingPage(
-                icon = FeatherIcon.resolve("award"),
-                title = "See Your Growth",
+                icon = AppIcons.resolve("bar-chart-2"),
+                color = Hue.Leaf,
+                title = "See your growth",
                 subtitle = "Charts, heatmaps, and insights show how far you\u2019ve come",
             ),
         )
@@ -83,7 +93,7 @@ fun OnboardingScreen(onComplete: () -> Unit) {
             ) {
                 Text(
                     "Skip",
-                    style = MaterialTheme.typography.bodyLarge,
+                    style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
@@ -111,9 +121,10 @@ fun OnboardingScreen(onComplete: () -> Unit) {
             ) {
                 repeat(pages.size) { index ->
                     val isActive = pagerState.currentPage == index
+                    val dotWidth by animateDpAsState(if (isActive) 24.dp else 8.dp, label = "dot")
                     Box(
                         modifier = Modifier
-                            .size(if (isActive) 10.dp else 8.dp)
+                            .size(width = dotWidth, height = 8.dp)
                             .clip(CircleShape)
                             .background(
                                 if (isActive) MaterialTheme.colorScheme.primary
@@ -123,26 +134,15 @@ fun OnboardingScreen(onComplete: () -> Unit) {
                 }
             }
 
-            // Get Started button — last page only
-            if (isLastPage) {
-                Button(
-                    onClick = onComplete,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = Spacing.xxxl)
-                        .height(ComponentSize.buttonHeight)
-                        .bounceOnClick(),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                    ),
-                ) {
-                    Text(
-                        "Get Started",
-                        style = MaterialTheme.typography.bodyLarge,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                }
-            }
+            // One button in the same place on every page, so nothing jumps on the last one
+            MomentumButton(
+                text = if (isLastPage) "Get started" else "Next",
+                onClick = {
+                    if (isLastPage) onComplete()
+                    else coroutineScope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) }
+                },
+                modifier = Modifier.padding(horizontal = Spacing.screen),
+            )
 
             Spacer(modifier = Modifier.height(Spacing.xxxl))
             Spacer(modifier = Modifier.navigationBarsPadding())
@@ -182,31 +182,28 @@ private fun OnboardingPageContent(page: OnboardingPage) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Icon(
-            imageVector = page.icon,
-            contentDescription = null,
-            modifier = Modifier
-                .size(80.dp)
-                .graphicsLayer {
-                    alpha = iconAlpha.value
-                    scaleX = iconScale.value
-                    scaleY = iconScale.value
-                },
-            tint = MaterialTheme.colorScheme.primary,
+        IconBadge(
+            icon = page.icon,
+            color = page.color,
+            size = 120.dp,
+            modifier = Modifier.graphicsLayer {
+                alpha = iconAlpha.value
+                scaleX = iconScale.value
+                scaleY = iconScale.value
+            },
         )
 
         Spacer(modifier = Modifier.height(Spacing.xxxl))
 
         Text(
             text = page.title,
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold,
+            style = MaterialTheme.typography.headlineLarge,
             textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.onBackground,
             modifier = Modifier.graphicsLayer { alpha = titleAlpha.value },
         )
 
-        Spacer(modifier = Modifier.height(Spacing.lg))
+        Spacer(modifier = Modifier.height(Spacing.md))
 
         Text(
             text = page.subtitle,
@@ -214,7 +211,7 @@ private fun OnboardingPageContent(page: OnboardingPage) {
             textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier
-                .padding(horizontal = Spacing.lg)
+                .padding(horizontal = Spacing.screen)
                 .graphicsLayer { alpha = subtitleAlpha.value },
         )
     }

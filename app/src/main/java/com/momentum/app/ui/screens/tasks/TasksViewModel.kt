@@ -30,7 +30,7 @@ class TasksViewModel @Inject constructor(
     private val projectRepo: ProjectRepository,
     val soundManager: SoundManager,
     private val settingsDao: SettingsDao,
-    @dagger.hilt.android.qualifiers.ApplicationContext private val context: android.content.Context,
+    private val widgetSync: com.momentum.app.widget.WidgetSync,
 ) : ViewModel() {
 
     private val _goals = MutableStateFlow<List<ProjectEntity>>(emptyList())
@@ -101,21 +101,7 @@ class TasksViewModel @Inject constructor(
                         }
                     }.thenBy { it.task.dueDate ?: "" }
                 )
-                // Write to SharedPrefs for widget — include completed for strikethrough
-                val widgetTasks = _tasks.value.map { twg ->
-                    com.momentum.app.widget.WidgetTaskData(
-                        id = twg.task.id,
-                        title = twg.task.title,
-                        goalId = twg.task.goalId,
-                        goalColor = twg.goalColor,
-                        dueDate = twg.task.dueDate,
-                        isCompleted = twg.task.completedAt != null,
-                    )
-                }
-                com.momentum.app.widget.WidgetDataProvider.writeTasks(context, widgetTasks)
-                // Notify widgets to refresh
-                context.sendBroadcast(android.content.Intent("com.momentum.goals.WIDGET_REFRESH")
-                    .setPackage(context.packageName))
+                widgetSync.sync()
             }
         }
         archivedJob = viewModelScope.launch {

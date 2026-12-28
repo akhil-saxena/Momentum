@@ -1,8 +1,12 @@
 package com.momentum.app.ui.screens.tasks
 
+import com.momentum.app.util.formatClockTime
+import com.momentum.app.ui.components.MomentumSegmented
+import com.momentum.app.ui.theme.parseHexColor
+import com.momentum.app.ui.components.ChoiceGroup
 import androidx.activity.compose.BackHandler
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Repeat
+import androidx.compose.material.icons.rounded.Repeat
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -17,7 +21,7 @@ import com.momentum.app.ui.components.MomentumButton
 import com.momentum.app.ui.components.MomentumChip
 import com.momentum.app.ui.components.MomentumDialog
 import com.momentum.app.ui.components.MomentumTextField
-import com.momentum.app.ui.theme.FeatherIcon
+import com.momentum.app.ui.theme.AppIcons
 import com.momentum.app.util.DateUtils
 import com.momentum.app.ui.theme.Spacing
 
@@ -29,6 +33,7 @@ import com.momentum.app.ui.theme.Spacing
  * @param onDismiss called when the sheet should close
  * @param onSubmit called with (title, dueDate, dueTime, goalId, notes, recurring) on task creation
  * @param goals list of active goals for the goal-picker chips
+ * @param initialDate date the sheet starts with, shown on the Date chip; null starts undated
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -37,6 +42,7 @@ fun QuickTaskSheet(
     onDismiss: () -> Unit,
     onSubmit: (title: String, dueDate: String?, dueTime: String?, goalId: String?, notes: String?, recurring: String?) -> Unit,
     goals: List<ProjectEntity>,
+    initialDate: String? = null,
 ) {
     var title by remember { mutableStateOf("") }
     var dueDate by remember { mutableStateOf<String?>(null) }
@@ -59,6 +65,10 @@ fun QuickTaskSheet(
         if (hasChanges) showDiscardDialog = true else { resetFields(); onDismiss() }
     }
 
+    LaunchedEffect(visible, initialDate) {
+        if (visible && dueDate == null) dueDate = initialDate
+    }
+
     MomentumBottomSheet(visible = visible, onDismiss = { handleDismiss() }) {
         val focusRequester = remember { FocusRequester() }
         LaunchedEffect(Unit) { focusRequester.requestFocus() }
@@ -68,10 +78,10 @@ fun QuickTaskSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = Spacing.xxl, vertical = Spacing.lg),
-            verticalArrangement = Arrangement.spacedBy(Spacing.md),
+                .padding(start = Spacing.sheet, end = Spacing.sheet, top = Spacing.xs, bottom = Spacing.sheet),
+            verticalArrangement = Arrangement.spacedBy(Spacing.field),
         ) {
-            Text("New Task", style = MaterialTheme.typography.titleMedium)
+            Text("New Task", style = MaterialTheme.typography.headlineSmall)
 
             MomentumTextField(
                 value = title,
@@ -83,78 +93,56 @@ fun QuickTaskSheet(
 
             // Goal picker (scrollable)
             if (goals.isNotEmpty()) {
-                Row(
-                    modifier = Modifier.horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
-                ) {
-                    goals.forEach { goal ->
-                        MomentumChip(
-                            selected = selectedGoalId == goal.id,
-                            onClick = { selectedGoalId = if (selectedGoalId == goal.id) null else goal.id },
-                            label = goal.name,
-                        )
+                ChoiceGroup(label = "Goal") {
+                    Row(
+                        modifier = Modifier.horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                    ) {
+                        goals.forEach { goal ->
+                            MomentumChip(
+                                selected = selectedGoalId == goal.id,
+                                onClick = { selectedGoalId = if (selectedGoalId == goal.id) null else goal.id },
+                                label = goal.name,
+                                leadingIcon = AppIcons.resolve(goal.icon),
+                                accentColor = parseHexColor(goal.color) ?: MaterialTheme.colorScheme.primary,
+                            )
+                        }
                     }
                 }
             }
 
-            // Date, time, recurrence in one row
-            Row(
-                modifier = Modifier.horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
-            ) {
-                MomentumChip(
-                    selected = dueDate != null,
-                    onClick = { showDatePicker = true },
-                    label = dueDate?.let { DateUtils.formatFriendly(it) } ?: "Date",
-                    leadingIcon = FeatherIcon.resolve("calendar"),
-                )
-                MomentumChip(
-                    selected = dueTime.isNotBlank(),
-                    onClick = {
-                        // Auto-set date to today if not set
-                        if (dueDate == null) dueDate = DateUtils.today()
-                        showTimePicker = true
-                    },
-                    label = if (dueTime.isNotBlank()) dueTime else "Time",
-                    leadingIcon = FeatherIcon.resolve("clock"),
-                )
-                // Recurrence — chip with dropdown menu
-                var showRecurrenceMenu by remember { mutableStateOf(false) }
-                val recurrenceLabel = when (recurring) {
-                    "daily" -> "Daily"
-                    "weekly" -> "Weekly"
-                    "monthly" -> "Monthly"
-                    else -> "Repeat"
-                }
-                Box {
+            // When: date, time and repeat, each showing its value once set
+            ChoiceGroup(label = "When") {
+                Row(
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                ) {
                     MomentumChip(
-                        selected = recurring != "none",
-                        onClick = { showRecurrenceMenu = true },
-                        label = recurrenceLabel,
-                        leadingIcon = Icons.Default.Repeat,
+                        selected = dueDate != null,
+                        onClick = { showDatePicker = true },
+                        label = dueDate?.let { DateUtils.formatFriendly(it) } ?: "Date",
+                        leadingIcon = AppIcons.resolve("calendar"),
+                        accentColor = MaterialTheme.colorScheme.primary,
                     )
-                    DropdownMenu(
-                        expanded = showRecurrenceMenu,
-                        onDismissRequest = { showRecurrenceMenu = false },
-                    ) {
-                        DropdownMenuItem(
-                            text = { Text("No repeat") },
-                            onClick = { recurring = "none"; showRecurrenceMenu = false },
-                        )
-                        DropdownMenuItem(
-                            text = { Text("Daily") },
-                            onClick = { recurring = "daily"; showRecurrenceMenu = false },
-                        )
-                        DropdownMenuItem(
-                            text = { Text("Weekly") },
-                            onClick = { recurring = "weekly"; showRecurrenceMenu = false },
-                        )
-                        DropdownMenuItem(
-                            text = { Text("Monthly") },
-                            onClick = { recurring = "monthly"; showRecurrenceMenu = false },
-                        )
-                    }
+                    MomentumChip(
+                        selected = dueTime.isNotBlank(),
+                        onClick = {
+                            // A time needs a date: use the caller's day, else today
+                            if (dueDate == null) dueDate = initialDate ?: DateUtils.today()
+                            showTimePicker = true
+                        },
+                        label = if (dueTime.isNotBlank()) formatClockTime(dueTime) else "Time",
+                        leadingIcon = AppIcons.resolve("clock"),
+                        accentColor = MaterialTheme.colorScheme.primary,
+                    )
                 }
+            }
+            ChoiceGroup(label = "Repeat") {
+                MomentumSegmented(
+                    options = listOf("none" to "Never", "daily" to "Daily", "weekly" to "Weekly", "monthly" to "Monthly"),
+                    selected = recurring,
+                    onSelect = { recurring = it },
+                )
             }
 
             MomentumTextField(
@@ -198,7 +186,7 @@ fun QuickTaskSheet(
                     TextButton(onClick = {
                         state.selectedDateMillis?.let { millis ->
                             val date = java.time.Instant.ofEpochMilli(millis)
-                                .atZone(java.time.ZoneId.systemDefault())
+                                .atZone(java.time.ZoneOffset.UTC)
                                 .toLocalDate()
                             dueDate = date.toString()
                         }

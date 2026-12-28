@@ -62,7 +62,7 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for full details.
 | DI | Hilt |
 | Background | WorkManager |
 | Widgets | RemoteViews (Goals, Tasks, Log) + Glance (Quote) |
-| Icons | Feather Icons |
+| Icons | Material Icons (Rounded) |
 | Cloud | Google Drive API + Google Sign-In |
 | Serialization | kotlinx-serialization + Gson |
 | Build | Gradle (KTS) |

@@ -39,6 +39,49 @@ class MilestoneEngineTest {
     }
 
     @Test
+    fun `milestone with no resolvable target stays pending`() {
+        val milestone = MilestoneEntity(
+            id = "m0",
+            projectId = "p1",
+            name = "No target",
+            date = "2026-03-20",
+            targetPercent = null,
+            targetUnits = null,
+        )
+
+        val result = MilestoneEngine.evaluate(
+            milestones = listOf(milestone),
+            totalLogged = 0.0,
+            project = testProject,
+            todayStr = "2026-03-14",
+        )
+
+        assertEquals("pending", result.milestones[0].status)
+        assertFalse("target-less milestone must not fire the completion confetti", result.justCompleted)
+    }
+
+    @Test
+    fun `percent milestone on a project with no total stays pending`() {
+        val milestone = MilestoneEntity(
+            id = "m0b",
+            projectId = "p1",
+            name = "Halfway",
+            date = "2026-03-20",
+            targetPercent = 50.0,
+        )
+
+        val result = MilestoneEngine.evaluate(
+            milestones = listOf(milestone),
+            totalLogged = 5.0,
+            project = testProject.copy(totalTarget = null),
+            todayStr = "2026-03-14",
+        )
+
+        assertEquals("pending", result.milestones[0].status)
+        assertFalse(result.justCompleted)
+    }
+
+    @Test
     fun `marks milestone missed when date has passed`() {
         val milestone = MilestoneEntity(
             id = "m2",

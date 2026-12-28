@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -8,32 +10,55 @@ plugins {
     id("com.google.gms.google-services")
 }
 
+// Release signing credentials are read from keystore.properties (git-ignored) or, for CI, from
+// the matching environment variables. They used to be hardcoded in this tracked build file,
+// which published the upload-key password to anyone with repository access.
+val keystorePropsFile = rootProject.file("keystore.properties")
+val keystoreProps = Properties().apply {
+    if (keystorePropsFile.exists()) keystorePropsFile.inputStream().use { load(it) }
+}
+
+fun signingValue(key: String, env: String): String? =
+    keystoreProps.getProperty(key) ?: System.getenv(env)
+
+val releaseStoreFile = signingValue("storeFile", "MOMENTUM_STORE_FILE") ?: "../momentum-release.jks"
+val releaseStorePassword = signingValue("storePassword", "MOMENTUM_STORE_PASSWORD")
+val releaseKeyAlias = signingValue("keyAlias", "MOMENTUM_KEY_ALIAS") ?: "momentum"
+val releaseKeyPassword = signingValue("keyPassword", "MOMENTUM_KEY_PASSWORD")
+val canSignRelease = releaseStorePassword != null &&
+    releaseKeyPassword != null &&
+    rootProject.file(releaseStoreFile).exists()
+
 android {
     namespace = "com.momentum.app"
-    compileSdk = 35
+    compileSdk = 36
     ndkVersion = "30.0.14904198"
 
     signingConfigs {
-        create("release") {
-            storeFile = file("../momentum-release.jks")
-            storePassword = "momentum2026"
-            keyAlias = "momentum"
-            keyPassword = "momentum2026"
+        if (canSignRelease) {
+            create("release") {
+                storeFile = rootProject.file(releaseStoreFile)
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
         }
     }
 
     defaultConfig {
         applicationId = "com.momentum.goals"
         minSdk = 26
-        targetSdk = 35
-        versionCode = 10
-        versionName = "1.1.0"
+        targetSdk = 36
+        versionCode = 11
+        versionName = "1.2.0"
     }
 
     buildTypes {
         release {
             isMinifyEnabled = true
-            signingConfig = signingConfigs.getByName("release")
+            // Absent credentials leaves the build unsigned rather than failing configuration,
+            // so a fresh clone can still run `assembleDebug` and the unit tests.
+            signingConfig = if (canSignRelease) signingConfigs.getByName("release") else null
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             ndk { debugSymbolLevel = "FULL" }
         }
@@ -104,8 +129,6 @@ dependencies {
     // Material Icons Extended
     implementation("androidx.compose.material:material-icons-extended")
 
-    // Feather Icons (compose-icons)
-    implementation("br.com.devsrsouza.compose.icons:feather:1.1.1")
 
     // WorkManager (for notifications)
     implementation("androidx.work:work-runtime-ktx:2.10.0")

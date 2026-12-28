@@ -40,6 +40,18 @@ class GoogleDriveRepository(private val context: Context) {
     fun isInitialized(): Boolean = driveService != null
 
     /**
+     * Drops the authenticated Drive client.
+     *
+     * Must be called on sign-out: this repository is a `@Singleton`, so without it
+     * [isInitialized] keeps returning true for the rest of the process lifetime and the
+     * scheduled [com.momentum.app.util.BackupWorker] carries on uploading to the account the
+     * user just disconnected.
+     */
+    fun clear() {
+        driveService = null
+    }
+
+    /**
      * Finds or creates the "Momentum Backups" folder in the user's Drive.
      *
      * @return the folder's Drive file ID.
@@ -74,15 +86,15 @@ class GoogleDriveRepository(private val context: Context) {
      * @param jsonContent the JSON string to upload.
      * @return the newly created file's Drive ID.
      */
-    suspend fun uploadBackup(folderId: String, fileName: String, jsonContent: String): String =
+    suspend fun uploadBackup(folderId: String, fileName: String, content: ByteArray, mimeType: String): String =
         withContext(Dispatchers.IO) {
             val drive = driveService ?: throw IllegalStateException("Drive not initialized")
             val metadata = DriveFile().apply {
                 name = fileName
                 parents = listOf(folderId)
             }
-            val content = ByteArrayContent.fromString("application/json", jsonContent)
-            drive.files().create(metadata, content).setFields("id").execute().id
+            val media = ByteArrayContent(mimeType, content)
+            drive.files().create(metadata, media).setFields("id").execute().id
         }
 
     /**
@@ -107,11 +119,11 @@ class GoogleDriveRepository(private val context: Context) {
      * @param fileId the Drive file ID to download.
      * @return the file contents as a string.
      */
-    suspend fun downloadBackup(fileId: String): String = withContext(Dispatchers.IO) {
+    suspend fun downloadBackup(fileId: String): ByteArray = withContext(Dispatchers.IO) {
         val drive = driveService ?: throw IllegalStateException("Drive not initialized")
         val outputStream = java.io.ByteArrayOutputStream()
         drive.files().get(fileId).executeMediaAndDownloadTo(outputStream)
-        outputStream.toString("UTF-8")
+        outputStream.toByteArray()
     }
 
     /**

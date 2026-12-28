@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
+    <!-- For the journal lock: the system prompt for fingerprint, face or screen lock. -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
@@ -20,6 +22,7 @@
         android:theme="@style/Theme.Momentum.Splash">
         <activity
             android:name=".MainActivity"
+            tools:ignore="DiscouragedApi,LockedOrientationActivity"
             android:exported="true"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
@@ -30,10 +33,12 @@
 
         <activity
             android:name=".widget.LogWidgetConfigActivity"
+            android:theme="@style/Theme.Momentum"
             android:exported="true" />
 
         <activity
             android:name=".widget.TasksWidgetConfigActivity"
+            android:theme="@style/Theme.Momentum"
             android:exported="true" />
 
         <service
@@ -43,6 +48,16 @@
 
         <service
             android:name=".widget.TaskListService"
+            android:permission="android.permission.BIND_REMOTEVIEWS"
+            android:exported="false" />
+
+        <service
+            android:name=".widget.NoteListService"
+            android:permission="android.permission.BIND_REMOTEVIEWS"
+            android:exported="false" />
+
+        <service
+            android:name=".widget.HabitListService"
             android:permission="android.permission.BIND_REMOTEVIEWS"
             android:exported="false" />
 
@@ -73,7 +88,12 @@
                 tools:node="remove" />
         </provider>
 
-<receiver
+<!-- The buttons on Momentum's notifications; only the app's own notifications call it. -->
+        <receiver
+            android:name=".util.NotificationActionReceiver"
+            android:exported="false" />
+
+        <receiver
             android:name=".widget.GoalDetailsWidget"
             android:label="Goals"
             android:exported="true">
@@ -84,6 +104,33 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/goal_details_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.NotesWidget"
+            android:label="Notes"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.momentum.goals.WIDGET_REFRESH" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/notes_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.HabitsWidget"
+            android:label="Habits"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.momentum.goals.WIDGET_REFRESH" />
+                <action android:name="com.momentum.goals.STEP_HABIT" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/habits_widget_info" />
         </receiver>
 
         <receiver

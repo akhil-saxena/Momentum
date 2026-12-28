@@ -141,6 +141,9 @@ data class DayInfo(
     val goalActivityCount: Int = 0,
     val goalStripes: List<GoalStripe> = emptyList(),
     val taskDots: List<TaskDot> = emptyList(),
+    /** Habits scheduled that day, and how many of them reached their count. */
+    val habitCount: Int = 0,
+    val habitsDone: Int = 0,
 )
 
 /** Per-goal breakdown of logged work for a single day. */
@@ -149,6 +152,7 @@ data class DayGoalSummary(
     val goalColor: String,
     val goalUnit: String,
     val logged: Double,
+    val goalIcon: String = "target",
 )
 
 /** Full detail view for a selected calendar day, including logs, tasks, and goal breakdowns. */
@@ -164,38 +168,8 @@ data class DayDetail(
 
 // ── Analytics models ────────────────────────────────────────────────
 
-/** Overall productivity score with breakdown. */
-data class ProductivityScore(
-    val score: Int,
-    val trend: ScoreTrend,
-    val consistency: Float,
-    val pace: Float,
-    val bestStreak: Int,
-)
-
-/** Direction of productivity score change vs previous period. */
+/** Whether a goal's strength is rising, falling or steady against last week. */
 enum class ScoreTrend { UP, DOWN, STABLE }
-
-/** Single data point for the weekly bar chart. */
-data class WeeklyTrendPoint(
-    val weekLabel: String,
-    val totalLogged: Double,
-)
-
-/** Per-goal share of total logged work. */
-data class GoalDistributionItem(
-    val name: String,
-    val color: String,
-    val totalLogged: Double,
-    val percentage: Float,
-)
-
-/** Average logged amount per day of week. */
-data class DayOfWeekPoint(
-    val dayName: String,
-    val dayIndex: Int,
-    val avgLogged: Double,
-)
 
 /** Daily logged amount with optional target pace overlay. */
 data class DailyTrendPoint(
@@ -214,21 +188,6 @@ data class GoalStats(
     val avgFrequencyDays: Double = 0.0,
     val progressPercent: Int = 0,
     val paceStatus: String? = null,
-)
-
-/** Aggregated data for the weekly digest card on the Goals screen. */
-data class WeeklyDigestData(
-    val totalLogged: Double,
-    val totalUnit: String,
-    val perUnitBreakdown: List<Pair<String, String>> = emptyList(), // unit → formatted amount
-    val tasksCompleted: Int = 0,
-    val totalTasks: Int = 0,
-    val bestDayName: String?,
-    val bestDayAmount: Double,
-    val activeGoals: Int,
-    val weekOverWeekChange: Float,
-    val streakCallout: String?,
-    val encouragement: String,
 )
 
 /** Goal strength score using exponential smoothing — resilient to occasional misses. */
@@ -254,15 +213,3 @@ data class GoalProjectionInfo(
 /** Color tier for goal projection chip. */
 enum class ProjectionTier { GREEN, YELLOW, ORANGE, RED }
 
-/** A natural-language insight card. */
-data class InsightCard(
-    val emoji: String,
-    val title: String,
-    val subtitle: String,
-)
-
-/** Weekly completion rate data point — % of daily targets hit. */
-data class CompletionRatePoint(
-    val weekLabel: String,
-    val hitRate: Float,  // 0-1
-)

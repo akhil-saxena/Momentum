@@ -14,6 +14,12 @@ import java.time.format.DateTimeFormatter
  */
 object StreakEngine {
 
+    /**
+     * Maximum number of days walked backwards from today. Callers use this to size the log
+     * window they fetch — anything older can never affect the result.
+     */
+    const val STREAK_LOOKBACK_DAYS = 60L
+
     private val dateFmt = DateTimeFormatter.ISO_LOCAL_DATE
 
     /**
@@ -68,7 +74,7 @@ object StreakEngine {
         }
 
         var streak = 0
-        for (i in 0 until 60) {
+        for (i in 0 until STREAK_LOOKBACK_DAYS) {
             val dateStr = checkDate.format(dateFmt)
             if (datesWithLogs.contains(dateStr)) {
                 streak++
@@ -99,7 +105,7 @@ object StreakEngine {
         restDaysJson: String = "[]",
         todayStr: String = LocalDate.now().format(dateFmt),
     ): Int {
-        val dailyTotals = logDao.getDailyTotals(projectId, 60)
+        val dailyTotals = logDao.getDailyTotals(projectId, STREAK_LOOKBACK_DAYS.toInt())
         return computeFromDailyTotals(dailyTotals, todayStr, restDaysJson)
     }
 }

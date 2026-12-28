@@ -1,5 +1,6 @@
 package com.momentum.app.ui.screens.settings
 
+import com.momentum.app.ui.components.MomentumTopBar
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -10,7 +11,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.momentum.app.ui.components.MomentumIconButton
 import com.momentum.app.ui.theme.Spacing
-import com.momentum.app.ui.theme.momentumTopAppBarColors
 
 /**
  * Static screen displaying the Momentum Terms of Service.
@@ -22,24 +22,14 @@ import com.momentum.app.ui.theme.momentumTopAppBarColors
 fun TermsScreen(onBack: () -> Unit) {
     Scaffold(
         topBar = {
-            TopAppBar(
-                colors = momentumTopAppBarColors(),
-                title = { Text("Terms of Service") },
-                navigationIcon = {
-                    MomentumIconButton(
-                        icon = Icons.AutoMirrored.Filled.ArrowBack,
-                        onClick = onBack,
-                        contentDescription = "Back",
-                    )
-                },
-            )
+            MomentumTopBar(title = "Terms of Service", onBack = onBack)
         },
     ) { padding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(horizontal = Spacing.lg)
+                .padding(horizontal = Spacing.screen)
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {

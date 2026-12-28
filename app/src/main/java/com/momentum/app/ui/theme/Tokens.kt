@@ -6,22 +6,11 @@ import androidx.compose.ui.unit.dp
 
 /** Corner radius tokens for shapes throughout the app. */
 object Radius {
-    val sm = 8.dp
-    val md = 12.dp
-    val lg = 16.dp
-    val xl = 20.dp
-    val xxl = 24.dp
+    val sm = 10.dp
+    val md = 16.dp
+    val lg = 24.dp
+    val xxl = 28.dp
     val full = 100.dp
-}
-
-/** Shadow elevation tokens for cards, sheets, and dialogs. */
-object Elevation {
-    val none = 0.dp
-    val miniCard = 1.dp
-    val card = 4.dp
-    val sheet = 8.dp
-    val fab = 6.dp
-    val dialog = 16.dp
 }
 
 /** Standardized icon dimension tokens from xs (12dp) to xxl (32dp). */
@@ -36,13 +25,15 @@ object IconSize {
 
 /** Fixed dimensions and padding values for specific UI components. */
 object ComponentSize {
-    val buttonHeight = 48.dp
-    val chipHeight = 32.dp
+    val buttonHeight = 52.dp
+    val chipHeight = 36.dp
+    val pillButtonHeight = 48.dp
+    val bottomBarHeight = 68.dp
     val iconButtonSize = 48.dp
     val inputHeight = 56.dp
-    val miniCardPaddingH = 12.dp
-    val miniCardPaddingV = 10.dp
-    val cardPadding = 16.dp
+    val miniCardPaddingH = 16.dp
+    val miniCardPaddingV = 12.dp
+    val cardPadding = 20.dp
     val sectionHeaderHeight = 40.dp
     val goalIconSize = 40.dp
     val goalIconInnerSize = 20.dp

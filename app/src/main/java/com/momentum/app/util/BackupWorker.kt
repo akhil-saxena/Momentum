@@ -31,7 +31,11 @@ class BackupWorker @AssistedInject constructor(
 
     /**
      * Performs the backup work. Retries if Google Drive is not yet initialized
-     * or if an exception occurs (up to 3 attempts).
+     * or if the backup fails (up to 3 attempts).
+     *
+     * [BackupRepository.performBackup] wraps its work in `runCatching`, so it returns a failed
+     * [kotlin.Result] instead of throwing. Only inspecting exceptions here meant every failed
+     * upload was reported as a success and never retried.
      *
      * @return [Result.success] on successful backup, [Result.retry] for transient failures,
      *         or [Result.failure] after exhausting retry attempts
@@ -39,11 +43,20 @@ class BackupWorker @AssistedInject constructor(
     override suspend fun doWork(): Result {
         if (!driveRepo.isInitialized()) return Result.retry()
 
-        return try {
+        val outcome = try {
             backupRepo.performBackup()
-            Result.success()
         } catch (e: Exception) {
-            if (runAttemptCount < 3) Result.retry() else Result.failure()
+            kotlin.Result.failure(e)
         }
+
+        return when {
+            outcome.isSuccess -> Result.success()
+            runAttemptCount < MAX_ATTEMPTS -> Result.retry()
+            else -> Result.failure()
+        }
+    }
+
+    private companion object {
+        const val MAX_ATTEMPTS = 3
     }
 }

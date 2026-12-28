@@ -22,7 +22,7 @@ object DatabaseModule {
 
     /**
      * Provides the singleton [MomentumDatabase] instance configured with the complete
-     * 1→5 migration chain. A destructive rebuild is used only on downgrade.
+     * 1→6 migration chain. A destructive rebuild is used only on downgrade.
      *
      * @param context the application context used to build the database
      * @return the configured Room database instance
@@ -40,8 +40,9 @@ object DatabaseModule {
                 MomentumDatabase.MIGRATION_2_3,
                 MomentumDatabase.MIGRATION_3_4,
                 MomentumDatabase.MIGRATION_4_5,
+                MomentumDatabase.MIGRATION_5_6,
             )
-            // The full migration chain (1→5) is now present, so upgrades never lose data.
+            // The full migration chain (1→6) is now present, so upgrades never lose data.
             // Only fall back to a destructive rebuild on a downgrade (unavoidable, and rare).
             .fallbackToDestructiveMigrationOnDowngrade()
             .build()
@@ -61,4 +62,8 @@ object DatabaseModule {
     @Provides fun provideSettingsDao(db: MomentumDatabase) = db.settingsDao()
     /** Provides the [TimerDao] for timer session persistence. */
     @Provides fun provideTimerDao(db: MomentumDatabase) = db.timerDao()
+    /** Provides the [HabitDao] for habits and their daily counts. */
+    @Provides fun provideHabitDao(db: MomentumDatabase) = db.habitDao()
+    /** Provides the [NoteDao] for notes and journal entries. */
+    @Provides fun provideNoteDao(db: MomentumDatabase) = db.noteDao()
 }

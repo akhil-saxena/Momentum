@@ -5,26 +5,49 @@
     android:layout_height="wrap_content"
     android:orientation="horizontal"
     android:gravity="center_vertical"
-    android:paddingVertical="4dp">
+    android:minHeight="36dp">
 
-    <!-- Checkbox circle -->
-    <TextView
-        android:id="@+id/task_checkbox"
-        android:layout_width="20dp"
-        android:layout_height="20dp"
-        android:gravity="center"
-        android:textSize="10sp"
-        android:textColor="@android:color/white"
-        android:background="@drawable/widget_checkbox_unchecked" />
+    <!-- The check: a ring, with a count or a tick drawn in its centre -->
+    <FrameLayout
+        android:layout_width="24dp"
+        android:layout_height="24dp">
+
+        <ImageView
+            android:id="@+id/task_check_bg"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:src="@drawable/widget_checkbox_unchecked"
+            android:importantForAccessibility="no" />
+
+        <TextView
+            android:id="@+id/task_check_count"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:includeFontPadding="false"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            android:textColor="@color/widget_text_secondary" />
+
+        <ImageView
+            android:id="@+id/task_check_tick"
+            android:layout_width="14dp"
+            android:layout_height="14dp"
+            android:layout_gravity="center"
+            android:src="@drawable/ic_notify_check"
+            android:tint="@color/widget_on_accent"
+            android:visibility="gone"
+            android:importantForAccessibility="no" />
+    </FrameLayout>
 
     <!-- Goal color dot -->
-    <TextView
+    <ImageView
         android:id="@+id/task_dot"
-        android:layout_width="6dp"
-        android:layout_height="6dp"
-        android:text=""
-        android:layout_marginStart="8dp"
-        android:background="#E88D9B" />
+        android:layout_width="7dp"
+        android:layout_height="7dp"
+        android:src="@drawable/widget_dot"
+        android:importantForAccessibility="no"
+        android:layout_marginStart="8dp" />
 
     <TextView
         android:id="@+id/task_title"
@@ -32,8 +55,9 @@
         android:layout_height="wrap_content"
         android:layout_weight="1"
         android:layout_marginStart="6dp"
-        android:textSize="12sp"
-        android:textColor="?android:attr/textColorPrimary"
+        android:includeFontPadding="false"
+        android:textSize="14sp"
+        android:textColor="@color/widget_text_primary"
         android:maxLines="1"
         android:ellipsize="end" />
 
@@ -41,7 +65,8 @@
         android:id="@+id/task_date"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:textSize="10sp"
-        android:textColor="?android:attr/textColorSecondary"
+        android:includeFontPadding="false"
+        android:textSize="12sp"
+        android:textColor="@color/widget_text_secondary"
         android:layout_marginStart="4dp" />
 </LinearLayout>

@@ -32,12 +32,6 @@ class LogProgressWidget : AppWidgetProvider() {
         val allGoals = WidgetDataProvider.readGoals(context)
         val goal = if (selectedGoalId != null) allGoals.find { it.id == selectedGoalId } else null
 
-        val bg = WidgetTheme.backgroundColor(context)
-        val textPrimary = WidgetTheme.textPrimary(context)
-        val textSecondary = WidgetTheme.textSecondary(context)
-        views.setInt(R.id.widget_log_root, "setBackgroundColor", bg)
-        views.setTextColor(R.id.empty_text, textSecondary)
-
         if (goal == null) {
             views.setViewVisibility(R.id.empty_text, View.VISIBLE)
             views.setViewVisibility(R.id.goal_name, View.GONE)
@@ -52,10 +46,8 @@ class LogProgressWidget : AppWidgetProvider() {
             views.setViewVisibility(R.id.log_button, View.VISIBLE)
 
             views.setTextViewText(R.id.goal_name, goal.name)
-            views.setTextColor(R.id.goal_name, textPrimary)
             views.setProgressBar(R.id.goal_progress, 100, (goal.progress * 100).toInt(), false)
             views.setTextViewText(R.id.goal_subtitle, "${formatNum(goal.loggedToday)} ${goal.unit} today")
-            views.setTextColor(R.id.goal_subtitle, textSecondary)
 
             val logIntent = Intent(context, QuickLogActivity::class.java).apply { putExtra("goal_id", goal.id) }
             val logPending = PendingIntent.getActivity(context, goal.id.hashCode(), logIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)

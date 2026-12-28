@@ -1,5 +1,8 @@
 package com.momentum.app.ui.screens.calendar
 
+import com.momentum.app.ui.screens.habits.buildHabitItem
+import com.momentum.app.ui.screens.habits.HabitItem
+import com.momentum.app.engine.HabitEngine
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.momentum.app.data.dao.LogDao
@@ -9,6 +12,7 @@ import com.momentum.app.data.dao.TaskDao
 import com.momentum.app.data.model.*
 import com.momentum.app.data.repository.LogRepository
 import com.momentum.app.data.repository.ProjectRepository
+import com.momentum.app.data.repository.TaskRepository
 import com.momentum.app.engine.DailyTargetEngine
 import com.momentum.app.util.DateUtils
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -29,15 +33,15 @@ class CalendarViewModel @Inject constructor(
     private val logDao: LogDao,
     private val logRepo: LogRepository,
     private val taskDao: TaskDao,
+    private val taskRepo: TaskRepository,
     private val milestoneDao: MilestoneDao,
     private val settingsDao: SettingsDao,
+    noteRepo: com.momentum.app.data.repository.NoteRepository,
+    private val habitRepo: com.momentum.app.data.repository.HabitRepository,
 ) : ViewModel() {
 
     private val _year = MutableStateFlow(LocalDate.now().year)
-    val year: StateFlow<Int> = _year.asStateFlow()
-
     private val _month = MutableStateFlow(LocalDate.now().monthValue)
-    val month: StateFlow<Int> = _month.asStateFlow()
 
     private val _projects = MutableStateFlow<List<ProjectEntity>>(emptyList())
     val projects: StateFlow<List<ProjectEntity>> = _projects.asStateFlow()
@@ -53,6 +57,35 @@ class CalendarViewModel @Inject constructor(
 
     private val _selectedDay = MutableStateFlow<String?>(null)
     val selectedDay: StateFlow<String?> = _selectedDay.asStateFlow()
+
+    /** The journal entry for the day whose sheet is open, if there is one. */
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    val dayJournal: StateFlow<JournalEntryEntity?> = _selectedDay
+        .flatMapLatest { day -> if (day == null) flowOf(null) else noteRepo.observeEntry(day) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+
+    /** Habits that apply on the day whose sheet is open, with that day's count. */
+    val dayHabits: StateFlow<List<HabitItem>> = combine(
+        habitRepo.observeActive(),
+        habitRepo.observeLogsSince(LocalDate.now().minusDays(HabitEngine.LOOKBACK_DAYS).toString()),
+        _selectedDay,
+    ) { active, logs, day ->
+        if (day == null) return@combine emptyList()
+        val byHabit = logs.groupBy { it.habitId }
+        val date = LocalDate.parse(day)
+        active.map { buildHabitItem(it, byHabit[it.id].orEmpty(), LocalDate.now(), date) }
+            .filter { it.scheduled || it.count > 0 }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    /** One tap on a habit's check for the open day; days that have not happened are ignored. */
+    fun stepHabit(habit: com.momentum.app.data.model.HabitEntity) {
+        val day = _selectedDay.value ?: return
+        if (LocalDate.parse(day).isAfter(LocalDate.now())) return
+        viewModelScope.launch {
+            habitRepo.step(habit, day)
+            loadMonthData() // the day's marker may have changed
+        }
+    }
 
     private val _dayDetail = MutableStateFlow<DayDetail?>(null)
     val dayDetail: StateFlow<DayDetail?> = _dayDetail.asStateFlow()
@@ -86,24 +119,11 @@ class CalendarViewModel @Inject constructor(
         loadMonthData()
     }
 
-    fun prevMonth() {
-        val date = LocalDate.of(_year.value, _month.value, 1).minusMonths(1)
-        _year.value = date.year
-        _month.value = date.monthValue
-        loadMonthData()
-    }
-
-    fun nextMonth() {
-        val date = LocalDate.of(_year.value, _month.value, 1).plusMonths(1)
-        _year.value = date.year
-        _month.value = date.monthValue
-        loadMonthData()
-    }
-
-    fun goToToday() {
-        val now = LocalDate.now()
-        _year.value = now.year
-        _month.value = now.monthValue
+    /** Shows the given month; called as the calendar pager settles on a page. */
+    fun setMonth(year: Int, month: Int) {
+        if (year == _year.value && month == _month.value) return
+        _year.value = year
+        _month.value = month
         loadMonthData()
     }
 
@@ -118,16 +138,22 @@ class CalendarViewModel @Inject constructor(
         _dayDetail.value = null
     }
 
-    /** Toggles a task's completion status and refreshes the day detail. */
+    /**
+     * Toggles a task's completion status and refreshes the day detail.
+     *
+     * Routed through [TaskRepository] so recurrence and due-date alerts behave the same way as
+     * on the Tasks tab; toggling here used to hit the DAO directly and skip both.
+     */
     fun toggleTask(taskId: String) {
         viewModelScope.launch {
             val task = taskDao.getById(taskId) ?: return@launch
             if (task.completedAt != null) {
-                taskDao.setCompleted(taskId, null)
+                taskRepo.uncomplete(taskId)
             } else {
-                taskDao.setCompleted(taskId, com.momentum.app.util.DateUtils.today())
+                taskRepo.completeWithRecurrence(taskId)
             }
-            // Refresh day detail
+            // Refresh both the month grid (a recurrence may have added a future task) and the day
+            loadMonthData()
             _selectedDay.value?.let { selectDay(it) }
         }
     }
@@ -144,7 +170,13 @@ class CalendarViewModel @Inject constructor(
     private fun loadMonthData() {
         loadMonthJob?.cancel()
         loadMonthJob = viewModelScope.launch {
-            val days = DateUtils.getDaysInMonth(_year.value, _month.value)
+            // The months either side are loaded too, so a page is already filled in while
+            // it is being swiped into view.
+            val shown = java.time.YearMonth.of(_year.value, _month.value)
+            val days = (-1L..1L).flatMap { offset ->
+                val ym = shown.plusMonths(offset)
+                DateUtils.getDaysInMonth(ym.year, ym.monthValue)
+            }
             val startDate = days.first()
             val endDate = days.last()
             val map = mutableMapOf<String, DayInfo>()
@@ -177,6 +209,24 @@ class CalendarViewModel @Inject constructor(
             val singleGoalDailyTotals: Map<String, Double> = if (project != null) {
                 logDao.getDailyTotalsForRange(project.id, startDate, endDate)
                     .associate { it.date to it.total }
+            } else emptyMap()
+
+            // Habits: which were scheduled each day that has happened, and how many were done.
+            // Left out when the calendar is filtered to one goal.
+            val todayDate = LocalDate.now()
+            val habitDays: Map<String, Pair<Int, Int>> = if (project == null) {
+                val habits = habitRepo.observeActive().first()
+                val counts = habitRepo.observeLogsSince(startDate).first().groupBy { it.habitId }
+                    .mapValues { (_, logs) -> logs.associate { it.date to it.count } }
+                days.mapNotNull { date ->
+                    val day = LocalDate.parse(date)
+                    if (day.isAfter(todayDate)) return@mapNotNull null
+                    val due = habits.filter { h ->
+                        HabitEngine.isScheduled(h.days, runCatching { LocalDate.parse(h.startDate) }.getOrDefault(todayDate), day)
+                    }
+                    if (due.isEmpty()) null
+                    else date to (due.size to due.count { h -> (counts[h.id]?.get(date) ?: 0) >= h.targetCount })
+                }.toMap()
             } else emptyMap()
 
             days.forEach { date ->
@@ -246,6 +296,8 @@ class CalendarViewModel @Inject constructor(
                         completedTaskCount = dayTasks.count { it.completedAt != null },
                         goalStripes = stripes,
                         taskDots = dots,
+                        habitCount = habitDays[date]?.first ?: 0,
+                        habitsDone = habitDays[date]?.second ?: 0,
                     )
                 }
             }
@@ -293,6 +345,7 @@ class CalendarViewModel @Inject constructor(
                         goalColor = project.color,
                         goalUnit = project.unit,
                         logged = logged,
+                        goalIcon = project.icon,
                     ))
                 }
             }

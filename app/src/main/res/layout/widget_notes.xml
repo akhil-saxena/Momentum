@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_notes_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="16dp"
+    android:background="@color/widget_bg">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Notes"
+            android:textSize="17sp"
+            android:textStyle="bold"
+            android:textColor="@color/widget_text_primary" />
+
+        <!-- New note: a padded target around a small plus -->
+        <FrameLayout
+            android:id="@+id/notes_add"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:contentDescription="New note">
+
+            <TextView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_gravity="center"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:text="+"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:textColor="@color/widget_on_accent"
+                android:background="@drawable/widget_checkbox_checked" />
+        </FrameLayout>
+    </LinearLayout>
+
+    <ListView
+        android:id="@+id/notes_list"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:layout_marginTop="6dp"
+        android:divider="@android:color/transparent"
+        android:dividerHeight="6dp"
+        android:scrollbars="vertical"
+        android:fadeScrollbars="false"
+        android:scrollbarSize="3dp"
+        android:scrollbarThumbVertical="@drawable/widget_scrollbar"
+        android:scrollbarStyle="outsideInset"
+        android:paddingEnd="8dp"
+        android:requiresFadingEdge="vertical"
+        android:fadingEdgeLength="24dp"
+        android:overScrollMode="never" />
+
+    <TextView
+        android:id="@+id/notes_empty"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="No notes yet. Tap + to write one."
+        android:textSize="12sp"
+        android:textColor="@color/widget_text_secondary"
+        android:visibility="gone"
+        android:layout_marginTop="8dp" />
+</LinearLayout>

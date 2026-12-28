@@ -1,5 +1,10 @@
 package com.momentum.app.ui.screens.goals
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
+import com.momentum.app.util.formatNum
+import com.momentum.app.ui.components.MomentumChip
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -68,18 +73,19 @@ fun SmartLogModal(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = Spacing.xxl, vertical = Spacing.lg),
-            verticalArrangement = Arrangement.spacedBy(Spacing.md),
+                .padding(start = Spacing.sheet, end = Spacing.sheet, top = Spacing.xs, bottom = Spacing.sheet),
+            verticalArrangement = Arrangement.spacedBy(Spacing.field),
         ) {
             Text(
                 text = "Log Progress",
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.headlineSmall,
             )
 
             MomentumTextField(
                 value = amountText,
                 onValueChange = { amountText = it },
-                label = "Amount ($unit)",
+                label = "Amount",
+                suffix = unit,
                 modifier = Modifier.focusRequester(focusRequester),
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Decimal,
@@ -92,13 +98,41 @@ fun SmartLogModal(
                 supportingText = amountError,
             )
 
+            // Quick amounts: tap to add to the field, so common entries need no typing
+            val steps = when (unit.lowercase()) {
+                "hours", "hour", "hrs" -> listOf(0.5, 1.0, 2.0)
+                "minutes", "minute", "mins" -> listOf(5.0, 15.0, 30.0)
+                else -> listOf(1.0, 5.0, 10.0)
+            }
+            val remainingToday = (required - logged).takeIf { it > 0 }
+            Row(
+                modifier = Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+            ) {
+                steps.forEach { step ->
+                    MomentumChip(
+                        selected = false,
+                        onClick = { amountText = formatNum((parsedAmount ?: 0.0) + step) },
+                        label = "+${formatNum(step)}",
+                    )
+                }
+                if (remainingToday != null) {
+                    MomentumChip(
+                        selected = false,
+                        onClick = { amountText = formatNum(remainingToday) },
+                        label = "Rest of today (${formatNum(remainingToday)})",
+                        accentColor = accentColor,
+                    )
+                }
+            }
+
             MomentumTextField(
                 value = note,
                 onValueChange = { note = it },
                 label = "Note (optional)",
                 modifier = Modifier.focusRequester(noteFocusRequester),
                 singleLine = false,
-                keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Done),
+                keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Done, capitalization = KeyboardCapitalization.Sentences),
                 keyboardActions = KeyboardActions(
                     onDone = {
                         if (isSubmitting) return@KeyboardActions

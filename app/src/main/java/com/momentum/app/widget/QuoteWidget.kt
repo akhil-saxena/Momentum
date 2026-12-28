@@ -17,6 +17,9 @@ import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import com.momentum.app.MainActivity
+import com.momentum.app.R
+import androidx.compose.ui.graphics.Color
+import androidx.glance.color.ColorProvider
 import com.momentum.app.data.model.Quote
 import com.momentum.app.util.QuoteRepository
 import kotlinx.coroutines.Dispatchers
@@ -27,7 +30,7 @@ class QuoteWidget : GlanceAppWidget() {
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val quote = withContext(Dispatchers.IO) { loadQuote(context) }
         provideContent {
-            GlanceTheme { Content(quote) }
+            Content(quote)
         }
     }
 
@@ -37,13 +40,17 @@ class QuoteWidget : GlanceAppWidget() {
     }
 }
 
+// Same values as widget_text_primary / widget_text_secondary in res/values and values-night.
+private val QuoteText = ColorProvider(day = Color(0xFF172E42), night = Color(0xFFEAF2EC))
+private val QuoteAuthor = ColorProvider(day = Color(0xFF5B6B74), night = Color(0xFFA9B8BC))
+
 @Composable
 private fun Content(quote: Quote) {
     Column(
         modifier = GlanceModifier
             .fillMaxSize()
-            .padding(12.dp)
-            .background(GlanceTheme.colors.surface)
+            .background(R.color.widget_bg)
+            .padding(horizontal = 16.dp, vertical = 12.dp)
             .clickable(actionStartActivity<MainActivity>()),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -52,7 +59,7 @@ private fun Content(quote: Quote) {
             style = TextStyle(
                 fontStyle = FontStyle.Italic,
                 fontSize = 13.sp,
-                color = GlanceTheme.colors.onSurface,
+                color = QuoteText,
             ),
             maxLines = 3,
         )
@@ -62,7 +69,7 @@ private fun Content(quote: Quote) {
             style = TextStyle(
                 fontWeight = FontWeight.Medium,
                 fontSize = 11.sp,
-                color = GlanceTheme.colors.onSurfaceVariant,
+                color = QuoteAuthor,
             ),
         )
     }

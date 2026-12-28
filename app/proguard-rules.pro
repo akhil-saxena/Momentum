@@ -47,3 +47,7 @@
 
 # Enums
 -keepclassmembers enum * { *; }
+
+# Background workers are stored by class name: scheduled reminders outlive an app update, so a
+# worker renamed by shrinking in one release could not be found by the next.
+-keep class * extends androidx.work.ListenableWorker

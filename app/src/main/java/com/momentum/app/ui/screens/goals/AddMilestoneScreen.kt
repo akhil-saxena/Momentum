@@ -1,5 +1,11 @@
 package com.momentum.app.ui.screens.goals
 
+import com.momentum.app.ui.sound.SoundEvent
+import com.momentum.app.ui.sound.Sfx
+import com.momentum.app.ui.components.MomentumSegmented
+import com.momentum.app.ui.components.MomentumPickerField
+import com.momentum.app.ui.theme.AppIcons
+import com.momentum.app.ui.components.MomentumTopBar
 import android.widget.Toast
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardOptions
@@ -20,7 +26,6 @@ import com.momentum.app.ui.components.MomentumIconButton
 import com.momentum.app.ui.components.MomentumOutlinedButton
 import com.momentum.app.ui.components.MomentumTextField
 import com.momentum.app.ui.theme.Spacing
-import com.momentum.app.ui.theme.momentumTopAppBarColors
 import com.momentum.app.util.Analytics
 import com.momentum.app.util.DateUtils
 import com.momentum.app.util.HapticUtils
@@ -56,24 +61,14 @@ fun AddMilestoneScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                colors = momentumTopAppBarColors(),
-                title = { Text("Add Milestone") },
-                navigationIcon = {
-                    MomentumIconButton(
-                        icon = Icons.AutoMirrored.Filled.ArrowBack,
-                        onClick = onNavigateBack,
-                        contentDescription = "Back",
-                    )
-                },
-            )
+            MomentumTopBar(title = "Add Milestone", onBack = onNavigateBack)
         },
     ) { padding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(Spacing.lg),
+                .padding(horizontal = Spacing.screen, vertical = Spacing.lg),
             verticalArrangement = Arrangement.spacedBy(Spacing.lg),
         ) {
             MomentumTextField(
@@ -84,29 +79,26 @@ fun AddMilestoneScreen(
                 singleLine = true,
             )
 
-            MomentumOutlinedButton(
-                text = if (date.isBlank()) "Set target date (optional)" else "Date: ${DateUtils.formatShort(date)}",
+            MomentumPickerField(
+                label = "Target date",
+                value = if (date.isBlank()) "Optional" else DateUtils.formatShort(date),
                 onClick = { showDatePicker = true },
+                icon = AppIcons.resolve("calendar"),
+                modifier = Modifier.fillMaxWidth(),
             )
 
             Text("Target type", style = MaterialTheme.typography.titleSmall)
-            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                MomentumChip(
-                    selected = targetType == "percent",
-                    onClick = { targetType = "percent" },
-                    label = "By Percentage",
-                )
-                MomentumChip(
-                    selected = targetType == "units",
-                    onClick = { targetType = "units" },
-                    label = "By ${unit.replaceFirstChar { it.uppercase() }}",
-                )
-            }
+            MomentumSegmented(
+                options = listOf("percent" to "Percentage", "units" to unit.replaceFirstChar { it.uppercase() }),
+                selected = targetType,
+                onSelect = { targetType = it },
+            )
 
             MomentumTextField(
                 value = targetValue,
                 onValueChange = { targetValue = it },
-                label = if (targetType == "percent") "Target %" else "Target $unit",
+                label = "Target",
+                suffix = if (targetType == "percent") "%" else unit,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 singleLine = true,
             )
@@ -129,7 +121,7 @@ fun AddMilestoneScreen(
                             targetUnits = if (targetType == "units") value else null,
                         )
                     )
-                    HapticUtils.success(context)
+                    HapticUtils.success(context); Sfx.play(SoundEvent.CREATED)
                     Toast.makeText(context, "Milestone added", Toast.LENGTH_SHORT).show()
                     onNavigateBack()
                 },
@@ -149,7 +141,7 @@ fun AddMilestoneScreen(
                 TextButton(onClick = {
                     state.selectedDateMillis?.let {
                         date = java.time.Instant.ofEpochMilli(it)
-                            .atZone(java.time.ZoneId.systemDefault()).toLocalDate().toString()
+                            .atZone(java.time.ZoneOffset.UTC).toLocalDate().toString()
                     }
                     showDatePicker = false
                 }) { Text("OK") }

@@ -1,5 +1,8 @@
 package com.momentum.app.data.repository
 
+import android.content.Context
+import com.momentum.app.util.JournalPhotos
+import dagger.hilt.android.qualifiers.ApplicationContext
 import com.momentum.app.data.db.MomentumDatabase
 import com.momentum.app.util.ExportUtils
 import javax.inject.Inject
@@ -15,6 +18,7 @@ import javax.inject.Singleton
 class BackupRepository @Inject constructor(
     private val database: MomentumDatabase,
     private val driveRepo: GoogleDriveRepository,
+    @ApplicationContext private val context: Context,
 ) {
     /**
      * Exports the entire database to JSON and uploads it to Google Drive.
@@ -24,10 +28,11 @@ class BackupRepository @Inject constructor(
      */
     suspend fun performBackup(): Result<String> = runCatching {
         require(driveRepo.isInitialized()) { "Google Drive not connected. Please sign in first." }
-        val json = ExportUtils.exportJson(database)
+        val zip = java.io.ByteArrayOutputStream()
+        ExportUtils.exportZip(database, JournalPhotos.folder(context), zip)
         val folderId = driveRepo.getOrCreateFolder()
-        val fileName = "momentum-backup-${java.time.LocalDate.now()}.json"
-        driveRepo.uploadBackup(folderId, fileName, json)
+        val fileName = "momentum-backup-${java.time.LocalDate.now()}.zip"
+        driveRepo.uploadBackup(folderId, fileName, zip.toByteArray(), "application/zip")
         driveRepo.rotateBackups(folderId, keepCount = 7)
         fileName
     }
@@ -49,7 +54,7 @@ class BackupRepository @Inject constructor(
      * @param fileId the Google Drive file ID of the backup to restore.
      */
     suspend fun restoreFromBackup(fileId: String): Result<Unit> = runCatching {
-        val json = driveRepo.downloadBackup(fileId)
-        ExportUtils.importJson(database, json)
+        // Older backups on Drive are JSON; importBackup reads either kind.
+        ExportUtils.importBackup(database, driveRepo.downloadBackup(fileId), JournalPhotos.folder(context))
     }
 }

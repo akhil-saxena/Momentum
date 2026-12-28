@@ -1,5 +1,13 @@
 package com.momentum.app.ui.screens.calendar
 
+import androidx.compose.foundation.shape.GenericShape
+import androidx.compose.ui.platform.LocalDensity
+import com.momentum.app.ui.theme.LocalWeekStart
+import androidx.compose.foundation.layout.offset
+import com.momentum.app.ui.theme.Hue
+import com.momentum.app.ui.theme.AppIcons
+import androidx.compose.material3.Icon
+import com.momentum.app.ui.theme.Ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -28,6 +36,7 @@ import com.momentum.app.ui.theme.Spacing
 import com.momentum.app.util.DateUtils
 import java.time.LocalDate
 
+/** Weekday initials starting from Sunday; rotated to the chosen first day when drawn. */
 private val WEEKDAY_HEADERS = listOf("S", "M", "T", "W", "T", "F", "S")
 
 /**
@@ -51,13 +60,15 @@ fun CalendarGrid(
     modifier: Modifier = Modifier,
 ) {
     val days = DateUtils.getDaysInMonth(year, month)
-    val firstDayOffset = DateUtils.getWeekDayIndex(days.first())
+    // Columns start on the user's first day of the week (0 = Sunday, 1 = Monday)
+    val startIndex = LocalWeekStart.current.value % 7
+    val firstDayOffset = (DateUtils.getWeekDayIndex(days.first()) - startIndex + 7) % 7
     val today = DateUtils.today()
 
     Column(modifier = modifier.fillMaxWidth()) {
         // Weekday headers
         Row(modifier = Modifier.fillMaxWidth()) {
-            WEEKDAY_HEADERS.forEach { header ->
+            (0..6).map { WEEKDAY_HEADERS[(it + startIndex) % 7] }.forEach { header ->
                 Text(
                     text = header,
                     style = MaterialTheme.typography.labelSmall,
@@ -68,7 +79,7 @@ fun CalendarGrid(
             }
         }
 
-        Spacer(Modifier.height(Spacing.xs))
+        Spacer(Modifier.height(Spacing.sm))
 
         val totalCells = firstDayOffset + days.size
         val rows = (totalCells + 6) / 7
@@ -117,6 +128,7 @@ private fun DayCell(
 ) {
     val stripes = info?.goalStripes ?: emptyList()
     val dots = info?.taskDots ?: emptyList()
+    val habitCount = info?.habitCount ?: 0
 
     // Parse stripe colors, filtering out intensity 0
     val parsedStripes = stripes.filter { it.intensity > 0 }.mapNotNull { stripe ->
@@ -128,7 +140,7 @@ private fun DayCell(
     // Primary color for text: first stripe color or accent
     val dayColor = parsedStripes.firstOrNull()?.first ?: accentColor
 
-    val shape = RoundedCornerShape(Radius.sm)
+    val shape = Ui.small
     val onSurfaceVariant = MaterialTheme.colorScheme.onSurfaceVariant
 
     // Accessibility label
@@ -144,8 +156,12 @@ private fun DayCell(
             val total = info?.taskCount ?: dots.size
             append(", $completed of $total tasks completed")
         }
+        if (habitCount > 0) append(", ${info?.habitsDone ?: 0} of $habitCount habits done")
         if (isSelected) append(", selected")
     }
+
+    val hasMarkers = parsedStripes.isNotEmpty() || (info?.taskCount ?: 0) > 0 || habitCount > 0
+    val today = MaterialTheme.colorScheme.primary
 
     Box(
         modifier = modifier
@@ -153,80 +169,111 @@ private fun DayCell(
             .padding(2.dp)
             .then(if (isToday) Modifier.pulseOnChange(info?.logged) else Modifier)
             .clip(shape)
-            .drawBehind {
-                if (parsedStripes.isEmpty()) return@drawBehind
-                val stripeWidth = size.width / parsedStripes.size
-                parsedStripes.forEachIndexed { i, (color, intensity) ->
-                    val alpha = when {
-                        isSelected && intensity == 2 -> 0.30f
-                        isSelected && intensity == 1 -> 0.16f
-                        intensity == 2 -> 0.22f
-                        intensity == 1 -> 0.10f
-                        else -> 0f
-                    }
-                    drawRect(
-                        color = color.copy(alpha = alpha),
-                        topLeft = Offset(stripeWidth * i, 0f),
-                        size = Size(stripeWidth, size.height),
-                    )
-                }
-            }
             .then(
-                if (isToday && !isSelected) Modifier.border(1.5.dp, dayColor, shape)
-                else Modifier
+                when {
+                    isSelected -> Modifier.background(MaterialTheme.colorScheme.primaryContainer)
+                    isToday -> Modifier.border(1.5.dp, today, shape)
+                    else -> Modifier
+                }
             )
             .clickable(onClick = onClick)
             .semantics { contentDescription = dayLabel },
     ) {
-        // Day number
+        // Day number; sits a little higher when markers share the cell
         Text(
             text = dayNum.toString(),
-            style = MaterialTheme.typography.bodySmall,
-            fontWeight = if (isToday) FontWeight.Bold else FontWeight.Normal,
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = if (isToday || isSelected) FontWeight.Bold else FontWeight.Normal,
             color = when {
-                isSelected -> dayColor
-                isToday -> dayColor
+                isSelected -> MaterialTheme.colorScheme.onPrimaryContainer
+                isToday -> today
                 else -> MaterialTheme.colorScheme.onSurface
             },
-            modifier = Modifier.align(Alignment.Center),
+            modifier = Modifier
+                .align(Alignment.Center)
+                .offset(y = if (hasMarkers) (-4).dp else 0.dp),
         )
 
-        // Task dots row at bottom
-        if (dots.isNotEmpty()) {
+        // Markers: shape says what it is, color says which, fill says whether it is done.
+        // A circle is goal progress (filled once the day's target is met); a square is tasks
+        // (filled once all are complete); a diamond is habits (filled once all are done).
+        if (hasMarkers) {
             Row(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
-                    .padding(bottom = 2.dp),
+                    .padding(bottom = 5.dp),
                 horizontalArrangement = Arrangement.spacedBy(3.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                dots.forEach { dot ->
-                    val dotColor = dot.color?.let { hex ->
-                        try { Color(android.graphics.Color.parseColor(hex)) } catch (_: Exception) { null }
-                    } ?: onSurfaceVariant
-                    val dotSize = if (dot.isOverflow) 2.dp else 4.dp
-
-                    if (dot.isOverflow) {
-                        Box(
-                            modifier = Modifier
-                                .size(dotSize)
-                                .background(onSurfaceVariant, CircleShape),
-                        )
-                    } else if (dot.completed) {
-                        Box(
-                            modifier = Modifier
-                                .size(dotSize)
-                                .background(dotColor, CircleShape),
-                        )
-                    } else {
-                        Box(
-                            modifier = Modifier
-                                .size(dotSize)
-                                .border(1.dp, dotColor, CircleShape),
-                        )
-                    }
+                parsedStripes.take(3).forEach { (color, intensity) ->
+                    DayMarker(color = color, filled = intensity == 2, shape = CircleShape)
+                }
+                val taskCount = info?.taskCount ?: 0
+                if (taskCount > 0) {
+                    DayMarker(
+                        color = Hue.Tasks,
+                        filled = (info?.completedTaskCount ?: 0) >= taskCount,
+                        shape = RoundedCornerShape(2.dp),
+                    )
+                }
+                if (habitCount > 0) {
+                    DayMarker(
+                        color = Hue.Grape,
+                        filled = (info?.habitsDone ?: 0) >= habitCount,
+                        shape = Diamond,
+                    )
                 }
             }
         }
+    }
+}
+
+/** A square stood on its corner: the marker for habits. */
+private val Diamond = GenericShape { size, _ ->
+    moveTo(size.width / 2, 0f)
+    lineTo(size.width, size.height / 2)
+    lineTo(size.width / 2, size.height)
+    lineTo(0f, size.height / 2)
+    close()
+}
+
+/** One 6dp marker in a calendar cell: solid when done, outlined when not. */
+@Composable
+private fun DayMarker(color: Color, filled: Boolean, shape: androidx.compose.ui.graphics.Shape) {
+    Box(
+        modifier = Modifier
+            .size(6.dp)
+            .then(
+                if (filled) Modifier.background(color, shape)
+                else Modifier.border(1.5.dp, color, shape)
+            ),
+    )
+}
+
+/** Explains the calendar's day markers. Shown once under the month grid. */
+@Composable
+fun CalendarLegend(modifier: Modifier = Modifier) {
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.md, Alignment.CenterHorizontally),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        LegendItem("Goals") { DayMarker(MaterialTheme.colorScheme.primary, true, CircleShape) }
+        LegendItem("Tasks") { DayMarker(Hue.Tasks, true, RoundedCornerShape(2.dp)) }
+        LegendItem("Habits") { DayMarker(Hue.Grape, true, Diamond) }
+        LegendItem("Open") { DayMarker(MaterialTheme.colorScheme.onSurfaceVariant, false, CircleShape) }
+    }
+}
+
+@Composable
+private fun LegendItem(label: String, marker: @Composable () -> Unit) {
+    val style = MaterialTheme.typography.labelSmall
+    // Centring on the text's line box puts the marker level with the capitals, which reads as
+    // too high beside mostly lowercase words. Nudging it down by a fraction of the font size
+    // lines it up with the middle of the lowercase letters instead.
+    val nudge = with(LocalDensity.current) { (style.fontSize * 0.14f).toDp() }
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+        Box(modifier = Modifier.offset(y = nudge)) { marker() }
+        Text(label, style = style, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Behind the splash icon; matches the app background in each theme. -->
+    <color name="splash_bg">#FFEEF2E4</color>
+    <!-- Accent the system uses to tint notification icons. -->
+    <color name="notification_accent">#FF3F9160</color>
+</resources>

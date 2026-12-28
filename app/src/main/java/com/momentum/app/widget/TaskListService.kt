@@ -44,29 +44,26 @@ private class TaskListFactory(
     override fun getViewAt(position: Int): RemoteViews {
         val task = tasks[position]
         val views = RemoteViews(context.packageName, R.layout.widget_task_row)
-        val textPrimary = WidgetTheme.textPrimary(context)
-        val textSecondary = WidgetTheme.textSecondary(context)
-
-        if (task.isCompleted) {
-            views.setInt(R.id.task_title, "setPaintFlags", Paint.STRIKE_THRU_TEXT_FLAG or Paint.ANTI_ALIAS_FLAG)
-            views.setTextColor(R.id.task_title, textSecondary)
-        } else {
-            views.setInt(R.id.task_title, "setPaintFlags", Paint.ANTI_ALIAS_FLAG)
-            views.setTextColor(R.id.task_title, textPrimary)
-        }
+        views.setInt(
+            R.id.task_title, "setPaintFlags",
+            if (task.isCompleted) Paint.STRIKE_THRU_TEXT_FLAG or Paint.ANTI_ALIAS_FLAG else Paint.ANTI_ALIAS_FLAG,
+        )
+        WidgetTheme.setTextColor(
+            views, context, R.id.task_title,
+            if (task.isCompleted) R.color.widget_text_secondary else R.color.widget_text_primary,
+        )
         views.setTextViewText(R.id.task_title, task.title)
+        WidgetTheme.setCheck(
+            views, R.id.task_check_bg, R.id.task_check_count, R.id.task_check_tick, done = task.isCompleted,
+        )
 
-        views.setInt(R.id.task_checkbox, "setBackgroundResource",
-            if (task.isCompleted) R.drawable.widget_checkbox_checked else R.drawable.widget_checkbox_unchecked)
-        if (task.isCompleted) views.setTextViewText(R.id.task_checkbox, "\u2713") else views.setTextViewText(R.id.task_checkbox, "")
-
+        val accent = androidx.core.content.ContextCompat.getColor(context, R.color.widget_accent)
         val dotColor = if (task.goalColor != null) {
-            try { Color.parseColor(task.goalColor) } catch (_: Exception) { Color.parseColor("#E88D9B") }
-        } else Color.parseColor("#E88D9B")
-        views.setInt(R.id.task_dot, "setBackgroundColor", dotColor)
+            try { Color.parseColor(task.goalColor) } catch (_: Exception) { accent }
+        } else accent
+        views.setInt(R.id.task_dot, "setColorFilter", dotColor)
 
         views.setTextViewText(R.id.task_date, formatDate(task.dueDate))
-        views.setTextColor(R.id.task_date, textSecondary)
 
         // Fill intent for entire row click (checks/unchecks task)
         val fillIntent = Intent().putExtra("task_id", task.id)

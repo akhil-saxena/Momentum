@@ -122,7 +122,7 @@ class SampleDataSeeder @Inject constructor(
             fun task(
                 title: String, dueInDays: Long? = null, time: String? = null, goal: ProjectEntity? = null,
                 recurring: String? = null, completedDaysAgo: Long? = null, archived: Boolean = false,
-                notes: String? = null,
+                notes: String? = null, important: Boolean = false, checklist: String = "",
             ) = TaskEntity(
                 id = id(), title = title,
                 dueDate = dueInDays?.let { today.plusDays(it).toString() }, dueTime = time,
@@ -130,9 +130,11 @@ class SampleDataSeeder @Inject constructor(
                 completedAt = completedDaysAgo?.let { today.minusDays(it).toString() },
                 archivedAt = if (archived) today.minusDays(1).toString() else null,
                 notes = notes, createdAt = today.minusDays(3).toString(),
+                priority = if (important) 1 else 0, checklist = checklist,
             )
             listOf(
-                task("Renew passport", dueInDays = -2, notes = "Photos are in the blue folder"),      // overdue
+                task("Renew passport", dueInDays = -2, notes = "Photos are in the blue folder", important = true,
+                    checklist = "[x] Fill in the form\n[x] Get photos taken\n[ ] Post it"),      // overdue
                 task("Team standup", dueInDays = 0, time = "10:00", goal = launch),                    // timed, linked
                 task("Buy groceries", dueInDays = 0, time = "17:30"),                                   // timed
                 task("Review chapter notes", dueInDays = 0, goal = read),                               // linked, untimed
@@ -140,7 +142,7 @@ class SampleDataSeeder @Inject constructor(
                 task("Inbox zero", dueInDays = 0, completedDaysAgo = 0),                                // done today
                 task("Morning stretch", dueInDays = 0, goal = run, completedDaysAgo = 0),              // done, linked
                 task("Call mum", dueInDays = 1, time = "18:30"),
-                task("Book train tickets", dueInDays = 3, goal = trip),
+                task("Book train tickets", dueInDays = 3, goal = trip, important = true),
                 task("Spanish vocabulary quiz", dueInDays = 5, goal = spanish, recurring = "weekly"),
                 task("Sort holiday photos"),                                                            // no date
                 task("Cancel old subscription", dueInDays = -6, completedDaysAgo = 5, archived = true), // archived

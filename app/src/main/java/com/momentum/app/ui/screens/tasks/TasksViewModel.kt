@@ -99,7 +99,10 @@ class TasksViewModel @Inject constructor(
                             d == today -> 1
                             else -> 3
                         }
-                    }.thenBy { it.task.dueDate ?: "" }
+                    }
+                        // Within a group, important tasks come first, then by date.
+                        .thenByDescending { it.task.priority }
+                        .thenBy { it.task.dueDate ?: "" }
                 )
                 widgetSync.sync()
             }

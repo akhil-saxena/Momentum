@@ -101,7 +101,7 @@ abstract class MomentumDatabase : RoomDatabase() {
 
         /**
          * Migration from v5 to v6: adds habits and their per-day counts, notes, and journal
-         * entries.
+         * entries, and gives tasks an importance flag and a checklist.
          * DDL copied verbatim from the exported Room schema (app/schemas/.../6.json).
          */
         val MIGRATION_5_6 = object : Migration(5, 6) {
@@ -117,6 +117,9 @@ abstract class MomentumDatabase : RoomDatabase() {
                         "`count` INTEGER NOT NULL, PRIMARY KEY(`habitId`, `date`))",
                 )
                 db.execSQL("CREATE INDEX IF NOT EXISTS `index_habit_logs_date` ON `habit_logs` (`date`)")
+                // Tasks gain an "important" flag and a checklist.
+                db.execSQL("ALTER TABLE tasks ADD COLUMN priority INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE tasks ADD COLUMN checklist TEXT NOT NULL DEFAULT ''")
                 db.execSQL(
                     "CREATE TABLE IF NOT EXISTS `notes` (`id` TEXT NOT NULL, `title` TEXT NOT NULL, " +
                         "`body` TEXT NOT NULL, `goalId` TEXT, `pinned` INTEGER NOT NULL, " +

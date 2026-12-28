@@ -1,5 +1,6 @@
 package com.momentum.app.ui.screens.goals
 
+import com.momentum.app.ui.components.IconLabel
 import com.momentum.app.ui.components.SheetAction
 import com.momentum.app.ui.components.ActionSheet
 import com.momentum.app.util.HapticUtils
@@ -140,21 +141,19 @@ fun ProjectCard(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
-            ) {
-                if (daysText != null) {
-                    val deadlineColor = if (isOverdue) MaterialTheme.colorScheme.error
-                        else MaterialTheme.colorScheme.onSurfaceVariant
-                    Icon(
-                        imageVector = AppIcons.resolve("calendar"),
-                        contentDescription = null,
-                        tint = deadlineColor,
-                        modifier = Modifier.size(IconSize.sm),
-                    )
-                    Text(daysText, style = MaterialTheme.typography.bodySmall, color = deadlineColor)
-                }
+            if (daysText != null) {
+                val deadlineColor = if (isOverdue) MaterialTheme.colorScheme.error
+                    else MaterialTheme.colorScheme.onSurfaceVariant
+                IconLabel(
+                    icon = AppIcons.resolve("calendar"),
+                    text = daysText,
+                    tint = deadlineColor,
+                    style = MaterialTheme.typography.bodySmall,
+                    gap = Spacing.xs,
+                    modifier = Modifier.alignByBaseline(),
+                )
+            } else {
+                Spacer(Modifier.width(0.dp))
             }
             Text(
                 text = listOfNotNull(
@@ -163,6 +162,7 @@ fun ProjectCard(
                 ).joinToString(" \u00B7 "),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.alignByBaseline(),
             )
         }
 

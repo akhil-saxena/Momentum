@@ -1,5 +1,6 @@
 package com.momentum.app.ui.screens.review
 
+import com.momentum.app.ui.components.IconLabel
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -164,15 +165,14 @@ private fun Headline(week: WeekReview) {
         }
         week.bestDay?.let { day ->
             Spacer(Modifier.height(Spacing.md))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(AppIcons.resolve("star"), contentDescription = null, tint = Hue.Sun, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(Spacing.sm))
-                Text(
-                    "Most got done on ${day.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.getDefault())}",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+            IconLabel(
+                icon = AppIcons.resolve("star"),
+                text = "Most got done on ${day.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.getDefault())}",
+                tint = Hue.Sun,
+                textColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyMedium,
+                gap = Spacing.sm,
+            )
         }
     }
 }

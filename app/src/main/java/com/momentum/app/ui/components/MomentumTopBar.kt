@@ -11,11 +11,9 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,14 +24,13 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.momentum.app.ui.theme.AppIcons
-import com.momentum.app.ui.theme.IconSize
 import com.momentum.app.ui.theme.Spacing
 
 /**
  * Header for pushed screens: a way back, the screen's title and trailing actions.
  *
  * @param subtitle Optional second line under the title.
- * @param titleIcon Optional icon shown before the title, tinted with [titleIconTint].
+ * @param titleIcon Optional icon shown in a badge before the title, tinted with [titleIconTint].
  * @param actions Trailing content; one [MomentumCircleButton] per action.
  */
 @Composable
@@ -59,8 +56,9 @@ fun MomentumTopBar(
         )
         Spacer(Modifier.width(Spacing.md))
         if (titleIcon != null) {
-            Icon(titleIcon, contentDescription = null, tint = titleIconTint, modifier = Modifier.size(IconSize.md))
-            Spacer(Modifier.width(Spacing.sm))
+            // A tinted badge, as on cards: a bare icon floats when the title has a second line.
+            IconBadge(icon = titleIcon, color = titleIconTint, size = 36.dp)
+            Spacer(Modifier.width(Spacing.md))
         }
         Column(modifier = Modifier.weight(1f)) {
             Text(

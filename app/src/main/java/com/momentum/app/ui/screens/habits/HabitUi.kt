@@ -8,6 +8,7 @@ import androidx.compose.animation.core.Animatable
 import com.momentum.app.ui.sound.SoundEvent
 import com.momentum.app.ui.sound.Sfx
 import androidx.compose.foundation.ExperimentalFoundationApi
+import com.momentum.app.ui.components.IconLabel
 import com.momentum.app.ui.components.SheetAction
 import com.momentum.app.ui.components.ActionSheet
 import androidx.compose.runtime.setValue
@@ -269,18 +270,13 @@ fun HabitCheck(
 @Composable
 fun StreakLabel(days: Int, modifier: Modifier = Modifier) {
     if (days <= 0) return
-    Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
-        Icon(
-            AppIcons.resolve("flame"), contentDescription = null,
-            tint = Hue.Sun, modifier = Modifier.size(14.dp),
-        )
-        Spacer(Modifier.width(2.dp))
-        Text(
-            text = if (days == 1) "1 day" else "$days days",
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
+    IconLabel(
+        icon = AppIcons.resolve("flame"),
+        text = if (days == 1) "1 day" else "$days days",
+        tint = Hue.Sun,
+        textColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = modifier,
+    )
 }
 
 /**

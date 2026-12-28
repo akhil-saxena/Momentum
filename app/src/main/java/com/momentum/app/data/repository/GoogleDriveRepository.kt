@@ -40,6 +40,18 @@ class GoogleDriveRepository(private val context: Context) {
     fun isInitialized(): Boolean = driveService != null
 
     /**
+     * Drops the authenticated Drive client.
+     *
+     * Must be called on sign-out: this repository is a `@Singleton`, so without it
+     * [isInitialized] keeps returning true for the rest of the process lifetime and the
+     * scheduled [com.momentum.app.util.BackupWorker] carries on uploading to the account the
+     * user just disconnected.
+     */
+    fun clear() {
+        driveService = null
+    }
+
+    /**
      * Finds or creates the "Momentum Backups" folder in the user's Drive.
      *
      * @return the folder's Drive file ID.

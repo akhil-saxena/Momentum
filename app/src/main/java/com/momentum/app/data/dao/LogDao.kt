@@ -7,6 +7,12 @@ import kotlinx.coroutines.flow.Flow
 /** Projection of aggregated daily totals for chart/trend display. */
 data class DailyTotal(val date: String, val total: Double)
 
+/** Projection of a per-project aggregate, used to build the dashboard in one query. */
+data class ProjectTotal(val projectId: String, val total: Double)
+
+/** Projection of a per-project daily total, used to compute every streak in one query. */
+data class ProjectDailyTotal(val projectId: String, val date: String, val total: Double)
+
 /**
  * Data Access Object for [LogEntity].
  *
@@ -128,4 +134,26 @@ interface LogDao {
     /** Daily totals for a specific project within a date range. */
     @Query("SELECT date, SUM(amount) as total FROM logs WHERE projectId = :projectId AND date >= :startDate AND date <= :endDate GROUP BY date ORDER BY date")
     suspend fun getDailyTotalsForRange(projectId: String, startDate: String, endDate: String): List<DailyTotal>
+
+    // ── Dashboard batch queries ─────────────────────────────────────────
+    // The dashboard used to issue four queries per goal. These fetch the same data for every
+    // goal at once, so building it costs a constant number of queries regardless of goal count.
+
+    /** Cumulative totals for every project, keyed by project ID. */
+    @Query("SELECT projectId, COALESCE(SUM(amount), 0) as total FROM logs GROUP BY projectId")
+    suspend fun getTotalsByProject(): List<ProjectTotal>
+
+    /** Totals logged on a single date for every project, keyed by project ID. */
+    @Query("SELECT projectId, COALESCE(SUM(amount), 0) as total FROM logs WHERE date = :date GROUP BY projectId")
+    suspend fun getTotalsByProjectForDate(date: String): List<ProjectTotal>
+
+    /**
+     * Per-project daily totals from [startDate] onwards — enough history to compute every
+     * project's streak without a query per project.
+     */
+    @Query(
+        "SELECT projectId, date, SUM(amount) as total FROM logs WHERE date >= :startDate " +
+            "GROUP BY projectId, date ORDER BY date DESC",
+    )
+    suspend fun getDailyTotalsByProjectSince(startDate: String): List<ProjectDailyTotal>
 }

@@ -153,10 +153,12 @@ class TaskRepository @Inject constructor(
 
         // If recurring, create next occurrence (only if within goal deadline)
         if (task.recurring != null && task.recurring != "none") {
-            val nextDueDate = calculateNextDueDate(task.dueDate, task.recurring)
+            // An unrecognised pattern yields null, which previously still produced a next
+            // occurrence — one with no due date, so it never surfaced on a day or alerted.
+            val nextDueDate = calculateNextDueDate(task.dueDate, task.recurring) ?: return null
 
             // Check if next date is past the linked goal's deadline
-            if (nextDueDate != null && task.goalId != null) {
+            if (task.goalId != null) {
                 val project = projectDao.getById(task.goalId)
                 if (project?.deadline != null && DateUtils.isAfter(nextDueDate, project.deadline)) {
                     return null // Past deadline, don't create next occurrence

@@ -149,6 +149,7 @@ data class DayGoalSummary(
     val goalColor: String,
     val goalUnit: String,
     val logged: Double,
+    val goalIcon: String = "target",
 )
 
 /** Full detail view for a selected calendar day, including logs, tasks, and goal breakdowns. */

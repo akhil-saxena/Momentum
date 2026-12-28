@@ -9,11 +9,20 @@ import com.momentum.app.data.model.*
 /**
  * Room database for the Momentum app.
  *
- * **Current schema version: 5**
+ * **Current schema version: 6**
  *
  * Contains tables for projects, tasks, logs, milestones, tags, project-tag mappings,
- * timer sessions, and key-value settings. Schema export is disabled; migrations are
- * defined in the companion object.
+ * timer sessions, key-value settings, habits with their daily counts, notes, and journal
+ * entries.
+ *
+ * Migrations are defined in the companion object and registered in
+ * [com.momentum.app.di.DatabaseModule]. Schemas are exported to `app/schemas/` so each
+ * migration is validated against the real DDL.
+ *
+ * Build this database **only** through `DatabaseModule`. Components that cannot receive
+ * constructor injection should resolve the singleton via
+ * [com.momentum.app.di.DatabaseEntryPoint] — a private `Room.databaseBuilder` call omits the
+ * migration chain and has previously caused data loss.
  */
 @Database(
     entities = [
@@ -25,8 +34,12 @@ import com.momentum.app.data.model.*
         ProjectTagMap::class,
         TimerSessionEntity::class,
         SettingsEntity::class,
+        HabitEntity::class,
+        HabitLogEntity::class,
+        NoteEntity::class,
+        JournalEntryEntity::class,
     ],
-    version = 5,
+    version = 6,
     exportSchema = true,
 )
 abstract class MomentumDatabase : RoomDatabase() {
@@ -37,6 +50,8 @@ abstract class MomentumDatabase : RoomDatabase() {
     abstract fun tagDao(): TagDao
     abstract fun settingsDao(): SettingsDao
     abstract fun timerDao(): TimerDao
+    abstract fun habitDao(): HabitDao
+    abstract fun noteDao(): NoteDao
 
     companion object {
         /**
@@ -81,6 +96,37 @@ abstract class MomentumDatabase : RoomDatabase() {
                 db.execSQL("CREATE INDEX IF NOT EXISTS index_logs_projectId_date ON logs (projectId, date)")
                 db.execSQL("CREATE INDEX IF NOT EXISTS index_tasks_goalId ON tasks (goalId)")
                 db.execSQL("CREATE INDEX IF NOT EXISTS index_tasks_dueDate ON tasks (dueDate)")
+            }
+        }
+
+        /**
+         * Migration from v5 to v6: adds habits and their per-day counts, notes, and journal
+         * entries.
+         * DDL copied verbatim from the exported Room schema (app/schemas/.../6.json).
+         */
+        val MIGRATION_5_6 = object : Migration(5, 6) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `habits` (`id` TEXT NOT NULL, `name` TEXT NOT NULL, " +
+                        "`icon` TEXT NOT NULL, `color` TEXT NOT NULL, `days` INTEGER NOT NULL, " +
+                        "`targetCount` INTEGER NOT NULL, `unit` TEXT NOT NULL, `startDate` TEXT NOT NULL, " +
+                        "`archivedAt` TEXT, `createdAt` TEXT NOT NULL, `reminderTime` TEXT, PRIMARY KEY(`id`))",
+                )
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `habit_logs` (`habitId` TEXT NOT NULL, `date` TEXT NOT NULL, " +
+                        "`count` INTEGER NOT NULL, PRIMARY KEY(`habitId`, `date`))",
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_habit_logs_date` ON `habit_logs` (`date`)")
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `notes` (`id` TEXT NOT NULL, `title` TEXT NOT NULL, " +
+                        "`body` TEXT NOT NULL, `goalId` TEXT, `pinned` INTEGER NOT NULL, " +
+                        "`createdAt` TEXT NOT NULL, `updatedAt` TEXT NOT NULL, PRIMARY KEY(`id`))",
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_notes_goalId` ON `notes` (`goalId`)")
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `journal_entries` (`date` TEXT NOT NULL, `body` TEXT NOT NULL, " +
+                        "`mood` INTEGER, `updatedAt` TEXT NOT NULL, PRIMARY KEY(`date`))",
+                )
             }
         }
     }

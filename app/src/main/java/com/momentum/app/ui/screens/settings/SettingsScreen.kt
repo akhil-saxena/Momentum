@@ -2,6 +2,7 @@ package com.momentum.app.ui.screens.settings
 
 import com.momentum.app.ui.sound.Sfx
 import com.momentum.app.ui.theme.WeekStart
+import com.momentum.app.util.JournalLock
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.selection.toggleable
 import com.momentum.app.ui.theme.Hue
@@ -75,6 +76,7 @@ fun SettingsScreen(
 
     val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
     val weekStart by viewModel.weekStart.collectAsStateWithLifecycle()
+    val journalLock by viewModel.journalLock.collectAsStateWithLifecycle()
     val notificationsEnabled by viewModel.notificationsEnabled.collectAsStateWithLifecycle()
     val taskAlertsEnabled by viewModel.taskAlertsEnabled.collectAsStateWithLifecycle()
     val reminderHour by viewModel.reminderHour.collectAsStateWithLifecycle()
@@ -289,6 +291,30 @@ fun SettingsScreen(
                     subtitle = "Daily summary, task alerts, habit reminders",
                     onClick = { com.momentum.app.util.NotificationChannels.openSystemSettings(context) },
                     showChevron = true,
+                )
+            }
+
+            // ── Privacy ───────────────────────────────────────────
+            SettingsSection("Privacy") {
+                val lockAvailable = remember { JournalLock.isAvailable(context) }
+                SettingsRow(
+                    title = "Lock journal", icon = AppIcons.resolve("lock"), iconColor = Hue.Journal,
+                    subtitle = when {
+                        !lockAvailable -> "Set a screen lock on this phone first"
+                        journalLock -> "Opens with fingerprint or screen lock"
+                        else -> "Off"
+                    },
+                    checked = journalLock,
+                    onCheckedChange = { on ->
+                        HapticUtils.light(context)
+                        // Turning it on or off both need the owner, so the lock cannot be
+                        // switched off by whoever happens to hold the phone.
+                        if (lockAvailable) {
+                            JournalLock.authenticate(context, if (on) "Lock journal" else "Turn off journal lock") { ok ->
+                                if (ok) viewModel.setJournalLock(on)
+                            }
+                        }
+                    },
                 )
             }
 

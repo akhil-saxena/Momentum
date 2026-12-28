@@ -111,10 +111,15 @@ fun JournalRow(
     modifier: Modifier = Modifier,
     flat: Boolean = false,
 ) {
-    val mood = Mood.of(entry?.mood)
+    // While the journal is locked the row says only that an entry exists, not what it holds.
+    val locked = LocalJournalLocked.current && entry != null
+    val mood = Mood.of(entry?.mood).takeUnless { locked }
     val row: @Composable () -> Unit = {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            IconBadge(icon = mood?.icon ?: AppIcons.resolve("journal"), color = mood?.color ?: Hue.Journal)
+            IconBadge(
+                icon = mood?.icon ?: AppIcons.resolve(if (locked) "lock" else "journal"),
+                color = mood?.color ?: Hue.Journal,
+            )
             Spacer(Modifier.width(Spacing.md))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
@@ -123,7 +128,11 @@ fun JournalRow(
                 )
                 Spacer(Modifier.height(2.dp))
                 Text(
-                    text = entry?.body?.takeIf { it.isNotBlank() } ?: if (entry == null) "A few lines is plenty" else "No words, just the mood",
+                    text = when {
+                        locked -> "Locked \u00B7 tap to open"
+                        entry == null -> "A few lines is plenty"
+                        else -> entry.body.ifBlank { "No words, just the mood" }
+                    },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 2,

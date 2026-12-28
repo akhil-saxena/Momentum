@@ -188,16 +188,22 @@ class SampleDataSeeder @Inject constructor(
 
             // ── Notes ───────────────────────────────────────────────────
             val notes = database.noteDao()
-            suspend fun note(title: String, body: String, daysAgo: Long, goal: ProjectEntity? = null, pinned: Boolean = false) {
+            suspend fun note(
+                title: String, body: String, daysAgo: Long, goal: ProjectEntity? = null, pinned: Boolean = false,
+                checklist: String = "",
+            ) {
                 val day = today.minusDays(daysAgo)
                 notes.upsertNote(
                     NoteEntity(
                         id = id(), title = title, body = body, goalId = goal?.id, pinned = if (pinned) 1 else 0,
-                        createdAt = day.toString(), updatedAt = day.atTime(9, 30).toString(),
+                        createdAt = day.toString(), updatedAt = day.atTime(9, 30).toString(), checklist = checklist,
                     ),
                 )
             }
-            note("Lisbon packing list", "Passport\nAdapter\nComfortable shoes\nSunscreen\nBook for the flight", 1, goal = trip, pinned = true)
+            note(
+                "Lisbon packing list", "Carry-on only. Check the weather the day before.", 1, goal = trip, pinned = true,
+                checklist = "[x] Passport\n[x] Adapter\n[ ] Comfortable shoes\n[ ] Sunscreen\n[ ] Book for the flight",
+            )
             note("Spanish phrases to practise", "\u00BFD\u00F3nde est\u00E1 la estaci\u00F3n?\nMe gustar\u00EDa un caf\u00E9, por favor.\nNo entiendo, \u00BFpuede repetir?", 3, goal = spanish)
             note("Books to read next", "The Remains of the Day\nPiranesi\nA Gentleman in Moscow", 6, goal = read)
             note("Gift ideas", "Mum: the blue scarf she liked\nSam: concert tickets", 9)

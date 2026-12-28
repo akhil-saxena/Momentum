@@ -34,8 +34,10 @@ class NoteRepository @Inject constructor(
     fun newNoteId(): String = UUID.randomUUID().toString()
 
     /** [saveNote] without waiting: safe to call as the editor is being torn down. */
-    fun saveNoteInBackground(id: String, title: String, body: String, goalId: String?, pinned: Boolean) {
-        writes.launch { saveNote(id, title, body, goalId, pinned) }
+    fun saveNoteInBackground(
+        id: String, title: String, body: String, goalId: String?, pinned: Boolean, checklist: String = "",
+    ) {
+        writes.launch { saveNote(id, title, body, goalId, pinned, checklist) }
     }
 
     /** [saveEntry] without waiting: safe to call as the editor is being torn down. */
@@ -47,22 +49,24 @@ class NoteRepository @Inject constructor(
     suspend fun getNote(id: String): NoteEntity? = noteDao.getNote(id)
 
     /**
-     * Saves a note's text. An empty note is deleted (or never created).
+     * Saves a note. A note with no title, text or checklist is deleted (or never created).
      *
      * @param id The note's id; for a new note, one from [newNoteId], so saving twice while the
      *   editor is open updates the same note.
      * @return The note's id, or null if nothing was stored.
      */
-    suspend fun saveNote(id: String, title: String, body: String, goalId: String?, pinned: Boolean): String? {
+    suspend fun saveNote(
+        id: String, title: String, body: String, goalId: String?, pinned: Boolean, checklist: String = "",
+    ): String? {
         val cleanTitle = title.trim()
         val cleanBody = body.trim()
         val existing = noteDao.getNote(id)
-        if (cleanTitle.isEmpty() && cleanBody.isEmpty()) {
+        if (cleanTitle.isEmpty() && cleanBody.isEmpty() && checklist.isEmpty()) {
             if (existing != null) noteDao.deleteNote(existing.id)
             return null
         }
         val unchanged = existing != null && existing.title == cleanTitle && existing.body == cleanBody &&
-            existing.goalId == goalId && (existing.pinned == 1) == pinned
+            existing.goalId == goalId && (existing.pinned == 1) == pinned && existing.checklist == checklist
         if (unchanged) return existing!!.id // keep its place in the list
         val note = NoteEntity(
             id = id,
@@ -72,6 +76,7 @@ class NoteRepository @Inject constructor(
             pinned = if (pinned) 1 else 0,
             createdAt = existing?.createdAt ?: LocalDate.now().toString(),
             updatedAt = now(),
+            checklist = checklist,
         )
         noteDao.upsertNote(note)
         return note.id

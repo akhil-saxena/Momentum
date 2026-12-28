@@ -219,6 +219,8 @@ data class NoteEntity(
     val createdAt: String,
     /** ISO date-time of the last change; the list is ordered by it. */
     val updatedAt: String,
+    /** The note's checklist as text; see [com.momentum.app.util.Checklist]. Empty for none. */
+    val checklist: String = "",
 )
 
 /**

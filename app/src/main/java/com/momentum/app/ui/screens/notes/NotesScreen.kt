@@ -1,5 +1,7 @@
 package com.momentum.app.ui.screens.notes
 
+import com.momentum.app.util.Checklist
+import com.momentum.app.ui.components.IconLabel
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
@@ -214,8 +216,18 @@ private fun NoteCard(item: NoteItem, onClick: () -> Unit, onLongClick: () -> Uni
                 text = DateUtils.formatFriendly(note.updatedAt.take(10)),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.alignByBaseline(),
             )
+            val steps = remember(note.checklist) { Checklist.parse(note.checklist) }
+            if (steps.isNotEmpty()) {
+                Spacer(Modifier.width(Spacing.sm))
+                IconLabel(
+                    icon = AppIcons.resolve("list"),
+                    text = "${steps.count { it.done }}/${steps.size}",
+                    modifier = Modifier.alignByBaseline(),
+                )
+            }
+            Spacer(Modifier.weight(1f))
             item.goalName?.let { TagPill(text = it, color = parseHexColor(item.goalColor) ?: Hue.Goals) }
         }
     }

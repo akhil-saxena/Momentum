@@ -39,7 +39,9 @@ class NotesViewModel @Inject constructor(
         val wanted = query.trim()
         NotesUiState(
             items = all
-                .filter { wanted.isEmpty() || it.title.contains(wanted, ignoreCase = true) || it.body.contains(wanted, ignoreCase = true) }
+                .filter { wanted.isEmpty() || it.title.contains(wanted, ignoreCase = true) || it.body.contains(wanted, ignoreCase = true) ||
+                        it.checklist.contains(wanted, ignoreCase = true)
+                }
                 .map { note -> byId[note.goalId].let { goal -> NoteItem(note, goal?.name, goal?.color) } },
             total = all.size,
         )

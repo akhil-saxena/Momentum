@@ -26,6 +26,7 @@ interface DatabaseEntryPoint {
     fun database(): MomentumDatabase
     fun taskDao(): TaskDao
     fun projectDao(): ProjectDao
+    fun habitDao(): com.momentum.app.data.dao.HabitDao
 
     companion object {
         /** Resolves the singleton, fully-migrated database graph from any [Context]. */

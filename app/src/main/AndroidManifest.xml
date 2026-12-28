@@ -50,6 +50,11 @@
             android:permission="android.permission.BIND_REMOTEVIEWS"
             android:exported="false" />
 
+        <service
+            android:name=".widget.HabitListService"
+            android:permission="android.permission.BIND_REMOTEVIEWS"
+            android:exported="false" />
+
         <activity
             android:name=".ui.QuickLogActivity"
             android:theme="@style/Theme.Momentum.Transparent"
@@ -93,6 +98,20 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/goal_details_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.HabitsWidget"
+            android:label="Habits"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.momentum.goals.WIDGET_REFRESH" />
+                <action android:name="com.momentum.goals.STEP_HABIT" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/habits_widget_info" />
         </receiver>
 
         <receiver

@@ -71,6 +71,7 @@ fun MomentumApp(
     deepLinkHabitId: String? = null,
     initialTab: Int? = null,
     openNewTask: Boolean = false,
+    openHabits: Boolean = false,
     navigationNonce: Long = 0L,
     showOnboarding: Boolean = false,
     onOnboardingComplete: () -> Unit = {},
@@ -109,6 +110,11 @@ fun MomentumApp(
             navController.popBackStack("home", inclusive = false)
             pagerState.scrollToPage(initialTab)
         }
+    }
+
+    // The Habits widget opens the Goals tab on its Habits side.
+    LaunchedEffect(openHabits, navigationNonce) {
+        if (openHabits) showHabits = true
     }
 
     // Handle "new task" requests arriving after first composition (widget tap while running).

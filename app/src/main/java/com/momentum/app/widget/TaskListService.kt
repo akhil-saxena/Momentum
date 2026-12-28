@@ -44,20 +44,18 @@ private class TaskListFactory(
     override fun getViewAt(position: Int): RemoteViews {
         val task = tasks[position]
         val views = RemoteViews(context.packageName, R.layout.widget_task_row)
-        // Other text keeps the night-aware colours from the layout. A finished task is the
-        // one colour set here, so it is the only one that waits for the next data refresh
-        // to follow a theme change.
-        if (task.isCompleted) {
-            views.setInt(R.id.task_title, "setPaintFlags", Paint.STRIKE_THRU_TEXT_FLAG or Paint.ANTI_ALIAS_FLAG)
-            views.setTextColor(R.id.task_title, WidgetTheme.textSecondary(context))
-        } else {
-            views.setInt(R.id.task_title, "setPaintFlags", Paint.ANTI_ALIAS_FLAG)
-        }
+        views.setInt(
+            R.id.task_title, "setPaintFlags",
+            if (task.isCompleted) Paint.STRIKE_THRU_TEXT_FLAG or Paint.ANTI_ALIAS_FLAG else Paint.ANTI_ALIAS_FLAG,
+        )
+        WidgetTheme.setTextColor(
+            views, context, R.id.task_title,
+            if (task.isCompleted) R.color.widget_text_secondary else R.color.widget_text_primary,
+        )
         views.setTextViewText(R.id.task_title, task.title)
-
-        views.setInt(R.id.task_checkbox, "setBackgroundResource",
-            if (task.isCompleted) R.drawable.widget_checkbox_checked else R.drawable.widget_checkbox_unchecked)
-        if (task.isCompleted) views.setTextViewText(R.id.task_checkbox, "\u2713") else views.setTextViewText(R.id.task_checkbox, "")
+        WidgetTheme.setCheck(
+            views, R.id.task_check_bg, R.id.task_check_count, R.id.task_check_tick, done = task.isCompleted,
+        )
 
         val accent = androidx.core.content.ContextCompat.getColor(context, R.color.widget_accent)
         val dotColor = if (task.goalColor != null) {

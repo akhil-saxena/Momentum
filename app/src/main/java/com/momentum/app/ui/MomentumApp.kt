@@ -23,6 +23,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NamedNavArgument
 import androidx.navigation.NavBackStackEntry
+import androidx.navigation.NavHostController
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.navigation.NavGraphBuilder
 import com.momentum.app.ui.theme.ReadingWidth
 import androidx.navigation.NavType
@@ -161,6 +164,9 @@ fun MomentumApp(
     val showBottomBar = currentRoute == "home" || currentRoute == null
 
     val layout = LocalWindowLayout.current
+    // What is open beside the Goals and Habits lists, and beside the Notes list, on wide windows.
+    val goalPane = rememberDetailPane()
+    val notePane = rememberDetailPane()
     // Along the bottom normally; a rail down the right side when the window is short.
     val navBar: @Composable (Boolean) -> Unit = { vertical ->
                 MomentumBottomBar(
@@ -249,19 +255,54 @@ fun MomentumApp(
                                     ),
                                 )
                             }
-                            if (showHabits) {
-                                HabitsScreen(
-                                    hubSwitch = hubSwitch,
-                                    onOpenHabit = { id -> navController.navigate("habit/$id") },
-                                    onNewHabit = { route -> navController.navigate(route) },
-                                    onEditHabit = { id -> navController.navigate("habit/edit/$id") },
-                                )
-                            } else {
-                                GoalsScreen(
-                                    onNavigateToGoal = { id -> navController.navigate("goal/$id") },
-                                    onNavigateToNewGoal = { route -> navController.navigate(route) },
-                                    hubSwitch = hubSwitch,
-                                )
+                            // Wide enough: the list stays put and the chosen goal or habit
+                            // opens beside it instead of over it.
+                            val openGoal: (String) -> Unit =
+                                if (layout.listDetail) { id -> goalPane.open("goal/$id") }
+                                else { id -> navController.navigate("goal/$id") }
+                            val openHabit: (String) -> Unit =
+                                if (layout.listDetail) { id -> goalPane.open("habit/$id") }
+                                else { id -> navController.navigate("habit/$id") }
+                            LaunchedEffect(showHabits) { goalPane.close() }
+                            ListDetail(
+                                enabled = layout.listDetail,
+                                pane = goalPane,
+                                hint = if (showHabits) "Pick a habit to see it here" else "Pick a goal to see it here",
+                                detail = {
+                                    composable("goal/{id}") {
+                                        GoalDetailScreen(
+                                            onNavigateBack = { goalPane.close() },
+                                            onNavigateToEdit = { id -> navController.navigate("goal/edit/$id") },
+                                            onNavigateToLogs = { id -> navController.navigate("logs/$id") },
+                                            onNavigateToTasksFiltered = { goalId ->
+                                                pendingTasksGoalId = goalId
+                                                coroutineScope.launch { pagerState.animateScrollToPage(Tab.Tasks.ordinal) }
+                                            },
+                                            onNavigateToAddMilestone = { id, unit -> navController.navigate("milestone/add/$id/$unit") },
+                                        )
+                                    }
+                                    composable("habit/{id}") {
+                                        HabitDetailScreen(
+                                            onNavigateBack = { goalPane.close() },
+                                            onNavigateToEdit = { id -> navController.navigate("habit/edit/$id") },
+                                        )
+                                    }
+                                },
+                            ) {
+                                if (showHabits) {
+                                    HabitsScreen(
+                                        hubSwitch = hubSwitch,
+                                        onOpenHabit = openHabit,
+                                        onNewHabit = { route -> navController.navigate(route) },
+                                        onEditHabit = { id -> navController.navigate("habit/edit/$id") },
+                                    )
+                                } else {
+                                    GoalsScreen(
+                                        onNavigateToGoal = openGoal,
+                                        onNavigateToNewGoal = { route -> navController.navigate(route) },
+                                        hubSwitch = hubSwitch,
+                                    )
+                                }
                             }
                         }
                         Tab.Tasks -> {
@@ -276,11 +317,22 @@ fun MomentumApp(
                                 )
                             }
                             if (showNotes) {
-                                NotesScreen(
-                                    hubSwitch = hubSwitch,
-                                    onOpenNote = { id -> navController.navigate("note/$id") },
-                                    onNewNote = { navController.navigate("note/new") },
-                                )
+                                ListDetail(
+                                    enabled = layout.listDetail,
+                                    pane = notePane,
+                                    hint = "Pick a note to read or edit it here",
+                                    detail = {
+                                        composable("note/{id}") { NoteEditScreen(onNavigateBack = { notePane.close() }) }
+                                    },
+                                ) {
+                                    NotesScreen(
+                                        hubSwitch = hubSwitch,
+                                        onOpenNote = { id ->
+                                            if (layout.listDetail) notePane.open("note/$id") else navController.navigate("note/$id")
+                                        },
+                                        onNewNote = { navController.navigate("note/new") },
+                                    )
+                                }
                             } else {
                                 TasksScreen(
                                     openNewTask = pendingNewTask,
@@ -562,3 +614,76 @@ private fun NavGraphBuilder.page(
     popEnterTransition = popEnterTransition,
     popExitTransition = popExitTransition,
 ) { entry -> ReadingWidth { content(entry) } }
+
+/** The side of a list-and-detail layout that shows the chosen item, with its own back stack. */
+private class DetailPane(val nav: NavHostController) {
+    /** Shows [route] in the pane, replacing whatever was open. */
+    fun open(route: String) {
+        nav.navigate(route) {
+            popUpTo(EMPTY)
+            launchSingleTop = true
+        }
+    }
+
+    /** Back to nothing chosen. */
+    fun close() {
+        nav.popBackStack(EMPTY, inclusive = false)
+    }
+
+    companion object {
+        const val EMPTY = "empty"
+    }
+}
+
+@Composable
+private fun rememberDetailPane(): DetailPane {
+    val nav = rememberNavController()
+    return remember(nav) { DetailPane(nav) }
+}
+
+/**
+ * A list with the chosen item beside it. When not [enabled] it is just the list, and items
+ * open as full screens through the app's own navigation.
+ *
+ * The list side is told it is a narrow window, so it lays its cards out in one column. The
+ * detail side is a small navigation graph of its own: each item screen finds its id there
+ * exactly as it does when opened full screen.
+ *
+ * @param hint shown in the detail side while nothing is chosen
+ * @param detail the screens the detail side can show, by route
+ */
+@Composable
+private fun ListDetail(
+    enabled: Boolean,
+    pane: DetailPane,
+    hint: String,
+    detail: NavGraphBuilder.() -> Unit,
+    list: @Composable () -> Unit,
+) {
+    if (!enabled) {
+        list()
+        return
+    }
+    val layout = LocalWindowLayout.current
+    Row(modifier = Modifier.fillMaxSize()) {
+        Box(modifier = Modifier.weight(0.42f).fillMaxHeight()) {
+            CompositionLocalProvider(LocalWindowLayout provides layout.copy(wide = false, twoPane = false, listDetail = false)) {
+                list()
+            }
+        }
+        Box(modifier = Modifier.weight(0.58f).fillMaxHeight()) {
+            NavHost(navController = pane.nav, startDestination = DetailPane.EMPTY) {
+                composable(DetailPane.EMPTY) {
+                    Box(modifier = Modifier.fillMaxSize().padding(Spacing.xl), contentAlignment = Alignment.Center) {
+                        Text(
+                            text = hint,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+                detail()
+            }
+        }
+    }
+}

@@ -228,6 +228,8 @@ task from `TasksWidget` — goes through `DatabaseEntryPoint` inside `goAsync()`
    columns; `twoPane` (wide and landscape or squarish) puts Today's scene beside its
    list and the calendar's day beside its month; `compactHeight` (under 480dp, a
    phone on its side) moves navigation to a rail on the right and tightens headers.
+   `listDetail` (840dp and up) keeps the Goals, Habits and Notes lists on screen with
+   the chosen item beside them, in a small navigation graph of its own (`ListDetail`).
    Home tabs grow to 1080dp; pushed screens stay at phone width via `page(...)`.
 
 9. **Small icons align to capitals** — `IconLabel` centres an icon on the text's

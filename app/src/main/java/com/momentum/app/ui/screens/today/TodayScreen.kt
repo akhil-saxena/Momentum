@@ -540,7 +540,7 @@ private fun DayChip(
     }
 }
 
-/** Round toggle that shows or hides one kind of item in the day's list. */
+/** Badge-shaped toggle, like the icon badges on the cards below it, that shows or hides one kind of item in the day's list. */
 @Composable
 private fun FilterToggle(
     icon: ImageVector,
@@ -563,12 +563,12 @@ private fun FilterToggle(
                 this.selected = selected
                 contentDescription = if (selected) "Hide $label" else "Show $label"
             },
-        shape = Ui.round,
+        shape = Ui.badge,
         color = container,
         contentColor = if (selected) color else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
     ) {
         Box(contentAlignment = Alignment.Center) {
-            Icon(icon, contentDescription = null, modifier = Modifier.size(IconSize.md))
+            Icon(icon, contentDescription = null, modifier = Modifier.size(22.dp))
         }
     }
 }

@@ -211,6 +211,24 @@ task from `TasksWidget` — goes through `DatabaseEntryPoint` inside `goAsync()`
    local JSON files and `Gson` for Google Drive API compatibility. Restore
    clears all tables before importing to avoid conflicts.
 
+6. **Journal photos are files, not rows** — `JournalPhotos` copies a picked picture
+   into the app's private `journal/` folder at a reduced size; the entry stores only
+   the file name. Photos are not part of a backup file, so a restored entry whose
+   photo is missing simply shows none.
+
+7. **The journal lock uses the phone's own lock** — `JournalLock` asks the system
+   prompt (fingerprint, face or screen lock) and keeps no PIN of its own.
+   `LocalJournalLocked` tells screens and previews to hide journal text; the lock
+   reopens after thirty seconds in the background. Needs Android 9 or later.
+
+8. **One layout, centred on wide screens** — `MainActivity` caps the content at
+   640dp and centres it, so tablets keep the phone layout rather than stretching it.
+   Phones are held in portrait; screens 600dp and wider rotate freely.
+
+9. **Small icons align to capitals** — `IconLabel` centres an icon on the text's
+   capital letters rather than its line box. Use it for any icon that sits on a line
+   of text instead of centring an `Icon` in a `Row`.
+
 ## Testing Strategy
 
 ```

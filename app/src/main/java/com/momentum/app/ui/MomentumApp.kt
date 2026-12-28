@@ -94,6 +94,9 @@ fun MomentumApp(
     openNewTask: Boolean = false,
     openHabits: Boolean = false,
     openJournal: Boolean = false,
+    deepLinkNoteId: String? = null,
+    openNewNote: Boolean = false,
+    openNotes: Boolean = false,
     navigationNonce: Long = 0L,
     showOnboarding: Boolean = false,
     onOnboardingComplete: () -> Unit = {},
@@ -122,6 +125,19 @@ fun MomentumApp(
         if (openJournal) {
             navController.popBackStack("home", inclusive = false)
             navController.navigate("journal/${java.time.LocalDate.now()}")
+        }
+    }
+
+    // The Notes widget: a row opens its note, the plus a new one, the header the Notes list
+    LaunchedEffect(deepLinkNoteId, openNewNote, openNotes, navigationNonce) {
+        if (!deepLinkNoteId.isNullOrEmpty() || openNewNote || openNotes) {
+            navController.popBackStack("home", inclusive = false)
+            showNotes = true
+            pagerState.scrollToPage(Tab.Tasks.ordinal)
+            when {
+                !deepLinkNoteId.isNullOrEmpty() -> navController.navigate("note/$deepLinkNoteId")
+                openNewNote -> navController.navigate("note/new")
+            }
         }
     }
 

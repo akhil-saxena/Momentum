@@ -28,6 +28,7 @@ class WidgetSync @Inject constructor(
     private val projectDao: ProjectDao,
     private val taskRepo: TaskRepository,
     private val habitDao: com.momentum.app.data.dao.HabitDao,
+    private val noteDao: com.momentum.app.data.dao.NoteDao,
 ) {
     suspend fun sync() = withContext(Dispatchers.IO) {
         try {
@@ -81,6 +82,8 @@ class WidgetSync @Inject constructor(
             }
             WidgetDataProvider.writeHabits(context, habits)
 
+            WidgetDataProvider.writeNotes(context, noteRows(noteDao.getAllNotes()))
+
             context.sendBroadcast(Intent(ACTION_REFRESH).setPackage(context.packageName))
         } catch (_: Exception) {
             // Best effort: a failed snapshot leaves the widgets on their previous data.
@@ -88,6 +91,26 @@ class WidgetSync @Inject constructor(
     }
 
     companion object {
+        /** How many notes the widget carries; it scrolls, but a snapshot need not hold them all. */
+        private const val MAX_NOTES = 30
+
+        /** Notes as widget rows: pinned first, then most recently changed. */
+        internal fun noteRows(notes: List<com.momentum.app.data.model.NoteEntity>): List<WidgetNoteData> =
+            notes.sortedWith(compareByDescending<com.momentum.app.data.model.NoteEntity> { it.pinned }.thenByDescending { it.updatedAt })
+                .take(MAX_NOTES)
+                .map { note ->
+                    val lines = note.body.lines().map { it.trim() }.filter { it.isNotEmpty() }
+                    val steps = com.momentum.app.util.Checklist.parse(note.checklist)
+                    val untitled = note.title.isBlank()
+                    WidgetNoteData(
+                        id = note.id,
+                        title = if (untitled) lines.firstOrNull() ?: steps.firstOrNull()?.text ?: "Untitled" else note.title,
+                        // An untitled note has already used its first line as the title.
+                        preview = (if (untitled) lines.drop(1) else lines).joinToString(" "),
+                        detail = if (steps.isEmpty()) "" else "${steps.count { it.done }}/${steps.size}",
+                    )
+                }
+
         const val ACTION_REFRESH = "com.momentum.goals.WIDGET_REFRESH"
     }
 }

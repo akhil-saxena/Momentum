@@ -44,6 +44,15 @@ object WidgetDataProvider {
         return try { json.decodeFromString(raw) } catch (_: Exception) { emptyList() }
     }
 
+    fun writeNotes(context: Context, notes: List<WidgetNoteData>) {
+        prefs(context).edit().putString("notes", json.encodeToString(notes)).apply()
+    }
+
+    fun readNotes(context: Context): List<WidgetNoteData> {
+        val raw = prefs(context).getString("notes", null) ?: return emptyList()
+        return try { json.decodeFromString(raw) } catch (_: Exception) { emptyList() }
+    }
+
     fun readHabits(context: Context): List<WidgetHabitData> {
         val raw = prefs(context).getString("habits", null) ?: return emptyList()
         return try { json.decodeFromString(raw) } catch (_: Exception) { emptyList() }
@@ -82,6 +91,18 @@ data class WidgetTaskData(
     val goalColor: String?,
     val dueDate: String?,
     val isCompleted: Boolean,
+)
+
+/** A note as the Notes widget shows it. */
+@Serializable
+data class WidgetNoteData(
+    val id: String,
+    /** The note's title, or its first line when it has none. */
+    val title: String,
+    /** One line of the note's text; empty when the title already says it all. */
+    val preview: String = "",
+    /** A short tag at the end of the row: checklist progress such as "2/5", or empty. */
+    val detail: String = "",
 )
 
 /** A habit that applies today, as the Habits widget shows it. */

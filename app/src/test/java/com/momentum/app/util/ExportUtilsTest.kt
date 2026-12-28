@@ -175,6 +175,52 @@ class ExportUtilsTest {
     }
 
     @Test
+    fun `a zipped backup carries the data and the photos as files`() {
+        val from = java.nio.file.Files.createTempDirectory("zip-from").toFile()
+        val to = java.nio.file.Files.createTempDirectory("zip-to").toFile()
+        val bytes = ByteArray(5000) { (it % 251).toByte() }
+        java.io.File(from, "2026-03-01-1.jpg").writeBytes(bytes)
+        val entry = JournalEntryEntity("2026-03-01", "A good day", 4, "t", photo = "2026-03-01-1.jpg")
+        val json = ExportUtils.exportToJson(BackupData(journal = listOf(entry)))
+
+        val out = java.io.ByteArrayOutputStream()
+        ExportUtils.writeZip(json, from, listOf("2026-03-01-1.jpg", "missing.jpg"), out)
+        val zip = out.toByteArray()
+
+        assertTrue(ExportUtils.isZip(zip))
+        assertFalse(ExportUtils.isZip(json.toByteArray()))
+        assertEquals(entry, ExportUtils.importFromJson(ExportUtils.readZipJson(zip)).journal.single())
+        ExportUtils.extractZipPhotos(zip, to)
+        assertArrayEquals(bytes, java.io.File(to, "2026-03-01-1.jpg").readBytes())
+        assertEquals(1, to.listFiles()!!.size)
+    }
+
+    @Test
+    fun `a zip entry cannot write outside the photo folder`() {
+        val dir = java.nio.file.Files.createTempDirectory("zip-slip").toFile()
+        val out = java.io.ByteArrayOutputStream()
+        java.util.zip.ZipOutputStream(out).use { zip ->
+            zip.putNextEntry(java.util.zip.ZipEntry("photos/../../escaped.jpg"))
+            zip.write(byteArrayOf(1))
+            zip.closeEntry()
+        }
+        ExportUtils.extractZipPhotos(out.toByteArray(), dir)
+        assertFalse(java.io.File(dir.parentFile, "escaped.jpg").exists())
+        assertTrue(java.io.File(dir, "escaped.jpg").exists())
+    }
+
+    @Test(expected = ExportUtils.InvalidBackupException::class)
+    fun `a zip with no data file is refused`() {
+        val out = java.io.ByteArrayOutputStream()
+        java.util.zip.ZipOutputStream(out).use { zip ->
+            zip.putNextEntry(java.util.zip.ZipEntry("something-else.txt"))
+            zip.write(byteArrayOf(1))
+            zip.closeEntry()
+        }
+        ExportUtils.readZipJson(out.toByteArray())
+    }
+
+    @Test
     fun `a photo name cannot write outside the photo folder`() {
         val dir = java.nio.file.Files.createTempDirectory("photos").toFile()
         val encoded = java.util.Base64.getEncoder().encodeToString(byteArrayOf(1))

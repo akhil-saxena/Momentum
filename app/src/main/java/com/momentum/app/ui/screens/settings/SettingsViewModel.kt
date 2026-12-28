@@ -443,18 +443,21 @@ class SettingsViewModel @Inject constructor(
     fun exportJsonBackup(context: Context, onIntent: (android.content.Intent) -> Unit) {
         viewModelScope.launch {
             try {
-                val json = com.momentum.app.util.ExportUtils.exportJson(
-                    database, com.momentum.app.util.JournalPhotos.folder(context),
-                )
-                val file = java.io.File(context.cacheDir, "momentum_backup_${java.time.LocalDate.now()}.json")
-                file.writeText(json)
+                val file = java.io.File(context.cacheDir, "momentum_backup_${java.time.LocalDate.now()}.zip")
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    file.outputStream().use { out ->
+                        com.momentum.app.util.ExportUtils.exportZip(
+                            database, com.momentum.app.util.JournalPhotos.folder(context), out,
+                        )
+                    }
+                }
                 val uri = androidx.core.content.FileProvider.getUriForFile(
                     context,
                     "${context.packageName}.fileprovider",
                     file,
                 )
                 val intent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
-                    type = "application/json"
+                    type = "application/zip"
                     putExtra(android.content.Intent.EXTRA_STREAM, uri)
                     addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 }
@@ -477,14 +480,14 @@ class SettingsViewModel @Inject constructor(
     fun importJsonBackup(context: Context, uri: android.net.Uri) {
         viewModelScope.launch {
             try {
-                val json = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                    context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
+                val bytes = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
                 } ?: run {
                     _backupMessage.value = "Could not open the selected file."
                     return@launch
                 }
-                com.momentum.app.util.ExportUtils.importJson(
-                    database, json, com.momentum.app.util.JournalPhotos.folder(context),
+                com.momentum.app.util.ExportUtils.importBackup(
+                    database, bytes, com.momentum.app.util.JournalPhotos.folder(context),
                 )
                 Analytics.backupRestored("json_local")
                 _backupMessage.value = "Backup restored."

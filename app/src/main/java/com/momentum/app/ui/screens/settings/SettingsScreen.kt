@@ -387,7 +387,10 @@ fun SettingsScreen(
                     subtitle = "Restore from a backup",
                     onClick = {
                         HapticUtils.light(context)
-                        importLauncher.launch(arrayOf("application/json", "application/octet-stream"))
+                        // A zip from this version, or a JSON backup from an earlier one.
+                        importLauncher.launch(
+                            arrayOf("application/zip", "application/x-zip-compressed", "application/json", "application/octet-stream"),
+                        )
                     },
                     showChevron = true,
                 )

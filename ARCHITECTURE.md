@@ -207,14 +207,15 @@ task from `TasksWidget` — goes through `DatabaseEntryPoint` inside `goAsync()`
    data from 3 DAOs + 2 engines into a single `ProjectDashboardItem` list,
    keeping the ViewModel thin.
 
-5. **Backup as JSON** — Full database export uses `kotlinx-serialization` for
-   local JSON files and `Gson` for Google Drive API compatibility. Restore
-   clears all tables before importing to avoid conflicts.
+5. **Backup as a zip** — A backup is a zip holding `backup.json` (the whole database,
+   via Gson) and the journal photos as files under `photos/`, for both local export
+   and Google Drive. JSON backups from earlier versions still restore, with or
+   without photos embedded. Restore clears all tables before importing.
 
 6. **Journal photos are files, not rows** — `JournalPhotos` copies a picked picture
    into the app's private `journal/` folder at a reduced size; the entry stores only
-   the file name. A backup carries the photos inside its JSON as Base64, so they
-   restore on another phone; a large journal makes a large backup file.
+   the file name. A backup zip carries the photo files, so they restore on another
+   phone.
 
 7. **The journal lock uses the phone's own lock** — `JournalLock` asks the system
    prompt (fingerprint, face or screen lock) and keeps no PIN of its own.

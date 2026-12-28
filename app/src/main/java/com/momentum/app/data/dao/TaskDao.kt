@@ -52,6 +52,9 @@ interface TaskDao {
      * @param id the task to archive.
      * @param date ISO date string when the task was archived.
      */
+    @Query("UPDATE tasks SET sortOrder = :order WHERE id = :id")
+    suspend fun setSortOrder(id: String, order: Int)
+
     @Query("UPDATE tasks SET archivedAt = :date WHERE id = :id")
     suspend fun setArchived(id: String, date: String)
 

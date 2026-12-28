@@ -120,6 +120,8 @@ abstract class MomentumDatabase : RoomDatabase() {
                 // Tasks gain an "important" flag and a checklist.
                 db.execSQL("ALTER TABLE tasks ADD COLUMN priority INTEGER NOT NULL DEFAULT 0")
                 db.execSQL("ALTER TABLE tasks ADD COLUMN checklist TEXT NOT NULL DEFAULT ''")
+                // And a place in the order the list was dragged into.
+                db.execSQL("ALTER TABLE tasks ADD COLUMN sortOrder INTEGER NOT NULL DEFAULT 0")
                 db.execSQL(
                     "CREATE TABLE IF NOT EXISTS `notes` (`id` TEXT NOT NULL, `title` TEXT NOT NULL, " +
                         "`body` TEXT NOT NULL, `goalId` TEXT, `pinned` INTEGER NOT NULL, " +

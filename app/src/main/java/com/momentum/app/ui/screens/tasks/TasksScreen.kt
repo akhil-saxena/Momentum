@@ -1,5 +1,10 @@
 package com.momentum.app.ui.screens.tasks
 
+import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.zIndex
+import com.momentum.app.ui.components.rememberReorderState
+import com.momentum.app.ui.components.reorderable
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
@@ -263,10 +268,24 @@ fun TasksScreen(
                         )
                     }
                 } else {
+                val gridState = rememberLazyStaggeredGridState()
+                val openIds = remember(filteredTasks) {
+                    filteredTasks.filter { it.task.completedAt == null }.map { it.task.id }.toSet()
+                }
+                // Hold a task and drag it to rearrange the list; a hold let go in place opens
+                // the task's menu. A list narrowed to one day is not rearranged.
+                val reorder = rememberReorderState(
+                    grid = gridState,
+                    canDrag = { selectedDateFilter == null && it in openIds },
+                    onMove = { from, to -> HapticUtils.light(context); viewModel.moveTask(from as String, to as String) },
+                    onDrop = { Sfx.play(SoundEvent.TAP); viewModel.saveOrder() },
+                    onHold = { id -> longPressedTask = filteredTasks.firstOrNull { it.task.id == id }?.task },
+                )
                 LazyVerticalStaggeredGrid(
+                    state = gridState,
                     // One column on a phone, two on a tablet or an opened foldable.
                     columns = StaggeredGridCells.Fixed(LocalWindowLayout.current.columns),
-                    modifier = Modifier.weight(1f).fadingEdges(),
+                    modifier = Modifier.weight(1f).fadingEdges().reorderable(reorder),
                     contentPadding = PaddingValues(top = Spacing.sm, bottom = Spacing.lg),
                     verticalItemSpacing = Spacing.md,
                     // Cards pad themselves at the screen edge, so pull the two columns back together.
@@ -285,8 +304,22 @@ fun TasksScreen(
                         val isOverdue = twg.task.dueDate != null && twg.task.completedAt == null &&
                             DateUtils.isBefore(twg.task.dueDate, today)
 
-                        // animateItem only works on the item's own root, which is this Box.
-                        Box(modifier = Modifier.animateItem()) {
+                        val dragging = reorder.draggingKey == twg.task.id
+                        val canReorder = selectedDateFilter == null && twg.task.completedAt == null
+                        // animateItem only works on the item's own root, which is this Box. The
+                        // card being dragged follows the finger instead, drawn above the rest.
+                        Box(
+                            modifier = if (dragging) {
+                                Modifier.zIndex(1f).graphicsLayer {
+                                    translationX = reorder.translation.x
+                                    translationY = reorder.translation.y
+                                    scaleX = 1.03f
+                                    scaleY = 1.03f
+                                }
+                            } else {
+                                Modifier.animateItem()
+                            },
+                        ) {
                             SwipeToDismissTaskCard(
                                 twg = twg,
                                 isOverdue = isOverdue,
@@ -295,7 +328,12 @@ fun TasksScreen(
                                 },
                                 onArchive = { viewModel.archiveTask(twg.task.id) },
                                 onClick = { selectedTask = twg.task },
-                                onLongPress = { HapticUtils.medium(context); longPressedTask = twg.task },
+                                // A task that can be dragged opens its menu when the hold ends.
+                                onLongPress = {
+                                    HapticUtils.medium(context)
+                                    if (!canReorder) longPressedTask = twg.task
+                                },
+                                swipeEnabled = reorder.draggingKey == null,
                                 modifier = Modifier.padding(horizontal = Spacing.screen).staggeredFadeIn(index),
                             )
                         }
@@ -407,6 +445,7 @@ private fun SwipeToDismissTaskCard(
     onArchive: () -> Unit,
     onClick: () -> Unit,
     onLongPress: () -> Unit = {},
+    swipeEnabled: Boolean = true,
     modifier: Modifier = Modifier,
 ) {
     // key() forces full recreation of swipe state when completion changes
@@ -430,6 +469,7 @@ private fun SwipeToDismissTaskCard(
 
     SwipeToDismissBox(
         state = dismissState,
+        gesturesEnabled = swipeEnabled,
         backgroundContent = {
                 val direction = dismissState.dismissDirection
                 val color = when (direction) {

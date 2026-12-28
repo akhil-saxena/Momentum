@@ -156,6 +156,7 @@ class TodayViewModel @Inject constructor(
             .sortedWith(
                 compareBy<TaskEntity> { it.completedAt != null }
                     .thenByDescending { it.priority }
+                    .thenBy { it.sortOrder }
                     .thenBy { it.dueDate ?: "" }
                     .thenBy { it.dueTime.isNullOrBlank() }
                     .thenBy { it.dueTime ?: "" }

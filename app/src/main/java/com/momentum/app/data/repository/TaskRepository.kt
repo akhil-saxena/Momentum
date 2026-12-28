@@ -91,6 +91,11 @@ class TaskRepository @Inject constructor(
     }
 
     /** Archives all completed (but not yet archived) tasks at once. */
+    /** Saves a hand-arranged order: each task's place is its position in [ids], from 1. */
+    suspend fun saveOrder(ids: List<String>) {
+        ids.forEachIndexed { index, id -> taskDao.setSortOrder(id, index + 1) }
+    }
+
     suspend fun archiveAllCompleted() = taskDao.archiveAllCompleted(DateUtils.today())
 
     /** Moves a task to a different goal, or unlinks it. */

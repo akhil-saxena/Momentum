@@ -131,6 +131,9 @@ class JournalViewModel @Inject constructor(notes: NoteRepository) : ViewModel() 
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
+    /** Every entry as loaded, for an export; empty until the first load. */
+    fun allEntries(): List<JournalEntryEntity> = entries.value.orEmpty()
+
     /** Mood over the last thirty days. */
     val moodTrend: StateFlow<MoodTrend?> = entries.map { all ->
         all?.let { JournalEngine.moodTrend(it, LocalDate.now()) }

@@ -1,6 +1,7 @@
 package com.momentum.app.ui.screens.settings
 
 import com.momentum.app.ui.theme.WeekStart
+import com.momentum.app.util.JournalLock
 import com.momentum.app.ui.theme.localeWeekStart
 import android.content.Context
 import androidx.lifecycle.ViewModel
@@ -98,6 +99,15 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch { settingsDao.set(SettingsEntity(WeekStart.KEY, value)) }
     }
 
+    /** Whether the journal asks for the phone's fingerprint or screen lock before opening. */
+    private val _journalLock = MutableStateFlow(false)
+    val journalLock: StateFlow<Boolean> = _journalLock.asStateFlow()
+
+    fun setJournalLock(on: Boolean) {
+        _journalLock.value = on
+        viewModelScope.launch { settingsDao.set(SettingsEntity(JournalLock.KEY, on.toString())) }
+    }
+
     // Notification state
     private val _notificationsEnabled = MutableStateFlow(false)
     val notificationsEnabled: StateFlow<Boolean> = _notificationsEnabled.asStateFlow()
@@ -151,6 +161,7 @@ class SettingsViewModel @Inject constructor(
     init {
         viewModelScope.launch {
             _weekStart.value = WeekStart.toSetting(WeekStart.parse(settingsDao.get(WeekStart.KEY)))
+            _journalLock.value = settingsDao.get(JournalLock.KEY) == "true"
             val savedTheme = settingsDao.get("theme_mode")
             _themeMode.value = savedTheme ?: "system"
             _notificationsEnabled.value = settingsDao.get("notifications_enabled") == "true"

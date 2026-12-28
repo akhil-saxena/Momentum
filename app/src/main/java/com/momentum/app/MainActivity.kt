@@ -1,6 +1,8 @@
 package com.momentum.app
 
 import com.momentum.app.ui.theme.WeekStart
+import com.momentum.app.ui.screens.journal.LocalJournalLocked
+import com.momentum.app.util.JournalLock
 import com.momentum.app.ui.theme.LocalWeekStart
 import com.momentum.app.ui.theme.localeWeekStart
 import androidx.compose.runtime.CompositionLocalProvider
@@ -112,10 +114,19 @@ class MainActivity : ComponentActivity() {
                 .map { WeekStart.parse(it?.value) }
                 .collectAsStateWithLifecycle(initialValue = localeWeekStart())
 
+            val journalLockOn by settingsDao.observeValue(JournalLock.KEY)
+                .map { it?.value == "true" }
+                .collectAsStateWithLifecycle(initialValue = true)
+            val journalUnlocked by JournalLock.unlocked.collectAsStateWithLifecycle()
+
             val onboarding = showOnboarding
             val request = launchRequest
             MomentumTheme(themeMode = themeMode) {
-              CompositionLocalProvider(LocalWeekStart provides weekStart) {
+              CompositionLocalProvider(
+                  LocalWeekStart provides weekStart,
+                  // Starts locked until the setting is read, so nothing shows in between.
+                  LocalJournalLocked provides (journalLockOn && !journalUnlocked),
+              ) {
                 if (onboarding != null) {
                     MomentumApp(
                         deepLinkGoalId = request.goalId,
@@ -153,8 +164,14 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onStart() {
+        super.onStart()
+        JournalLock.onAppStarted()
+    }
+
     override fun onStop() {
         super.onStop()
+        JournalLock.onAppStopped()
         // Whatever changed while the app was open (on any tab), the widgets show it as soon
         // as the app is left. Runs on the app's scope so it outlives this activity.
         widgetSyncScope.launch { widgetSync.sync() }

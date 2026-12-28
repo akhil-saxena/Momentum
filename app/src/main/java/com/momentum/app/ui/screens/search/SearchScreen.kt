@@ -40,6 +40,7 @@ import com.momentum.app.ui.components.MomentumCard
 import com.momentum.app.ui.components.MomentumSectionHeader
 import com.momentum.app.ui.components.MomentumTextField
 import com.momentum.app.ui.components.MomentumTopBar
+import com.momentum.app.ui.screens.journal.LocalJournalLocked
 import com.momentum.app.ui.screens.journal.Mood
 import com.momentum.app.ui.theme.AppIcons
 import com.momentum.app.ui.theme.Hue
@@ -70,7 +71,9 @@ fun SearchScreen(
 ) {
     LaunchedEffect(Unit) { Analytics.screenView("SearchScreen") }
     val query by viewModel.query.collectAsState()
-    val results by viewModel.results.collectAsState()
+    val found by viewModel.results.collectAsState()
+    // A locked journal stays out of search results.
+    val results = if (LocalJournalLocked.current) found.copy(journal = emptyList()) else found
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { focus.requestFocus() }
 

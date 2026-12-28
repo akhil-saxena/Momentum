@@ -30,6 +30,7 @@ import com.momentum.app.ui.screens.habits.HabitDetailScreen
 import com.momentum.app.ui.screens.habits.HabitEditScreen
 import com.momentum.app.ui.screens.habits.HabitsScreen
 import com.momentum.app.ui.screens.journal.JournalEditScreen
+import com.momentum.app.ui.screens.journal.JournalGate
 import com.momentum.app.ui.screens.journal.JournalScreen
 import com.momentum.app.ui.screens.notes.NoteEditScreen
 import com.momentum.app.ui.screens.notes.NotesScreen
@@ -377,10 +378,12 @@ fun MomentumApp(
                 popEnterTransition = { ScreenTransitions.fadeEnter },
                 popExitTransition = { ScreenTransitions.slideOutToRight },
             ) {
-                JournalScreen(
-                    onNavigateBack = { navController.popBackStack() },
-                    onOpenEntry = { date -> navController.navigate("journal/$date") },
-                )
+                JournalGate(onNavigateBack = { navController.popBackStack() }) {
+                    JournalScreen(
+                        onNavigateBack = { navController.popBackStack() },
+                        onOpenEntry = { date -> navController.navigate("journal/$date") },
+                    )
+                }
             }
             composable(
                 route = "journal/{date}",
@@ -389,14 +392,16 @@ fun MomentumApp(
                 popEnterTransition = { ScreenTransitions.fadeEnter },
                 popExitTransition = { ScreenTransitions.goalDetailExit },
             ) {
-                JournalEditScreen(
-                    onNavigateBack = { navController.popBackStack() },
-                    // From the list, "all entries" goes back to it instead of stacking a second one.
-                    onOpenAll = {
-                        if (!navController.popBackStack("journal", inclusive = false)) navController.navigate("journal")
-                    },
-                    onOpenEntry = { date -> navController.navigate("journal/$date") },
-                )
+                JournalGate(onNavigateBack = { navController.popBackStack() }) {
+                    JournalEditScreen(
+                        onNavigateBack = { navController.popBackStack() },
+                        // From the list, "all entries" goes back to it instead of stacking a second one.
+                        onOpenAll = {
+                            if (!navController.popBackStack("journal", inclusive = false)) navController.navigate("journal")
+                        },
+                        onOpenEntry = { date -> navController.navigate("journal/$date") },
+                    )
+                }
             }
             composable(
                 route = "habit/{id}",

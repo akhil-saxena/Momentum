@@ -53,22 +53,28 @@ fun OnboardingScreen(onComplete: () -> Unit) {
     val pages = remember {
         listOf(
             OnboardingPage(
+                icon = AppIcons.resolve("sun"),
+                color = Hue.Sun,
+                title = "One list for the day",
+                subtitle = "Today gathers the day\u2019s tasks, habits and goals, so you always know what is next",
+            ),
+            OnboardingPage(
                 icon = AppIcons.resolve("target"),
                 color = Hue.Berry,
-                title = "Track what matters",
-                subtitle = "Set goals for reading, fitness, learning \u2014 anything with measurable progress",
+                title = "Goals and habits",
+                subtitle = "A goal counts towards a finish line. A habit is a small thing you do most days.",
             ),
             OnboardingPage(
-                icon = AppIcons.resolve("flame"),
-                color = Hue.Sun,
-                title = "Build consistency",
-                subtitle = "Log daily progress, build streaks, and watch your habits stick",
+                icon = AppIcons.resolve("check-square"),
+                color = Hue.Sky,
+                title = "Tasks and notes",
+                subtitle = "Write down what needs doing, and anything else worth remembering",
             ),
             OnboardingPage(
-                icon = AppIcons.resolve("bar-chart-2"),
-                color = Hue.Leaf,
-                title = "See your growth",
-                subtitle = "Charts, heatmaps, and insights show how far you\u2019ve come",
+                icon = AppIcons.resolve("journal"),
+                color = Hue.Grape,
+                title = "A few lines a day",
+                subtitle = "Close the day with a mood and a sentence or two. It adds up to a record of your year.",
             ),
         )
     }

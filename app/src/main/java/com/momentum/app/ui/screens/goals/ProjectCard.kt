@@ -1,5 +1,6 @@
 package com.momentum.app.ui.screens.goals
 
+import androidx.compose.runtime.LaunchedEffect
 import com.momentum.app.ui.components.IconLabel
 import com.momentum.app.ui.components.SheetAction
 import com.momentum.app.ui.components.ActionSheet
@@ -47,6 +48,9 @@ fun ProjectCard(
     onMenuAction: (ProjectAction) -> Unit,
     modifier: Modifier = Modifier,
     tagName: String? = null,
+    menuOnHold: Boolean = true,
+    showMenu: Boolean = false,
+    onMenuShown: () -> Unit = {},
 ) {
     val project = item.project
     val projectColor = try {
@@ -89,11 +93,18 @@ fun ProjectCard(
 
     val context = LocalContext.current
     var menuOpen by remember { mutableStateOf(false) }
+    // A list that lets cards be dragged opens the menu itself, once a hold ends without a drag.
+    LaunchedEffect(showMenu) {
+        if (showMenu) {
+            menuOpen = true
+            onMenuShown()
+        }
+    }
 
     Box(modifier = modifier) {
     MomentumCard(
         onClick = onClick,
-        onLongClick = { HapticUtils.medium(context); menuOpen = true },
+        onLongClick = { HapticUtils.medium(context); if (menuOnHold) menuOpen = true },
     ) {
         // Header: tinted icon + name + menu
         Row(

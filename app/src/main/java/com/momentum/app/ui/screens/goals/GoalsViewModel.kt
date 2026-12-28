@@ -116,6 +116,22 @@ class GoalsViewModel @Inject constructor(
         }
     }
 
+    /** Swaps a dragged goal into another's place on screen; nothing is saved until [saveOrder]. */
+    fun moveGoal(fromId: String, toId: String) {
+        val list = _projects.value.toMutableList()
+        val from = list.indexOfFirst { it.project.id == fromId }
+        val to = list.indexOfFirst { it.project.id == toId }
+        if (from < 0 || to < 0 || from == to) return
+        list.add(to, list.removeAt(from))
+        _projects.value = list
+    }
+
+    /** Keeps the order the list was dragged into. */
+    fun saveOrder() {
+        val ids = _projects.value.map { it.project.id }
+        viewModelScope.launch { projectRepo.saveOrder(ids) }
+    }
+
     /** Reloads goals, archived goals and tag mappings, then updates the widgets' data. */
     fun refresh() {
         viewModelScope.launch {

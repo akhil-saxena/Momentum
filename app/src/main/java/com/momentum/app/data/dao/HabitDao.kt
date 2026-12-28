@@ -11,7 +11,11 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface HabitDao {
     /** Observes active habits, oldest first so the list order is stable. */
-    @Query("SELECT * FROM habits WHERE archivedAt IS NULL ORDER BY createdAt, name")
+    @Query("UPDATE habits SET sortOrder = :order WHERE id = :id")
+    suspend fun setSortOrder(id: String, order: Int)
+
+    /** Active habits in the order they were dragged into; ones never dragged come first, oldest first. */
+    @Query("SELECT * FROM habits WHERE archivedAt IS NULL ORDER BY sortOrder, createdAt, name")
     fun observeActive(): Flow<List<HabitEntity>>
 
     @Query("SELECT * FROM habits WHERE archivedAt IS NOT NULL ORDER BY archivedAt DESC")

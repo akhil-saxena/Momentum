@@ -47,6 +47,7 @@ class ReorderState internal constructor(
     /** Most the grid scrolls in one frame, at the very edge, in pixels. */
     private val maxStep: Float,
     private val canDrag: (Any) -> Boolean,
+    private val canStartAt: (xInCard: Float, cardWidth: Int) -> Boolean,
     private val onMove: (from: Any, to: Any) -> Unit,
     private val onDrop: () -> Unit,
     private val onHold: (Any) -> Unit,
@@ -83,6 +84,8 @@ class ReorderState internal constructor(
 
     internal fun start(at: Offset, height: Int) {
         val hit = grid.layoutInfo.visibleItemsInfo.firstOrNull { it.contains(at) && canDrag(it.key) } ?: return
+        // Part of a card may keep its own hold gesture, as a habit's check does.
+        if (!canStartAt(at.x - hit.offset.x, hit.size.width)) return
         draggingKey = hit.key
         startOffset = hit.offset
         dragged = Offset.Zero
@@ -147,6 +150,8 @@ class ReorderState internal constructor(
 
 /**
  * @param canDrag whether the item with this key can be picked up or swapped with
+ * @param canStartAt whether a hold at this distance from a card's left edge may pick it up;
+ *   lets part of a card keep a hold gesture of its own
  * @param onMove swap two items, by key, in the list being shown
  * @param onDrop the drag ended after moving; save the new order
  * @param onHold a hold ended without moving
@@ -158,6 +163,7 @@ fun rememberReorderState(
     onMove: (from: Any, to: Any) -> Unit,
     onDrop: () -> Unit,
     onHold: (Any) -> Unit,
+    canStartAt: (xInCard: Float, cardWidth: Int) -> Boolean = { _, _ -> true },
 ): ReorderState {
     val slop = LocalViewConfiguration.current.touchSlop
     val scope = rememberCoroutineScope()
@@ -166,8 +172,9 @@ fun rememberReorderState(
     val move by rememberUpdatedState(onMove)
     val drop by rememberUpdatedState(onDrop)
     val hold by rememberUpdatedState(onHold)
+    val startAt by rememberUpdatedState(canStartAt)
     return remember(grid) {
-        ReorderState(grid, scope, slop, edgeZone, maxStep, { can(it) }, { a, b -> move(a, b) }, { drop() }, { hold(it) })
+        ReorderState(grid, scope, slop, edgeZone, maxStep, { can(it) }, { x, w -> startAt(x, w) }, { a, b -> move(a, b) }, { drop() }, { hold(it) })
     }
 }
 

@@ -110,7 +110,8 @@ abstract class MomentumDatabase : RoomDatabase() {
                     "CREATE TABLE IF NOT EXISTS `habits` (`id` TEXT NOT NULL, `name` TEXT NOT NULL, " +
                         "`icon` TEXT NOT NULL, `color` TEXT NOT NULL, `days` INTEGER NOT NULL, " +
                         "`targetCount` INTEGER NOT NULL, `unit` TEXT NOT NULL, `startDate` TEXT NOT NULL, " +
-                        "`archivedAt` TEXT, `createdAt` TEXT NOT NULL, `reminderTime` TEXT, PRIMARY KEY(`id`))",
+                        "`archivedAt` TEXT, `createdAt` TEXT NOT NULL, `reminderTime` TEXT, " +
+                        "`sortOrder` INTEGER NOT NULL, PRIMARY KEY(`id`))",
                 )
                 db.execSQL(
                     "CREATE TABLE IF NOT EXISTS `habit_logs` (`habitId` TEXT NOT NULL, `date` TEXT NOT NULL, " +
@@ -122,6 +123,8 @@ abstract class MomentumDatabase : RoomDatabase() {
                 db.execSQL("ALTER TABLE tasks ADD COLUMN checklist TEXT NOT NULL DEFAULT ''")
                 // And a place in the order the list was dragged into.
                 db.execSQL("ALTER TABLE tasks ADD COLUMN sortOrder INTEGER NOT NULL DEFAULT 0")
+                // Goals can be dragged into order too.
+                db.execSQL("ALTER TABLE projects ADD COLUMN sortOrder INTEGER NOT NULL DEFAULT 0")
                 db.execSQL(
                     "CREATE TABLE IF NOT EXISTS `notes` (`id` TEXT NOT NULL, `title` TEXT NOT NULL, " +
                         "`body` TEXT NOT NULL, `goalId` TEXT, `pinned` INTEGER NOT NULL, " +

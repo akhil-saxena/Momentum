@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 6,
-    "identityHash": "67d65a68ba37b283c3979ed1fe1927bf",
+    "identityHash": "33651ea3c5a94729519323ed17f57256",
     "entities": [
       {
         "tableName": "projects",
@@ -134,7 +134,7 @@
       },
       {
         "tableName": "tasks",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `title` TEXT NOT NULL, `dueDate` TEXT, `dueTime` TEXT, `goalId` TEXT, `milestoneId` TEXT, `effortEstimate` REAL, `recurring` TEXT, `completedAt` TEXT, `archivedAt` TEXT, `notes` TEXT, `createdAt` TEXT NOT NULL, `updatedAt` TEXT, PRIMARY KEY(`id`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `title` TEXT NOT NULL, `dueDate` TEXT, `dueTime` TEXT, `goalId` TEXT, `milestoneId` TEXT, `effortEstimate` REAL, `recurring` TEXT, `completedAt` TEXT, `archivedAt` TEXT, `notes` TEXT, `createdAt` TEXT NOT NULL, `updatedAt` TEXT, `priority` INTEGER NOT NULL, `checklist` TEXT NOT NULL, PRIMARY KEY(`id`))",
         "fields": [
           {
             "fieldPath": "id",
@@ -213,6 +213,18 @@
             "columnName": "updatedAt",
             "affinity": "TEXT",
             "notNull": false
+          },
+          {
+            "fieldPath": "priority",
+            "columnName": "priority",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "checklist",
+            "columnName": "checklist",
+            "affinity": "TEXT",
+            "notNull": true
           }
         ],
         "primaryKey": {
@@ -744,7 +756,7 @@
     "views": [],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '67d65a68ba37b283c3979ed1fe1927bf')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '33651ea3c5a94729519323ed17f57256')"
     ]
   }
 }

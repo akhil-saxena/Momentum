@@ -1,5 +1,25 @@
 package com.momentum.app.ui.screens.tasks
 
+import com.momentum.app.util.ChecklistItem
+import com.momentum.app.util.Checklist
+import com.momentum.app.ui.theme.Ui
+import com.momentum.app.ui.theme.Hue
+import com.momentum.app.ui.sound.SoundEvent
+import com.momentum.app.ui.sound.Sfx
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.border
+import androidx.compose.foundation.background
 import com.momentum.app.util.formatClockTime
 import com.momentum.app.ui.components.MomentumSegmented
 import com.momentum.app.ui.theme.parseHexColor
@@ -54,6 +74,9 @@ fun TaskDetailSheet(
         var dueDate by remember(t.id) { mutableStateOf(t.dueDate) }
         var dueTime by remember(t.id) { mutableStateOf(t.dueTime ?: "") }
         var recurring by remember(t.id) { mutableStateOf(t.recurring ?: "none") }
+        var important by remember(t.id) { mutableStateOf(t.priority > 0) }
+        var checklist by remember(t.id) { mutableStateOf(Checklist.parse(t.checklist)) }
+        var newItem by remember(t.id) { mutableStateOf("") }
 
         var showDatePicker by remember { mutableStateOf(false) }
         var showTimePicker by remember { mutableStateOf(false) }
@@ -146,6 +169,13 @@ fun TaskDetailSheet(
                             leadingIcon = AppIcons.resolve("clock"),
                             accentColor = MaterialTheme.colorScheme.primary,
                         )
+                        MomentumChip(
+                            selected = important,
+                            onClick = { important = !important },
+                            label = "Important",
+                            leadingIcon = AppIcons.resolve("target"),
+                            accentColor = Hue.Berry,
+                        )
                     }
                 }
                 ChoiceGroup(label = "Repeat") {
@@ -154,6 +184,90 @@ fun TaskDetailSheet(
                         selected = recurring,
                         onSelect = { recurring = it },
                     )
+                }
+            }
+
+            // Checklist: steps inside the task, each tickable on its own
+            if (checklist.isNotEmpty() || !readOnly) {
+                ChoiceGroup(label = if (checklist.isEmpty()) "Checklist" else "Checklist \u00B7 ${checklist.count { it.done }} of ${checklist.size}") {
+                    Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                        checklist.forEachIndexed { index, item ->
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(40.dp)
+                                        .clip(Ui.check)
+                                        .toggleable(
+                                            value = item.done,
+                                            enabled = !readOnly,
+                                            role = Role.Checkbox,
+                                            onValueChange = { done ->
+                                                Sfx.play(if (done) SoundEvent.HABIT_STEP else SoundEvent.TASK_UNDO)
+                                                checklist = checklist.toMutableList().also { it[index] = item.copy(done = done) }
+                                            },
+                                        )
+                                        .semantics { contentDescription = "Done: ${item.text}" },
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(22.dp)
+                                            .then(
+                                                if (item.done) Modifier.background(MaterialTheme.colorScheme.primary, Ui.check)
+                                                else Modifier.border(2.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.55f), Ui.check),
+                                            ),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        if (item.done) {
+                                            Icon(
+                                                AppIcons.resolve("check"), contentDescription = null,
+                                                tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(14.dp),
+                                            )
+                                        }
+                                    }
+                                }
+                                Text(
+                                    text = item.text,
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    color = if (item.done) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+                                    textDecoration = if (item.done) TextDecoration.LineThrough else null,
+                                    modifier = Modifier.weight(1f).padding(horizontal = Spacing.xs),
+                                )
+                                if (!readOnly) {
+                                    IconButton(onClick = { checklist = checklist.filterIndexed { i, _ -> i != index } }) {
+                                        Icon(
+                                            AppIcons.resolve("x"), contentDescription = "Remove ${item.text}",
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp),
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                        if (!readOnly) {
+                            val addItem = {
+                                if (newItem.isNotBlank()) {
+                                    checklist = checklist + ChecklistItem(newItem.trim(), false)
+                                    newItem = ""
+                                }
+                            }
+                            MomentumTextField(
+                                value = newItem,
+                                onValueChange = { newItem = it },
+                                label = "Add a step",
+                                modifier = Modifier.fillMaxWidth(),
+                                singleLine = true,
+                                keyboardOptions = KeyboardOptions.Default.copy(
+                                    imeAction = ImeAction.Done, capitalization = KeyboardCapitalization.Sentences,
+                                ),
+                                keyboardActions = KeyboardActions(onDone = { addItem() }),
+                                trailingIcon = {
+                                    IconButton(onClick = addItem, enabled = newItem.isNotBlank()) {
+                                        Icon(AppIcons.resolve("plus"), contentDescription = "Add step")
+                                    }
+                                },
+                            )
+                        }
+                    }
                 }
             }
 
@@ -182,6 +296,11 @@ fun TaskDetailSheet(
                             dueDate = dueDate,
                             dueTime = dueTime.ifBlank { null },
                             recurring = if (recurring == "none") null else recurring,
+                            priority = if (important) 1 else 0,
+                            // A step typed but not yet added is kept, not lost on Save.
+                            checklist = Checklist.format(
+                                if (newItem.isBlank()) checklist else checklist + ChecklistItem(newItem.trim(), false),
+                            ),
                         ))
                         onDismiss()
                     },

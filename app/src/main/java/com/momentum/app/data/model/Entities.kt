@@ -65,6 +65,10 @@ data class TaskEntity(
     val notes: String? = null,
     val createdAt: String,
     val updatedAt: String? = null,
+    /** 1 marks the task as important: it is flagged and listed ahead of others on its day. */
+    val priority: Int = 0,
+    /** The task's checklist as text; see [com.momentum.app.util.Checklist]. Empty for none. */
+    val checklist: String = "",
 )
 
 /**

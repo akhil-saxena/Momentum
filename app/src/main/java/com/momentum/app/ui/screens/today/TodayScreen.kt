@@ -1,5 +1,6 @@
 package com.momentum.app.ui.screens.today
 
+import com.momentum.app.util.Checklist
 import com.momentum.app.ui.screens.journal.JournalRow
 import kotlinx.coroutines.delay
 import androidx.compose.runtime.mutableIntStateOf
@@ -12,6 +13,7 @@ import com.momentum.app.util.formatAmount
 import com.momentum.app.ui.theme.LocalWeekStart
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.runtime.saveable.rememberSaveable
+import com.momentum.app.ui.components.IconLabel
 import com.momentum.app.ui.components.MomentumTextButton
 import com.momentum.app.ui.components.IconBadge
 import kotlinx.coroutines.launch
@@ -338,6 +340,9 @@ fun TodayScreen(
                                 goalName = twg.goalName,
                                 goalColor = twg.goalColor,
                                 recurring = task.recurring,
+                                important = task.priority > 0,
+                                checklistDone = Checklist.parse(task.checklist).count { it.done },
+                                checklistTotal = Checklist.parse(task.checklist).size,
                                 isOverdue = overdue,
                             ),
                             onToggle = {
@@ -665,16 +670,13 @@ private fun GoalTodayRow(
                                 .background(Hue.Sun.copy(alpha = 0.16f), Ui.chip)
                                 .padding(horizontal = Spacing.sm, vertical = 2.dp)
                                 .semantics { contentDescription = "${item.streak} day streak" },
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(2.dp),
                         ) {
-                            Icon(
-                                AppIcons.resolve("flame"),
-                                contentDescription = null,
+                            IconLabel(
+                                icon = AppIcons.resolve("flame"),
+                                text = item.streak.toString(),
                                 tint = Hue.Sun,
-                                modifier = Modifier.size(14.dp),
+                                textColor = MaterialTheme.colorScheme.onSurface,
                             )
-                            Text(item.streak.toString(), style = MaterialTheme.typography.labelSmall)
                         }
                     }
                 }

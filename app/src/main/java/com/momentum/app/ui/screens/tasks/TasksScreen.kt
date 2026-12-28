@@ -1,5 +1,6 @@
 package com.momentum.app.ui.screens.tasks
 
+import com.momentum.app.util.Checklist
 import com.momentum.app.ui.sound.Sfx
 import com.momentum.app.ui.components.ArchiveBar
 import com.momentum.app.ui.theme.parseHexColor
@@ -459,6 +460,9 @@ private fun SwipeToDismissTaskCard(
                     goalName = twg.goalName,
                     goalColor = twg.goalColor,
                     recurring = twg.task.recurring,
+                    important = twg.task.priority > 0,
+                    checklistDone = Checklist.parse(twg.task.checklist).count { it.done },
+                    checklistTotal = Checklist.parse(twg.task.checklist).size,
                     isOverdue = isOverdue,
                 ),
                 onToggle = onToggle,
@@ -531,6 +535,9 @@ private fun ArchivedTaskCard(
                 goalName = twg.goalName,
                 goalColor = twg.goalColor,
                 recurring = twg.task.recurring,
+                important = twg.task.priority > 0,
+                checklistDone = Checklist.parse(twg.task.checklist).count { it.done },
+                checklistTotal = Checklist.parse(twg.task.checklist).size,
             ),
             onToggle = onRestore,
             onClick = onClick,

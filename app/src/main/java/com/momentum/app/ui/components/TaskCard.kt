@@ -64,6 +64,11 @@ data class TaskDisplayData(
     val goalColor: String?,
     val recurring: String?,
     val isOverdue: Boolean = false,
+    /** Flagged as important. */
+    val important: Boolean = false,
+    /** Checklist items finished and in total; the total is 0 when the task has no checklist. */
+    val checklistDone: Int = 0,
+    val checklistTotal: Int = 0,
 )
 
 /**
@@ -168,25 +173,45 @@ fun TaskCard(
                     overflow = TextOverflow.Ellipsis,
                 )
                 val hasSubtitle = !task.dueDate.isNullOrBlank() || task.dueTime != null ||
-                    (task.recurring != null && task.recurring != "none")
+                    (task.recurring != null && task.recurring != "none") || task.important || task.checklistTotal > 0
                 if (hasSubtitle) {
                     Spacer(Modifier.height(Spacing.xs))
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
-                    ) {
-                        task.dueDate?.let { date ->
-                            val formattedTime = task.dueTime?.let { formatClockTime(it) }
-                            val displayDate = listOfNotNull(date.takeIf { it.isNotBlank() }, formattedTime).joinToString(" · ")
-                            val dateColor = if (task.isOverdue && !task.isCompleted) MaterialTheme.colorScheme.error
-                                else MaterialTheme.colorScheme.onSurfaceVariant
-                            Text(displayDate, style = MaterialTheme.typography.labelSmall, color = dateColor)
+                    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+                    val formattedTime = task.dueTime?.let { formatClockTime(it) }
+                    val displayDate = listOfNotNull(task.dueDate?.takeIf { it.isNotBlank() }, formattedTime)
+                        .joinToString(" · ")
+                    val dateColor = if (task.isOverdue && !task.isCompleted) MaterialTheme.colorScheme.error else muted
+                    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                        if (task.important) {
+                            // The flag leads the date as one item, so the gap between them stays tight.
+                            IconLabel(
+                                icon = AppIcons.resolve("target"),
+                                text = displayDate,
+                                tint = Hue.Berry.copy(alpha = if (task.isCompleted) 0.5f else 1f),
+                                textColor = dateColor,
+                                iconDescription = "Important",
+                                iconInset = 2.dp,
+                                modifier = Modifier.alignByBaseline(),
+                            )
+                        } else if (displayDate.isNotEmpty()) {
+                            Text(
+                                displayDate, style = MaterialTheme.typography.labelSmall, color = dateColor,
+                                modifier = Modifier.alignByBaseline(),
+                            )
+                        }
+                        if (task.checklistTotal > 0) {
+                            IconLabel(
+                                icon = AppIcons.resolve("list"),
+                                text = "${task.checklistDone}/${task.checklistTotal}",
+                                modifier = Modifier.alignByBaseline(),
+                            )
                         }
                         if (task.recurring != null && task.recurring != "none") {
-                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                                Icon(Icons.Rounded.Repeat, contentDescription = null, modifier = Modifier.size(12.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                                Text(task.recurring.replaceFirstChar { it.uppercase() }, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
+                            IconLabel(
+                                icon = Icons.Rounded.Repeat,
+                                text = task.recurring.replaceFirstChar { it.uppercase() },
+                                modifier = Modifier.alignByBaseline(),
+                            )
                         }
                     }
                 }

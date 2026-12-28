@@ -19,6 +19,8 @@ import androidx.compose.ui.unit.dp
  *   opened out.
  * @property twoPane the window is wide and not much taller than it is wide (landscape or
  *   squarish), so a screen can put two things side by side instead of stacking them.
+ * @property listDetail the window is wide enough to keep a list on screen with the chosen
+ *   item open beside it, rather than opening the item over the list.
  * @property compactHeight the window is short, as a phone on its side: navigation moves to a
  *   rail at the side and headers tighten, leaving the height to the content.
  */
@@ -26,6 +28,7 @@ data class WindowLayout(
     val wide: Boolean = false,
     val twoPane: Boolean = false,
     val compactHeight: Boolean = false,
+    val listDetail: Boolean = false,
 ) {
     /** Columns for a grid of cards. */
     val columns: Int get() = if (wide) 2 else 1
@@ -33,6 +36,9 @@ data class WindowLayout(
     companion object {
         /** Narrower than this and the app is laid out as on a phone. */
         val WIDE_FROM = 700.dp
+
+        /** From this width a list and its open item fit side by side. */
+        val LIST_DETAIL_FROM = 840.dp
 
         /** Shorter than this and the window counts as short. */
         val COMPACT_HEIGHT_BELOW = 480.dp
@@ -52,6 +58,7 @@ data class WindowLayout(
                 wide = wide,
                 twoPane = wide && width.value / height.value >= TWO_PANE_ASPECT,
                 compactHeight = height < COMPACT_HEIGHT_BELOW,
+                listDetail = wide && width >= LIST_DETAIL_FROM && width.value / height.value >= TWO_PANE_ASPECT,
             )
         }
     }

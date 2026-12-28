@@ -81,7 +81,10 @@ class CalendarViewModel @Inject constructor(
     fun stepHabit(habit: com.momentum.app.data.model.HabitEntity) {
         val day = _selectedDay.value ?: return
         if (LocalDate.parse(day).isAfter(LocalDate.now())) return
-        viewModelScope.launch { habitRepo.step(habit, day) }
+        viewModelScope.launch {
+            habitRepo.step(habit, day)
+            loadMonthData() // the day's marker may have changed
+        }
     }
 
     private val _dayDetail = MutableStateFlow<DayDetail?>(null)
@@ -208,6 +211,24 @@ class CalendarViewModel @Inject constructor(
                     .associate { it.date to it.total }
             } else emptyMap()
 
+            // Habits: which were scheduled each day that has happened, and how many were done.
+            // Left out when the calendar is filtered to one goal.
+            val todayDate = LocalDate.now()
+            val habitDays: Map<String, Pair<Int, Int>> = if (project == null) {
+                val habits = habitRepo.observeActive().first()
+                val counts = habitRepo.observeLogsSince(startDate).first().groupBy { it.habitId }
+                    .mapValues { (_, logs) -> logs.associate { it.date to it.count } }
+                days.mapNotNull { date ->
+                    val day = LocalDate.parse(date)
+                    if (day.isAfter(todayDate)) return@mapNotNull null
+                    val due = habits.filter { h ->
+                        HabitEngine.isScheduled(h.days, runCatching { LocalDate.parse(h.startDate) }.getOrDefault(todayDate), day)
+                    }
+                    if (due.isEmpty()) null
+                    else date to (due.size to due.count { h -> (counts[h.id]?.get(date) ?: 0) >= h.targetCount })
+                }.toMap()
+            } else emptyMap()
+
             days.forEach { date ->
                 val dayTasks = tasksByDate[date] ?: emptyList()
 
@@ -275,6 +296,8 @@ class CalendarViewModel @Inject constructor(
                         completedTaskCount = dayTasks.count { it.completedAt != null },
                         goalStripes = stripes,
                         taskDots = dots,
+                        habitCount = habitDays[date]?.first ?: 0,
+                        habitsDone = habitDays[date]?.second ?: 0,
                     )
                 }
             }

@@ -141,6 +141,9 @@ data class DayInfo(
     val goalActivityCount: Int = 0,
     val goalStripes: List<GoalStripe> = emptyList(),
     val taskDots: List<TaskDot> = emptyList(),
+    /** Habits scheduled that day, and how many of them reached their count. */
+    val habitCount: Int = 0,
+    val habitsDone: Int = 0,
 )
 
 /** Per-goal breakdown of logged work for a single day. */

@@ -14,3 +14,6 @@ momentum-release.jks
 keystore.properties
 *.apk
 app/google-services.json
+
+# Built release files for upload
+/release/

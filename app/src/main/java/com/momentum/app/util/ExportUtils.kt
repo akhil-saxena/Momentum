@@ -26,9 +26,13 @@ import java.io.File
  * @property tagMappings all project-to-tag mapping entries
  * @property timerSessions all timer session records
  * @property settings all user settings key-value pairs
+ * @property habits all habits (format version 2 and later)
+ * @property habitLogs each habit's per-day counts (format version 2 and later)
+ * @property notes all notes (format version 2 and later)
+ * @property journal all journal entries (format version 2 and later)
  */
 data class BackupData(
-    val version: Int = 1,
+    val version: Int = ExportUtils.BACKUP_FORMAT_VERSION,
     val timestamp: String = DateUtils.today(),
     val projects: List<ProjectEntity> = emptyList(),
     val tasks: List<TaskEntity> = emptyList(),
@@ -38,6 +42,10 @@ data class BackupData(
     val tagMappings: List<ProjectTagMap> = emptyList(),
     val timerSessions: List<TimerSessionEntity> = emptyList(),
     val settings: List<SettingsEntity> = emptyList(),
+    val habits: List<HabitEntity> = emptyList(),
+    val habitLogs: List<HabitLogEntity> = emptyList(),
+    val notes: List<NoteEntity> = emptyList(),
+    val journal: List<JournalEntryEntity> = emptyList(),
 )
 
 /**
@@ -61,15 +69,67 @@ object ExportUtils {
         return gson.toJson(data)
     }
 
+    /** Thrown when a file selected for restore is not a recognisable Momentum backup. */
+    class InvalidBackupException(message: String) : IllegalArgumentException(message)
+
     /**
      * Deserializes a JSON string into [BackupData].
      *
+     * Gson ignores Kotlin nullability and default values: a blank file yields `null`, and any
+     * unrelated JSON object yields a [BackupData] whose `List` fields are all `null`. Either
+     * used to surface later as an opaque [NullPointerException] partway through a restore, so
+     * both are rejected up front and the collections are normalised to empty lists.
+     *
      * @param json the JSON string to parse
      * @return the deserialized backup data
+     * @throws InvalidBackupException if the JSON is not a Momentum backup
      */
     fun importFromJson(json: String): BackupData {
-        return gson.fromJson(json, BackupData::class.java)
+        val parsed = try {
+            gson.fromJson(json, BackupData::class.java)
+        } catch (e: Exception) {
+            throw InvalidBackupException("File is not valid JSON.")
+        } ?: throw InvalidBackupException("File is empty.")
+
+        @Suppress("USELESS_ELVIS") // Gson can leave non-null Kotlin fields null.
+        val normalized = parsed.copy(
+            projects = parsed.projects ?: emptyList(),
+            tasks = parsed.tasks ?: emptyList(),
+            logs = parsed.logs ?: emptyList(),
+            milestones = parsed.milestones ?: emptyList(),
+            tags = parsed.tags ?: emptyList(),
+            tagMappings = parsed.tagMappings ?: emptyList(),
+            timerSessions = parsed.timerSessions ?: emptyList(),
+            settings = parsed.settings ?: emptyList(),
+            // Absent from version 1 backups, which predate habits, notes and the journal.
+            habits = parsed.habits ?: emptyList(),
+            habitLogs = parsed.habitLogs ?: emptyList(),
+            notes = parsed.notes ?: emptyList(),
+            journal = parsed.journal ?: emptyList(),
+        )
+
+        val isEmpty = normalized.projects.isEmpty() && normalized.tasks.isEmpty() &&
+            normalized.logs.isEmpty() && normalized.milestones.isEmpty() &&
+            normalized.tags.isEmpty() && normalized.timerSessions.isEmpty() &&
+            normalized.settings.isEmpty() && normalized.habits.isEmpty() &&
+            normalized.notes.isEmpty() && normalized.journal.isEmpty()
+        if (isEmpty) {
+            throw InvalidBackupException("No Momentum data found in this file.")
+        }
+        if (normalized.version > BACKUP_FORMAT_VERSION) {
+            throw InvalidBackupException(
+                "This backup was made by a newer version of Momentum. Please update the app.",
+            )
+        }
+        return normalized
     }
+
+    /**
+     * Highest backup format version this build knows how to read, and the one it writes.
+     * Version 2 added habits, notes and the journal; a version 1 backup still restores,
+     * with none of those.
+     */
+    const val BACKUP_FORMAT_VERSION = 2
 
     /**
      * Reads all tables from the database and assembles a complete [BackupData] snapshot.
@@ -87,6 +147,10 @@ object ExportUtils {
             tagMappings = db.tagDao().getAllMappings(),
             timerSessions = db.timerDao().getAll(),
             settings = db.settingsDao().getAll(),
+            habits = db.habitDao().getAll(),
+            habitLogs = db.habitDao().getAllLogs(),
+            notes = db.noteDao().getAllNotes(),
+            journal = db.noteDao().getAllEntries(),
         )
     }
 
@@ -111,6 +175,10 @@ object ExportUtils {
             data.tagMappings.forEach { db.tagDao().addTagMapping(it) }
             data.timerSessions.forEach { db.timerDao().insert(it) }
             data.settings.forEach { db.settingsDao().set(it) }
+            data.habits.forEach { db.habitDao().upsert(it) }
+            data.habitLogs.forEach { db.habitDao().upsertLog(it) }
+            data.notes.forEach { db.noteDao().upsertNote(it) }
+            data.journal.forEach { db.noteDao().upsertEntry(it) }
         }
     }
 
@@ -139,6 +207,9 @@ object ExportUtils {
      * Exports all progress logs as a CSV string with columns:
      * project_id, project_name, date, amount, note, metric.
      *
+     * Every field is escaped per RFC 4180 — goal names and notes are free text, and an
+     * unescaped comma or quote in either used to shift or truncate the remaining columns.
+     *
      * @param db the Room database instance
      * @return the CSV content as a string
      */
@@ -150,9 +221,32 @@ object ExportUtils {
         val projectMap = projects.associateBy { it.id }
         logs.forEach { log ->
             val projectName = projectMap[log.projectId]?.name ?: "Unknown"
-            sb.appendLine("${log.projectId},${projectName},${log.date},${log.amount},\"${log.note}\",${log.metric}")
+            sb.appendLine(
+                listOf(
+                    log.projectId,
+                    projectName,
+                    log.date,
+                    log.amount.toString(),
+                    log.note,
+                    log.metric,
+                ).joinToString(",") { csvField(it) },
+            )
         }
         return sb.toString()
+    }
+
+    /**
+     * Escapes a value for CSV (RFC 4180): quotes fields containing commas, quotes or newlines
+     * and doubles embedded quotes. A leading `=`, `+`, `-` or `@` is prefixed with an apostrophe
+     * so spreadsheet apps treat it as text rather than a formula.
+     */
+    internal fun csvField(value: String): String {
+        val safe = if (value.isNotEmpty() && value.first() in charArrayOf('=', '+', '-', '@')) "'$value" else value
+        return if (safe.any { it == ',' || it == '"' || it == '\n' || it == '\r' }) {
+            "\"" + safe.replace("\"", "\"\"") + "\""
+        } else {
+            safe
+        }
     }
 
     /**

@@ -1,6 +1,5 @@
 package com.momentum.app.util
 
-import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
@@ -29,7 +28,6 @@ import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.inject.Singleton
 
-private const val TASK_ALERT_CHANNEL_ID = "momentum_task_alerts"
 private const val TASK_ALERT_TAG = "task_alert"
 private const val KEY_TASK_ID = "task_id"
 private fun workName(taskId: String) = "task_alert_$taskId"
@@ -124,6 +122,7 @@ class TaskAlertWorker @AssistedInject constructor(
     @Assisted params: WorkerParameters,
     private val taskDao: TaskDao,
     private val settingsDao: SettingsDao,
+    private val projectDao: com.momentum.app.data.dao.ProjectDao,
 ) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
@@ -132,35 +131,56 @@ class TaskAlertWorker @AssistedInject constructor(
         val task = taskDao.getById(taskId) ?: return Result.success()
         if (task.completedAt != null || task.archivedAt != null) return Result.success()
 
-        createChannel(applicationContext)
-        val intent = Intent(applicationContext, MainActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-            putExtra("open_tab", 1) // Tasks tab
-        }
-        val pendingIntent = PendingIntent.getActivity(
-            applicationContext,
-            taskId.hashCode(),
-            intent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-        )
-        val notification = android.app.Notification.Builder(applicationContext, TASK_ALERT_CHANNEL_ID)
-            .setSmallIcon(R.mipmap.ic_launcher)
-            .setContentTitle("Task due soon")
-            .setContentText(task.title)
-            .setContentIntent(pendingIntent)
-            .setAutoCancel(true)
-            .build()
-        applicationContext.getSystemService(NotificationManager::class.java)
-            .notify(taskId.hashCode(), notification)
+        NotificationChannels.register(applicationContext)
+        val goal = task.goalId?.let { projectDao.getById(it) }
+        TaskNotifications.remind(applicationContext, task, goal?.name, goal?.color)
         return Result.success()
     }
+}
 
-    private fun createChannel(context: Context) {
-        val channel = NotificationChannel(
-            TASK_ALERT_CHANNEL_ID,
-            "Task Alerts",
-            NotificationManager.IMPORTANCE_DEFAULT,
-        ).apply { description = "Reminds you before a task is due" }
-        context.getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
+/** Builds and shows the "task due soon" notification. */
+object TaskNotifications {
+    const val ACTION_DONE = "com.momentum.goals.TASK_DONE"
+    const val KEY_TASK_ID = "task_id"
+    private fun notificationId(taskId: String) = taskId.hashCode()
+
+    /**
+     * @param goalName The goal the task belongs to, shown after the due time.
+     * @param goalColor That goal's colour, used for the badge; tasks without a goal are amber.
+     */
+    fun remind(context: Context, task: TaskEntity, goalName: String?, goalColor: String?) {
+        val color = NotificationArt.parseColor(goalColor, 0xFFE99A2B.toInt())
+        val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        val open = PendingIntent.getActivity(
+            context, notificationId(task.id),
+            Intent(context, MainActivity::class.java).apply {
+                this.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                putExtra("open_tab", 1) // Tasks tab
+            },
+            flags,
+        )
+        val done = PendingIntent.getBroadcast(
+            context, notificationId(task.id),
+            Intent(context, NotificationActionReceiver::class.java).setAction(ACTION_DONE).putExtra(KEY_TASK_ID, task.id),
+            flags,
+        )
+        val due = task.dueTime?.takeIf { it.isNotBlank() }?.let { "Due at ${formatClockTime(it)}" } ?: "Due today"
+        val notification = android.app.Notification.Builder(context, NotificationChannels.TASK_ALERTS)
+            .setSmallIcon(R.drawable.ic_stat_momentum)
+            .setColor(color)
+            .setLargeIcon(NotificationArt.badge(context, R.drawable.ic_notify_check, color))
+            .setContentTitle(task.title)
+            .setContentText(listOfNotNull(due, goalName).joinToString(" \u00B7 "))
+            .setSubText("Task")
+            .setCategory(android.app.Notification.CATEGORY_REMINDER)
+            .setContentIntent(open)
+            .setAutoCancel(true)
+            .addAction(android.app.Notification.Action.Builder(null, "Mark done", done).build())
+            .build()
+        context.getSystemService(NotificationManager::class.java).notify(notificationId(task.id), notification)
+    }
+
+    fun dismiss(context: Context, taskId: String) {
+        context.getSystemService(NotificationManager::class.java).cancel(notificationId(taskId))
     }
 }

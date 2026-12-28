@@ -381,6 +381,16 @@ fun TasksScreen(
             actions = buildList {
                 add(SheetAction("Edit", AppIcons.resolve("edit-3")) { selectedTask = task })
                 add(SheetAction("Archive", AppIcons.resolve("archive")) { viewModel.archiveTask(task.id) })
+                // The same reordering as dragging, one place at a time, for anyone who
+                // cannot drag. Offered only where there is somewhere to move to.
+                if (selectedDateFilter == null) {
+                    if (viewModel.neighbourOf(task.id, up = true) != null) {
+                        add(SheetAction("Move up", AppIcons.resolve("arrow-up")) { viewModel.moveTaskBy(task.id, up = true) })
+                    }
+                    if (viewModel.neighbourOf(task.id, up = false) != null) {
+                        add(SheetAction("Move down", AppIcons.resolve("arrow-down")) { viewModel.moveTaskBy(task.id, up = false) })
+                    }
+                }
                 if (linkedGoal != null) {
                     add(SheetAction("Unlink from ${linkedGoal.name}", AppIcons.resolve("link-off")) {
                         viewModel.moveTaskToGoal(task.id, null)
@@ -403,9 +413,9 @@ fun TasksScreen(
     QuickTaskSheet(
         visible = showQuickTask,
         onDismiss = { showQuickTask = false },
-        onSubmit = { title, dueDate, dueTime, goalId, notes, recurring ->
+        onSubmit = { title, dueDate, dueTime, goalId, notes, recurring, important ->
             HapticUtils.success(context); Sfx.play(SoundEvent.CREATED)
-            viewModel.createTask(title, dueDate, dueTime, goalId, notes, recurring)
+            viewModel.createTask(title, dueDate, dueTime, goalId, notes, recurring, important)
             Toast.makeText(context, "Task added", Toast.LENGTH_SHORT).show()
         },
         goals = goals,

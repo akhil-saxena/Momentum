@@ -49,19 +49,9 @@ class WidgetSync @Inject constructor(
 
             val today = DateUtils.today()
             val colors = projectDao.getAllProjects().associate { it.id to it.color }
-            // Overdue first, then today, then undated, then upcoming: the Tasks tab's order.
+            // The same order as the Tasks tab, importance and dragged order included.
             val tasks = taskRepo.getActiveAndCompletedToday(today).first()
-                .sortedWith(
-                    compareBy<com.momentum.app.data.model.TaskEntity> {
-                        val due = it.dueDate
-                        when {
-                            due == null -> 2
-                            DateUtils.isBefore(due, today) -> 0
-                            due == today -> 1
-                            else -> 3
-                        }
-                    }.thenBy { it.dueDate ?: "" },
-                )
+                .sortedWith(com.momentum.app.util.TaskOrder.comparator(today))
                 .map { task ->
                     WidgetTaskData(
                         id = task.id,

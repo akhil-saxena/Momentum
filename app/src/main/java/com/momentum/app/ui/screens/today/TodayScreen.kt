@@ -430,10 +430,10 @@ fun TodayScreen(
     QuickTaskSheet(
         visible = showQuickTask,
         onDismiss = { showQuickTask = false },
-        onSubmit = { title, dueDate, dueTime, goalId, notes, recurring ->
+        onSubmit = { title, dueDate, dueTime, goalId, notes, recurring, important ->
             HapticUtils.success(context); Sfx.play(SoundEvent.CREATED)
             // A task added from a day's plan belongs to that day unless a date was picked.
-            viewModel.createTask(title, dueDate ?: selectedDate, dueTime, goalId, notes, recurring)
+            viewModel.createTask(title, dueDate ?: selectedDate, dueTime, goalId, notes, recurring, important)
             Toast.makeText(context, "Task added", Toast.LENGTH_SHORT).show()
         },
         goals = activeGoals,

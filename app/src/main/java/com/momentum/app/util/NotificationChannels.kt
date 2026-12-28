@@ -18,6 +18,7 @@ object NotificationChannels {
     const val DAILY_SUMMARY = "momentum_reminders"
     const val TASK_ALERTS = "momentum_task_alerts"
     const val HABIT_REMINDERS = "momentum_habit_reminders"
+    const val JOURNAL_REMINDER = "momentum_journal_reminder"
 
     /** Registers every category. Safe to repeat; the system keeps the user's own choices. */
     fun register(context: Context) {
@@ -32,6 +33,9 @@ object NotificationChannels {
                 },
                 NotificationChannel(HABIT_REMINDERS, "Habit reminders", NotificationManager.IMPORTANCE_DEFAULT).apply {
                     description = "A nudge for a habit at the time you chose for it"
+                },
+                NotificationChannel(JOURNAL_REMINDER, "Journal reminder", NotificationManager.IMPORTANCE_DEFAULT).apply {
+                    description = "An evening nudge to write in the journal, on days with no entry yet"
                 },
             ),
         )

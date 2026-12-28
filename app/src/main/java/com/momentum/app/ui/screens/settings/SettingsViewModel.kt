@@ -2,6 +2,7 @@ package com.momentum.app.ui.screens.settings
 
 import com.momentum.app.ui.theme.WeekStart
 import com.momentum.app.util.JournalLock
+import com.momentum.app.util.JournalReminder
 import com.momentum.app.ui.theme.localeWeekStart
 import android.content.Context
 import androidx.lifecycle.ViewModel
@@ -165,6 +166,9 @@ class SettingsViewModel @Inject constructor(
             val savedTheme = settingsDao.get("theme_mode")
             _themeMode.value = savedTheme ?: "system"
             _notificationsEnabled.value = settingsDao.get("notifications_enabled") == "true"
+            _journalReminder.value = settingsDao.get(JournalReminder.KEY_ENABLED) == "true"
+            _journalReminderMinutes.value =
+                settingsDao.get(JournalReminder.KEY_MINUTES)?.toIntOrNull() ?: JournalReminder.DEFAULT_MINUTES
             _taskAlertsEnabled.value = settingsDao.get("task_alerts_enabled") == "true"
             _taskAlertLeadMinutes.value = settingsDao.get("task_alert_lead_minutes")?.toIntOrNull() ?: 30
             _reminderHour.value = settingsDao.get("reminder_hour")?.toIntOrNull() ?: 20
@@ -223,6 +227,29 @@ class SettingsViewModel @Inject constructor(
             } else {
                 NotificationUtils.cancelAll(context)
             }
+        }
+    }
+
+    /** Whether the evening journal reminder is on, and its time as minutes after midnight. */
+    private val _journalReminder = MutableStateFlow(false)
+    val journalReminder: StateFlow<Boolean> = _journalReminder.asStateFlow()
+    private val _journalReminderMinutes = MutableStateFlow(JournalReminder.DEFAULT_MINUTES)
+    val journalReminderMinutes: StateFlow<Int> = _journalReminderMinutes.asStateFlow()
+
+    fun setJournalReminder(enabled: Boolean) {
+        _journalReminder.value = enabled
+        viewModelScope.launch {
+            settingsDao.set(SettingsEntity(JournalReminder.KEY_ENABLED, enabled.toString()))
+            if (enabled) JournalReminder.schedule(context, _journalReminderMinutes.value) else JournalReminder.cancel(context)
+        }
+    }
+
+    fun setJournalReminderTime(hour: Int, minute: Int) {
+        val minutes = hour * 60 + minute
+        _journalReminderMinutes.value = minutes
+        viewModelScope.launch {
+            settingsDao.set(SettingsEntity(JournalReminder.KEY_MINUTES, minutes.toString()))
+            if (_journalReminder.value) JournalReminder.schedule(context, minutes)
         }
     }
 

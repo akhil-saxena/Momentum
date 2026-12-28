@@ -90,6 +90,7 @@ fun MomentumApp(
     initialTab: Int? = null,
     openNewTask: Boolean = false,
     openHabits: Boolean = false,
+    openJournal: Boolean = false,
     navigationNonce: Long = 0L,
     showOnboarding: Boolean = false,
     onOnboardingComplete: () -> Unit = {},
@@ -110,6 +111,14 @@ fun MomentumApp(
     LaunchedEffect(deepLinkGoalId, navigationNonce) {
         if (!deepLinkGoalId.isNullOrEmpty()) {
             navController.navigate("goal/$deepLinkGoalId")
+        }
+    }
+
+    // A tap on the journal reminder opens today's entry
+    LaunchedEffect(openJournal, navigationNonce) {
+        if (openJournal) {
+            navController.popBackStack("home", inclusive = false)
+            navController.navigate("journal/${java.time.LocalDate.now()}")
         }
     }
 

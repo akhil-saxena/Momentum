@@ -47,32 +47,33 @@ private class ScenePalette(
     val stars: Float,
 )
 
-// Pastel on purpose: the scene sits behind the date and greeting, so it stays light and
-// low in contrast. Only the night scene is dark enough to need light text.
+// Pastel, but with colour in it: clear blues by day, peach at sunrise, lavender into coral at
+// sunset, and indigo into plum at night rather than grey. Day and evening skies stay light
+// enough for dark text over them; only the night scene is dark enough to need light text.
 private fun paletteFor(time: TimeOfDay) = when (time) {
     TimeOfDay.MORNING -> ScenePalette(
-        sky = listOf(Color(0xFFDCEFFA), Color(0xFFE9F4F7), Color(0xFFFBF3D6), Color(0xFFFBE9C2)),
-        orb = Color(0xFFFBDD8E), orbGlow = Color(0xFFFDEDBD), cloud = Color(0xFFFFFEF8),
-        farHill = Color(0xFFC5E3C0), nearHill = Color(0xFFA3D3A2), grass = Color(0xFFB9DFAE),
-        tree = Color(0xFF7FB98C), trunk = Color(0xFFB08E78), stars = 0f,
+        sky = listOf(Color(0xFFB5DEFF), Color(0xFFD3EAFF), Color(0xFFFFE2C6), Color(0xFFFFCFAB)),
+        orb = Color(0xFFFFC466), orbGlow = Color(0xFFFFE2A6), cloud = Color(0xFFFFFFFF),
+        farHill = Color(0xFFA6DDBA), nearHill = Color(0xFF7CCB9A), grass = Color(0xFF9ADC8E),
+        tree = Color(0xFF4BA678), trunk = Color(0xFFA9765B), stars = 0f,
     )
     TimeOfDay.AFTERNOON -> ScenePalette(
-        sky = listOf(Color(0xFFCFE9FA), Color(0xFFDAEFFB), Color(0xFFE6F4FC), Color(0xFFF0F8FC)),
-        orb = Color(0xFFFCE8A6), orbGlow = Color(0xFFFDF2C8), cloud = Color(0xFFFFFEF8),
-        farHill = Color(0xFFC2E2BC), nearHill = Color(0xFF9FD1A0), grass = Color(0xFFB6DEAA),
-        tree = Color(0xFF78B487), trunk = Color(0xFFB08E78), stars = 0f,
+        sky = listOf(Color(0xFF8CCFFF), Color(0xFFA6DBFF), Color(0xFFC4E8FF), Color(0xFFE0F4FF)),
+        orb = Color(0xFFFFD65C), orbGlow = Color(0xFFFFEB9E), cloud = Color(0xFFFFFFFF),
+        farHill = Color(0xFF9CDDB0), nearHill = Color(0xFF6CC88D), grass = Color(0xFF8DDA7E),
+        tree = Color(0xFF3C9E6C), trunk = Color(0xFFA9765B), stars = 0f,
     )
     TimeOfDay.EVENING -> ScenePalette(
-        sky = listOf(Color(0xFFDCD3EC), Color(0xFFEBD3E2), Color(0xFFF9D9CF), Color(0xFFFBE6C4)),
-        orb = Color(0xFFFBD79A), orbGlow = Color(0xFFFCE5BC), cloud = Color(0xFFFFF6F2),
-        farHill = Color(0xFFC9C2DF), nearHill = Color(0xFFA5CBAE), grass = Color(0xFFB8D8B5),
-        tree = Color(0xFF7DAE92), trunk = Color(0xFFA68A80), stars = 0f,
+        sky = listOf(Color(0xFFB7A4F0), Color(0xFFEFA6CF), Color(0xFFFFB398), Color(0xFFFFCF88)),
+        orb = Color(0xFFFF9A66), orbGlow = Color(0xFFFFC499), cloud = Color(0xFFFFE2EA),
+        farHill = Color(0xFFB298DA), nearHill = Color(0xFF7CBF9E), grass = Color(0xFF93D09A),
+        tree = Color(0xFF4B9A80), trunk = Color(0xFF93695C), stars = 0f,
     )
     TimeOfDay.NIGHT -> ScenePalette(
-        sky = listOf(Color(0xFF56658F), Color(0xFF62739C), Color(0xFF7182A9), Color(0xFF8191B5)),
-        orb = Color(0xFFFBF3D0), orbGlow = Color(0xFF8E9DC0), cloud = Color(0xFF8C9BC0),
-        farHill = Color(0xFF5E7A93), nearHill = Color(0xFF557F84), grass = Color(0xFF6A9590),
-        tree = Color(0xFF3F6470), trunk = Color(0xFF35525C), stars = 1f,
+        sky = listOf(Color(0xFF2D2A70), Color(0xFF453A92), Color(0xFF6B50AC), Color(0xFF9B64B4)),
+        orb = Color(0xFFFFF4C2), orbGlow = Color(0xFF8E7ED8), cloud = Color(0xFF7466BE),
+        farHill = Color(0xFF4B4CA0), nearHill = Color(0xFF3D7BA0), grass = Color(0xFF4EA39B),
+        tree = Color(0xFF2B4E7C), trunk = Color(0xFF23375C), stars = 1f,
     )
 }
 

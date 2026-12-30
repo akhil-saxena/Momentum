@@ -23,6 +23,9 @@ interface NoteDao {
     @Upsert
     suspend fun upsertNote(note: NoteEntity)
 
+    @Query("UPDATE notes SET archivedAt = :archivedAt, pinned = 0 WHERE id = :id")
+    suspend fun setArchived(id: String, archivedAt: String?)
+
     @Query("UPDATE notes SET pinned = :pinned WHERE id = :id")
     suspend fun setPinned(id: String, pinned: Int)
 
@@ -32,6 +35,14 @@ interface NoteDao {
     /** Detaches a deleted goal's notes from it; the notes themselves are kept. */
     @Query("UPDATE notes SET goalId = NULL WHERE goalId = :goalId")
     suspend fun unlinkGoal(goalId: String)
+
+    /** The notes about a goal, by id: remembered before the goal is deleted, so an undo can link them again. */
+    @Query("SELECT id FROM notes WHERE goalId = :goalId")
+    suspend fun noteIdsForGoal(goalId: String): List<String>
+
+    /** Links notes to a goal again after its delete is undone. */
+    @Query("UPDATE notes SET goalId = :goalId WHERE id IN (:ids)")
+    suspend fun linkGoal(ids: List<String>, goalId: String)
 
     /** Observes every journal entry, newest day first. */
     @Query("SELECT * FROM journal_entries ORDER BY date DESC")

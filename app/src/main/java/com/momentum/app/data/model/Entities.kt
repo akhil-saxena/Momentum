@@ -225,6 +225,12 @@ data class NoteEntity(
     val updatedAt: String,
     /** The note's checklist as text; see [com.momentum.app.util.Checklist]. Empty for none. */
     val checklist: String = "",
+    /** Name of the note's colour, see [com.momentum.app.ui.screens.notes.NoteColor]; null for plain. */
+    val color: String? = null,
+    /** File name of the note's picture in the app's private photo folder; null for none. */
+    val photo: String? = null,
+    /** ISO date the note was archived; null while it is in the list. */
+    val archivedAt: String? = null,
 )
 
 /**
@@ -238,6 +244,15 @@ data class JournalEntryEntity(
     val mood: Int? = null,
     /** ISO date-time of the last change. */
     val updatedAt: String,
-    /** File name of the day's photo inside the app's private journal folder; null for none. */
+    /**
+     * File names of the day's photos inside the app's private journal folder, joined by commas
+     * in the order they were added; null for none. Before version 7 there was at most one.
+     */
     val photo: String? = null,
+    /** The entry's tags, joined by commas, without the hash; null for none. */
+    val tags: String? = null,
+    /** Where the entry was written, as the user chose to record it ("Indiranagar, Bengaluru"); null for none. */
+    val place: String? = null,
+    /** ISO date-time the entry was first written; null for entries from before version 7. */
+    val writtenAt: String? = null,
 )

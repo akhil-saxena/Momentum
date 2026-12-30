@@ -1,5 +1,9 @@
 package com.momentum.app.ui.screens.today
 
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.ui.input.pointer.pointerInput
+import java.time.temporal.ChronoUnit
 import androidx.compose.ui.unit.sp
 import kotlin.math.roundToInt
 import com.momentum.app.ui.components.AnimatedProgressBar
@@ -62,6 +66,22 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.foundation.interaction.DragInteraction
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -105,7 +125,12 @@ import com.momentum.app.ui.theme.AppIcons
 import com.momentum.app.ui.theme.IconSize
 import com.momentum.app.ui.theme.Spacing
 import com.momentum.app.util.DateUtils
-import com.momentum.app.util.HapticUtils
+import com.momentum.app.util.Haptics
+import com.momentum.app.util.TaskReschedule
+import com.momentum.app.ui.screens.journal.LocalJournalLocked
+import com.momentum.app.ui.components.OverdueRow
+import com.momentum.app.ui.components.ActionSheet
+import com.momentum.app.ui.components.SheetAction
 import com.momentum.app.util.TimeOfDay
 import com.momentum.app.util.formatNum
 import java.time.LocalDate
@@ -118,7 +143,6 @@ import java.util.Locale
  * day's tasks with the goals that want progress that day.
  *
  * @param onNavigateToGoal called with a project ID when a goal row is tapped
- * @param onNavigateToSettings called when the settings button is tapped
  * @param openNewTask when true, opens the new-task sheet prefilled with the selected day
  * @param onNewTaskConsumed called once [openNewTask] has been handled
  */
@@ -127,8 +151,6 @@ fun TodayScreen(
     onNavigateToGoal: (String) -> Unit = {},
     onNavigateToHabit: (String) -> Unit = {},
     onNavigateToJournal: (String) -> Unit = {},
-    onNavigateToSettings: () -> Unit = {},
-    onNavigateToSearch: () -> Unit = {},
     openNewTask: Boolean = false,
     onNewTaskConsumed: () -> Unit = {},
     viewModel: TodayViewModel = hiltViewModel(),
@@ -147,7 +169,25 @@ fun TodayScreen(
     var showGoals by rememberSaveable { mutableStateOf(true) }
     var showHabits by rememberSaveable { mutableStateOf(true) }
     var showQuickTask by remember { mutableStateOf(false) }
+    // The scene can be folded down to a strip to give the day more room; it stays how it was left.
+    val prefs = remember { context.getSharedPreferences("today", android.content.Context.MODE_PRIVATE) }
+    var headerFolded by remember { mutableStateOf(prefs.getBoolean(HEADER_FOLDED, false)) }
+    val listState = rememberLazyListState()
+    // A day's tasks, habits and goals arrive one after another. A list keeps hold of the card
+    // it was showing, so without this the first to arrive stays on top and the rest load
+    // above it, out of sight. Until the list is dragged, it is kept at its start.
+    LaunchedEffect(selectedDate) {
+        var dragged = false
+        launch {
+            listState.interactionSource.interactions.collect { if (it is DragInteraction.Start) dragged = true }
+        }
+        snapshotFlow { listState.layoutInfo.totalItemsCount }.collect { if (!dragged) listState.scrollToItem(0) }
+    }
     var selectedTask by remember { mutableStateOf<TaskEntity?>(null) }
+    var longPressedTask by remember { mutableStateOf<TaskEntity?>(null) }
+    var longPressedHabit by remember { mutableStateOf<HabitItem?>(null) }
+    var longPressedGoal by remember { mutableStateOf<ProjectDashboardItem?>(null) }
+    var journalMenu by remember { mutableStateOf(false) }
     var loggingGoal by remember { mutableStateOf<ProjectDashboardItem?>(null) }
 
     LaunchedEffect(openNewTask) {
@@ -170,6 +210,9 @@ fun TodayScreen(
     val scope = rememberCoroutineScope()
     val isToday = selectedDate == today
     val visibleTasks = if (showTasks) tasks else emptyList()
+    val overdueIds = remember(visibleTasks, today) {
+        TaskReschedule.overdue(visibleTasks.map { it.task }, today).map { it.id }
+    }
     val visibleGoals = if (showGoals) goals else emptyList()
     val visibleHabits = if (showHabits) habits else emptyList()
     val isFuture = DateUtils.isAfter(selectedDate, today)
@@ -214,12 +257,12 @@ fun TodayScreen(
             val timeOfDay = DesignPreview.sceneTime ?: currentTimeOfDay
             SceneHeader(
                 timeOfDay = timeOfDay,
-                date = remember(today) {
-                    LocalDate.parse(today).format(DateTimeFormatter.ofPattern("EEEE, d MMMM", Locale.getDefault()))
-                },
-                onSettings = onNavigateToSettings,
-                onSearch = onNavigateToSearch,
                 celebrate = celebrate,
+                folded = headerFolded,
+                onFoldedChange = {
+                    headerFolded = it
+                    prefs.edit().putBoolean(HEADER_FOLDED, it).apply()
+                },
             )
     }
 
@@ -236,34 +279,51 @@ fun TodayScreen(
                 pagerState = weekPager,
                 today = today,
                 selectedDate = selectedDate,
-                onSelect = { HapticUtils.light(context); Sfx.play(SoundEvent.DAY_SELECT); viewModel.selectDate(it) },
+                onSelect = { Haptics.tick(); Sfx.play(SoundEvent.DAY_SELECT); viewModel.selectDate(it) },
+            )
+        }
+        // A sideways swipe on the day's list moves to the day before or after, and the week
+        // row follows. It is claimed here, so on this page it does not turn to the next page.
+        val weekStart = LocalWeekStart.current
+        val shiftDay: (Long) -> Unit = { by ->
+            val target = LocalDate.parse(selectedDate).plusDays(by)
+            val thisWeek = LocalDate.parse(today).with(TemporalAdjusters.previousOrSame(weekStart))
+            val weeks = ChronoUnit.WEEKS.between(thisWeek, target.with(TemporalAdjusters.previousOrSame(weekStart))).toInt()
+            if (weeks in -WEEKS_EACH_WAY..WEEKS_EACH_WAY) {
+                Haptics.tick(); Sfx.play(SoundEvent.DAY_SELECT)
+                viewModel.selectDate(target.toString())
+                scope.launch { weekPager.animateScrollToPage(WEEKS_EACH_WAY + weeks) }
+            }
+        }
+        val daySwipe = Modifier.pointerInput(selectedDate, today, weekStart) {
+            var moved = 0f
+            detectHorizontalDragGestures(
+                onDragStart = { moved = 0f },
+                onHorizontalDrag = { change, amount -> change.consume(); moved += amount },
+                onDragEnd = {
+                    val enough = 56.dp.toPx()
+                    if (moved <= -enough) shiftDay(1) else if (moved >= enough) shiftDay(-1)
+                },
             )
         }
         // The chosen day: its title and filters, then everything planned for it.
         val dayPlan: @Composable ColumnScope.() -> Unit = {
+            // The day on the left, how far along it is on the right, on one line.
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(start = Spacing.screen, end = Spacing.screen, top = Spacing.xxl, bottom = Spacing.md),
+                    .padding(start = Spacing.screen, end = Spacing.screen, top = Spacing.lg, bottom = Spacing.sm)
+                    // As tall as the "Today" button, so the row does not grow when it appears.
+                    .heightIn(min = 48.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = DateUtils.formatFriendly(selectedDate),
-                        style = MaterialTheme.typography.headlineMedium,
-                    )
-                    Text(
-                        text = when {
-                            !loaded -> " "
-                            total == 0 -> "Nothing planned"
-                            done >= total -> "All $total done"
-                            else -> "$done of $total done"
-                        },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = if (total > 0 && done >= total) MaterialTheme.colorScheme.primary
-                            else MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
+                Text(
+                    text = DateUtils.formatFriendly(selectedDate),
+                    style = MaterialTheme.typography.headlineMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
                 if (!isToday) {
                     MomentumTextButton(
                         text = "Today",
@@ -274,40 +334,40 @@ fun TodayScreen(
                     )
                     Spacer(Modifier.width(Spacing.xs))
                 }
-                FilterToggle(
-                    icon = AppIcons.resolve("target"),
-                    label = "Goals",
-                    color = Hue.Goals,
-                    selected = showGoals,
-                    onClick = { showGoals = !showGoals },
+                Text(
+                    text = when {
+                        !loaded -> " "
+                        total == 0 -> "Nothing planned"
+                        done >= total -> "All $total done"
+                        else -> "$done of $total done"
+                    },
+                    style = MaterialTheme.typography.labelLarge,
+                    color = if (total > 0 && done >= total) MaterialTheme.colorScheme.primary
+                        else MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
                 )
-                Spacer(Modifier.width(Spacing.sm))
-                FilterToggle(
-                    icon = AppIcons.resolve("repeat"),
-                    label = "Habits",
-                    color = Hue.Habits,
-                    selected = showHabits,
-                    onClick = { showHabits = !showHabits },
-                )
-                Spacer(Modifier.width(Spacing.sm))
-                FilterToggle(
-                    icon = AppIcons.resolve("check-square"),
-                    label = "Tasks",
-                    color = Hue.Tasks,
-                    selected = showTasks,
-                    onClick = { showTasks = !showTasks },
-                )
+            }
+            // What the day's list is showing. Each says what it is and how many there are.
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = Spacing.screen, end = Spacing.screen, bottom = Spacing.md),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+            ) {
+                FilterChip("Tasks", tasks.size.takeIf { loaded }, AppIcons.resolve("check-circle"), Hue.Tasks, showTasks) { showTasks = !showTasks }
+                FilterChip("Habits", habits.size.takeIf { loaded }, AppIcons.resolve("repeat"), Hue.Habits, showHabits) { showHabits = !showHabits }
+                FilterChip("Goals", goals.size.takeIf { loaded }, AppIcons.resolve("target"), Hue.Goals, showGoals) { showGoals = !showGoals }
             }
 
             val nothingPlanned = tasks.isEmpty() && goals.isEmpty() && habits.isEmpty()
             if (loaded && visibleTasks.isEmpty() && visibleGoals.isEmpty() && visibleHabits.isEmpty()) {
-                Column(modifier = Modifier.fillMaxSize().padding(horizontal = Spacing.screen)) {
+                Column(modifier = Modifier.fillMaxSize().then(daySwipe).padding(horizontal = Spacing.screen)) {
                     Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                         if (nothingPlanned) {
                             EmptyState(
                                 title = if (isToday) "Nothing planned for today" else "Nothing planned",
                                 subtitle = "Add a task for this day, or set a goal to work towards",
-                                ctaText = "Add Task",
+                                ctaText = "Add task",
                                 onCta = { showQuickTask = true },
                                 icon = AppIcons.resolve("sun"),
                             )
@@ -329,17 +389,36 @@ fun TodayScreen(
                             prompt = if (isToday) "How was today?" else "How was the day?",
                             onClick = { onNavigateToJournal(selectedDate) },
                             modifier = Modifier.padding(bottom = Spacing.lg),
+                            onLongClick = { Haptics.pickup(); journalMenu = true },
                         )
                     }
                 }
             } else {
                 LazyColumn(
-                    modifier = Modifier.fillMaxSize().fadingEdges(),
+                    state = listState,
+                    // Nothing is above the first card until the list has moved, so it only
+                    // fades at the top once there is something to fade into.
+                    modifier = Modifier.fillMaxSize()
+                        .then(daySwipe)
+                        .fadingEdges(topFade = if (listState.canScrollBackward) 16.dp else 0.dp),
                     contentPadding = PaddingValues(
                         start = Spacing.screen, end = Spacing.screen, top = Spacing.xs, bottom = Spacing.lg,
                     ),
                     verticalArrangement = Arrangement.spacedBy(Spacing.cardGap),
                 ) {
+                    // Late tasks ride along on today's list; one tap brings them all to today.
+                    if (isToday && overdueIds.isNotEmpty()) {
+                        item(key = "overdue_row") {
+                            OverdueRow(
+                                count = overdueIds.size,
+                                onMoveToToday = {
+                                    Haptics.done(); Sfx.play(SoundEvent.TAP)
+                                    viewModel.rescheduleTasks(overdueIds)
+                                },
+                                modifier = Modifier.animateItem(),
+                            )
+                        }
+                    }
                     itemsIndexed(visibleTasks, key = { _, it -> "task_${it.task.id}" }) { index, twg ->
                         val task = twg.task
                         val overdue = task.completedAt == null && task.dueDate != null &&
@@ -363,13 +442,14 @@ fun TodayScreen(
                             onToggle = {
                                 viewModel.toggleTask(task.id) { completed ->
                                     if (completed) {
-                                        HapticUtils.success(context); Sfx.play(SoundEvent.TASK_COMPLETE)
+                                        Haptics.done(); Sfx.play(SoundEvent.TASK_COMPLETE)
                                     } else {
-                                        HapticUtils.light(context); Sfx.play(SoundEvent.TASK_UNDO)
+                                        Haptics.tick(); Sfx.play(SoundEvent.TASK_UNDO)
                                     }
                                 }
                             },
                             onClick = { selectedTask = task },
+                            onLongPress = { Haptics.pickup(); longPressedTask = task },
                             modifier = Modifier.staggeredFadeIn(index).animateItem(),
                         )
                     }
@@ -381,6 +461,7 @@ fun TodayScreen(
                             onStep = { viewModel.stepHabit(item.habit) },
                             onSetCount = { viewModel.setHabitCount(item.habit, it) },
                             onClick = { onNavigateToHabit(item.habit.id) },
+                            onLongClick = { Haptics.pickup(); longPressedHabit = item },
                             modifier = Modifier.staggeredFadeIn(visibleTasks.size + index).animateItem(),
                         )
                     }
@@ -390,6 +471,7 @@ fun TodayScreen(
                             isToday = isToday,
                             onClick = { onNavigateToGoal(item.project.id) },
                             onLog = { loggingGoal = item },
+                            onLongClick = { Haptics.pickup(); longPressedGoal = item },
                             modifier = Modifier.staggeredFadeIn(visibleTasks.size + visibleHabits.size + index).animateItem(),
                         )
                     }
@@ -401,6 +483,7 @@ fun TodayScreen(
                                 prompt = if (isToday) "How was today?" else "How was the day?",
                                 onClick = { onNavigateToJournal(selectedDate) },
                                 modifier = Modifier.animateItem(),
+                                onLongClick = { Haptics.pickup(); journalMenu = true },
                             )
                         }
                     }
@@ -434,7 +517,7 @@ fun TodayScreen(
         visible = showQuickTask,
         onDismiss = { showQuickTask = false },
         onSubmit = { title, dueDate, dueTime, goalId, notes, recurring, important, checklist ->
-            HapticUtils.success(context); Sfx.play(SoundEvent.CREATED)
+            Haptics.done(); Sfx.play(SoundEvent.CREATED)
             // A task added from a day's plan belongs to that day unless a date was picked.
             viewModel.createTask(title, dueDate ?: selectedDate, dueTime, goalId, notes, recurring, important, checklist)
             Toast.makeText(context, "Task added", Toast.LENGTH_SHORT).show()
@@ -443,15 +526,93 @@ fun TodayScreen(
         initialDate = selectedDate,
     )
 
+    // Press and hold a task: edit it, or re-date it without opening it.
+    longPressedTask?.let { task ->
+        ActionSheet(
+            visible = true,
+            title = task.title,
+            onDismiss = { longPressedTask = null },
+            actions = buildList {
+                add(SheetAction("Edit", AppIcons.resolve("edit-3")) { selectedTask = task })
+                if (TaskReschedule.canMoveTo(task, today)) {
+                    add(SheetAction("Move to today", AppIcons.resolve("sun")) {
+                        Haptics.done(); Sfx.play(SoundEvent.TAP)
+                        viewModel.rescheduleTasks(listOf(task.id))
+                    })
+                }
+                if (TaskReschedule.canMoveTo(task, TaskReschedule.tomorrow(today))) {
+                    add(SheetAction("Move to tomorrow", AppIcons.resolve("calendar")) {
+                        Haptics.done(); Sfx.play(SoundEvent.TAP)
+                        viewModel.rescheduleTasks(listOf(task.id), toTomorrow = true)
+                    })
+                }
+            },
+        )
+    }
+
+    // Press and hold a habit: open it or put it away.
+    longPressedHabit?.let { item ->
+        ActionSheet(
+            visible = true,
+            title = item.habit.name,
+            onDismiss = { longPressedHabit = null },
+            actions = listOf(
+                SheetAction("Open", AppIcons.resolve("external-link")) { onNavigateToHabit(item.habit.id) },
+                SheetAction("Archive", AppIcons.resolve("archive")) {
+                    Haptics.done(); Sfx.play(SoundEvent.ARCHIVED)
+                    viewModel.archiveHabit(item.habit.id)
+                },
+            ),
+        )
+    }
+
+    // Press and hold a goal: open it, log against it, or put it away.
+    longPressedGoal?.let { item ->
+        ActionSheet(
+            visible = true,
+            title = item.project.name,
+            onDismiss = { longPressedGoal = null },
+            actions = buildList {
+                add(SheetAction("Open", AppIcons.resolve("external-link")) { onNavigateToGoal(item.project.id) })
+                // Progress is logged for today, so only today's list offers it.
+                if (isToday) add(SheetAction("Log progress", AppIcons.resolve("plus")) { loggingGoal = item })
+                add(SheetAction("Archive", AppIcons.resolve("archive")) {
+                    Haptics.done(); Sfx.play(SoundEvent.ARCHIVED)
+                    viewModel.archiveGoal(item.project.id)
+                })
+            },
+        )
+    }
+
+    // Press and hold the day's journal row. A locked journal can only be opened (and unlocked)
+    // from here, never deleted unseen.
+    if (journalMenu) {
+        val canDelete = journalEntry != null && !LocalJournalLocked.current
+        ActionSheet(
+            visible = true,
+            title = "Journal \u00B7 ${DateUtils.formatFriendly(selectedDate)}",
+            onDismiss = { journalMenu = false },
+            actions = buildList {
+                add(SheetAction("Open", AppIcons.resolve("external-link")) { onNavigateToJournal(selectedDate) })
+                if (canDelete) {
+                    add(SheetAction("Delete journal entry", AppIcons.resolve("trash-2"), destructive = true) {
+                        Haptics.warn(); Sfx.play(SoundEvent.DELETED)
+                        viewModel.deleteJournalEntry()
+                    })
+                }
+            },
+        )
+    }
+
     TaskDetailSheet(
         task = selectedTask,
         goals = activeGoals,
         onDismiss = { selectedTask = null },
         onSave = { viewModel.updateTask(it) },
         onDelete = {
-            HapticUtils.error(context); Sfx.play(SoundEvent.DELETED)
+            Haptics.warn(); Sfx.play(SoundEvent.DELETED)
+            // The undo bar says "Task deleted" and offers to put it back.
             viewModel.deleteTask(it)
-            Toast.makeText(context, "Task deleted", Toast.LENGTH_SHORT).show()
         },
     )
 
@@ -460,7 +621,7 @@ fun TodayScreen(
             visible = true,
             onDismiss = { loggingGoal = null },
             onSubmit = { amount, note ->
-                HapticUtils.success(context); Sfx.play(SoundEvent.GOAL_LOGGED)
+                Haptics.done(); Sfx.play(SoundEvent.GOAL_LOGGED)
                 viewModel.logProgress(item.project, amount, note)
             },
             unit = item.project.unit,
@@ -578,33 +739,47 @@ private fun DayChip(
 
 /** Badge-shaped toggle, like the icon badges on the cards below it, that shows or hides one kind of item in the day's list. */
 @Composable
-private fun FilterToggle(
-    icon: ImageVector,
+private fun FilterChip(
     label: String,
+    /** How many there are, or null while the day is still loading. */
+    count: Int?,
+    icon: ImageVector,
     color: Color,
     selected: Boolean,
     onClick: () -> Unit,
 ) {
-    val context = LocalContext.current
     val container by animateColorAsState(
         if (selected) color.copy(alpha = 0.16f) else MaterialTheme.colorScheme.surfaceContainerHighest,
         label = "filterContainer",
     )
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
     Surface(
-        onClick = { HapticUtils.light(context); Sfx.play(SoundEvent.TOGGLE); onClick() },
+        onClick = { Sfx.play(SoundEvent.TOGGLE); onClick() },
         modifier = Modifier
-            .size(40.dp)
-            .bounceOnClick(0.9f)
+            .height(34.dp)
+            .bounceOnClick(0.94f)
             .semantics {
                 this.selected = selected
-                contentDescription = if (selected) "Hide $label" else "Show $label"
+                contentDescription = (if (selected) "Hide " else "Show ") + (count?.let { "$it " } ?: "") + label
             },
-        shape = Ui.badge,
+        shape = Ui.chip,
         color = container,
-        contentColor = if (selected) color else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+        contentColor = if (selected) MaterialTheme.colorScheme.onSurface else muted,
     ) {
-        Box(contentAlignment = Alignment.Center) {
-            Icon(icon, contentDescription = null, modifier = Modifier.size(22.dp))
+        Row(
+            modifier = Modifier.padding(start = 10.dp, end = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(icon, contentDescription = null, modifier = Modifier.size(16.dp), tint = if (selected) color else muted)
+            Spacer(Modifier.width(6.dp))
+            Text(label, style = MaterialTheme.typography.labelLarge, maxLines = 1)
+            if (count != null) Spacer(Modifier.width(6.dp))
+            if (count != null) Text(
+                "$count",
+                style = MaterialTheme.typography.labelLarge,
+                color = if (selected) color else muted,
+                maxLines = 1,
+            )
         }
     }
 }
@@ -621,8 +796,9 @@ private fun HabitTodayRow(
     onSetCount: (Int) -> Unit,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    onLongClick: (() -> Unit)? = null,
 ) {
-    MomentumCard(modifier = modifier, padding = 0.dp, onClick = onClick) {
+    MomentumCard(modifier = modifier, padding = 0.dp, onClick = onClick, onLongClick = onLongClick) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -668,6 +844,7 @@ private fun GoalTodayRow(
     onClick: () -> Unit,
     onLog: () -> Unit,
     modifier: Modifier = Modifier,
+    onLongClick: (() -> Unit)? = null,
 ) {
     val project = item.project
     val color = parseColor(project.color) ?: MaterialTheme.colorScheme.primary
@@ -683,7 +860,7 @@ private fun GoalTodayRow(
         else -> "Nothing logged"
     }
 
-    MomentumCard(modifier = modifier, padding = 0.dp, onClick = onClick) {
+    MomentumCard(modifier = modifier, padding = 0.dp, onClick = onClick, onLongClick = onLongClick) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -707,7 +884,7 @@ private fun GoalTodayRow(
                             modifier = Modifier
                                 .background(Hue.Sun.copy(alpha = 0.16f), Ui.chip)
                                 .padding(horizontal = Spacing.sm, vertical = 2.dp)
-                                .semantics { contentDescription = "${item.streak} day streak" },
+                                .semantics { contentDescription = "${item.streak}-day streak" },
                         ) {
                             IconLabel(
                                 icon = AppIcons.resolve("flame"),
@@ -750,7 +927,7 @@ private fun GoalTodayRow(
             } else if (done) {
                 Icon(
                     AppIcons.resolve("check-circle"),
-                    contentDescription = "Target met",
+                    contentDescription = "Today's target met",
                     tint = color,
                     modifier = Modifier.padding(end = Spacing.sm).size(IconSize.lg),
                 )
@@ -766,68 +943,96 @@ private fun GoalTodayRow(
 @Composable
 private fun SceneHeader(
     timeOfDay: TimeOfDay,
-    date: String,
-    onSettings: () -> Unit,
-    onSearch: () -> Unit,
     celebrate: Int = 0,
+    folded: Boolean = false,
+    onFoldedChange: (Boolean) -> Unit = {},
 ) {
     val shape = Ui.card
     // On a dark screen the scene is dimmed, so its text is always light there.
     val darkTheme = MaterialTheme.colorScheme.surface.luminance() < 0.5f
     val textColor = if (darkTheme || timeOfDay.sceneIsDark()) Color(0xFFFFFEF8) else Color(0xFF172E42)
+    val height by animateDpAsState(
+        if (folded) 48.dp else 140.dp, spring(dampingRatio = 0.85f, stiffness = 380f), label = "sceneHeight",
+    )
+    val greeting = timeOfDay.greeting.lowercase().replaceFirstChar { it.uppercase() }
+    // A push up folds the scene down to a strip; a pull down, or a tap on the strip, opens it.
+    var pulled by remember { mutableFloatStateOf(0f) }
+    val threshold = with(LocalDensity.current) { 18.dp.toPx() }
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .windowInsetsPadding(WindowInsets.statusBars)
             .padding(start = Spacing.screen, end = Spacing.screen, top = Spacing.sm)
-            .height(140.dp)
+            .height(height)
             .raised(shape)
             .clip(shape)
-            .border(cardBorder(), shape),
+            .border(cardBorder(), shape)
+            .draggable(
+                state = rememberDraggableState { pulled += it },
+                orientation = Orientation.Vertical,
+                onDragStarted = { pulled = 0f },
+                onDragStopped = {
+                    if (pulled < -threshold && !folded) onFoldedChange(true)
+                    if (pulled > threshold && folded) onFoldedChange(false)
+                },
+            )
+            .clickable(
+                enabled = folded,
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                onClickLabel = "Show the whole header",
+                onClick = { onFoldedChange(false) },
+            )
+            .semantics {
+                stateDescription = if (folded) "Folded" else "Open"
+            },
     ) {
+        // The scene keeps its full height and the card closes over it, so the strip shows
+        // the open sky at its top rather than a squashed landscape.
         PixelScene(
-            timeOfDay = timeOfDay, modifier = Modifier.fillMaxSize(),
+            timeOfDay = timeOfDay,
+            modifier = Modifier.fillMaxWidth().wrapContentHeight(Alignment.Top, unbounded = true).height(140.dp),
             dimmed = darkTheme && !timeOfDay.sceneIsDark(), celebrate = celebrate,
         )
-        Column(modifier = Modifier.padding(start = Spacing.xl, top = Spacing.lg, end = 72.dp)) {
-            Text(
-                date, style = MaterialTheme.typography.labelLarge, color = textColor.copy(alpha = 0.75f),
-                maxLines = 1, overflow = TextOverflow.Ellipsis,
-            )
-            Spacer(Modifier.height(2.dp))
-            // In a narrow header, such as the left pane of an unfolded phone, the greeting
-            // shrinks until it fits rather than being cut off after its first word.
-            val greeting = timeOfDay.greeting.lowercase().replaceFirstChar { it.uppercase() }
-            val full = MaterialTheme.typography.headlineLarge.fontSize
-            var greetingSize by remember(greeting) { mutableStateOf(full) }
-            Text(
-                text = greeting,
-                style = MaterialTheme.typography.headlineLarge,
-                fontSize = greetingSize,
-                color = textColor,
-                maxLines = 1,
-                softWrap = false,
-                onTextLayout = { if (it.hasVisualOverflow && greetingSize > 18.sp) greetingSize *= 0.92f },
-            )
+        Crossfade(targetState = folded, label = "sceneText") { strip ->
+            if (strip) {
+                // Only the greeting: the week row right below already says which day it is.
+                Row(
+                    modifier = Modifier.fillMaxSize().padding(horizontal = Spacing.xl),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        greeting, style = MaterialTheme.typography.titleMedium, color = textColor,
+                        maxLines = 1, softWrap = false,
+                    )
+                }
+            } else {
+                Column(modifier = Modifier.fillMaxSize().padding(start = Spacing.xl, top = Spacing.lg, end = Spacing.xl)) {
+                    // In a narrow header, such as the left pane of an unfolded phone, the greeting
+                    // shrinks until it fits rather than being cut off after its first word.
+                    val full = MaterialTheme.typography.headlineLarge.fontSize
+                    var greetingSize by remember(greeting) { mutableStateOf(full) }
+                    Text(
+                        text = greeting,
+                        style = MaterialTheme.typography.headlineLarge,
+                        fontSize = greetingSize,
+                        color = textColor,
+                        maxLines = 1,
+                        softWrap = false,
+                        onTextLayout = { if (it.hasVisualOverflow && greetingSize > 18.sp) greetingSize *= 0.92f },
+                    )
+                }
+            }
         }
-        // Settings and search share the right edge, one above the other, leaving the width
-        // of the header to the greeting.
-        Column(
-            modifier = Modifier.align(Alignment.TopEnd).padding(Spacing.md),
-            verticalArrangement = Arrangement.spacedBy(Spacing.sm),
-        ) {
-            MomentumCircleButton(
-                icon = AppIcons.resolve("settings"),
-                onClick = onSettings,
-                contentDescription = "Settings",
-                size = 40.dp,
-            )
-            MomentumCircleButton(
-                icon = AppIcons.resolve("search"),
-                onClick = onSearch,
-                contentDescription = "Search",
-                size = 40.dp,
-            )
-        }
+        // The same small handle as the dock's, to say the card can be moved.
+        Box(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = 5.dp)
+                .size(width = 28.dp, height = 4.dp)
+                .background(textColor.copy(alpha = 0.35f), Ui.control),
+        )
     }
 }
+
+private const val HEADER_FOLDED = "header_folded"

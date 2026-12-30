@@ -7,7 +7,7 @@ import com.momentum.app.ui.screens.journal.LocalJournalLocked
 import com.momentum.app.util.JournalLock
 import com.momentum.app.util.JournalReminder
 import com.momentum.app.ui.theme.LocalWeekStart
-import com.momentum.app.ui.theme.localeWeekStart
+import com.momentum.app.ui.theme.defaultWeekStart
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -137,7 +137,7 @@ class MainActivity : ComponentActivity() {
 
             val weekStart by settingsDao.observeValue(WeekStart.KEY)
                 .map { WeekStart.parse(it?.value) }
-                .collectAsStateWithLifecycle(initialValue = localeWeekStart())
+                .collectAsStateWithLifecycle(initialValue = defaultWeekStart())
 
             val journalLockOn by settingsDao.observeValue(JournalLock.KEY)
                 .map { it?.value == "true" }
@@ -185,6 +185,9 @@ class MainActivity : ComponentActivity() {
                         },
                     )
                 }
+                // "Deleted" with an Undo button, above every screen, so it stays up when the
+                // screen that deleted something closes.
+                com.momentum.app.ui.components.UndoBarHost(Modifier.align(Alignment.BottomCenter))
                   }
                   }
                 }
@@ -203,6 +206,7 @@ class MainActivity : ComponentActivity() {
     private fun applyDesignPreview(intent: Intent?) {
         if (!isDebuggable() || intent == null) return
         if (intent.getBooleanExtra("celebrate", false)) com.momentum.app.ui.theme.DesignPreview.celebrateOnOpen = true
+        if (intent.getBooleanExtra("celebrate_goal", false)) com.momentum.app.ui.theme.DesignPreview.celebrateOnGoal = true
         intent.getStringExtra("scene_time")?.let { name ->
             com.momentum.app.ui.theme.DesignPreview.sceneTime =
                 runCatching { com.momentum.app.util.TimeOfDay.valueOf(name) }.getOrNull()

@@ -185,7 +185,7 @@ fun TaskCard(
                         if (task.important) {
                             // The flag leads the date as one item, so the gap between them stays tight.
                             IconLabel(
-                                icon = AppIcons.resolve("target"),
+                                icon = AppIcons.resolve("important"),
                                 text = displayDate,
                                 tint = Hue.Berry.copy(alpha = if (task.isCompleted) 0.5f else 1f),
                                 textColor = dateColor,

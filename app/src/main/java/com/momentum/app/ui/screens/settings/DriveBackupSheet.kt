@@ -1,5 +1,16 @@
 package com.momentum.app.ui.screens.settings
 
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
+import androidx.compose.ui.unit.dp
+import com.momentum.app.ui.theme.AppIcons
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Switch
+import androidx.compose.ui.semantics.Role
+import com.momentum.app.ui.theme.momentumSwitchColors
+import androidx.compose.foundation.layout.Row
 import android.app.Activity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -9,7 +20,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.dp
 import com.google.android.gms.auth.api.signin.GoogleSignIn
 import com.google.android.gms.auth.api.signin.GoogleSignInOptions
 import com.google.android.gms.common.api.Scope
@@ -55,6 +65,11 @@ fun DriveBackupSheet(
     onBackupNow: () -> Unit,
     onSyncTimeChanged: (Int, Int) -> Unit,
     onOpenRestore: () -> Unit,
+    includePhotos: Boolean = true,
+    onIncludePhotosChange: (Boolean) -> Unit = {},
+    onSaveFile: () -> Unit = {},
+    onRestoreFile: () -> Unit = {},
+    onExport: (ExportKind) -> Unit = {},
 ) {
     val context = LocalContext.current
 
@@ -79,10 +94,11 @@ fun DriveBackupSheet(
                 account?.email?.let { onSignedIn(it) }
                 signInError = null
             } catch (e: Exception) {
-                signInError = "Sign-in failed: ${e.message}"
+                signInError = "Could not sign in: ${e.message}"
             }
         } else {
-            signInError = "Sign-in cancelled (code: ${result.resultCode})"
+            // Google reports a refusal as a cancelled result and puts the reason inside it.
+            signInError = signInFailure(result.data)
         }
     }
 
@@ -93,7 +109,32 @@ fun DriveBackupSheet(
                 .padding(start = Spacing.sheet, end = Spacing.sheet, top = Spacing.xs, bottom = Spacing.sheet),
             verticalArrangement = Arrangement.spacedBy(Spacing.field),
         ) {
-            Text("Google Drive Backup", style = MaterialTheme.typography.headlineSmall)
+            Text("Backup and export", style = MaterialTheme.typography.headlineSmall)
+            // What a backup holds and where it goes, said once for both kinds below.
+            Text(
+                "A backup holds everything in the app. It is saved only where you put it: your own Google Drive, " +
+                    "or a file you keep. It is never sent to us, and we cannot see it.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .toggleable(value = includePhotos, role = Role.Switch, onValueChange = onIncludePhotosChange),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text("Include photos", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        if (includePhotos) "Journal and note photos are in the backup" else "Smaller backups, without your photos",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Switch(checked = includePhotos, onCheckedChange = null, colors = momentumSwitchColors())
+            }
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            Text("Google Drive", style = MaterialTheme.typography.titleMedium)
 
             if (driveEmail == null) {
                 // Not signed in
@@ -130,7 +171,7 @@ fun DriveBackupSheet(
                 }
 
                 MomentumButton(
-                    text = if (isBackingUp) "Backing up\u2026" else "Backup Now",
+                    text = if (isBackingUp) "Backing up\u2026" else "Back up now",
                     onClick = onBackupNow,
                     enabled = !isBackingUp,
                     loading = isBackingUp,
@@ -147,7 +188,7 @@ fun DriveBackupSheet(
                 }
 
                 Text(
-                    "Backups are saved to your Google Drive in the \"Momentum Backups\" folder.",
+                    "Backups go to the \u201CMomentum Backups\u201D folder in your Google Drive.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -159,7 +200,7 @@ fun DriveBackupSheet(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text("Auto-sync time", style = MaterialTheme.typography.bodyMedium)
+                    Text("Daily backup time", style = MaterialTheme.typography.bodyMedium)
                     TextButton(onClick = { showTimePicker = true }) {
                         val h12 = if (syncHour % 12 == 0) 12 else syncHour % 12
                         val amPm = if (syncHour < 12) "AM" else "PM"
@@ -188,12 +229,12 @@ fun DriveBackupSheet(
                 }
 
                 MomentumOutlinedButton(
-                    text = "Restore from Backup",
+                    text = "Restore from backup",
                     onClick = onOpenRestore,
                 )
 
                 MomentumTextButton(
-                    text = "Sign Out",
+                    text = "Disconnect",
                     onClick = {
                         signInClient.signOut()
                         onSignOut()
@@ -202,15 +243,81 @@ fun DriveBackupSheet(
                 )
             }
 
+            // A file on this phone: no account needed, and a way to move data by hand.
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            Text("A file on this phone", style = MaterialTheme.typography.titleMedium)
+            Text(
+                "Save everything to a file you can keep or send, or restore from one.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            MomentumOutlinedButton(text = "Save a backup file", onClick = onSaveFile)
+            MomentumTextButton(text = "Restore from a file", onClick = onRestoreFile, modifier = Modifier.fillMaxWidth())
+
+            // Exports are for reading elsewhere. Unlike a backup, they cannot be restored.
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            Text("Export to read elsewhere", style = MaterialTheme.typography.titleMedium)
+            Text(
+                "A copy in a format other apps can open. The app cannot restore from these; use a backup for that.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Column {
+                ExportKind.entries.forEach { kind ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable(role = Role.Button) { onExport(kind) }
+                            .padding(vertical = Spacing.sm),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(kind.label, style = MaterialTheme.typography.titleMedium)
+                            Text(kind.detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        Icon(
+                            AppIcons.resolve("download"), contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp),
+                        )
+                    }
+                }
+            }
+
             Spacer(Modifier.height(Spacing.lg))
         }
+    }
+}
+
+/** What can be exported for use outside the app, and the format each comes in. */
+enum class ExportKind(val label: String, val detail: String) {
+    JOURNAL_PDF("Journal", "A PDF, with photos"),
+    JOURNAL_TEXT("Journal", "Plain text"),
+    GOALS_CSV("Goal progress", "A spreadsheet (CSV) of everything logged"),
+}
+
+/**
+ * Turns a failed Google sign-in into something a person can act on. A plain cancel says
+ * nothing; a refusal names its cause.
+ */
+private fun signInFailure(data: android.content.Intent?): String? {
+    val code = runCatching {
+        GoogleSignIn.getSignedInAccountFromIntent(data).getResult(com.google.android.gms.common.api.ApiException::class.java)
+        null
+    }.getOrElse { (it as? com.google.android.gms.common.api.ApiException)?.statusCode }
+    return when (code) {
+        // The user backed out of the account picker.
+        null, 12501 -> null
+        10 -> "Google does not recognise this copy of the app (error 10). Its signing key has not been registered for Google sign-in yet."
+        7 -> "No connection. Check the internet and try again."
+        12502 -> "A sign-in is already in progress."
+        else -> "Could not sign in to Google (error $code)."
     }
 }
 
 private fun formatBackupTime(isoTime: String): String {
     return try {
         val dateTime = java.time.LocalDateTime.parse(isoTime)
-        val formatter = java.time.format.DateTimeFormatter.ofPattern("MMM d, yyyy 'at' h:mm a")
+        val formatter = java.time.format.DateTimeFormatter.ofPattern("d MMM yyyy, h:mm a")
         dateTime.format(formatter)
     } catch (_: Exception) {
         isoTime

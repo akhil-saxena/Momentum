@@ -14,6 +14,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.unit.Dp
 import com.momentum.app.ui.theme.ComponentSize
 import com.momentum.app.ui.theme.Radius
@@ -36,9 +37,13 @@ fun MomentumCard(
     padding: Dp = ComponentSize.cardPadding,
     onClick: (() -> Unit)? = null,
     onLongClick: (() -> Unit)? = null,
+    /** Washes the card with a colour, as a coloured note has. */
+    tint: androidx.compose.ui.graphics.Color? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val shape = Ui.card
+    val surface = MaterialTheme.colorScheme.surface
+    val container = tint?.copy(alpha = 0.13f)?.compositeOver(surface) ?: surface
     val cardModifier = modifier.fillMaxWidth().raised(shape)
     val body: @Composable () -> Unit = {
         Column(modifier = Modifier.padding(padding), content = content)
@@ -47,7 +52,7 @@ fun MomentumCard(
         Surface(
             modifier = cardModifier.bounceOnClick(0.98f),
             shape = shape,
-            color = MaterialTheme.colorScheme.surface,
+            color = container,
             border = cardBorder(),
         ) {
             // The surface clips to the card shape, so the ripple follows the corners.
@@ -65,7 +70,7 @@ fun MomentumCard(
         Surface(
             modifier = cardModifier,
             shape = shape,
-            color = MaterialTheme.colorScheme.surface,
+            color = container,
             border = cardBorder(),
             content = body,
         )

@@ -149,12 +149,12 @@ private fun DayCell(
         if (isToday) append(", today")
         if (parsedStripes.isNotEmpty()) {
             val anyFull = stripes.any { it.intensity == 2 }
-            append(if (anyFull) ", progress met target" else ", partial progress")
+            append(if (anyFull) ", goal target met" else ", some goal progress")
         }
         if (dots.isNotEmpty()) {
             val completed = dots.count { it.completed && !it.isOverflow }
             val total = info?.taskCount ?: dots.size
-            append(", $completed of $total tasks completed")
+            append(", $completed of $total tasks done")
         }
         if (habitCount > 0) append(", ${info?.habitsDone ?: 0} of $habitCount habits done")
         if (isSelected) append(", selected")

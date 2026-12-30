@@ -133,7 +133,7 @@ class ReminderWorker @AssistedInject constructor(
         val title = if (open.isEmpty()) "All clear for today" else "${open.joinToString(" and ")} left today"
         val contentText = when {
             open.isNotEmpty() && goalCount > 0 -> "And ${plural(goalCount, "goal")} to log progress on. A few minutes is enough."
-            open.isNotEmpty() -> "A few minutes now keeps the day on track."
+            open.isNotEmpty() -> "A few minutes is enough."
             goalCount > 0 -> "Tasks and habits are done. Log today's progress on your ${if (goalCount == 1) "goal" else "goals"}."
             else -> "Nothing waiting. Enjoy the rest of your day."
         }

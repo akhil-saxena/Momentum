@@ -17,3 +17,6 @@ app/google-services.json
 
 # Built release files for upload
 /release/
+
+# Scratch checkouts made by tooling
+.claude/worktrees/

@@ -60,7 +60,7 @@ import com.momentum.app.ui.theme.Radius
 import com.momentum.app.ui.theme.Spacing
 import com.momentum.app.util.Analytics
 import com.momentum.app.util.DateUtils
-import com.momentum.app.util.HapticUtils
+import com.momentum.app.util.Haptics
 import kotlinx.coroutines.launch
 
 private data class GoalTemplate(
@@ -85,14 +85,12 @@ private val goalTemplates = listOf(
  *
  * @param onNavigateToGoal called with a project ID when a goal card is tapped
  * @param onNavigateToNewGoal called with a route string to open the new-goal screen (may include template prefills)
- * @param hubSwitch the Goals / Habits switch, drawn under the title
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class, ExperimentalFoundationApi::class)
 @Composable
 fun GoalsScreen(
     onNavigateToGoal: (String) -> Unit = {},
     onNavigateToNewGoal: (String) -> Unit = {},
-    hubSwitch: @Composable () -> Unit = {},
     viewModel: GoalsViewModel = hiltViewModel(),
 ) {
     val context = LocalContext.current
@@ -140,7 +138,6 @@ fun GoalsScreen(
                         else -> "${allProjects.size} goals in progress"
                     },
                 )
-                hubSwitch()
             }
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
@@ -152,7 +149,7 @@ fun GoalsScreen(
         val reorder = rememberReorderState(
             grid = gridState,
             canDrag = { it in goalIds },
-            onMove = { from, to -> HapticUtils.light(context); viewModel.moveGoal(from as String, to as String) },
+            onMove = { from, to -> Haptics.tick(); viewModel.moveGoal(from as String, to as String) },
             onDrop = { viewModel.saveOrder() },
             onHold = { id -> menuFor = id as String },
         )
@@ -208,8 +205,8 @@ fun GoalsScreen(
                                 ) {
                                     EmptyState(
                                         title = "No goals yet",
-                                        subtitle = "Track reading, fitness, learning: anything you can measure",
-                                        ctaText = "Create a Goal",
+                                        subtitle = "Reading, running, saving: anything you can count",
+                                        ctaText = "Create goal",
                                         onCta = { onNavigateToNewGoal("goal/new") },
                                         icon = AppIcons.resolve("target"),
                                     )
@@ -251,12 +248,12 @@ fun GoalsScreen(
                                     onMenuAction = { action ->
                                         when (action) {
                                             ProjectAction.ARCHIVE -> {
-                                                HapticUtils.medium(context)
+                                                Haptics.done()
                                                 viewModel.archiveProject(item.project.id)
                                                 scope.launch {
                                                     val result = snackbarHostState.showSnackbar(
                                                         message = "Goal archived",
-                                                        actionLabel = "UNDO",
+                                                        actionLabel = "Undo",
                                                         duration = SnackbarDuration.Short,
                                                     )
                                                     if (result == SnackbarResult.ActionPerformed) {
@@ -307,7 +304,7 @@ fun GoalsScreen(
                                     onArchiveCompleted = if (completedGoals.isNotEmpty()) {
                                         {
                                             completedGoals.forEach { viewModel.archiveProject(it.project.id) }
-                                            Toast.makeText(context, "${completedGoals.size} completed ${if (completedGoals.size == 1) "goal" else "goals"} archived", Toast.LENGTH_SHORT).show()
+                                            Toast.makeText(context, "${completedGoals.size} finished ${if (completedGoals.size == 1) "goal" else "goals"} archived", Toast.LENGTH_SHORT).show()
                                         }
                                     } else null,
                                 )
@@ -344,26 +341,26 @@ fun GoalsScreen(
                 projectToDelete = null
                 archivedProjectToDelete = null
             },
-            title = { Text("Remove '$deleteName'?") },
+            title = { Text("Delete \u201C$deleteName\u201D?") },
             text = {
                 Text(if (isAlreadyArchived) {
-                    "This goal is archived. Delete it permanently along with all logs, tasks, and milestones?"
+                    "This goal is archived. Delete it along with all its logs, tasks and milestones?"
                 } else {
-                    "Choose what to do with this goal and its data."
+                    "Deleting removes its logs, tasks and milestones too. Archiving puts it away and keeps them."
                 })
             },
             confirmButton = {
                 TextButton(
                     onClick = {
-                        HapticUtils.error(context); Sfx.play(SoundEvent.DELETED)
+                        Haptics.warn(); Sfx.play(SoundEvent.DELETED)
+                        // The undo bar says "Goal deleted" and offers to put it back.
                         viewModel.deleteProject(deleteId)
-                        Toast.makeText(context, "Goal deleted permanently", Toast.LENGTH_SHORT).show()
                         showDeleteDialog = false
                         projectToDelete = null
                         archivedProjectToDelete = null
                     },
                     colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                ) { Text("Delete Everything") }
+                ) { Text("Delete") }
             },
             dismissButton = {
                 Row {
@@ -379,7 +376,7 @@ fun GoalsScreen(
                             showDeleteDialog = false
                             projectToDelete = null
                             archivedProjectToDelete = null
-                        }) { Text("Archive Instead") }
+                        }) { Text("Archive instead") }
                     }
                 }
             },
@@ -426,7 +423,7 @@ private fun ArchivedGoalCard(
             modifier = Modifier.fillMaxWidth(),
         ) {
             TextButton(onClick = onRestore) {
-                Text("Restore", style = MaterialTheme.typography.labelMedium)
+                Text("Bring back", style = MaterialTheme.typography.labelMedium)
             }
             TextButton(onClick = onDelete) {
                 Text(

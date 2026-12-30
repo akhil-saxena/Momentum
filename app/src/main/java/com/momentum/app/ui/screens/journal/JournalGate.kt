@@ -1,6 +1,8 @@
 package com.momentum.app.ui.screens.journal
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
@@ -11,6 +13,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import com.momentum.app.ui.components.EmptyState
+import com.momentum.app.ui.components.MomentumLargeTopBar
 import com.momentum.app.ui.components.MomentumTopBar
 import com.momentum.app.ui.theme.AppIcons
 import com.momentum.app.util.JournalLock
@@ -23,16 +26,23 @@ val LocalJournalLocked = compositionLocalOf { false }
  * its owner as soon as it appears, and offers to ask again if that was cancelled.
  */
 @Composable
-fun JournalGate(onNavigateBack: () -> Unit, content: @Composable () -> Unit) {
+fun JournalGate(onNavigateBack: (() -> Unit)?, ask: Boolean = true, content: @Composable () -> Unit) {
     if (!LocalJournalLocked.current) {
         content()
         return
     }
     val context = LocalContext.current
     val unlock = { JournalLock.authenticate(context, "Unlock journal") {} }
-    LaunchedEffect(Unit) { unlock() }
+    LaunchedEffect(ask) { if (ask) unlock() }
 
-    Scaffold(topBar = { MomentumTopBar(title = "Journal", onBack = onNavigateBack) }) { padding ->
+    Scaffold(
+        // As a page the app shell and the page title take care of the system bars.
+        contentWindowInsets = if (onNavigateBack == null) WindowInsets(0, 0, 0, 0) else ScaffoldDefaults.contentWindowInsets,
+        topBar = {
+            if (onNavigateBack != null) MomentumTopBar(title = "Journal", onBack = onNavigateBack)
+            else MomentumLargeTopBar(title = "Journal")
+        },
+    ) { padding ->
         Box(modifier = Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
             EmptyState(
                 title = "Journal is locked",

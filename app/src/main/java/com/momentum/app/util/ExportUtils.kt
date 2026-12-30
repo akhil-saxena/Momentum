@@ -97,8 +97,8 @@ object ExportUtils {
         val parsed = try {
             gson.fromJson(json, BackupData::class.java)
         } catch (e: Exception) {
-            throw InvalidBackupException("File is not valid JSON.")
-        } ?: throw InvalidBackupException("File is empty.")
+            throw InvalidBackupException("This file is not a Momentum backup.")
+        } ?: throw InvalidBackupException("This file is empty.")
 
         @Suppress("USELESS_ELVIS") // Gson can leave non-null Kotlin fields null.
         val normalized = parsed.copy(
@@ -132,7 +132,7 @@ object ExportUtils {
         }
         if (normalized.version > BACKUP_FORMAT_VERSION) {
             throw InvalidBackupException(
-                "This backup was made by a newer version of Momentum. Please update the app.",
+                "This backup was made by a newer version of Momentum. Update the app, then try again.",
             )
         }
         return normalized
@@ -205,9 +205,13 @@ object ExportUtils {
      */
     suspend fun exportJson(db: MomentumDatabase, photoDir: File? = null): String {
         val data = buildBackupData(db)
-        val photos = photoDir?.let { dir -> readPhotos(dir, data.journal.mapNotNull { it.photo }) }.orEmpty()
+        val photos = photoDir?.let { dir -> readPhotos(dir, photoNames(data)) }.orEmpty()
         return exportToJson(data.copy(journalPhotos = photos))
     }
+
+    /** Every photo file a backup must carry: each journal entry's, and each note's. */
+    internal fun photoNames(data: BackupData): List<String> =
+        (data.journal.flatMap { PhotoList.parse(it.photo) } + data.notes.mapNotNull { it.photo }).distinct()
 
     /** Name of the data file inside a zipped backup, and the folder its photos sit in. */
     private const val ZIP_DATA = "backup.json"
@@ -224,7 +228,7 @@ object ExportUtils {
      */
     suspend fun exportZip(db: MomentumDatabase, photoDir: File?, out: OutputStream) {
         val data = buildBackupData(db)
-        writeZip(exportToJson(data), photoDir, data.journal.mapNotNull { it.photo }, out)
+        writeZip(exportToJson(data), photoDir, photoNames(data), out)
     }
 
     internal fun writeZip(json: String, photoDir: File?, photoNames: List<String>, out: OutputStream) {

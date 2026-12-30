@@ -179,7 +179,7 @@ object HabitNotifications {
         val text = when {
             counted && count > 0 -> "$count of ${habit.targetCount} ${habit.unit} so far today".replace("  ", " ")
             counted -> "${habit.targetCount} ${habit.unit} to go today".replace("  ", " ")
-            streak > 1 -> "You are on a $streak-day streak. Keep it going."
+            streak > 1 -> "$streak days in a row so far."
             else -> "A good moment for today's habit."
         }
         val builder = base(context, habit)
@@ -206,7 +206,7 @@ object HabitNotifications {
 
 /**
  * Handles the buttons on Momentum's notifications without opening the app: logging a habit,
- * putting a habit reminder off for an hour, and ticking off a task.
+ * putting a habit reminder off for an hour, ticking off a task, and moving a task to tomorrow.
  */
 @AndroidEntryPoint
 class NotificationActionReceiver : BroadcastReceiver() {
@@ -230,6 +230,12 @@ class NotificationActionReceiver : BroadcastReceiver() {
                         TaskNotifications.dismiss(context, id)
                         widgetSync.sync()
                     }
+                    TaskNotifications.ACTION_TOMORROW -> intent.getStringExtra(TaskNotifications.KEY_TASK_ID)?.let { id ->
+                        // Same time of day, a day later; the repository re-times the alert.
+                        taskRepository.moveToDate(listOf(id), TaskReschedule.tomorrow(DateUtils.today()))
+                        TaskNotifications.dismiss(context, id)
+                        widgetSync.sync()
+                    }
                 }
             } finally {
                 pending.finish()
@@ -245,5 +251,7 @@ class NotificationActionReceiver : BroadcastReceiver() {
         val streak = HabitNotifications.streak(habit, habitDao)
         if (count >= habit.targetCount) HabitNotifications.confirmDone(context, habit, streak)
         else HabitNotifications.remind(context, habit, count, streak) // counted habit: show the new count
+        // The habits widget shows today's count too.
+        widgetSync.sync()
     }
 }

@@ -378,8 +378,9 @@ fun PixelScene(
             }
             // Two of them, high in the sky above the date, where there is nothing to fly through.
             val span = columns + 60f
-            listOf(Triple(0f, 2f, 0.0f), Triple(9f, 1f, 1.4f)).forEach { (lag, row, bob) ->
-                bird(floor((life * 4.2f - lag) % span).toInt() - 6, (row + 0.6f * sin(life * 1.1f + bob)).roundToInt())
+            // They keep to the top three rows, clear of the greeting below.
+            listOf(0f, 9f).forEach { lag ->
+                bird(floor((life * 4.2f - lag) % span).toInt() - 6, 1)
             }
         }
 

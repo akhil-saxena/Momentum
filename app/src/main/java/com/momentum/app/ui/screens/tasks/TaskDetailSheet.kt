@@ -38,7 +38,6 @@ import com.momentum.app.data.model.TaskEntity
 import com.momentum.app.ui.components.MomentumBottomSheet
 import com.momentum.app.ui.components.MomentumButton
 import com.momentum.app.ui.components.MomentumChip
-import com.momentum.app.ui.components.MomentumDialog
 import com.momentum.app.ui.components.MomentumTextField
 import com.momentum.app.ui.theme.AppIcons
 import com.momentum.app.ui.theme.Spacing
@@ -53,7 +52,8 @@ import com.momentum.app.util.DateUtils
  * @param goals available goals for the goal-picker
  * @param onDismiss called when the sheet should close
  * @param onSave called with the updated [TaskEntity] when saving edits
- * @param onDelete called with the task ID when deleting
+ * @param onDelete called with the task ID when deleting; there is no confirmation here, so the
+ *   caller is expected to offer an undo
  * @param readOnly when true, disables editing (used for archived task viewing)
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -81,7 +81,6 @@ fun TaskDetailSheet(
 
         var showDatePicker by remember { mutableStateOf(false) }
         var showTimePicker by remember { mutableStateOf(false) }
-        var showDeleteDialog by remember { mutableStateOf(false) }
 
         Column(
             modifier = Modifier
@@ -89,7 +88,7 @@ fun TaskDetailSheet(
                 .padding(start = Spacing.sheet, end = Spacing.sheet, top = Spacing.xs, bottom = Spacing.sheet),
             verticalArrangement = Arrangement.spacedBy(Spacing.field),
         ) {
-            Text(if (readOnly) "Task Details" else "Edit Task", style = MaterialTheme.typography.headlineSmall)
+            Text(if (readOnly) "Task details" else "Edit task", style = MaterialTheme.typography.headlineSmall)
 
             // Title
             if (readOnly) {
@@ -174,7 +173,7 @@ fun TaskDetailSheet(
                             selected = important,
                             onClick = { important = !important },
                             label = "Important",
-                            leadingIcon = AppIcons.resolve("target"),
+                            leadingIcon = AppIcons.resolve("important"),
                             accentColor = Hue.Berry,
                         )
                     }
@@ -208,7 +207,7 @@ fun TaskDetailSheet(
                 MomentumTextField(
                     value = notes,
                     onValueChange = { notes = it },
-                    label = "Notes (optional)",
+                    label = "Details (optional)",
                     singleLine = false,
                 )
             }
@@ -234,12 +233,13 @@ fun TaskDetailSheet(
                     },
                 )
 
+                // No "are you sure": the delete can be undone from the bar that follows it.
                 TextButton(
-                    onClick = { showDeleteDialog = true },
+                    onClick = { onDelete(t.id); onDismiss() },
                     modifier = Modifier.fillMaxWidth(),
                     colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
                 ) {
-                    Text("Delete Task")
+                    Text("Delete task")
                 }
             }
 
@@ -278,7 +278,7 @@ fun TaskDetailSheet(
             )
             AlertDialog(
                 onDismissRequest = { showTimePicker = false },
-                title = { Text("Select time") },
+                title = { Text("Pick a time") },
                 text = { TimePicker(state = timeState) },
                 confirmButton = {
                     TextButton(onClick = {
@@ -287,19 +287,6 @@ fun TaskDetailSheet(
                     }) { Text("OK") }
                 },
                 dismissButton = { TextButton(onClick = { showTimePicker = false }) { Text("Cancel") } },
-            )
-        }
-
-        // Delete confirmation dialog
-        if (showDeleteDialog) {
-            MomentumDialog(
-                title = "Delete task?",
-                text = "This action cannot be undone.",
-                confirmText = "Delete",
-                dismissText = "Cancel",
-                onConfirm = { onDelete(t.id); showDeleteDialog = false; onDismiss() },
-                onDismiss = { showDeleteDialog = false },
-                isDanger = true,
             )
         }
     }

@@ -184,7 +184,7 @@ object AnalyticsEngine {
         val label = when {
             percent >= 70 -> "Strong"
             percent >= 40 -> "Building"
-            percent >= 10 -> "Fading"
+            percent >= 10 -> "Quiet"
             else -> "New"
         }
 
@@ -195,12 +195,12 @@ object AnalyticsEngine {
 
         val daysActive = ChronoUnit.DAYS.between(start, today).toInt()
         val reason = when {
-            daysActive <= 3 -> "Just getting started — log your first few sessions to build strength"
-            activeLast7 == 7 -> "You logged every day this week — perfect consistency"
-            activeLast7 >= 5 -> "Active $activeLast7 of 7 days — strong week"
-            activeLast7 >= 3 -> "Active $activeLast7 of 7 days — room to improve"
-            activeLast7 >= 1 -> "Only $activeLast7 of 7 days active — try to log more consistently"
-            else -> "No activity in the last 7 days — your strength is fading"
+            daysActive <= 3 -> "Just getting started. Strength builds over the first few days you log."
+            activeLast7 == 7 -> "Logged on all of the last 7 days."
+            activeLast7 >= 5 -> "Logged on $activeLast7 of the last 7 days."
+            activeLast7 >= 3 -> "Logged on $activeLast7 of the last 7 days."
+            activeLast7 >= 1 -> "Logged on $activeLast7 of the last 7 days. One more day this week lifts it."
+            else -> "Nothing logged in the last 7 days. Any amount today starts it climbing again."
         }
 
         return GoalStrength(percent, trend, label, activeLast7, missedLast7, reason)
@@ -246,7 +246,7 @@ object AnalyticsEngine {
 
         fun formatDate(d: LocalDate): String {
             val month = d.month.getDisplayName(TextStyle.SHORT, Locale.getDefault())
-            return "$month ${d.dayOfMonth}"
+            return "${d.dayOfMonth} $month"
         }
 
         return GoalProjectionInfo(

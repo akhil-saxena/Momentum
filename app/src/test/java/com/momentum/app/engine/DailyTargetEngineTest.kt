@@ -43,7 +43,7 @@ class DailyTargetEngineTest {
             todayStr = "2026-03-05",
         )
         assertEquals(0.0, result.finalRequired, 0.001)
-        assertEquals("Project not started.", result.message)
+        assertEquals("Not started yet.", result.message)
     }
 
     // ── 2. After deadline returns zero result ───────────────────────────
@@ -132,7 +132,7 @@ class DailyTargetEngineTest {
         assertTrue("lead should be > 0, was ${result.lead}", result.lead > 0.0)
         // Final should still be positive (25% floor of planned)
         assertTrue("finalRequired should be >= 0, was ${result.finalRequired}", result.finalRequired >= 0.0)
-        assertTrue(result.message.contains("ahead"))
+        assertTrue(result.message.contains("Ahead"))
     }
 
     // ── 7. Milestone drives higher requirement ──────────────────────────
@@ -182,10 +182,10 @@ class DailyTargetEngineTest {
         // With no target and no deadline there is nothing to require, so the message
         // acknowledges the work already logged instead of naming a target.
         assertTrue(
-            "Message should be motivational, was: '${result.message}'",
-            result.message.contains("logging") ||
-                result.message.contains("Target") ||
-                result.message.contains("Keep going"),
+            "Message should say where things stand, was: '${result.message}'",
+            result.message.contains("logged so far") ||
+                result.message.contains("target") ||
+                result.message.contains("Log a little"),
         )
     }
 

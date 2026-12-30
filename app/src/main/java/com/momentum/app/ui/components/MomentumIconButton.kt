@@ -34,18 +34,8 @@ fun MomentumIconButton(
     tint: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     haptic: Boolean = false,
 ) {
-    val view = LocalView.current
     IconButton(
-        onClick = {
-            if (haptic) {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                    view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
-                } else {
-                    view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
-                }
-            }
-            onClick()
-        },
+        onClick = onClick,
         modifier = modifier.size(ComponentSize.iconButtonSize),
     ) {
         Icon(

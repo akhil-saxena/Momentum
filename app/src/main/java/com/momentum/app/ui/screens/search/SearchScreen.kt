@@ -1,5 +1,6 @@
 package com.momentum.app.ui.screens.search
 
+import com.momentum.app.util.NoteFormat
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -158,8 +159,8 @@ fun SearchScreen(
                     items(results.notes, key = { "n_${it.id}" }) { note ->
                         ResultRow(
                             icon = AppIcons.resolve("note"), color = Hue.Notes,
-                            title = note.title.ifBlank { note.body.lineSequence().firstOrNull().orEmpty() },
-                            detail = if (note.title.isBlank()) "Note" else note.body.replace('\n', ' '),
+                            title = note.title.ifBlank { NoteFormat.preview(note.body).lineSequence().firstOrNull().orEmpty() },
+                            detail = if (note.title.isBlank()) "Note" else NoteFormat.preview(note.body).replace('\n', ' '),
                             onClick = { onOpenNote(note.id) },
                         )
                     }

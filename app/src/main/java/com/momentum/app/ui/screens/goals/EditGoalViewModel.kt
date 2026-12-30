@@ -81,11 +81,16 @@ class EditGoalViewModel @Inject constructor(
         }
     }
 
-    /** Permanently deletes the goal and all associated data. */
+    /**
+     * Deletes the goal and all associated data, and offers for a few seconds to put it back.
+     * This screen closes on delete, so the undo holds the repository and not this view model.
+     */
     fun deleteGoal() {
+        val repo = projectRepo
         viewModelScope.launch {
-            projectRepo.delete(projectId)
+            val deleted = repo.deleteForUndo(projectId) ?: return@launch
             Analytics.goalDeleted()
+            com.momentum.app.ui.components.UndoBar.show("Goal deleted") { repo.restore(deleted) }
         }
     }
 

@@ -59,7 +59,7 @@
         android:id="@+id/empty_text"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Open Momentum first"
+        android:text="Open Momentum to pick a goal"
         android:textSize="12sp"
         android:textColor="@color/widget_text_secondary"
         android:visibility="gone" />

@@ -26,10 +26,10 @@ object NotificationChannels {
         manager.createNotificationChannels(
             listOf(
                 NotificationChannel(DAILY_SUMMARY, "Daily summary", NotificationManager.IMPORTANCE_DEFAULT).apply {
-                    description = "One note a day, at the time you set, saying what is still open"
+                    description = "Once a day, at the time you set, what is still open"
                 },
-                NotificationChannel(TASK_ALERTS, "Task alerts", NotificationManager.IMPORTANCE_DEFAULT).apply {
-                    description = "A heads-up shortly before a task is due"
+                NotificationChannel(TASK_ALERTS, "Task reminders", NotificationManager.IMPORTANCE_DEFAULT).apply {
+                    description = "A reminder shortly before a task is due"
                 },
                 NotificationChannel(HABIT_REMINDERS, "Habit reminders", NotificationManager.IMPORTANCE_DEFAULT).apply {
                     description = "A nudge for a habit at the time you chose for it"

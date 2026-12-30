@@ -20,7 +20,6 @@ import com.momentum.app.ui.theme.IconSize
 import com.momentum.app.ui.theme.Ui
 import com.momentum.app.ui.theme.pillBorder
 import com.momentum.app.ui.theme.raised
-import com.momentum.app.util.HapticUtils
 
 /**
  * Outlined circular icon button: back and actions in a screen header, "+" beside a section title.
@@ -41,7 +40,7 @@ fun MomentumCircleButton(
 ) {
     val context = LocalContext.current
     Surface(
-        onClick = { HapticUtils.light(context); Sfx.play(SoundEvent.TAP); onClick() },
+        onClick = { Sfx.play(SoundEvent.TAP); onClick() },
         modifier = modifier.size(size).bounceOnClick(0.9f)
             .raised(Ui.round, if (size < 44.dp) 2.dp else 4.dp),
         shape = Ui.round,

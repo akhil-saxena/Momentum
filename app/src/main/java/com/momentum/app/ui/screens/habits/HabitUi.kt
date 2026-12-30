@@ -64,7 +64,7 @@ import com.momentum.app.ui.theme.Hue
 import com.momentum.app.ui.theme.Spacing
 import com.momentum.app.ui.theme.Ui
 import com.momentum.app.ui.theme.parseHexColor
-import com.momentum.app.util.HapticUtils
+import com.momentum.app.util.Haptics
 import java.time.LocalDate
 
 /** How one of the last few days went for a habit. */
@@ -183,18 +183,18 @@ fun HabitCheck(
             .combinedClickable(
                 enabled = enabled,
                 role = Role.Checkbox,
-                onLongClickLabel = if (onSetCount != null && target > 1) "More ways to log" else null,
+                onLongClickLabel = if (onSetCount != null && target > 1) "More ways to count it" else null,
                 onLongClick = if (onSetCount != null && target > 1) {
-                    { HapticUtils.medium(context); Sfx.play(SoundEvent.SHEET_OPEN); showShortcuts = true }
+                    { Haptics.pickup(); Sfx.play(SoundEvent.SHEET_OPEN); showShortcuts = true }
                 } else null,
                 onClick = {
                     when {
                         // A tap on a finished habit clears the day.
-                        item.done -> { HapticUtils.light(context); Sfx.play(SoundEvent.TASK_UNDO) }
-                        item.count + 1 >= target -> { HapticUtils.success(context); Sfx.play(SoundEvent.HABIT_DONE) }
+                        item.done -> { Haptics.tick(); Sfx.play(SoundEvent.TASK_UNDO) }
+                        item.count + 1 >= target -> { Haptics.done(); Sfx.play(SoundEvent.HABIT_DONE) }
                         // Each step of a counted habit sounds a little higher than the last.
                         else -> {
-                            HapticUtils.light(context)
+                            Haptics.tick()
                             Sfx.play(SoundEvent.HABIT_STEP, pitch = 1f + 0.5f * (item.count + 1) / target)
                         }
                     }
@@ -250,7 +250,7 @@ fun HabitCheck(
             onDismiss = { showShortcuts = false },
             actions = listOfNotNull(
                 SheetAction("Mark all $target $unit done".replace("  ", " "), AppIcons.resolve("check"), color = color) {
-                    HapticUtils.success(context); Sfx.play(SoundEvent.HABIT_DONE); onSetCount(target)
+                    Haptics.done(); Sfx.play(SoundEvent.HABIT_DONE); onSetCount(target)
                 }.takeIf { !item.done },
                 SheetAction("Add one", AppIcons.resolve("plus"), color = color) {
                     onSetCount(item.count + 1)

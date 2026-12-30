@@ -1,5 +1,7 @@
 package com.momentum.app.ui.components
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
@@ -44,6 +46,9 @@ object UndoBar {
      *
      * @param onUndo Puts things back; runs only if Undo is tapped in time.
      */
+    /** Whether the dock is on screen, so the message sits just above it and no higher than it must. */
+    var dockShowing by androidx.compose.runtime.mutableStateOf(true)
+
     fun show(message: String, onUndo: suspend () -> Unit) {
         current?.cancel()
         current = scope.launch {
@@ -68,6 +73,6 @@ fun UndoBarHost(modifier: Modifier = Modifier) {
         hostState = UndoBar.host,
         modifier = modifier
             .windowInsetsPadding(WindowInsets.navigationBars)
-            .padding(bottom = DockCollapsedHeight + Spacing.sm),
+            .padding(bottom = if (UndoBar.dockShowing) DockCollapsedHeight + Spacing.sm else Spacing.sm),
     )
 }

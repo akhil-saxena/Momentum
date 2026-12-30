@@ -76,6 +76,18 @@ Everything you write is stored on your device. Back up to a file or to your own 
 Momentum is built to be quiet: soft colours, gentle sounds and touch feedback you can turn down or off, and a small pixel celebration when you reach a goal.
 ```
 
+## Release notes for 1.3.1 (387/500)
+
+```
+What's new in 1.3.1
+
+• Google Drive keeps one backup and updates it, instead of adding a new file each day
+• The daily backup runs even if you have not opened Settings, and "Last backup" stays up to date
+• If Drive access is missing, Momentum asks for it and carries on
+• Clearer messages when a backup or restore does not work
+• No more flicker behind the bottom bar when you pull it up
+```
+
 ## Release notes for 1.3.0 (496/500)
 
 ```

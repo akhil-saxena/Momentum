@@ -97,18 +97,27 @@ class GoogleDriveRepository(private val context: Context) {
             drive.files().create(metadata, media).setFields("id").execute().id
         }
 
+    /** Replaces the contents and name of a backup already on Drive. */
+    suspend fun updateBackup(fileId: String, fileName: String, content: ByteArray, mimeType: String) {
+        withContext(Dispatchers.IO) {
+            val drive = driveService ?: throw IllegalStateException("Drive not initialized")
+            val metadata = DriveFile().apply { name = fileName }
+            drive.files().update(fileId, metadata, ByteArrayContent(mimeType, content)).setFields("id").execute()
+        }
+    }
+
     /**
      * Lists all backup files in a Drive folder, most recent first.
      *
      * @param folderId the folder to list.
-     * @return metadata for each backup file (id, name, createdTime, size).
+     * @return metadata for each backup file (id, name, modifiedTime, size).
      */
     suspend fun listBackups(folderId: String): List<DriveFile> = withContext(Dispatchers.IO) {
         val drive = driveService ?: throw IllegalStateException("Drive not initialized")
         drive.files().list()
             .setQ("'$folderId' in parents and trashed = false")
-            .setOrderBy("createdTime desc")
-            .setFields("files(id,name,createdTime,size)")
+            .setOrderBy("modifiedTime desc")
+            .setFields("files(id,name,modifiedTime,size)")
             .execute()
             .files ?: emptyList()
     }

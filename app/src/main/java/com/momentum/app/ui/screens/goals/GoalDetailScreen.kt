@@ -50,7 +50,6 @@ import com.momentum.app.ui.components.ConfettiOverlay
 import com.momentum.app.ui.components.EmptyState
 import com.momentum.app.ui.components.MomentumCard
 import com.momentum.app.ui.components.MomentumDivider
-import com.momentum.app.ui.components.StreakCelebrationDialog
 import com.momentum.app.ui.components.MomentumIconButton
 import com.momentum.app.ui.components.MomentumMiniCard
 import com.momentum.app.ui.components.MomentumSectionHeader
@@ -156,6 +155,17 @@ fun GoalDetailScreen(
             duration = SnackbarDuration.Short,
         )
         viewModel.clearPersonalBest()
+    }
+
+    // A streak reaching a week, two, a month, fifty or a hundred days is said once, in a line.
+    // It waits for the "Logged" message before it, since one bar shows them in turn.
+    LaunchedEffect(streakMilestone) {
+        val days = streakMilestone ?: return@LaunchedEffect
+        snackbarHostState.showSnackbar(
+            "$days days in a row" + (project?.name?.let { " on $it" } ?: ""),
+            duration = SnackbarDuration.Short,
+        )
+        viewModel.clearStreakMilestone()
     }
 
     val p = project
@@ -540,14 +550,6 @@ fun GoalDetailScreen(
             onStart = { Sfx.play(SoundEvent.STREAK_MILESTONE) },
         )
 
-        // Streak milestone celebration dialog
-        if (streakMilestone != null) {
-            StreakCelebrationDialog(
-                streak = streakMilestone!!,
-                goalName = p.name,
-                onDismiss = { viewModel.clearStreakMilestone() },
-            )
-        }
     }
 
     // Log modal

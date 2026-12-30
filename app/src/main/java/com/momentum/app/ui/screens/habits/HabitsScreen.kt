@@ -84,7 +84,6 @@ private val habitIdeas = listOf(
  * The Habits side of the Goals tab: every active habit with today's check, its streak and the
  * past week, plus archived habits behind a toggle.
  *
- * @param hubSwitch The Goals / Habits switch, drawn under the title.
  * @param onOpenHabit Called with a habit id to open its detail screen.
  * @param onNewHabit Called with a route for the new-habit screen (may carry a prefilled idea).
  * @param onEditHabit Called with a habit id to edit it.
@@ -92,7 +91,6 @@ private val habitIdeas = listOf(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun HabitsScreen(
-    hubSwitch: @Composable () -> Unit,
     onOpenHabit: (String) -> Unit,
     onNewHabit: (String) -> Unit,
     onEditHabit: (String) -> Unit,
@@ -129,7 +127,6 @@ fun HabitsScreen(
                         }
                     },
                 )
-                hubSwitch()
             }
         },
         snackbarHost = { SnackbarHost(snackbar) },

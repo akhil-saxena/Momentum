@@ -74,7 +74,6 @@ fun TasksScreen(
     onGoalFilterConsumed: () -> Unit = {},
     pendingDateFilter: String? = null,
     onDateFilterConsumed: () -> Unit = {},
-    hubSwitch: @Composable () -> Unit = {},
     viewModel: TasksViewModel = hiltViewModel(),
 ) {
     val context = LocalContext.current
@@ -186,7 +185,6 @@ fun TasksScreen(
                         else -> "$activeCount tasks to do"
                     },
                 )
-                hubSwitch()
             }
         },
     ) { padding ->

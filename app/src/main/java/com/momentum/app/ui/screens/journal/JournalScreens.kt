@@ -23,6 +23,8 @@ import androidx.compose.ui.layout.ContentScale
 import com.momentum.app.ui.theme.Ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -61,7 +63,9 @@ import com.momentum.app.ui.components.MomentumCard
 import com.momentum.app.ui.components.MomentumChip
 import com.momentum.app.ui.components.MomentumCircleButton
 import com.momentum.app.ui.components.MomentumSectionHeader
+import com.momentum.app.ui.components.MomentumLargeTopBar
 import com.momentum.app.ui.components.MomentumTopBar
+import androidx.compose.foundation.layout.RowScope
 import com.momentum.app.ui.components.PlainTextField
 import com.momentum.app.ui.theme.AppIcons
 import com.momentum.app.ui.theme.Hue
@@ -174,7 +178,7 @@ fun JournalEditScreen(
  */
 @Composable
 fun JournalScreen(
-    onNavigateBack: () -> Unit,
+    onNavigateBack: (() -> Unit)?,
     onOpenEntry: (String) -> Unit,
     viewModel: JournalViewModel = hiltViewModel(),
 ) {
@@ -201,30 +205,35 @@ fun JournalScreen(
     val onThisDay by viewModel.onThisDay.collectAsState()
 
     Scaffold(
+        // As a page the app shell and the page title take care of the system bars.
+        contentWindowInsets = if (onNavigateBack == null) WindowInsets(0, 0, 0, 0) else ScaffoldDefaults.contentWindowInsets,
         topBar = {
-            MomentumTopBar(
-                title = "Journal",
-                subtitle = when {
-                    months == null -> null
-                    count == 1 -> "1 entry"
-                    else -> "$count entries"
-                },
-                onBack = onNavigateBack,
-                actions = {
-                    if (count > 0) {
-                        MomentumCircleButton(
-                            icon = AppIcons.resolve("share"),
-                            onClick = { showExport = true },
-                            contentDescription = "Export journal",
-                        )
-                    }
+            val subtitle = when {
+                months == null -> null
+                count == 1 -> "1 entry"
+                else -> "$count entries"
+            }
+            val actions: @Composable RowScope.() -> Unit = {
+                if (count > 0) {
                     MomentumCircleButton(
-                        icon = AppIcons.resolve("edit-3"),
-                        onClick = { onOpenEntry(LocalDate.now().toString()) },
-                        contentDescription = "Write today's entry",
+                        icon = AppIcons.resolve("share"),
+                        onClick = { showExport = true },
+                        contentDescription = "Export journal",
                     )
-                },
-            )
+                }
+                MomentumCircleButton(
+                    icon = AppIcons.resolve("edit-3"),
+                    onClick = { onOpenEntry(LocalDate.now().toString()) },
+                    contentDescription = "Write today's entry",
+                )
+            }
+            // As a page of its own the journal has a page's title; opened over another screen
+            // it has a way back.
+            if (onNavigateBack != null) {
+                MomentumTopBar(title = "Journal", subtitle = subtitle, onBack = onNavigateBack, actions = actions)
+            } else {
+                MomentumLargeTopBar(title = "Journal", subtitle = subtitle, actions = actions)
+            }
         },
     ) { padding ->
         val loaded = months

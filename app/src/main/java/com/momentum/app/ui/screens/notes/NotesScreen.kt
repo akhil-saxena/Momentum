@@ -63,13 +63,11 @@ import com.momentum.app.util.Haptics
  * The Notes side of the Tasks tab: every note, pinned ones first, with a search once there
  * are enough to need one.
  *
- * @param hubSwitch The Tasks / Notes switch, drawn under the title.
  * @param onOpenNote Called with a note id to open it.
  * @param onNewNote Called to start a new note.
  */
 @Composable
 fun NotesScreen(
-    hubSwitch: @Composable () -> Unit,
     onOpenNote: (String) -> Unit,
     onNewNote: () -> Unit,
     viewModel: NotesViewModel = hiltViewModel(),
@@ -95,7 +93,6 @@ fun NotesScreen(
                         else -> "${state.total} notes"
                     },
                 )
-                hubSwitch()
             }
         },
     ) { padding ->

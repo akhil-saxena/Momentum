@@ -16,7 +16,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 object AppIcons {
     private val icons: Map<String, ImageVector> = mapOf(
         // Goal icons the user can pick
-        "target" to Icons.Rounded.Flag,
+        "target" to Icons.Rounded.TrackChanges,
+        // Marks a task as important; nothing else uses a flag.
+        "important" to Icons.Rounded.Flag,
         "book" to Icons.AutoMirrored.Rounded.MenuBook,
         "book-open" to Icons.Rounded.AutoStories,
         "code" to Icons.Rounded.Code,
@@ -106,7 +108,12 @@ object AppIcons {
     private val outlined: Map<String, ImageVector> = mapOf(
         "home" to Icons.Outlined.Home,
         "check-circle" to Icons.Outlined.TaskAlt,
-        "target" to Icons.Outlined.Flag,
+        "target" to Icons.Outlined.TrackChanges,
+        "sun" to Icons.Outlined.WbSunny,
+        "note" to Icons.Outlined.StickyNote2,
+        "journal" to Icons.Outlined.AutoStories,
+        "search" to Icons.Outlined.Search,
+        "settings" to Icons.Outlined.Settings,
         "calendar" to Icons.Outlined.CalendarMonth,
         "grid" to Icons.Outlined.GridView,
     )

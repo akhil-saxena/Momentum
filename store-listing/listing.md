@@ -115,9 +115,10 @@ The screenshots are composed by `tools/compose_store_screenshots.py` from the ca
 
 - **Privacy policy:** `privacy-policy.md` changed (places in the journal, photos on notes, the
   choice to leave photos out of backups). Publish the new text wherever the policy is hosted.
-- **Permissions:** the app now asks for approximate location (`ACCESS_COARSE_LOCATION`), only
-  when someone taps "Use where I am now" on a journal entry. It is used in the foreground
-  only, and only the resulting place name is kept, on the device.
+- **Permissions:** the app now asks for location, approximate (`ACCESS_COARSE_LOCATION`) or
+  precise (`ACCESS_FINE_LOCATION`), only when someone taps "My area" or "My exact place" on a
+  journal entry. It is used in the foreground only, and only the resulting place name is
+  kept, on the device.
 - **Data safety:** nothing new leaves the device, so the answers do not change. If Play asks
   about location because of the permission: it is not collected or shared; it is processed on
   the device to name a place.

@@ -29,7 +29,7 @@ This content leaves your device only if you choose to export it or back it up, a
 
 ## Places in the journal
 
-You can add where a journal entry was written. You can type the place, or tap to use where you are. Only then does the app ask your phone for its approximate location, and your phone's own location service turns it into a place name, such as a neighbourhood and town. The app keeps only that name, on your device. It does not store your position, does not track your location, and never sends it to us.
+You can add where a journal entry was written. You can type the place, or tap to use your area or your exact place. Only then does the app ask your phone for its location, approximate or precise as you chose, and your phone's own location service turns it into a place name: a neighbourhood and town, or a street as well. The app keeps only that name, on your device. It does not store your position, does not track your location, and never sends it to us.
 
 ## Journal lock
 

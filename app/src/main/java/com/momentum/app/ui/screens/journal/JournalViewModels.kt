@@ -155,7 +155,7 @@ class JournalEditViewModel @Inject constructor(
     fun setPlace(place: String?) = _draft.update { it.copy(place = place?.trim()?.takeIf { p -> p.isNotEmpty() }) }
 
     /** The name of where the phone is now, or null if it cannot be found. Needs the location permission. */
-    suspend fun findPlace(): String? = PlaceFinder.currentPlace(context)
+    suspend fun findPlace(exact: Boolean): String? = PlaceFinder.currentPlace(context, exact)
 
     fun setBody(text: String) = _draft.update { it.copy(body = text) }
     fun setMood(mood: Mood?) = _draft.update { it.copy(mood = mood) }

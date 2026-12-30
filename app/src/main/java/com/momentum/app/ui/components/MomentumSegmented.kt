@@ -28,7 +28,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.momentum.app.ui.theme.Ui
 import com.momentum.app.ui.theme.raised
-import com.momentum.app.util.HapticUtils
 
 /**
  * Pick-one control: a recessed track with the chosen option on a raised white pill.
@@ -67,7 +66,7 @@ fun <T> MomentumSegmented(
                 label = "segment",
             )
             Surface(
-                onClick = { if (!isSelected) { HapticUtils.light(context); Sfx.play(SoundEvent.TOGGLE); onSelect(value) } },
+                onClick = { if (!isSelected) { Sfx.play(SoundEvent.TOGGLE); onSelect(value) } },
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight()

@@ -44,7 +44,7 @@ import com.momentum.app.ui.theme.IconSize
 import com.momentum.app.ui.theme.Spacing
 import com.momentum.app.util.Analytics
 import com.momentum.app.util.DateUtils
-import com.momentum.app.util.HapticUtils
+import com.momentum.app.util.Haptics
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -157,7 +157,7 @@ fun LogHistoryScreen(
                             unit = unit,
                             accent = accent,
                             onEdit = { editingLog = it },
-                            onActions = { HapticUtils.medium(context); Sfx.play(SoundEvent.SHEET_OPEN); actionsFor = it },
+                            onActions = { Haptics.pickup(); Sfx.play(SoundEvent.SHEET_OPEN); actionsFor = it },
                             modifier = Modifier.animateItem(),
                         )
                     }
@@ -182,7 +182,7 @@ fun LogHistoryScreen(
             actions = listOf(
                 SheetAction("Edit", AppIcons.resolve("edit-3"), color = Hue.Sky) { editingLog = log },
                 SheetAction("Delete", AppIcons.resolve("trash-2"), destructive = true) {
-                    HapticUtils.error(context); Sfx.play(SoundEvent.DELETED); viewModel.deleteLog(log)
+                    Haptics.warn(); Sfx.play(SoundEvent.DELETED); viewModel.deleteLog(log)
                 },
             ),
         )
@@ -193,7 +193,7 @@ fun LogHistoryScreen(
         unit = unit,
         onDismiss = { editingLog = null },
         onSave = { id, amount, note ->
-            HapticUtils.light(context)
+            Haptics.tick()
             Sfx.play(SoundEvent.CREATED)
             viewModel.editLog(id, amount, note)
             Toast.makeText(context, "Log updated", Toast.LENGTH_SHORT).show()

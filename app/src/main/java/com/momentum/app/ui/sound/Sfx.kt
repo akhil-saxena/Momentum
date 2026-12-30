@@ -3,7 +3,7 @@ package com.momentum.app.ui.sound
 /**
  * The app's sound effects, reachable from any composable or component without threading a
  * [SoundManager] through every call site (the same way haptics are reached through
- * HapticUtils). The application installs the manager at start-up; before that, and in
+ * Haptics). The application installs the manager at start-up; before that, and in
  * previews and tests, playing a sound simply does nothing.
  */
 object Sfx {

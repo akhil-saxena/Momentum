@@ -77,7 +77,7 @@ import com.momentum.app.ui.theme.Spacing
 import com.momentum.app.ui.theme.Ui
 import com.momentum.app.ui.theme.parseHexColor
 import com.momentum.app.util.Analytics
-import com.momentum.app.util.HapticUtils
+import com.momentum.app.util.Haptics
 import java.time.DayOfWeek
 import java.time.format.TextStyle
 import java.util.Locale
@@ -277,7 +277,7 @@ fun HabitEditScreen(
             MomentumButton(
                 text = if (viewModel.isNew) "Create Habit" else "Save Changes",
                 onClick = {
-                    HapticUtils.success(context); Sfx.play(SoundEvent.CREATED)
+                    Haptics.done(); Sfx.play(SoundEvent.CREATED)
                     viewModel.save(
                         name = name, icon = icon, color = color,
                         days = if (certainDays) days else HabitEngine.EVERY_DAY,
@@ -348,7 +348,7 @@ fun HabitEditScreen(
             text = "The habit and its whole history will be removed. This cannot be undone.",
             confirmText = "Delete",
             dismissText = "Cancel",
-            onConfirm = { HapticUtils.error(context); Sfx.play(SoundEvent.DELETED); showDelete = false; viewModel.delete(onRemoved) },
+            onConfirm = { Haptics.warn(); Sfx.play(SoundEvent.DELETED); showDelete = false; viewModel.delete(onRemoved) },
             onDismiss = { showDelete = false },
             isDanger = true,
         )

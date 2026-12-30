@@ -52,7 +52,7 @@ import com.momentum.app.ui.theme.Spacing
 import androidx.compose.ui.platform.LocalContext
 import com.momentum.app.util.Analytics
 import com.momentum.app.util.DateUtils
-import com.momentum.app.util.HapticUtils
+import com.momentum.app.util.Haptics
 import java.time.Instant
 import java.time.ZoneId
 import java.util.UUID
@@ -415,7 +415,7 @@ fun NewGoalScreen(
                         ),
                         selectedTagIds.toSet(),
                     )
-                    HapticUtils.success(context); Sfx.play(SoundEvent.CREATED)
+                    Haptics.done(); Sfx.play(SoundEvent.CREATED)
                     Toast.makeText(context, "Goal created", Toast.LENGTH_SHORT).show()
                     onNavigateBack()
                 },

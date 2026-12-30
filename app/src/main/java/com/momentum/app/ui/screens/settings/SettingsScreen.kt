@@ -54,7 +54,7 @@ import com.momentum.app.ui.theme.Spacing
 import com.momentum.app.ui.sound.SoundEvent
 import com.momentum.app.ui.sound.SoundPack
 import com.momentum.app.util.Analytics
-import com.momentum.app.util.HapticUtils
+import com.momentum.app.util.Haptics
 
 /**
  * Settings screen providing theme selection, daily reminder configuration, task alert toggles,
@@ -136,7 +136,7 @@ fun SettingsScreen(
     ) { uri ->
         if (uri != null) {
             viewModel.importJsonBackup(context, uri)
-            HapticUtils.success(context); Sfx.play(SoundEvent.CREATED)
+            Haptics.done(); Sfx.play(SoundEvent.CREATED)
             Toast.makeText(context, "Backup restored", Toast.LENGTH_SHORT).show()
         }
     }
@@ -189,7 +189,7 @@ fun SettingsScreen(
                         else -> "Off"
                     },
                     checked = soundEnabled,
-                    onCheckedChange = { HapticUtils.light(context); viewModel.setSoundEnabled(it) },
+                    onCheckedChange = { viewModel.setSoundEnabled(it) },
                 )
                 if (soundEnabled) {
                     // Sound pack — same segmented style as theme
@@ -218,7 +218,6 @@ fun SettingsScreen(
                             value = soundVolume,
                             onValueChange = { viewModel.setSoundVolume(it) },
                             onValueChangeFinished = {
-                                HapticUtils.light(context)
                                 viewModel.soundManager.play(SoundEvent.HABIT_DONE)
                             },
                             valueRange = 0f..1f,
@@ -261,7 +260,7 @@ fun SettingsScreen(
                     subtitle = if (notificationsEnabled) "On" else "Off",
                     checked = notificationsEnabled,
                     onCheckedChange = { enabled ->
-                        HapticUtils.light(context)
+                        
                         if (enabled) {
                             if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
                                 notificationPermissionLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
@@ -287,7 +286,7 @@ fun SettingsScreen(
                     title = "Task Due Alerts", icon = AppIcons.resolve("alarm"), iconColor = Hue.Sun,
                     subtitle = if (taskAlertsEnabled) formatLeadTime(taskAlertLeadMinutes) + " before" else "Off",
                     checked = taskAlertsEnabled,
-                    onCheckedChange = { HapticUtils.light(context); viewModel.setTaskAlertsEnabled(it) },
+                    onCheckedChange = { viewModel.setTaskAlertsEnabled(it) },
                 )
                 if (taskAlertsEnabled) {
                     MomentumSegmented(
@@ -303,7 +302,7 @@ fun SettingsScreen(
                     subtitle = if (journalReminder) "On days with no entry yet" else "Off",
                     checked = journalReminder,
                     onCheckedChange = { enabled ->
-                        HapticUtils.light(context)
+                        
                         if (enabled && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
                             journalPermissionLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
                         } else {
@@ -342,7 +341,7 @@ fun SettingsScreen(
                     },
                     checked = journalLock,
                     onCheckedChange = { on ->
-                        HapticUtils.light(context)
+                        
                         // Turning it on or off both need the owner, so the lock cannot be
                         // switched off by whoever happens to hold the phone.
                         if (lockAvailable) {
@@ -374,7 +373,7 @@ fun SettingsScreen(
                     title = "Export", icon = AppIcons.resolve("upload"), iconColor = Hue.Sky,
                     subtitle = "Save a local backup",
                     onClick = {
-                        HapticUtils.light(context)
+                        
                         viewModel.exportJsonBackup(context) { intent ->
                             context.startActivity(android.content.Intent.createChooser(intent, "Save Backup"))
                         }
@@ -386,7 +385,7 @@ fun SettingsScreen(
                     title = "Import", icon = AppIcons.resolve("download"), iconColor = Hue.Sky,
                     subtitle = "Restore from a backup",
                     onClick = {
-                        HapticUtils.light(context)
+                        
                         // A zip from this version, or a JSON backup from an earlier one.
                         importLauncher.launch(
                             arrayOf("application/zip", "application/x-zip-compressed", "application/json", "application/octet-stream"),
@@ -410,7 +409,7 @@ fun SettingsScreen(
                         }
                         lastTapTime = now
                         if (tapCount >= 3 && !midnightUnlocked) {
-                            HapticUtils.success(context); Sfx.play(SoundEvent.CREATED)
+                            Haptics.done(); Sfx.play(SoundEvent.CREATED)
                             viewModel.unlockMidnight()
                             Toast.makeText(context, "\uD83C\uDF19 Midnight theme unlocked!", Toast.LENGTH_LONG).show()
                         }
@@ -547,7 +546,7 @@ fun SettingsScreen(
         syncMinute = syncMinute,
         onSignedIn = { viewModel.onSignedIn(it) },
         onSignOut = { viewModel.signOut() },
-        onBackupNow = { HapticUtils.success(context); Sfx.play(SoundEvent.CREATED); viewModel.backupNow() },
+        onBackupNow = { Haptics.done(); Sfx.play(SoundEvent.CREATED); viewModel.backupNow() },
         onSyncTimeChanged = { h, m -> viewModel.setSyncTime(h, m) },
         onOpenRestore = {
             showDriveSheet = false
@@ -562,7 +561,7 @@ fun SettingsScreen(
         backupRepo = viewModel.getBackupRepository(),
         onRestoreComplete = {
             showRestoreSheet = false
-            HapticUtils.success(context); Sfx.play(SoundEvent.CREATED)
+            Haptics.done(); Sfx.play(SoundEvent.CREATED)
             Toast.makeText(context, "Data restored", Toast.LENGTH_SHORT).show()
         },
     )

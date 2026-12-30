@@ -54,7 +54,7 @@ import com.momentum.app.ui.theme.Radius
 import com.momentum.app.ui.theme.Spacing
 import com.momentum.app.util.Analytics
 import com.momentum.app.util.DateUtils
-import com.momentum.app.util.HapticUtils
+import com.momentum.app.util.Haptics
 import java.time.Instant
 import java.time.ZoneId
 
@@ -409,7 +409,7 @@ fun EditGoalScreen(
                         ),
                         selectedTagIds.toSet(),
                     )
-                    HapticUtils.success(context); Sfx.play(SoundEvent.CREATED)
+                    Haptics.done(); Sfx.play(SoundEvent.CREATED)
                     Toast.makeText(context, "Changes saved", Toast.LENGTH_SHORT).show()
                     onNavigateBack()
                 },
@@ -435,7 +435,7 @@ fun EditGoalScreen(
         onDismiss = { showMoreActions = false },
         actions = listOf(
             SheetAction("Archive", AppIcons.resolve("archive")) {
-                HapticUtils.medium(context); Sfx.play(SoundEvent.ARCHIVED); viewModel.archiveGoal(); onNavigateBack()
+                Haptics.done(); Sfx.play(SoundEvent.ARCHIVED); viewModel.archiveGoal(); onNavigateBack()
             },
             SheetAction("Delete", AppIcons.resolve("trash-2"), destructive = true) { showDeleteDialog = true },
         ),
@@ -447,7 +447,7 @@ fun EditGoalScreen(
             confirmText = "Delete",
             dismissText = "Cancel",
             onConfirm = {
-                HapticUtils.error(context); Sfx.play(SoundEvent.DELETED)
+                Haptics.warn(); Sfx.play(SoundEvent.DELETED)
                 Toast.makeText(context, "Goal deleted permanently", Toast.LENGTH_SHORT).show()
                 viewModel.deleteGoal()
                 onGoalDeleted()

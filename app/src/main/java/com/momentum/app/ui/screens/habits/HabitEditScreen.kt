@@ -77,7 +77,7 @@ import com.momentum.app.ui.theme.Spacing
 import com.momentum.app.ui.theme.Ui
 import com.momentum.app.ui.theme.parseHexColor
 import com.momentum.app.util.Analytics
-import com.momentum.app.util.HapticUtils
+import com.momentum.app.util.Haptics
 import java.time.DayOfWeek
 import java.time.format.TextStyle
 import java.util.Locale
@@ -156,7 +156,7 @@ fun HabitEditScreen(
     Scaffold(
         topBar = {
             MomentumTopBar(
-                title = if (viewModel.isNew) "New Habit" else "Edit Habit",
+                title = if (viewModel.isNew) "New habit" else "Edit habit",
                 onBack = close,
                 actions = {
                     if (!viewModel.isNew) {
@@ -246,7 +246,7 @@ fun HabitEditScreen(
                                 label = "Times",
                                 modifier = Modifier.weight(1f),
                                 isError = countError,
-                                supportingText = if (countError) "Between 2 and 99" else null,
+                                supportingText = if (countError) "From 2 to 99" else null,
                                 keyboardOptions = KeyboardOptions.Default.copy(
                                     keyboardType = KeyboardType.Number, imeAction = ImeAction.Next,
                                 ),
@@ -275,9 +275,9 @@ fun HabitEditScreen(
 
             Spacer(Modifier.height(Spacing.xs))
             MomentumButton(
-                text = if (viewModel.isNew) "Create Habit" else "Save Changes",
+                text = if (viewModel.isNew) "Create habit" else "Save changes",
                 onClick = {
-                    HapticUtils.success(context); Sfx.play(SoundEvent.CREATED)
+                    Haptics.done(); Sfx.play(SoundEvent.CREATED)
                     viewModel.save(
                         name = name, icon = icon, color = color,
                         days = if (certainDays) days else HabitEngine.EVERY_DAY,
@@ -344,11 +344,11 @@ fun HabitEditScreen(
 
     if (showDelete) {
         MomentumDialog(
-            title = "Delete '$name'?",
-            text = "The habit and its whole history will be removed. This cannot be undone.",
+            title = "Delete \u201C$name\u201D?",
+            text = "The habit and its whole history will be removed.",
             confirmText = "Delete",
             dismissText = "Cancel",
-            onConfirm = { HapticUtils.error(context); Sfx.play(SoundEvent.DELETED); showDelete = false; viewModel.delete(onRemoved) },
+            onConfirm = { Haptics.warn(); Sfx.play(SoundEvent.DELETED); showDelete = false; viewModel.delete(onRemoved) },
             onDismiss = { showDelete = false },
             isDanger = true,
         )

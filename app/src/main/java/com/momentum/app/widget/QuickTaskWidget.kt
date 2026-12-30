@@ -10,7 +10,7 @@ import com.momentum.app.MainActivity
 import com.momentum.app.R
 
 /**
- * Simple 4x1 widget with a "New Task" button that opens the app's Tasks tab
+ * Simple 4x1 widget with a "New task" button that opens the app's Tasks tab
  * with the quick-task sheet pre-opened.
  */
 class QuickTaskWidget : AppWidgetProvider() {

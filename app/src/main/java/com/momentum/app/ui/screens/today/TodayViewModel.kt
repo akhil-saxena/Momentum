@@ -23,6 +23,8 @@ import com.momentum.app.data.repository.ProjectRepository
 import com.momentum.app.data.repository.TaskRepository
 import com.momentum.app.util.Analytics
 import com.momentum.app.util.DateUtils
+import com.momentum.app.util.TaskReschedule
+import com.momentum.app.ui.components.UndoBar
 import com.momentum.app.util.TimeOfDay
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
@@ -46,7 +48,7 @@ class TodayViewModel @Inject constructor(
     private val projectRepo: ProjectRepository,
     private val logRepo: LogRepository,
     private val habitRepo: HabitRepository,
-    noteRepo: NoteRepository,
+    private val noteRepo: NoteRepository,
 ) : ViewModel() {
 
     private val _today = MutableStateFlow(DateUtils.today())
@@ -219,8 +221,54 @@ class TodayViewModel @Inject constructor(
         viewModelScope.launch { taskRepo.update(task); reload() }
     }
 
+    /** Deletes a task, and offers for a few seconds to put it back exactly as it was. */
     fun deleteTask(id: String) {
-        viewModelScope.launch { taskRepo.delete(id); Analytics.taskDeleted(); reload() }
+        viewModelScope.launch {
+            val deleted = taskRepo.deleteForUndo(id) ?: return@launch
+            Analytics.taskDeleted()
+            reload()
+            UndoBar.show("Task deleted") { taskRepo.restore(listOf(deleted)); reload() }
+        }
+    }
+
+    /**
+     * Moves tasks to today, or to tomorrow, keeping each one's time; the move can be undone
+     * for a few seconds. Used for one task from its menu and for every overdue task at once.
+     */
+    fun rescheduleTasks(ids: List<String>, toTomorrow: Boolean = false) {
+        viewModelScope.launch {
+            val today = _today.value
+            val before = taskRepo.moveToDate(ids, if (toTomorrow) TaskReschedule.tomorrow(today) else today)
+            if (before.isEmpty()) return@launch
+            reload()
+            UndoBar.show(TaskReschedule.movedMessage(before.size, toTomorrow)) { taskRepo.restore(before); reload() }
+        }
+    }
+
+    /** Archives a habit from its menu on the day's list; it can be brought back for a few seconds. */
+    fun archiveHabit(id: String) {
+        viewModelScope.launch {
+            habitRepo.archive(id)
+            UndoBar.show("Habit archived") { habitRepo.unarchive(id) }
+        }
+    }
+
+    /** Archives a goal from its menu on the day's list; it can be brought back for a few seconds. */
+    fun archiveGoal(id: String) {
+        viewModelScope.launch {
+            projectRepo.archive(id)
+            Analytics.goalArchived()
+            UndoBar.show("Goal archived") { projectRepo.unarchive(id) }
+        }
+    }
+
+    /** Deletes the selected day's journal entry; it can be put back whole for a few seconds. */
+    fun deleteJournalEntry() {
+        val date = _selectedDate.value
+        viewModelScope.launch {
+            val deleted = noteRepo.deleteEntryForUndo(date) ?: return@launch
+            UndoBar.show("Journal entry deleted") { noteRepo.restoreEntry(deleted) }
+        }
     }
 
     /** One tap on a habit's check for the selected day. Days that have not happened are ignored. */

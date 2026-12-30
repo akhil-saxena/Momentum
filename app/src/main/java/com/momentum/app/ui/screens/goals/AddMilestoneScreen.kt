@@ -28,7 +28,7 @@ import com.momentum.app.ui.components.MomentumTextField
 import com.momentum.app.ui.theme.Spacing
 import com.momentum.app.util.Analytics
 import com.momentum.app.util.DateUtils
-import com.momentum.app.util.HapticUtils
+import com.momentum.app.util.Haptics
 import java.util.UUID
 
 /**
@@ -61,7 +61,7 @@ fun AddMilestoneScreen(
 
     Scaffold(
         topBar = {
-            MomentumTopBar(title = "Add Milestone", onBack = onNavigateBack)
+            MomentumTopBar(title = "Add milestone", onBack = onNavigateBack)
         },
     ) { padding ->
         Column(
@@ -87,7 +87,7 @@ fun AddMilestoneScreen(
                 modifier = Modifier.fillMaxWidth(),
             )
 
-            Text("Target type", style = MaterialTheme.typography.titleSmall)
+            Text("Measure by", style = MaterialTheme.typography.titleSmall)
             MomentumSegmented(
                 options = listOf("percent" to "Percentage", "units" to unit.replaceFirstChar { it.uppercase() }),
                 selected = targetType,
@@ -106,7 +106,7 @@ fun AddMilestoneScreen(
             Spacer(Modifier.weight(1f))
 
             MomentumButton(
-                text = "Create Milestone",
+                text = "Add milestone",
                 enabled = name.isNotBlank(),
                 onClick = {
                     if (name.isBlank()) return@MomentumButton
@@ -121,7 +121,7 @@ fun AddMilestoneScreen(
                             targetUnits = if (targetType == "units") value else null,
                         )
                     )
-                    HapticUtils.success(context); Sfx.play(SoundEvent.CREATED)
+                    Haptics.done(); Sfx.play(SoundEvent.CREATED)
                     Toast.makeText(context, "Milestone added", Toast.LENGTH_SHORT).show()
                     onNavigateBack()
                 },

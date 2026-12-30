@@ -39,7 +39,7 @@ class CsvExporter @Inject constructor(
         return Intent(Intent.ACTION_SEND).apply {
             type = "text/csv"
             putExtra(Intent.EXTRA_STREAM, uri)
-            putExtra(Intent.EXTRA_SUBJECT, "Momentum Progress Export")
+            putExtra(Intent.EXTRA_SUBJECT, "Momentum progress export")
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
     }

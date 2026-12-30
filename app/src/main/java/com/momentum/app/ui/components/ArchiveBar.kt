@@ -34,7 +34,7 @@ import com.momentum.app.ui.theme.IconSize
 import com.momentum.app.ui.theme.Spacing
 import com.momentum.app.ui.theme.Ui
 import com.momentum.app.ui.theme.pillBorder
-import com.momentum.app.util.HapticUtils
+import com.momentum.app.util.Haptics
 
 /**
  * The foot of a list: one bar that opens and closes the archived items below it and, at its
@@ -81,7 +81,7 @@ fun ArchiveBar(
             if (onArchiveCompleted != null) {
                 // Its own tap target inside the bar: tidies away what is finished.
                 Surface(
-                    onClick = { HapticUtils.medium(context); Sfx.play(SoundEvent.ARCHIVED); onArchiveCompleted() },
+                    onClick = { Haptics.done(); Sfx.play(SoundEvent.ARCHIVED); onArchiveCompleted() },
                     modifier = Modifier.height(32.dp).bounceOnClick(),
                     shape = Ui.chip,
                     color = MaterialTheme.colorScheme.surface,
@@ -109,7 +109,7 @@ fun ArchiveBar(
     val content = MaterialTheme.colorScheme.onSurfaceVariant
     if (canOpen) {
         Surface(
-            onClick = { HapticUtils.light(context); Sfx.play(SoundEvent.TOGGLE); onToggle() },
+            onClick = { Sfx.play(SoundEvent.TOGGLE); onToggle() },
             modifier = modifier
                 .fillMaxWidth()
                 .height(48.dp)

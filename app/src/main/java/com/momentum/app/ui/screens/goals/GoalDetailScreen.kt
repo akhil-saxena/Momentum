@@ -46,11 +46,10 @@ import com.momentum.app.data.model.LogEntity
 import com.momentum.app.data.model.MilestoneEntity
 import com.momentum.app.data.model.ProjectionTier
 import com.momentum.app.ui.components.AnimatedProgressBar
-import com.momentum.app.ui.components.ConfettiOverlay
+import com.momentum.app.ui.components.PixelCelebration
 import com.momentum.app.ui.components.EmptyState
 import com.momentum.app.ui.components.MomentumCard
 import com.momentum.app.ui.components.MomentumDivider
-import com.momentum.app.ui.components.StreakCelebrationDialog
 import com.momentum.app.ui.components.MomentumIconButton
 import com.momentum.app.ui.components.MomentumMiniCard
 import com.momentum.app.ui.components.MomentumSectionHeader
@@ -68,7 +67,7 @@ import com.momentum.app.ui.animation.bounceOnClick
 import com.momentum.app.ui.sound.SoundEvent
 import com.momentum.app.util.Analytics
 import com.momentum.app.util.DateUtils
-import com.momentum.app.util.HapticUtils
+import com.momentum.app.util.Haptics
 import com.momentum.app.util.ShareUtils
 import com.momentum.app.util.formatNum
 
@@ -135,10 +134,10 @@ fun GoalDetailScreen(
     // Snackbar + haptic on log result
     LaunchedEffect(lastLogResult) {
         val result = lastLogResult ?: return@LaunchedEffect
-        HapticUtils.success(context)
+        Haptics.success()
         Sfx.play(SoundEvent.GOAL_LOGGED)
         val msg = if (result.dailyTargetHit) {
-            "Daily target hit! Logged ${formatNum(result.amount)} ${result.unit}"
+            "Logged ${formatNum(result.amount)} ${result.unit}. Today's target is met."
         } else {
             "Logged ${formatNum(result.amount)} ${result.unit}"
         }
@@ -149,13 +148,24 @@ fun GoalDetailScreen(
     // Personal best snackbar
     LaunchedEffect(personalBest) {
         val amount = personalBest ?: return@LaunchedEffect
-        HapticUtils.success(context)
+        Haptics.success()
         Sfx.play(SoundEvent.BADGE_EARNED)
         snackbarHostState.showSnackbar(
-            "\u2B50 Personal best! ${formatNum(amount)} ${project?.unit ?: ""} today",
+            "Your best day yet: ${formatNum(amount)} ${project?.unit ?: ""}",
             duration = SnackbarDuration.Short,
         )
         viewModel.clearPersonalBest()
+    }
+
+    // A streak reaching a week, two, a month, fifty or a hundred days is said once, in a line.
+    // It waits for the "Logged" message before it, since one bar shows them in turn.
+    LaunchedEffect(streakMilestone) {
+        val days = streakMilestone ?: return@LaunchedEffect
+        snackbarHostState.showSnackbar(
+            "$days days in a row" + (project?.name?.let { " on $it" } ?: ""),
+            duration = SnackbarDuration.Short,
+        )
+        viewModel.clearStreakMilestone()
     }
 
     val p = project
@@ -282,7 +292,7 @@ fun GoalDetailScreen(
                                 shape = Ui.control,
                                 colors = ButtonDefaults.buttonColors(containerColor = projectColor),
                             ) {
-                                Text("Log Progress", style = MaterialTheme.typography.labelLarge)
+                                Text("Log progress", style = MaterialTheme.typography.labelLarge)
                             }
                             OutlinedButton(
                                 onClick = { onNavigateToTasksFiltered(p.id) },
@@ -299,8 +309,8 @@ fun GoalDetailScreen(
                                 Text(
                                     when (activeTaskCount) {
                                         0 -> "Tasks"
-                                        1 -> "1 Task"
-                                        else -> "$activeTaskCount Tasks"
+                                        1 -> "1 task"
+                                        else -> "$activeTaskCount tasks"
                                     },
                                     style = MaterialTheme.typography.labelLarge,
                                 )
@@ -321,7 +331,7 @@ fun GoalDetailScreen(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .clip(Ui.small)
-                                        .clickable { showingExplanation = "Goal Strength" },
+                                        .clickable { showingExplanation = "Goal strength" },
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
                                     Box(modifier = Modifier.size(48.dp), contentAlignment = Alignment.Center) {
@@ -359,13 +369,13 @@ fun GoalDetailScreen(
                                 if (goalStrength != null) Spacer(Modifier.height(Spacing.lg))
                                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                                     if (gs.isTimeBased) {
-                                        StatBadge("Consistency", "${gs.consistencyPercent}%", projectColor, Modifier.weight(1f)) { showingExplanation = "Consistency" }
-                                        gs.bestDay?.let { StatBadge("Best Day", it, projectColor, Modifier.weight(1f)) { showingExplanation = "Best Day" } }
-                                        StatBadge("Avg/Session", String.format("%.1f", gs.avgPerDay) + " ${p.unit}", projectColor, Modifier.weight(1f)) { showingExplanation = "Avg/Session" }
+                                        StatBadge("How often", "${gs.consistencyPercent}%", projectColor, Modifier.weight(1f)) { showingExplanation = "How often" }
+                                        gs.bestDay?.let { StatBadge("Best day", it, projectColor, Modifier.weight(1f)) { showingExplanation = "Best day" } }
+                                        StatBadge("Daily average", String.format("%.1f", gs.avgPerDay) + " ${p.unit}", projectColor, Modifier.weight(1f)) { showingExplanation = "Daily average" }
                                     } else {
                                         if (gs.progressPercent > 0) StatBadge("Progress", "${gs.progressPercent}%", projectColor, Modifier.weight(1f)) { showingExplanation = "Progress" }
-                                        StatBadge("Active Days", "${gs.totalDaysActive}", projectColor, Modifier.weight(1f)) { showingExplanation = "Active Days" }
-                                        gs.bestDay?.let { StatBadge("Best Day", it, projectColor, Modifier.weight(1f)) { showingExplanation = "Best Day" } }
+                                        StatBadge("Active days", "${gs.totalDaysActive}", projectColor, Modifier.weight(1f)) { showingExplanation = "Active days" }
+                                        gs.bestDay?.let { StatBadge("Best day", it, projectColor, Modifier.weight(1f)) { showingExplanation = "Best day" } }
                                     }
                                 }
                             }
@@ -412,7 +422,7 @@ fun GoalDetailScreen(
                             MomentumCircleButton(
                                 icon = AppIcons.resolve("plus"),
                                 onClick = { onNavigateToAddMilestone(p.id, p.unit) },
-                                contentDescription = "Add Milestone",
+                                contentDescription = "Add milestone",
                                 size = 40.dp,
                             )
                         },
@@ -448,14 +458,14 @@ fun GoalDetailScreen(
                     }
                 }
 
-                // 5. Recent Logs — mini cards, tap to edit, "View All" link
+                // 5. Recent Logs — mini cards, tap to edit, "View all" link
                 item {
                     MomentumSectionHeader(
-                        title = "Recent Logs",
+                        title = "Recent logs",
                         action = if (recentLogs.isNotEmpty()) {
                             {
                                 MomentumTextButton(
-                                    text = "View All",
+                                    text = "View all",
                                     onClick = { onNavigateToLogs(p.id) },
                                 )
                             }
@@ -500,7 +510,7 @@ fun GoalDetailScreen(
                     }
                 } else {
                     item {
-                        EmptyHint("No logs yet. Your entries will show up here.")
+                        EmptyHint("No logs yet. Progress you log will show up here.")
                     }
                 }
 
@@ -515,17 +525,17 @@ fun GoalDetailScreen(
                 title = { Text(showingExplanation!!) },
                 text = {
                     Text(when (showingExplanation) {
-                        "Goal Strength" -> buildString {
-                            append("Measures how consistently you work on this goal using exponential smoothing.\n\n")
-                            append("Each day you log, strength grows. Each day you miss, it shrinks slowly.\n\n")
-                            append("70%+ = Strong · 40-69% = Building · 10-39% = Fading · <10% = New\n\n")
-                            if (goalStrength != null) append("This week: ${goalStrength!!.activeLast7}/7 days active\n${goalStrength!!.reason}")
+                        "Goal strength" -> buildString {
+                            append("Shows how steadily you have been working on this goal lately.\n\n")
+                            append("It grows each day you log and eases off slowly on days you do not.\n\n")
+                            append("70 and up is strong, 40 to 69 building, 10 to 39 quiet, under 10 new.\n\n")
+                            if (goalStrength != null) append("Last 7 days: ${goalStrength!!.activeLast7} of 7 active\n${goalStrength!!.reason}")
                         }
-                        "Consistency" -> "Percentage of days you logged progress since starting this goal."
-                        "Best Day" -> "The day of the week where you tend to log the most."
-                        "Avg/Session" -> "Your average amount logged per active day."
-                        "Progress" -> "How far along you are toward your total target."
-                        "Active Days" -> "Total number of days where you logged at least one entry."
+                        "How often" -> "The share of days you have logged progress since you started."
+                        "Best day" -> "The day of the week you tend to log the most."
+                        "Daily average" -> "What you log on a typical day you log at all."
+                        "Progress" -> "How far along you are towards your total target."
+                        "Active days" -> "The number of days you logged anything."
                         else -> ""
                     })
                 },
@@ -533,21 +543,19 @@ fun GoalDetailScreen(
             )
         }
 
-        // Confetti overlay
-        ConfettiOverlay(
+        // A goal reached or a milestone met: a few seconds of pixel celebration over the page.
+        // Debug builds can ask to see it on opening a goal (`--ez celebrate_goal true`).
+        var previewing by remember { mutableStateOf(com.momentum.app.ui.theme.DesignPreview.celebrateOnGoal) }
+        PixelCelebration(
+            visible = previewing,
+            onFinish = { previewing = false; com.momentum.app.ui.theme.DesignPreview.celebrateOnGoal = false },
+        )
+        PixelCelebration(
             visible = showConfetti,
             onFinish = { viewModel.dismissConfetti() },
             onStart = { Sfx.play(SoundEvent.STREAK_MILESTONE) },
         )
 
-        // Streak milestone celebration dialog
-        if (streakMilestone != null) {
-            StreakCelebrationDialog(
-                streak = streakMilestone!!,
-                goalName = p.name,
-                onDismiss = { viewModel.clearStreakMilestone() },
-            )
-        }
     }
 
     // Log modal
@@ -575,7 +583,7 @@ fun GoalDetailScreen(
         onSave = { id, amount, note ->
             viewModel.editLog(id, amount, note)
         },
-        onDelete = { id -> viewModel.deleteLog(id) },
+        onDelete = { id -> Haptics.warn(); Sfx.play(SoundEvent.DELETED); viewModel.deleteLog(id) },
     )
 
     // Edit milestone dialog
@@ -583,7 +591,7 @@ fun GoalDetailScreen(
         milestone = editingMilestone,
         onDismiss = { editingMilestone = null },
         onSave = { updated -> viewModel.updateMilestone(updated) },
-        onDelete = { id -> viewModel.deleteMilestone(id) },
+        onDelete = { id -> Haptics.warn(); Sfx.play(SoundEvent.DELETED); viewModel.deleteMilestone(id) },
     )
 
 }
@@ -634,19 +642,19 @@ private fun GoalProjectionCardInline(projection: GoalProjectionInfo, accentColor
             Spacer(Modifier.width(Spacing.md))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    "Projected Completion",
+                    "Likely finish",
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
                 )
                 Spacer(Modifier.height(2.dp))
                 Text(
-                    "Est. ${projection.projectedDateStr} · Deadline ${projection.deadlineDateStr}",
+                    "Around ${projection.projectedDateStr} · deadline ${projection.deadlineDateStr}",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Spacer(Modifier.height(Spacing.xs))
                 Text(
-                    "Pace: ${String.format("%.1f", projection.ratePerDay)} ${projection.unit}/day",
+                    "Pace: ${String.format("%.1f", projection.ratePerDay)} ${projection.unit} a day",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                 )
@@ -743,7 +751,7 @@ private fun EditMilestoneDialog(
         onDismissRequest = onDismiss,
         shape = Ui.card,
         containerColor = MaterialTheme.colorScheme.surface,
-        title = { Text("Edit Milestone", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold) },
+        title = { Text("Edit milestone", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
                 MomentumTextField(

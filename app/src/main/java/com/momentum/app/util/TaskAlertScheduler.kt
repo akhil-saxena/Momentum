@@ -141,6 +141,7 @@ class TaskAlertWorker @AssistedInject constructor(
 /** Builds and shows the "task due soon" notification. */
 object TaskNotifications {
     const val ACTION_DONE = "com.momentum.goals.TASK_DONE"
+    const val ACTION_TOMORROW = "com.momentum.goals.TASK_TOMORROW"
     const val KEY_TASK_ID = "task_id"
     private fun notificationId(taskId: String) = taskId.hashCode()
 
@@ -159,9 +160,10 @@ object TaskNotifications {
             },
             flags,
         )
-        val done = PendingIntent.getBroadcast(
-            context, notificationId(task.id),
-            Intent(context, NotificationActionReceiver::class.java).setAction(ACTION_DONE).putExtra(KEY_TASK_ID, task.id),
+        // One request code per button and task, so no two buttons can share a pending intent.
+        fun button(action: String) = PendingIntent.getBroadcast(
+            context, (action + task.id).hashCode(),
+            Intent(context, NotificationActionReceiver::class.java).setAction(action).putExtra(KEY_TASK_ID, task.id),
             flags,
         )
         val due = task.dueTime?.takeIf { it.isNotBlank() }?.let { "Due at ${formatClockTime(it)}" } ?: "Due today"
@@ -175,7 +177,8 @@ object TaskNotifications {
             .setCategory(android.app.Notification.CATEGORY_REMINDER)
             .setContentIntent(open)
             .setAutoCancel(true)
-            .addAction(android.app.Notification.Action.Builder(null, "Mark done", done).build())
+            .addAction(android.app.Notification.Action.Builder(null, "Mark done", button(ACTION_DONE)).build())
+            .addAction(android.app.Notification.Action.Builder(null, "Tomorrow", button(ACTION_TOMORROW)).build())
             .build()
         context.getSystemService(NotificationManager::class.java).notify(notificationId(task.id), notification)
     }

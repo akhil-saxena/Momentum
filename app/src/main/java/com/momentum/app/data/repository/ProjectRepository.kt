@@ -32,6 +32,7 @@ class ProjectRepository @Inject constructor(
     private val timerDao: TimerDao,
     private val tagDao: TagDao,
     private val noteDao: com.momentum.app.data.dao.NoteDao,
+    private val taskAlerts: com.momentum.app.util.TaskAlertScheduler,
 ) {
     private val dateFmt = DateTimeFormatter.ISO_LOCAL_DATE
 
@@ -65,6 +66,46 @@ class ProjectRepository @Inject constructor(
         // Notes about the goal are kept; they just stop pointing at it.
         noteDao.unlinkGoal(id)
         projectDao.delete(id)
+    }
+
+    /**
+     * Deletes a project like [delete], and hands back everything that went with it so the
+     * delete can be undone with [restore].
+     *
+     * @return what was deleted, or null if there was no such project.
+     */
+    suspend fun deleteForUndo(id: String): DeletedProject? {
+        val project = projectDao.getById(id) ?: return null
+        val deleted = DeletedProject(
+            project = project,
+            logs = logDao.getAll().filter { it.projectId == id },
+            // Archived tasks too: the delete removes every task of the goal.
+            tasks = taskDao.getAll().filter { it.goalId == id },
+            milestones = milestoneDao.getForProject(id),
+            timerSessions = timerDao.getAll().filter { it.projectId == id },
+            tagLinks = tagDao.getAllMappings().filter { it.projectId == id },
+            noteIds = noteDao.noteIdsForGoal(id),
+        )
+        delete(id)
+        deleted.tasks.forEach { taskAlerts.cancel(it.id) }
+        return deleted
+    }
+
+    /**
+     * Puts a deleted project back as it was: the goal, its logs, tasks (with their alerts),
+     * milestones, timer sessions and tags, all with the ids they had, and its notes linked again.
+     */
+    suspend fun restore(deleted: DeletedProject) {
+        projectDao.upsert(deleted.project)
+        deleted.logs.forEach { logDao.upsert(it) }
+        deleted.tasks.forEach { task ->
+            taskDao.upsert(task)
+            taskAlerts.schedule(task)
+        }
+        deleted.milestones.forEach { milestoneDao.upsert(it) }
+        deleted.timerSessions.forEach { timerDao.insert(it) }
+        deleted.tagLinks.forEach { tagDao.addTagMapping(it) }
+        if (deleted.noteIds.isNotEmpty()) noteDao.linkGoal(deleted.noteIds, deleted.project.id)
     }
 
     /** Restores an archived project back to the active dashboard. */
@@ -154,3 +195,18 @@ class ProjectRepository @Inject constructor(
         ids.forEachIndexed { index, id -> projectDao.setSortOrder(id, index + 1) }
     }
 }
+
+/**
+ * A goal and everything deleted along with it, held for the few seconds the delete can be undone.
+ *
+ * @property noteIds Notes that were about the goal. They are not deleted, only unlinked.
+ */
+data class DeletedProject(
+    val project: ProjectEntity,
+    val logs: List<LogEntity>,
+    val tasks: List<TaskEntity>,
+    val milestones: List<MilestoneEntity>,
+    val timerSessions: List<TimerSessionEntity>,
+    val tagLinks: List<ProjectTagMap>,
+    val noteIds: List<String>,
+)

@@ -4,7 +4,7 @@ import androidx.compose.runtime.LaunchedEffect
 import com.momentum.app.ui.components.IconLabel
 import com.momentum.app.ui.components.SheetAction
 import com.momentum.app.ui.components.ActionSheet
-import com.momentum.app.util.HapticUtils
+import com.momentum.app.util.Haptics
 import androidx.compose.ui.platform.LocalContext
 import com.momentum.app.ui.components.TagPill
 import com.momentum.app.ui.components.IconBadge
@@ -73,7 +73,7 @@ fun ProjectCard(
     val isCompleted = (project.totalTarget ?: 0.0) > 0 && item.totalLogged >= project.totalTarget!!
     val daysText = if (project.deadline != null) {
         if (isCompleted) {
-            "Completed"
+            "Reached"
         } else {
             val days = DateUtils.daysFromNow(project.deadline)
             when {
@@ -104,7 +104,7 @@ fun ProjectCard(
     Box(modifier = modifier) {
     MomentumCard(
         onClick = onClick,
-        onLongClick = { HapticUtils.medium(context); if (menuOnHold) menuOpen = true },
+        onLongClick = { Haptics.pickup(); if (menuOnHold) menuOpen = true },
     ) {
         // Header: tinted icon + name + menu
         Row(

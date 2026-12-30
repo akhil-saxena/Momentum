@@ -34,7 +34,8 @@ import com.momentum.app.ui.theme.Radius
 import com.momentum.app.ui.theme.Spacing
 
 /**
- * Full-width primary action button with haptic feedback and a loading spinner.
+ * Full-width primary action button with a loading spinner. It makes no vibration of its
+ * own: the action it triggers decides whether there is anything to feel.
  *
  * @param text Button label.
  * @param onClick Called when the button is tapped (suppressed while [loading]).
@@ -50,16 +51,8 @@ fun MomentumButton(
     loading: Boolean = false,
     containerColor: Color = MaterialTheme.colorScheme.primary,
 ) {
-    val view = LocalView.current
     Button(
-        onClick = {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
-            } else {
-                view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
-            }
-            onClick()
-        },
+        onClick = onClick,
         modifier = modifier
             .fillMaxWidth()
             .height(ComponentSize.buttonHeight)

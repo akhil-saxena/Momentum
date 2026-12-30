@@ -1,6 +1,8 @@
 package com.momentum.app.ui.screens.tasks
 
 import com.momentum.app.util.TaskOrder
+import com.momentum.app.util.TaskReschedule
+import com.momentum.app.ui.components.UndoBar
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.momentum.app.data.dao.SettingsDao
@@ -230,10 +232,27 @@ class TasksViewModel @Inject constructor(
         }
     }
 
+    /** Deletes a task, and offers for a few seconds to put it back exactly as it was. */
     fun deleteTask(id: String) {
+        val repo = taskRepo
         viewModelScope.launch {
-            taskRepo.delete(id)
+            val deleted = repo.deleteForUndo(id) ?: return@launch
             Analytics.taskDeleted()
+            UndoBar.show("Task deleted") { repo.restore(listOf(deleted)) }
+        }
+    }
+
+    /**
+     * Moves tasks to today, or to tomorrow, keeping each one's time; the move can be undone
+     * for a few seconds. Used for one task from its menu and for every overdue task at once.
+     */
+    fun rescheduleTasks(ids: List<String>, toTomorrow: Boolean = false) {
+        val repo = taskRepo
+        viewModelScope.launch {
+            val today = DateUtils.today()
+            val before = repo.moveToDate(ids, if (toTomorrow) TaskReschedule.tomorrow(today) else today)
+            if (before.isEmpty()) return@launch
+            UndoBar.show(TaskReschedule.movedMessage(before.size, toTomorrow)) { repo.restore(before) }
         }
     }
 

@@ -36,7 +36,7 @@ class QuoteWidget : GlanceAppWidget() {
 
     private fun loadQuote(context: Context): Quote {
         // Read persisted quote (same as app)
-        return QuoteRepository.readPersistedQuote(context) ?: Quote("Keep going.", "Momentum")
+        return QuoteRepository.readPersistedQuote(context) ?: Quote("A little each day adds up.", "Momentum")
     }
 }
 

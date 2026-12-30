@@ -45,14 +45,14 @@ class QuickLogActivity : ComponentActivity() {
                     onDismiss = { finish() },
                     onLogged = { success ->
                         if (success) {
-                            Toast.makeText(this, "Logged!", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(this, "Logged", Toast.LENGTH_SHORT).show()
                             // Explicit package: implicit broadcasts to manifest receivers are
                             // blocked on API 26+, so without this the widgets never refresh.
                             sendBroadcast(
                                 Intent("com.momentum.goals.WIDGET_REFRESH").setPackage(packageName),
                             )
                         } else {
-                            Toast.makeText(this, "Goal not found", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(this, "That goal is no longer here", Toast.LENGTH_SHORT).show()
                         }
                         finish()
                     },
@@ -101,7 +101,7 @@ private fun QuickLogDialog(
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text(
-                    text = "Log Progress",
+                    text = "Log progress",
                     style = MaterialTheme.typography.titleMedium,
                 )
 

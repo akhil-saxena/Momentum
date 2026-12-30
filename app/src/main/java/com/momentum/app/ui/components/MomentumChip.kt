@@ -5,7 +5,6 @@ import com.momentum.app.ui.sound.Sfx
 import androidx.compose.ui.unit.dp
 import com.momentum.app.ui.theme.Ui
 import androidx.compose.ui.platform.LocalContext
-import com.momentum.app.util.HapticUtils
 import com.momentum.app.ui.animation.bounceOnClick
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
@@ -46,7 +45,7 @@ fun MomentumChip(
     val context = LocalContext.current
     FilterChip(
         selected = selected,
-        onClick = { HapticUtils.light(context); Sfx.play(SoundEvent.TOGGLE); onClick() },
+        onClick = { Sfx.play(SoundEvent.TOGGLE); onClick() },
         label = {
             Text(
                 text = label,

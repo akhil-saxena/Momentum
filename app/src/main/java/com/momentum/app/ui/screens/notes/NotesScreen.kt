@@ -57,19 +57,30 @@ import com.momentum.app.ui.theme.Spacing
 import com.momentum.app.ui.theme.parseHexColor
 import com.momentum.app.util.Analytics
 import com.momentum.app.util.DateUtils
-import com.momentum.app.util.HapticUtils
+import com.momentum.app.util.Haptics
+import com.momentum.app.util.NoteFormat
+import com.momentum.app.ui.components.ArchiveBar
+import com.momentum.app.ui.components.MomentumChip
+import com.momentum.app.ui.screens.journal.rememberJournalPhoto
+import com.momentum.app.ui.theme.Ui
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 
 /**
  * The Notes side of the Tasks tab: every note, pinned ones first, with a search once there
  * are enough to need one.
  *
- * @param hubSwitch The Tasks / Notes switch, drawn under the title.
  * @param onOpenNote Called with a note id to open it.
  * @param onNewNote Called to start a new note.
  */
 @Composable
 fun NotesScreen(
-    hubSwitch: @Composable () -> Unit,
     onOpenNote: (String) -> Unit,
     onNewNote: () -> Unit,
     viewModel: NotesViewModel = hiltViewModel(),
@@ -81,6 +92,8 @@ fun NotesScreen(
     val items = state.items
     var actionsFor by remember { mutableStateOf<NoteItem?>(null) }
     var deleting by remember { mutableStateOf<NoteItem?>(null) }
+    val colorFilter by viewModel.color.collectAsState()
+    var showArchived by rememberSaveable { mutableStateOf(false) }
 
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
@@ -95,16 +108,15 @@ fun NotesScreen(
                         else -> "${state.total} notes"
                     },
                 )
-                hubSwitch()
             }
         },
     ) { padding ->
-        if (items != null && state.total == 0) {
+        if (items != null && state.total == 0 && state.archived.isEmpty()) {
             Box(modifier = Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
                 EmptyState(
                     title = "No notes yet",
                     subtitle = "Lists, ideas, things to remember",
-                    ctaText = "Write a Note",
+                    ctaText = "Write a note",
                     onCta = onNewNote,
                     icon = AppIcons.resolve("note"),
                 )
@@ -132,16 +144,61 @@ fun NotesScreen(
                         )
                     }
                 }
-                if (items != null && items.isEmpty()) {
-                    item(span = StaggeredGridItemSpan.FullLine) { EmptyHint("No note matches \u201C${query.trim()}\u201D.") }
+                // Colours become a filter once a couple of notes have one.
+                if (state.colors.isNotEmpty()) {
+                    item(span = StaggeredGridItemSpan.FullLine) {
+                        Row(
+                            modifier = Modifier.horizontalScroll(rememberScrollState()),
+                            horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                        ) {
+                            MomentumChip(selected = colorFilter == null, onClick = { viewModel.filterBy(null) }, label = "All")
+                            state.colors.forEach { choice ->
+                                MomentumChip(
+                                    selected = colorFilter == choice,
+                                    onClick = { viewModel.filterBy(if (colorFilter == choice) null else choice) },
+                                    label = choice.label,
+                                    leadingIcon = AppIcons.resolve("circle"),
+                                    accentColor = choice.color,
+                                )
+                            }
+                        }
+                    }
+                }
+                if (items != null && items.isEmpty() && (query.isNotBlank() || colorFilter != null)) {
+                    item(span = StaggeredGridItemSpan.FullLine) {
+                        EmptyHint(
+                            if (query.isNotBlank()) "No note matches \u201C${query.trim()}\u201D."
+                            else "No ${colorFilter?.label?.lowercase()} notes.",
+                        )
+                    }
                 }
                 items(items.orEmpty(), key = { it.note.id }) { item ->
                     NoteCard(
                         item = item,
                         onClick = { onOpenNote(item.note.id) },
-                        onLongClick = { HapticUtils.medium(context); actionsFor = item },
+                        onLongClick = { Haptics.pickup(); actionsFor = item },
                         modifier = Modifier.animateItem(),
                     )
+                }
+                if (state.archived.isNotEmpty()) {
+                    item(key = "archive_bar", span = StaggeredGridItemSpan.FullLine) {
+                        ArchiveBar(
+                            archivedCount = state.archived.size,
+                            expanded = showArchived,
+                            onToggle = { showArchived = !showArchived },
+                            modifier = Modifier.animateItem(),
+                        )
+                    }
+                    if (showArchived) {
+                        items(state.archived, key = { "archived_${it.note.id}" }) { item ->
+                            NoteCard(
+                                item = item,
+                                onClick = { onOpenNote(item.note.id) },
+                                onLongClick = { Haptics.pickup(); actionsFor = item },
+                                modifier = Modifier.animateItem().alpha(0.7f),
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -153,12 +210,19 @@ fun NotesScreen(
             visible = true,
             title = item.note.title.ifBlank { "Note" },
             onDismiss = { actionsFor = null },
-            actions = listOf(
-                SheetAction(if (pinned) "Unpin" else "Pin to top", AppIcons.resolve("pin"), color = Hue.Sun) {
-                    viewModel.setPinned(item.note.id, !pinned)
-                },
-                SheetAction("Delete", AppIcons.resolve("trash-2"), destructive = true) { deleting = item },
-            ),
+            actions = buildList {
+                val archived = item.note.archivedAt != null
+                if (!archived) {
+                    add(SheetAction(if (pinned) "Unpin" else "Pin to top", AppIcons.resolve("pin"), color = Hue.Sun) {
+                        viewModel.setPinned(item.note.id, !pinned)
+                    })
+                }
+                add(SheetAction(if (archived) "Bring back" else "Archive", AppIcons.resolve("archive")) {
+                    Haptics.done()
+                    viewModel.setArchived(item.note.id, !archived)
+                })
+                add(SheetAction("Delete", AppIcons.resolve("trash-2"), destructive = true) { deleting = item })
+            },
         )
     }
 
@@ -169,7 +233,7 @@ fun NotesScreen(
             confirmText = "Delete",
             dismissText = "Cancel",
             onConfirm = {
-                HapticUtils.error(context); Sfx.play(SoundEvent.DELETED)
+                Haptics.warn(); Sfx.play(SoundEvent.DELETED)
                 viewModel.delete(item.note.id)
                 deleting = null
             },
@@ -183,7 +247,20 @@ fun NotesScreen(
 @Composable
 private fun NoteCard(item: NoteItem, onClick: () -> Unit, onLongClick: () -> Unit, modifier: Modifier = Modifier) {
     val note = item.note
-    MomentumCard(modifier = modifier, padding = Spacing.lg, onClick = onClick, onLongClick = onLongClick) {
+    val thumb = rememberJournalPhoto(note.photo, maxEdge = 600)
+    MomentumCard(
+        modifier = modifier, padding = Spacing.lg, onClick = onClick, onLongClick = onLongClick,
+        tint = NoteColor.of(note.color)?.color,
+    ) {
+        if (thumb != null) {
+            Image(
+                bitmap = thumb.asImageBitmap(),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxWidth().height(120.dp).clip(Ui.field),
+            )
+            Spacer(Modifier.height(Spacing.md))
+        }
         if (note.title.isNotBlank()) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
@@ -200,7 +277,7 @@ private fun NoteCard(item: NoteItem, onClick: () -> Unit, onLongClick: () -> Uni
             if (note.title.isNotBlank()) Spacer(Modifier.height(Spacing.xs))
             Row(verticalAlignment = Alignment.Top) {
                 Text(
-                    text = note.body,
+                    text = remember(note.body) { NoteFormat.preview(note.body) },
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 3,

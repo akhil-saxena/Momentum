@@ -22,7 +22,8 @@ import com.momentum.app.ui.theme.Spacing
  * @param unit the goal's measurement unit for labeling
  * @param onDismiss called when the sheet should close
  * @param onSave called with (id, amount, note) when the user saves changes
- * @param onDelete optional callback with the log ID for deletion; omit to hide the delete button
+ * @param onDelete optional callback with the log ID for deletion; omit to hide the delete button.
+ *   There is no confirmation here, so the caller is expected to offer an undo
  */
 @Composable
 fun EditLogModal(
@@ -41,8 +42,8 @@ fun EditLogModal(
         val parsedAmount = amountText.toDoubleOrNull()
         val amountError = when {
             amountText.isBlank() -> null
-            parsedAmount == null -> "Enter a valid number"
-            parsedAmount <= 0 -> "Amount must be greater than 0"
+            parsedAmount == null -> "Enter a number"
+            parsedAmount <= 0 -> "Enter an amount above zero"
             else -> null
         }
         val isValid = parsedAmount != null && parsedAmount > 0
@@ -56,7 +57,7 @@ fun EditLogModal(
                 .padding(start = Spacing.sheet, end = Spacing.sheet, top = Spacing.xs, bottom = Spacing.sheet),
             verticalArrangement = Arrangement.spacedBy(Spacing.field),
         ) {
-            Text("Edit Log", style = MaterialTheme.typography.headlineSmall)
+            Text("Edit log", style = MaterialTheme.typography.headlineSmall)
 
             MomentumTextField(
                 value = amountText,
@@ -88,30 +89,13 @@ fun EditLogModal(
             )
 
             if (onDelete != null) {
-                var showDeleteConfirm by remember { mutableStateOf(false) }
+                // No "are you sure": the delete can be undone from the bar that follows it.
                 TextButton(
-                    onClick = { showDeleteConfirm = true },
+                    onClick = { onDelete(l.id); onDismiss() },
                     colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Text("Delete Log")
-                }
-                if (showDeleteConfirm) {
-                    AlertDialog(
-                        onDismissRequest = { showDeleteConfirm = false },
-                        title = { Text("Delete log?") },
-                        text = { Text("This log entry will be permanently deleted.") },
-                        confirmButton = {
-                            TextButton(onClick = {
-                                onDelete(l.id)
-                                showDeleteConfirm = false
-                                onDismiss()
-                            }) { Text("Delete", color = MaterialTheme.colorScheme.error) }
-                        },
-                        dismissButton = {
-                            TextButton(onClick = { showDeleteConfirm = false }) { Text("Cancel") }
-                        },
-                    )
+                    Text("Delete log")
                 }
             }
 

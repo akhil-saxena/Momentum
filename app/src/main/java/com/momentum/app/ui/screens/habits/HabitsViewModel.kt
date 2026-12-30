@@ -90,7 +90,12 @@ class HabitsViewModel @Inject constructor(
         viewModelScope.launch { habits.unarchive(id) }
     }
 
+    /** Deletes a habit and its history, and offers for a few seconds to put both back. */
     fun delete(id: String) {
-        viewModelScope.launch { habits.delete(id) }
+        val repo = habits
+        viewModelScope.launch {
+            val deleted = repo.deleteForUndo(id) ?: return@launch
+            com.momentum.app.ui.components.UndoBar.show("Habit deleted") { repo.restore(deleted) }
+        }
     }
 }

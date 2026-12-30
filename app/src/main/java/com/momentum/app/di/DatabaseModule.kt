@@ -41,8 +41,9 @@ object DatabaseModule {
                 MomentumDatabase.MIGRATION_3_4,
                 MomentumDatabase.MIGRATION_4_5,
                 MomentumDatabase.MIGRATION_5_6,
+                MomentumDatabase.MIGRATION_6_7,
             )
-            // The full migration chain (1→6) is now present, so upgrades never lose data.
+            // The full migration chain (1→7) is now present, so upgrades never lose data.
             // Only fall back to a destructive rebuild on a downgrade (unavoidable, and rare).
             .fallbackToDestructiveMigrationOnDowngrade()
             .build()

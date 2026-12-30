@@ -1,7 +1,7 @@
 # Privacy Policy
 
 **Momentum: Goals, Habits, Tasks**
-Last updated: December 29, 2026
+Last updated: December 30, 2026
 
 ## Overview
 
@@ -15,17 +15,21 @@ Everything you create in the app is stored on your device and nowhere else:
 - Tasks and their checklists
 - Habits and your check-ins
 - Notes
-- Journal entries, including moods and any photo you attach
+- Journal entries, including moods, tags, places and any photos you attach
 - Settings
 
-A photo you add to a journal entry is copied into the app's private storage. The app does not read the rest of your photo library; you choose one picture at a time through your phone's own photo picker.
+A photo you add to a journal entry or a note is copied into the app's private storage. The app does not read the rest of your photo library; you choose one picture at a time through your phone's own photo picker.
 
 This content leaves your device only if you choose to export it or back it up, as described below.
 
 ## Backups you start yourself
 
 - **Local export.** You can save a backup file, or export the journal as a PDF or text file, and share it through your phone's share sheet. Where that file goes is up to you.
-- **Google Drive backup.** If you sign in and turn on cloud backup, a backup file is saved to your own Google Drive account. We cannot see or access it. You can turn this off, or delete the backups from your Drive, at any time.
+- **Google Drive backup.** If you sign in and turn on cloud backup, a backup file is saved to your own Google Drive account. We cannot see or access it. You choose whether backups include your photos. You can turn this off, or delete the backups from your Drive, at any time.
+
+## Places in the journal
+
+You can add where a journal entry was written. You can type the place, or tap to use your area or your exact place. Only then does the app ask your phone for its location, approximate or precise as you chose, and your phone's own location service turns it into a place name: a neighbourhood and town, or a street as well. The app keeps only that name, on your device. It does not store your position, does not track your location, and never sends it to us.
 
 ## Journal lock
 
@@ -44,7 +48,7 @@ We use Google Firebase Analytics to understand in general terms how the app is u
 - Names, email addresses or phone numbers
 - The content of your goals, tasks, habits, notes or journal
 - Your photos
-- Location
+- Your location (see "Places in the journal": only a place name you choose to add is kept, on your device)
 - Contacts or files
 - Biometric data
 - Financial or health information

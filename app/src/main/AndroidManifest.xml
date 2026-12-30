@@ -4,6 +4,10 @@
     <!-- For the journal lock: the system prompt for fingerprint, face or screen lock. -->
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Only to name the place a journal entry was written, when the user taps to add it.
+         Exact is asked for only if they choose the exact place. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="com.google.android.gms.permission.AD_ID" tools:node="remove" />
@@ -161,7 +165,7 @@
 
         <receiver
             android:name=".widget.LogProgressWidget"
-            android:label="Quick Log"
+            android:label="Log progress"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
@@ -174,7 +178,7 @@
 
         <receiver
             android:name=".widget.QuickTaskWidget"
-            android:label="Quick Task"
+            android:label="New task"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
@@ -186,7 +190,7 @@
 
         <receiver
             android:name=".widget.QuickActionsWidget"
-            android:label="Quick Actions"
+            android:label="Shortcuts"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />

@@ -54,7 +54,7 @@ import com.momentum.app.ui.theme.Radius
 import com.momentum.app.ui.theme.Spacing
 import com.momentum.app.util.Analytics
 import com.momentum.app.util.DateUtils
-import com.momentum.app.util.HapticUtils
+import com.momentum.app.util.Haptics
 import java.time.Instant
 import java.time.ZoneId
 
@@ -155,7 +155,7 @@ fun EditGoalScreen(
     Scaffold(
         topBar = {
             MomentumTopBar(
-                title = "Edit Goal",
+                title = "Edit goal",
                 onBack = { if (hasChanges) showDiscardDialog = true else onNavigateBack() },
                 actions = {
                     MomentumCircleButton(
@@ -207,7 +207,7 @@ fun EditGoalScreen(
                     label = "Goal name",
                     modifier = Modifier.weight(1f),
                     isError = nameError,
-                    supportingText = if (nameError) "Goal name is required" else null,
+                    supportingText = if (nameError) "Give the goal a name" else null,
                     keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Next, capitalization = KeyboardCapitalization.Sentences),
                     keyboardActions = KeyboardActions(
                         onNext = { targetFocusRequester.requestFocus() },
@@ -227,7 +227,7 @@ fun EditGoalScreen(
                     imeAction = ImeAction.Done,
                 ),
                 isError = targetError,
-                supportingText = if (targetError) "Target must be a positive number" else null,
+                supportingText = if (targetError) "Enter a number above zero" else null,
             )
 
             // 4. Start date + deadline as 2 separate pickers
@@ -261,10 +261,10 @@ fun EditGoalScreen(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("Smart Planning", style = MaterialTheme.typography.titleSmall)
+                            Text("Adjust as I go", style = MaterialTheme.typography.titleSmall)
                             Text(
-                                if (planningMode == "smart") "Recalculates daily target based on progress"
-                                else "Fixed daily amount regardless of progress",
+                                if (planningMode == "smart") "Each day's target follows how far along you are"
+                                else "The same amount every day",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -284,7 +284,7 @@ fun EditGoalScreen(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("Rest Days", style = MaterialTheme.typography.titleSmall)
+                            Text("Rest days", style = MaterialTheme.typography.titleSmall)
                             Text("Take days off from your goal", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         Switch(
@@ -409,7 +409,7 @@ fun EditGoalScreen(
                         ),
                         selectedTagIds.toSet(),
                     )
-                    HapticUtils.success(context); Sfx.play(SoundEvent.CREATED)
+                    Haptics.done(); Sfx.play(SoundEvent.CREATED)
                     Toast.makeText(context, "Changes saved", Toast.LENGTH_SHORT).show()
                     onNavigateBack()
                 },
@@ -423,7 +423,7 @@ fun EditGoalScreen(
                 enabled = saveEnabled,
                 shape = Ui.control,
             ) {
-                Text("Save Changes", style = MaterialTheme.typography.labelLarge)
+                Text("Save changes", style = MaterialTheme.typography.labelLarge)
             }
         }
     }
@@ -435,7 +435,7 @@ fun EditGoalScreen(
         onDismiss = { showMoreActions = false },
         actions = listOf(
             SheetAction("Archive", AppIcons.resolve("archive")) {
-                HapticUtils.medium(context); Sfx.play(SoundEvent.ARCHIVED); viewModel.archiveGoal(); onNavigateBack()
+                Haptics.done(); Sfx.play(SoundEvent.ARCHIVED); viewModel.archiveGoal(); onNavigateBack()
             },
             SheetAction("Delete", AppIcons.resolve("trash-2"), destructive = true) { showDeleteDialog = true },
         ),
@@ -443,12 +443,12 @@ fun EditGoalScreen(
     if (showDeleteDialog) {
         MomentumDialog(
             title = "Delete goal?",
-            text = "Delete '${name}' and all its logs? This can't be undone.",
+            text = "Delete \u201C${name}\u201D and all its logs, tasks and milestones?",
             confirmText = "Delete",
             dismissText = "Cancel",
             onConfirm = {
-                HapticUtils.error(context); Sfx.play(SoundEvent.DELETED)
-                Toast.makeText(context, "Goal deleted permanently", Toast.LENGTH_SHORT).show()
+                Haptics.warn(); Sfx.play(SoundEvent.DELETED)
+                // The undo bar says "Goal deleted" and offers to put it back.
                 viewModel.deleteGoal()
                 onGoalDeleted()
             },
@@ -515,9 +515,9 @@ fun EditGoalScreen(
     if (showDiscardDialog) {
         MomentumDialog(
             title = "Discard changes?",
-            text = "You have unsaved changes that will be lost.",
+            text = "What you changed here will not be saved.",
             confirmText = "Discard",
-            dismissText = "Keep Editing",
+            dismissText = "Keep editing",
             onConfirm = { onNavigateBack() },
             onDismiss = { showDiscardDialog = false },
             isDanger = true,

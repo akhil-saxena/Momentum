@@ -50,7 +50,7 @@ fun RestorePickerSheet(
                 .onSuccess { backups = it }
                 .onFailure {
                     backups = emptyList()
-                    errorMessage = it.message ?: "Failed to load backups"
+                    errorMessage = it.message ?: "Could not load your backups. Check the connection and try again."
                 }
             isLoading = false
         }
@@ -62,7 +62,7 @@ fun RestorePickerSheet(
                 .fillMaxWidth()
                 .padding(start = Spacing.sheet, end = Spacing.sheet, top = Spacing.xs, bottom = Spacing.sheet),
         ) {
-            Text("Restore from Backup", style = MaterialTheme.typography.headlineSmall)
+            Text("Restore from backup", style = MaterialTheme.typography.headlineSmall)
             Spacer(Modifier.height(Spacing.md))
 
             when {
@@ -87,7 +87,7 @@ fun RestorePickerSheet(
 
                 backups.isEmpty() -> {
                     Text(
-                        "No backups found on Google Drive.",
+                        "No backups in your Google Drive yet.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -95,7 +95,7 @@ fun RestorePickerSheet(
 
                 else -> {
                     Text(
-                        "Select a backup to restore:",
+                        "Pick a backup to restore",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -141,7 +141,7 @@ fun RestorePickerSheet(
         } else {
             MomentumDialog(
                 title = "Restore backup?",
-                text = "This will replace all your current data with \"${selectedBackup!!.name}\". This cannot be undone.",
+                text = "Everything in the app now will be replaced by \u201C${selectedBackup!!.name}\u201D. This cannot be undone.",
                 confirmText = "Restore",
                 dismissText = "Cancel",
                 onConfirm = {
@@ -158,7 +158,7 @@ fun RestorePickerSheet(
                                 isRestoring = false
                                 showConfirm = false
                                 selectedBackup = null
-                                errorMessage = "Restore failed: ${it.message}"
+                                errorMessage = "Could not restore: ${it.message}"
                             }
                     }
                 },
@@ -184,7 +184,7 @@ private fun BackupItem(
     ) {
         Column(modifier = Modifier.padding(Spacing.md)) {
             Text(
-                text = backup.name ?: "Unknown",
+                text = backup.name ?: "Unnamed backup",
                 style = MaterialTheme.typography.bodyMedium,
             )
             val createdTime = backup.createdTime
@@ -203,7 +203,7 @@ private fun formatDriveTime(isoTime: String): String {
     return try {
         val instant = java.time.Instant.parse(isoTime)
         val local = java.time.LocalDateTime.ofInstant(instant, java.time.ZoneId.systemDefault())
-        val formatter = java.time.format.DateTimeFormatter.ofPattern("MMM d, yyyy 'at' h:mm a")
+        val formatter = java.time.format.DateTimeFormatter.ofPattern("d MMM yyyy, h:mm a")
         local.format(formatter)
     } catch (_: Exception) {
         isoTime

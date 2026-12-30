@@ -67,7 +67,7 @@ import com.momentum.app.ui.theme.Hue
 import com.momentum.app.ui.theme.Spacing
 import com.momentum.app.ui.theme.parseHexColor
 import com.momentum.app.util.Analytics
-import com.momentum.app.util.HapticUtils
+import com.momentum.app.util.Haptics
 import kotlinx.coroutines.launch
 
 /** A starting point offered when there are no habits yet. */
@@ -84,7 +84,6 @@ private val habitIdeas = listOf(
  * The Habits side of the Goals tab: every active habit with today's check, its streak and the
  * past week, plus archived habits behind a toggle.
  *
- * @param hubSwitch The Goals / Habits switch, drawn under the title.
  * @param onOpenHabit Called with a habit id to open its detail screen.
  * @param onNewHabit Called with a route for the new-habit screen (may carry a prefilled idea).
  * @param onEditHabit Called with a habit id to edit it.
@@ -92,7 +91,6 @@ private val habitIdeas = listOf(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun HabitsScreen(
-    hubSwitch: @Composable () -> Unit,
     onOpenHabit: (String) -> Unit,
     onNewHabit: (String) -> Unit,
     onEditHabit: (String) -> Unit,
@@ -129,7 +127,6 @@ fun HabitsScreen(
                         }
                     },
                 )
-                hubSwitch()
             }
         },
         snackbarHost = { SnackbarHost(snackbar) },
@@ -143,7 +140,7 @@ fun HabitsScreen(
             grid = gridState,
             canDrag = { it in habitIds },
             canStartAt = { x, width -> x < width - checkWidth },
-            onMove = { from, to -> HapticUtils.light(context); viewModel.moveHabit(from as String, to as String) },
+            onMove = { from, to -> Haptics.tick(); viewModel.moveHabit(from as String, to as String) },
             onDrop = { viewModel.saveOrder() },
             onHold = { id -> actionsFor = items.orEmpty().firstOrNull { it.habit.id == id }?.habit },
         )
@@ -170,7 +167,7 @@ fun HabitsScreen(
                         EmptyState(
                             title = "No habits yet",
                             subtitle = "Small things you want to do most days",
-                            ctaText = "Create a Habit",
+                            ctaText = "Create habit",
                             onCta = { onNewHabit("habit/new") },
                             icon = AppIcons.resolve("repeat"),
                         )
@@ -206,7 +203,7 @@ fun HabitsScreen(
                     onSetCount = { viewModel.setCount(item.habit, it) },
                     onClick = { onOpenHabit(item.habit.id) },
                     // The menu opens when the hold ends without a drag; see the reorder state.
-                    onLongClick = { HapticUtils.medium(context) },
+                    onLongClick = { Haptics.pickup() },
                     modifier = Modifier
                         .then(
                             if (reorder.draggingKey == item.habit.id) {
@@ -260,7 +257,7 @@ fun HabitsScreen(
                     Sfx.play(SoundEvent.ARCHIVED)
                     viewModel.archive(habit.id)
                     scope.launch {
-                        val result = snackbar.showSnackbar("Habit archived", actionLabel = "UNDO", duration = SnackbarDuration.Short)
+                        val result = snackbar.showSnackbar("Habit archived", actionLabel = "Undo", duration = SnackbarDuration.Short)
                         if (result == SnackbarResult.ActionPerformed) viewModel.unarchive(habit.id)
                     }
                 },
@@ -271,12 +268,12 @@ fun HabitsScreen(
 
     deleting?.let { habit ->
         MomentumDialog(
-            title = "Delete '${habit.name}'?",
-            text = "The habit and its whole history will be removed. This cannot be undone.",
+            title = "Delete \u201C${habit.name}\u201D?",
+            text = "The habit and its whole history will be removed.",
             confirmText = "Delete",
             dismissText = "Cancel",
             onConfirm = {
-                HapticUtils.error(context); Sfx.play(SoundEvent.DELETED)
+                Haptics.warn(); Sfx.play(SoundEvent.DELETED)
                 viewModel.delete(habit.id)
                 deleting = null
             },
@@ -306,7 +303,7 @@ private fun ArchivedHabitCard(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.weight(1f),
             )
-            TextButton(onClick = onRestore) { Text("Restore", style = MaterialTheme.typography.labelLarge) }
+            TextButton(onClick = onRestore) { Text("Bring back", style = MaterialTheme.typography.labelLarge) }
             TextButton(onClick = onDelete) {
                 Text("Delete", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.error)
             }

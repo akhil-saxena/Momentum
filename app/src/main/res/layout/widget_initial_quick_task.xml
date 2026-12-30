@@ -17,7 +17,7 @@
         android:layout_width="wrap_content"
         android:layout_height="36dp"
         android:gravity="center"
-        android:text="＋ New Task"
+        android:text="＋ New task"
         android:textSize="13sp"
         android:textStyle="bold"
         android:textColor="@color/widget_on_accent"

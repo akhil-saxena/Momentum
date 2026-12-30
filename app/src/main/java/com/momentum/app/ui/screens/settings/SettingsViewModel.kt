@@ -1,9 +1,11 @@
 package com.momentum.app.ui.screens.settings
 
+import com.momentum.app.ui.sound.SoundEvent
 import com.momentum.app.ui.theme.WeekStart
+import com.momentum.app.util.Haptics
 import com.momentum.app.util.JournalLock
 import com.momentum.app.util.JournalReminder
-import com.momentum.app.ui.theme.localeWeekStart
+import com.momentum.app.ui.theme.defaultWeekStart
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -92,7 +94,7 @@ class SettingsViewModel @Inject constructor(
     val themeMode: StateFlow<String> = _themeMode.asStateFlow()
 
     /** First day of the week: [WeekStart.SUNDAY] or [WeekStart.MONDAY]. */
-    private val _weekStart = MutableStateFlow(WeekStart.toSetting(localeWeekStart()))
+    private val _weekStart = MutableStateFlow(WeekStart.toSetting(defaultWeekStart()))
     val weekStart: StateFlow<String> = _weekStart.asStateFlow()
 
     fun setWeekStart(value: String) {
@@ -166,6 +168,8 @@ class SettingsViewModel @Inject constructor(
             val savedTheme = settingsDao.get("theme_mode")
             _themeMode.value = savedTheme ?: "system"
             _notificationsEnabled.value = settingsDao.get("notifications_enabled") == "true"
+            _hapticLevel.value = Haptics.Level.parse(settingsDao.get(Haptics.KEY))
+            _backupPhotos.value = settingsDao.get(BackupRepository.KEY_INCLUDE_PHOTOS) != "false"
             _journalReminder.value = settingsDao.get(JournalReminder.KEY_ENABLED) == "true"
             _journalReminderMinutes.value =
                 settingsDao.get(JournalReminder.KEY_MINUTES)?.toIntOrNull() ?: JournalReminder.DEFAULT_MINUTES
@@ -230,6 +234,28 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
+    /** How strong touch feedback is; [Haptics.Level.OFF] turns it off. */
+    private val _backupPhotos = MutableStateFlow(true)
+
+    /** Whether backups carry the journal's and notes' photos. */
+    val backupPhotos: StateFlow<Boolean> = _backupPhotos.asStateFlow()
+
+    fun setBackupPhotos(include: Boolean) {
+        _backupPhotos.value = include
+        viewModelScope.launch { settingsDao.set(SettingsEntity(BackupRepository.KEY_INCLUDE_PHOTOS, include.toString())) }
+    }
+
+    private val _hapticLevel = MutableStateFlow(Haptics.Level.NORMAL)
+    val hapticLevel: StateFlow<Haptics.Level> = _hapticLevel.asStateFlow()
+
+    fun setHapticLevel(level: Haptics.Level) {
+        _hapticLevel.value = level
+        Haptics.level = level
+        // Let the choice be felt straight away.
+        Haptics.preview(level)
+        viewModelScope.launch { settingsDao.set(SettingsEntity(Haptics.KEY, level.name)) }
+    }
+
     /** Whether the evening journal reminder is on, and its time as minutes after midnight. */
     private val _journalReminder = MutableStateFlow(false)
     val journalReminder: StateFlow<Boolean> = _journalReminder.asStateFlow()
@@ -291,6 +317,24 @@ class SettingsViewModel @Inject constructor(
     fun setSoundEnabled(enabled: Boolean) {
         _soundEnabled.value = enabled
         soundManager.setEnabled(enabled)
+    }
+
+    private var soundPreview: kotlinx.coroutines.Job? = null
+
+    /**
+     * Plays a short run of the current pack: a tap, a switch, then a task and a habit being
+     * done, so a style can be judged by ear. Waits a moment first, since a pack that has
+     * just been chosen is still loading.
+     */
+    fun previewSounds() {
+        soundPreview?.cancel()
+        soundPreview = viewModelScope.launch {
+            kotlinx.coroutines.delay(350)
+            listOf(SoundEvent.TAP, SoundEvent.TOGGLE, SoundEvent.TASK_COMPLETE, SoundEvent.HABIT_DONE).forEach {
+                soundManager.play(it)
+                kotlinx.coroutines.delay(380)
+            }
+        }
     }
 
     fun setSoundPack(pack: SoundPack) {
@@ -379,7 +423,7 @@ class SettingsViewModel @Inject constructor(
     /** Handles Google Sign-In success by storing the email and initializing the Drive repo. */
     fun onSignedIn(email: String) {
         if (!isOnline()) {
-            _backupMessage.value = "No internet connection"
+            _backupMessage.value = "No connection. Check the internet and try again."
             return
         }
         _driveEmail.value = email
@@ -408,7 +452,7 @@ class SettingsViewModel @Inject constructor(
     /** Triggers an immediate backup to Google Drive and updates the last-backup timestamp. */
     fun backupNow() {
         if (!isOnline()) {
-            _backupMessage.value = "No internet connection"
+            _backupMessage.value = "No connection. Check the internet and try again."
             return
         }
         viewModelScope.launch {
@@ -420,10 +464,10 @@ class SettingsViewModel @Inject constructor(
                 _lastBackupTime.value = now
                 settingsDao.set(SettingsEntity("last_backup_time", now))
                 Analytics.backupExported("drive")
-                _backupMessage.value = "Backup saved to Google Drive → Momentum Backups"
+                _backupMessage.value = "Backup saved to Google Drive, in Momentum Backups"
             } else {
                 val error = result.exceptionOrNull()
-                _backupMessage.value = "Backup failed: ${error?.javaClass?.simpleName}: ${error?.message}"
+                _backupMessage.value = "Could not back up: ${error?.message}"
             }
         }
     }
@@ -439,6 +483,28 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
+    /**
+     * Writes the whole journal as a PDF (with its photos) or as plain text, and hands the
+     * file to the share sheet. Says so if there is nothing to export yet.
+     */
+    fun exportJournal(context: Context, pdf: Boolean) {
+        viewModelScope.launch {
+            val entries = database.noteDao().getAllEntries()
+            if (entries.isEmpty()) {
+                android.widget.Toast.makeText(context, "The journal has no entries yet", android.widget.Toast.LENGTH_SHORT).show()
+                return@launch
+            }
+            val file = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                val name = "journal-${java.time.LocalDate.now()}" + if (pdf) ".pdf" else ".txt"
+                java.io.File(context.cacheDir, name).also {
+                    if (pdf) com.momentum.app.util.JournalExport.writePdf(context, entries, it)
+                    else it.writeText(com.momentum.app.util.JournalExport.toText(entries))
+                }
+            }
+            com.momentum.app.util.JournalExport.share(context, file, if (pdf) "application/pdf" else "text/plain")
+        }
+    }
+
     /** Exports database as JSON and shares via system share sheet. */
     fun exportJsonBackup(context: Context, onIntent: (android.content.Intent) -> Unit) {
         viewModelScope.launch {
@@ -446,9 +512,7 @@ class SettingsViewModel @Inject constructor(
                 val file = java.io.File(context.cacheDir, "momentum_backup_${java.time.LocalDate.now()}.zip")
                 kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                     file.outputStream().use { out ->
-                        com.momentum.app.util.ExportUtils.exportZip(
-                            database, com.momentum.app.util.JournalPhotos.folder(context), out,
-                        )
+                        com.momentum.app.util.ExportUtils.exportZip(database, backupRepo.photosForBackup(), out)
                     }
                 }
                 val uri = androidx.core.content.FileProvider.getUriForFile(
@@ -465,7 +529,7 @@ class SettingsViewModel @Inject constructor(
                 onIntent(intent)
             } catch (e: Exception) {
                 android.util.Log.e("Settings", "Export failed", e)
-                _backupMessage.value = "Export failed: ${e.message ?: e.javaClass.simpleName}"
+                _backupMessage.value = "Could not save the backup file: ${e.message ?: e.javaClass.simpleName}"
             }
         }
     }
@@ -483,7 +547,7 @@ class SettingsViewModel @Inject constructor(
                 val bytes = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                     context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
                 } ?: run {
-                    _backupMessage.value = "Could not open the selected file."
+                    _backupMessage.value = "Could not open that file."
                     return@launch
                 }
                 com.momentum.app.util.ExportUtils.importBackup(
@@ -492,10 +556,10 @@ class SettingsViewModel @Inject constructor(
                 Analytics.backupRestored("json_local")
                 _backupMessage.value = "Backup restored."
             } catch (e: com.momentum.app.util.ExportUtils.InvalidBackupException) {
-                _backupMessage.value = "Restore failed: ${e.message}"
+                _backupMessage.value = "Could not restore: ${e.message}"
             } catch (e: Exception) {
                 android.util.Log.e("Settings", "Import failed", e)
-                _backupMessage.value = "Restore failed: ${e.message ?: e.javaClass.simpleName}"
+                _backupMessage.value = "Could not restore: ${e.message ?: e.javaClass.simpleName}"
             }
         }
     }

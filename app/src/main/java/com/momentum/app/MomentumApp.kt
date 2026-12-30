@@ -40,6 +40,16 @@ class MomentumApp : Application(), Configuration.Provider {
     override fun onCreate() {
         super.onCreate()
         Sfx.install(soundManager)
+        // Touch feedback starts at the default strength and takes the saved one as soon as
+        // the settings have been read; nothing can be tapped in between.
+        com.momentum.app.util.Haptics.install(this, com.momentum.app.util.Haptics.Level.NORMAL)
+        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+            runCatching {
+                val saved = com.momentum.app.di.DatabaseEntryPoint.get(this@MomentumApp).database().settingsDao()
+                    .get(com.momentum.app.util.Haptics.KEY)
+                com.momentum.app.util.Haptics.level = com.momentum.app.util.Haptics.Level.parse(saved)
+            }
+        }
         com.momentum.app.util.NotificationChannels.register(this)
         scheduleDailyBackup()
         registerWidgetThemeListener()

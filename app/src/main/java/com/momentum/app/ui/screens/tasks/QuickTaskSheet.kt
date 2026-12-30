@@ -91,7 +91,7 @@ fun QuickTaskSheet(
                 .padding(start = Spacing.sheet, end = Spacing.sheet, top = Spacing.xs, bottom = Spacing.sheet),
             verticalArrangement = Arrangement.spacedBy(Spacing.field),
         ) {
-            Text("New Task", style = MaterialTheme.typography.headlineSmall)
+            Text("New task", style = MaterialTheme.typography.headlineSmall)
 
             MomentumTextField(
                 value = title,
@@ -149,7 +149,7 @@ fun QuickTaskSheet(
                         selected = important,
                         onClick = { important = !important },
                         label = "Important",
-                        leadingIcon = AppIcons.resolve("target"),
+                        leadingIcon = AppIcons.resolve("important"),
                         accentColor = Hue.Berry,
                     )
                 }
@@ -172,12 +172,12 @@ fun QuickTaskSheet(
             MomentumTextField(
                 value = notes,
                 onValueChange = { notes = it },
-                label = "Notes (optional)",
+                label = "Details (optional)",
                 singleLine = false,
             )
 
             MomentumButton(
-                text = "Add Task",
+                text = "Add task",
                 onClick = {
                     if (title.isNotBlank()) {
                         onSubmit(
@@ -239,7 +239,7 @@ fun QuickTaskSheet(
             )
             AlertDialog(
                 onDismissRequest = { showTimePicker = false },
-                title = { Text("Select time") },
+                title = { Text("Pick a time") },
                 text = { TimePicker(state = timeState) },
                 confirmButton = {
                     TextButton(onClick = {
@@ -257,9 +257,9 @@ fun QuickTaskSheet(
         if (showDiscardDialog) {
             MomentumDialog(
                 title = "Discard changes?",
-                text = "You have unsaved task details that will be lost.",
+                text = "What you typed here will not be saved.",
                 confirmText = "Discard",
-                dismissText = "Keep Editing",
+                dismissText = "Keep editing",
                 onConfirm = { resetFields(); showDiscardDialog = false; onDismiss() },
                 onDismiss = { showDiscardDialog = false },
                 isDanger = true,

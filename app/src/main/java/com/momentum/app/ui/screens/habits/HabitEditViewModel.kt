@@ -63,6 +63,14 @@ class HabitEditViewModel @Inject constructor(
 
     fun delete(onDone: () -> Unit) {
         val id = habitId ?: return
-        viewModelScope.launch { habits.delete(id); onDone() }
+        // The screen closes on delete, so the undo holds the repository and not this view model.
+        val repo = habits
+        viewModelScope.launch {
+            val deleted = repo.deleteForUndo(id)
+            onDone()
+            if (deleted != null) {
+                com.momentum.app.ui.components.UndoBar.show("Habit deleted") { repo.restore(deleted) }
+            }
+        }
     }
 }

@@ -171,7 +171,9 @@ fun Dock(
     val rowPx = with(density) { RowHeight.toPx() }
 
     // 0 with the second row tucked away, 1 with it fully out.
-    val expand = remember { Animatable(0f) }
+    // Kept between the two: the veil over the page follows this,
+    // and a spring running past either end made the page behind flicker.
+    val expand = remember { Animatable(0f).apply { updateBounds(0f, 1f) } }
     var adding by remember { mutableStateOf(false) }
     val addProgress by animateFloatAsState(
         if (adding) 1f else 0f,

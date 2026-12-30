@@ -7,6 +7,7 @@ import com.momentum.app.util.JournalLock
 import com.momentum.app.util.JournalReminder
 import com.momentum.app.ui.theme.defaultWeekStart
 import android.content.Context
+import com.momentum.app.util.DriveErrors
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.momentum.app.data.dao.SettingsDao
@@ -449,8 +450,19 @@ class SettingsViewModel @Inject constructor(
     val backupMessage: StateFlow<String?> = _backupMessage.asStateFlow()
     fun clearBackupMessage() { _backupMessage.value = null }
 
-    /** Triggers an immediate backup to Google Drive and updates the last-backup timestamp. */
-    fun backupNow() {
+    private val _drivePermissionScreen = MutableStateFlow<android.content.Intent?>(null)
+
+    /** Google's screen for allowing Drive access, when a backup needs it opened. */
+    val drivePermissionScreen: StateFlow<android.content.Intent?> = _drivePermissionScreen.asStateFlow()
+    fun onDrivePermissionScreenOpened() { _drivePermissionScreen.value = null }
+
+    /**
+     * Triggers an immediate backup to Google Drive and updates the last-backup timestamp.
+     *
+     * @param askForPermission open Google's screen if Drive access is missing. False for the
+     *   backup that follows that screen, so a second refusal is reported instead of looping.
+     */
+    fun backupNow(askForPermission: Boolean = true) {
         if (!isOnline()) {
             _backupMessage.value = "No connection. Check the internet and try again."
             return
@@ -460,14 +472,14 @@ class SettingsViewModel @Inject constructor(
             val result = backupRepo.performBackup()
             _isBackingUp.value = false
             if (result.isSuccess) {
-                val now = java.time.LocalDateTime.now().toString()
-                _lastBackupTime.value = now
-                settingsDao.set(SettingsEntity("last_backup_time", now))
+                _lastBackupTime.value = backupRepo.lastBackupTime()
                 Analytics.backupExported("drive")
                 _backupMessage.value = "Backup saved to Google Drive, in Momentum Backups"
             } else {
                 val error = result.exceptionOrNull()
-                _backupMessage.value = "Could not back up: ${error?.message}"
+                android.util.Log.e("Settings", "Drive backup failed", error)
+                _backupMessage.value = DriveErrors.describe(error)
+                if (askForPermission) _drivePermissionScreen.value = DriveErrors.permissionScreen(error)
             }
         }
     }

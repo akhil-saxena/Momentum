@@ -1,5 +1,9 @@
 package com.momentum.app.ui.screens.settings
 
+import android.app.Activity
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import com.momentum.app.util.DriveErrors
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -42,7 +46,16 @@ fun RestorePickerSheet(
     var errorMessage by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
 
-    LaunchedEffect(visible) {
+    // Listing needs Drive access; if it is missing, Google's screen asks and the list reloads.
+    var askedForPermission by remember(visible) { mutableStateOf(false) }
+    var reloads by remember { mutableIntStateOf(0) }
+    val permissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartActivityForResult(),
+    ) { result ->
+        if (result.resultCode == Activity.RESULT_OK) reloads++
+    }
+
+    LaunchedEffect(visible, reloads) {
         if (visible) {
             isLoading = true
             errorMessage = null
@@ -50,7 +63,14 @@ fun RestorePickerSheet(
                 .onSuccess { backups = it }
                 .onFailure {
                     backups = emptyList()
-                    errorMessage = it.message ?: "Could not load your backups. Check the connection and try again."
+                    errorMessage = DriveErrors.describe(it)
+                    // Ask once per opening, so a second refusal is shown instead of looping.
+                    if (!askedForPermission) {
+                        DriveErrors.permissionScreen(it)?.let { screen ->
+                            askedForPermission = true
+                            permissionLauncher.launch(screen)
+                        }
+                    }
                 }
             isLoading = false
         }
@@ -158,7 +178,7 @@ fun RestorePickerSheet(
                                 isRestoring = false
                                 showConfirm = false
                                 selectedBackup = null
-                                errorMessage = "Could not restore: ${it.message}"
+                                errorMessage = DriveErrors.describe(it)
                             }
                     }
                 },
@@ -187,10 +207,10 @@ private fun BackupItem(
                 text = backup.name ?: "Unnamed backup",
                 style = MaterialTheme.typography.bodyMedium,
             )
-            val createdTime = backup.createdTime
-            if (createdTime != null) {
+            val savedTime = backup.modifiedTime
+            if (savedTime != null) {
                 Text(
-                    text = formatDriveTime(createdTime.toString()),
+                    text = formatDriveTime(savedTime.toString()),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

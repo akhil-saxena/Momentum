@@ -75,7 +75,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.snapshotFlow
-import kotlinx.coroutines.withTimeoutOrNull
+import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.material3.Icon
@@ -166,11 +166,13 @@ fun TodayScreen(
     val listState = rememberLazyListState()
     // A day's tasks, habits and goals arrive one after another. A list keeps hold of the card
     // it was showing, so without this the first to arrive stays on top and the rest load
-    // above it, out of sight; while the day settles the list is kept at its start.
+    // above it, out of sight. Until the list is dragged, it is kept at its start.
     LaunchedEffect(selectedDate) {
-        withTimeoutOrNull(1200) {
-            snapshotFlow { listState.layoutInfo.totalItemsCount }.collect { listState.scrollToItem(0) }
+        var dragged = false
+        launch {
+            listState.interactionSource.interactions.collect { if (it is DragInteraction.Start) dragged = true }
         }
+        snapshotFlow { listState.layoutInfo.totalItemsCount }.collect { if (!dragged) listState.scrollToItem(0) }
     }
     var selectedTask by remember { mutableStateOf<TaskEntity?>(null) }
     var loggingGoal by remember { mutableStateOf<ProjectDashboardItem?>(null) }
@@ -239,9 +241,6 @@ fun TodayScreen(
             val timeOfDay = DesignPreview.sceneTime ?: currentTimeOfDay
             SceneHeader(
                 timeOfDay = timeOfDay,
-                date = remember(today) {
-                    LocalDate.parse(today).format(DateTimeFormatter.ofPattern("EEEE, d MMMM", Locale.getDefault()))
-                },
                 celebrate = celebrate,
                 folded = headerFolded,
                 onFoldedChange = {
@@ -309,9 +308,9 @@ fun TodayScreen(
                     .padding(start = Spacing.screen, end = Spacing.screen, bottom = Spacing.md),
                 horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
             ) {
-                FilterChip("Tasks", tasks.size, AppIcons.resolve("check-circle"), Hue.Tasks, showTasks) { showTasks = !showTasks }
-                FilterChip("Habits", habits.size, AppIcons.resolve("repeat"), Hue.Habits, showHabits) { showHabits = !showHabits }
-                FilterChip("Goals", goals.size, AppIcons.resolve("target"), Hue.Goals, showGoals) { showGoals = !showGoals }
+                FilterChip("Tasks", tasks.size.takeIf { loaded }, AppIcons.resolve("check-circle"), Hue.Tasks, showTasks) { showTasks = !showTasks }
+                FilterChip("Habits", habits.size.takeIf { loaded }, AppIcons.resolve("repeat"), Hue.Habits, showHabits) { showHabits = !showHabits }
+                FilterChip("Goals", goals.size.takeIf { loaded }, AppIcons.resolve("target"), Hue.Goals, showGoals) { showGoals = !showGoals }
             }
 
             val nothingPlanned = tasks.isEmpty() && goals.isEmpty() && habits.isEmpty()
@@ -599,7 +598,8 @@ private fun DayChip(
 @Composable
 private fun FilterChip(
     label: String,
-    count: Int,
+    /** How many there are, or null while the day is still loading. */
+    count: Int?,
     icon: ImageVector,
     color: Color,
     selected: Boolean,
@@ -617,7 +617,7 @@ private fun FilterChip(
             .bounceOnClick(0.94f)
             .semantics {
                 this.selected = selected
-                contentDescription = if (selected) "Hide $count $label" else "Show $count $label"
+                contentDescription = (if (selected) "Hide " else "Show ") + (count?.let { "$it " } ?: "") + label
             },
         shape = Ui.chip,
         color = container,
@@ -630,8 +630,8 @@ private fun FilterChip(
             Icon(icon, contentDescription = null, modifier = Modifier.size(16.dp), tint = if (selected) color else muted)
             Spacer(Modifier.width(6.dp))
             Text(label, style = MaterialTheme.typography.labelLarge, maxLines = 1)
-            Spacer(Modifier.width(6.dp))
-            Text(
+            if (count != null) Spacer(Modifier.width(6.dp))
+            if (count != null) Text(
                 "$count",
                 style = MaterialTheme.typography.labelLarge,
                 color = if (selected) color else muted,
@@ -798,7 +798,6 @@ private fun GoalTodayRow(
 @Composable
 private fun SceneHeader(
     timeOfDay: TimeOfDay,
-    date: String,
     celebrate: Int = 0,
     folded: Boolean = false,
     onFoldedChange: (Boolean) -> Unit = {},
@@ -864,11 +863,6 @@ private fun SceneHeader(
                 }
             } else {
                 Column(modifier = Modifier.fillMaxSize().padding(start = Spacing.xl, top = Spacing.lg, end = Spacing.xl)) {
-                    Text(
-                        date, style = MaterialTheme.typography.labelLarge, color = textColor.copy(alpha = 0.75f),
-                        maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    )
-                    Spacer(Modifier.height(2.dp))
                     // In a narrow header, such as the left pane of an unfolded phone, the greeting
                     // shrinks until it fits rather than being cut off after its first word.
                     val full = MaterialTheme.typography.headlineLarge.fontSize

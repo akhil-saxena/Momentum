@@ -1,5 +1,6 @@
 package com.momentum.app.widget
 
+import com.momentum.app.util.NoteFormat
 import android.content.Context
 import android.content.Intent
 import com.momentum.app.data.dao.ProjectDao
@@ -82,7 +83,7 @@ class WidgetSync @Inject constructor(
             }
             WidgetDataProvider.writeHabits(context, habits)
 
-            WidgetDataProvider.writeNotes(context, noteRows(noteDao.getAllNotes()))
+            WidgetDataProvider.writeNotes(context, noteRows(noteDao.getAllNotes().filter { it.archivedAt == null }))
 
             context.sendBroadcast(Intent(ACTION_REFRESH).setPackage(context.packageName))
         } catch (_: Exception) {
@@ -99,7 +100,7 @@ class WidgetSync @Inject constructor(
             notes.sortedWith(compareByDescending<com.momentum.app.data.model.NoteEntity> { it.pinned }.thenByDescending { it.updatedAt })
                 .take(MAX_NOTES)
                 .map { note ->
-                    val lines = note.body.lines().map { it.trim() }.filter { it.isNotEmpty() }
+                    val lines = NoteFormat.preview(note.body).lines().map { it.trim() }.filter { it.isNotEmpty() }
                     val steps = com.momentum.app.util.Checklist.parse(note.checklist)
                     val untitled = note.title.isBlank()
                     WidgetNoteData(

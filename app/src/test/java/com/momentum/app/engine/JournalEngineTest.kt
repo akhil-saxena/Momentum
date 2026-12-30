@@ -52,4 +52,36 @@ class JournalEngineTest {
         )
         assertEquals(listOf(4), found.map { it.yearsAgo })
     }
+
+    private fun day(date: String, tags: String? = null, place: String? = null, body: String = "x") =
+        JournalEntryEntity(date = date, body = body, updatedAt = date + "T10:00:00", tags = tags, place = place)
+
+    @Test
+    fun `streak counts back from today`() {
+        val entries = listOf(day("2026-03-10"), day("2026-03-09"), day("2026-03-08"), day("2026-03-06"))
+        assertEquals(3, JournalEngine.streak(entries, LocalDate.parse("2026-03-10")))
+    }
+
+    @Test
+    fun `a day not written yet does not break the streak`() {
+        val entries = listOf(day("2026-03-09"), day("2026-03-08"))
+        assertEquals(2, JournalEngine.streak(entries, LocalDate.parse("2026-03-10")))
+        assertEquals(0, JournalEngine.streak(entries, LocalDate.parse("2026-03-11")))
+    }
+
+    @Test
+    fun `tags in use are ordered by how often they appear`() {
+        val entries = listOf(day("2026-03-10", "work,sam"), day("2026-03-09", "sam"), day("2026-03-08", null))
+        assertEquals(listOf("sam", "work"), JournalEngine.tagsInUse(entries))
+    }
+
+    @Test
+    fun `search looks in the text, the tags and the place`() {
+        val entry = day("2026-03-10", tags = "run,sam", place = "Lisbon", body = "Long walk by the river")
+        assertEquals(true, JournalEngine.matches(entry, "river walk"))
+        assertEquals(true, JournalEngine.matches(entry, "#run"))
+        assertEquals(true, JournalEngine.matches(entry, "lisbon"))
+        assertEquals(false, JournalEngine.matches(entry, "river porto"))
+        assertEquals(true, JournalEngine.matches(entry, "  "))
+    }
 }

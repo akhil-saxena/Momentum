@@ -1,5 +1,36 @@
 package com.momentum.app.ui.screens.journal
 
+import android.Manifest
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.TextAlign
+import com.momentum.app.ui.components.MomentumBottomSheet
+import com.momentum.app.ui.components.MomentumButton
+import com.momentum.app.ui.components.MomentumTextButton
+import com.momentum.app.ui.components.MomentumTextField
+import com.momentum.app.util.PlaceFinder
+import kotlinx.coroutines.launch
+import java.time.LocalDate
+import java.time.YearMonth
+import java.time.format.TextStyle
+import java.time.temporal.WeekFields
+import java.util.Locale
 import android.graphics.Bitmap
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -192,6 +223,304 @@ fun OnThisDayCard(anniversary: Anniversary, onClick: () -> Unit, modifier: Modif
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
+            }
+        }
+    }
+}
+
+/**
+ * The day's photos in the editor. One photo is shown large; several sit in a row of squares.
+ * Each can be removed, and a chip adds more while there is room.
+ */
+@Composable
+fun JournalPhotosSection(
+    photos: List<String>,
+    canAdd: Boolean,
+    onPick: () -> Unit,
+    onRemove: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
+        if (photos.size == 1) {
+            JournalPhotoSection(photo = photos.first(), onPick = onPick, onRemove = { onRemove(photos.first()) })
+        } else if (photos.size > 1) {
+            Row(
+                modifier = Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+            ) {
+                photos.forEach { name ->
+                    val bitmap = rememberJournalPhoto(name, maxEdge = 500)
+                    Box(modifier = Modifier.size(132.dp).clip(Ui.field).background(MaterialTheme.colorScheme.surfaceContainerHighest)) {
+                        if (bitmap != null) {
+                            Image(
+                                bitmap = bitmap.asImageBitmap(),
+                                contentDescription = "Photo for this day",
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.matchParentSize(),
+                            )
+                        }
+                        MomentumCircleButton(
+                            icon = AppIcons.resolve("x"),
+                            onClick = { onRemove(name) },
+                            contentDescription = "Remove photo",
+                            size = 30.dp,
+                            modifier = Modifier.align(Alignment.TopEnd).padding(6.dp),
+                        )
+                    }
+                }
+            }
+        }
+        if (canAdd) {
+            MomentumChip(
+                selected = false, onClick = onPick,
+                label = if (photos.isEmpty()) "Add photos" else "Add another",
+                leadingIcon = AppIcons.resolve("image"),
+            )
+        }
+    }
+}
+
+/**
+ * The entry's tags, each removed by a tap, then tags used before as suggestions, then a field
+ * to type a new one.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun TagEditor(
+    tags: List<String>,
+    suggestions: List<String>,
+    onAdd: (String) -> Unit,
+    onRemove: (String) -> Unit,
+) {
+    var typing by remember { mutableStateOf("") }
+    val add = {
+        if (typing.isNotBlank()) { onAdd(typing); typing = "" }
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+        if (tags.isNotEmpty() || suggestions.isNotEmpty()) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                verticalArrangement = Arrangement.spacedBy(Spacing.sm),
+            ) {
+                tags.forEach { tag ->
+                    MomentumChip(selected = true, onClick = { onRemove(tag) }, label = "#$tag", accentColor = Hue.Journal)
+                }
+                suggestions.forEach { tag ->
+                    MomentumChip(selected = false, onClick = { onAdd(tag) }, label = "#$tag")
+                }
+            }
+        }
+        MomentumTextField(
+            value = typing,
+            onValueChange = { text ->
+                // A space or comma finishes a tag, as it does when typing hashtags anywhere else.
+                if (text.endsWith(' ') || text.endsWith(',')) { typing = text.dropLast(1); add() } else typing = text
+            },
+            label = "Add a tag (a person, a place, a theme)",
+            modifier = Modifier.fillMaxWidth(),
+            keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Done, capitalization = KeyboardCapitalization.None),
+            keyboardActions = KeyboardActions(onDone = { add() }),
+            trailingIcon = if (typing.isNotBlank()) {
+                { MomentumCircleButton(AppIcons.resolve("plus"), add, contentDescription = "Add tag", size = 32.dp) }
+            } else null,
+        )
+    }
+}
+
+/** What the app already recorded for the day: tasks finished, habits done, goals worked on. */
+@Composable
+fun DaySummaryCard(summary: DaySummary, isToday: Boolean, modifier: Modifier = Modifier) {
+    MomentumCard(modifier = modifier, padding = Spacing.lg) {
+        Text(if (isToday) "Today so far" else "That day", style = MaterialTheme.typography.titleSmall)
+        Spacer(Modifier.height(Spacing.sm))
+        Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+            if (summary.tasksDone.isNotEmpty()) {
+                SummaryLine(
+                    icon = "check-circle", color = Hue.Tasks,
+                    head = if (summary.tasksDone.size == 1) "1 task done" else "${summary.tasksDone.size} tasks done",
+                    detail = summary.tasksDone.joinToString(", "),
+                )
+            }
+            if (summary.habitsDone.isNotEmpty()) {
+                SummaryLine(
+                    icon = "repeat", color = Hue.Habits,
+                    head = if (summary.habitsDone.size == 1) "1 habit kept" else "${summary.habitsDone.size} habits kept",
+                    detail = summary.habitsDone.joinToString(", "),
+                )
+            }
+            summary.goals.forEach { (name, amount) ->
+                SummaryLine(icon = "target", color = Hue.Goals, head = name, detail = "$amount logged")
+            }
+        }
+    }
+}
+
+@Composable
+private fun SummaryLine(icon: String, color: androidx.compose.ui.graphics.Color, head: String, detail: String) {
+    Row(verticalAlignment = Alignment.Top) {
+        IconBadge(icon = AppIcons.resolve(icon), color = color, size = 32.dp)
+        Spacer(Modifier.width(Spacing.md))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(head, style = MaterialTheme.typography.labelLarge)
+            Text(
+                detail,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+/**
+ * Where an entry was written. The place can be typed, or filled in from where the phone is,
+ * which asks for the phone's approximate location the first time.
+ *
+ * @param find looks up the name of the current place; null if it cannot be found
+ */
+@Composable
+fun PlaceSheet(
+    visible: Boolean,
+    place: String?,
+    onDismiss: () -> Unit,
+    onSave: (String?) -> Unit,
+    find: suspend () -> String?,
+) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var text by remember(visible) { mutableStateOf(place.orEmpty()) }
+    var finding by remember(visible) { mutableStateOf(false) }
+    var failed by remember(visible) { mutableStateOf<String?>(null) }
+    val lookUp = {
+        finding = true
+        failed = null
+        scope.launch {
+            val found = find()
+            finding = false
+            if (found != null) text = found
+            else failed = "Could not find where you are. Check that location is on, or type the place."
+        }
+        Unit
+    }
+    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) lookUp() else failed = "Without location access the place can still be typed."
+    }
+    MomentumBottomSheet(visible = visible, onDismiss = onDismiss) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = Spacing.sheet, end = Spacing.sheet, top = Spacing.xs, bottom = Spacing.lg),
+            verticalArrangement = Arrangement.spacedBy(Spacing.md),
+        ) {
+            Text("Where was this written?", style = MaterialTheme.typography.headlineSmall)
+            MomentumTextField(
+                value = text,
+                onValueChange = { text = it },
+                label = "Place",
+                modifier = Modifier.fillMaxWidth(),
+                keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Done, capitalization = KeyboardCapitalization.Words),
+                keyboardActions = KeyboardActions(onDone = { onSave(text) }),
+            )
+            MomentumChip(
+                selected = false,
+                onClick = { if (PlaceFinder.hasPermission(context)) lookUp() else ask.launch(Manifest.permission.ACCESS_COARSE_LOCATION) },
+                label = if (finding) "Finding where you are\u2026" else "Use where I am now",
+                leadingIcon = AppIcons.resolve("place"),
+            )
+            Text(
+                failed ?: "Only the name is kept, on this phone. Your position is not stored.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm), verticalAlignment = Alignment.CenterVertically) {
+                if (place != null) MomentumTextButton(text = "Remove", onClick = { onSave(null) }, color = MaterialTheme.colorScheme.error)
+                Spacer(Modifier.weight(1f))
+                MomentumButton(text = "Save", onClick = { onSave(text) })
+            }
+        }
+    }
+}
+
+/**
+ * A month of moods: each day a disc in its mood's colour, plain where no mood was chosen.
+ * Arrows move between months; a day up to today opens its entry.
+ */
+@Composable
+fun MoodMonthCard(moods: Map<String, Int>, onOpenDay: (String) -> Unit, modifier: Modifier = Modifier) {
+    val today = remember { LocalDate.now() }
+    var month by remember { mutableStateOf(YearMonth.from(today)) }
+    val firstDay = remember { WeekFields.of(Locale.getDefault()).firstDayOfWeek }
+    MomentumCard(modifier = modifier, padding = Spacing.lg) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text("Month of moods", style = MaterialTheme.typography.titleSmall)
+                Text(
+                    month.month.getDisplayName(TextStyle.FULL, Locale.getDefault()) + " " + month.year,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            MomentumCircleButton(AppIcons.resolve("chevron-left"), { month = month.minusMonths(1) }, contentDescription = "Earlier month", size = 34.dp)
+            Spacer(Modifier.width(Spacing.sm))
+            if (month < YearMonth.from(today)) {
+                MomentumCircleButton(AppIcons.resolve("chevron-right"), { month = month.plusMonths(1) }, contentDescription = "Later month", size = 34.dp)
+            } else {
+                Spacer(Modifier.width(34.dp))
+            }
+        }
+        Spacer(Modifier.height(Spacing.md))
+        // Blank cells before the 1st line the days up under their weekdays.
+        val lead = (month.atDay(1).dayOfWeek.value - firstDay.value + 7) % 7
+        val cells: List<LocalDate?> = List(lead) { null } + (1..month.lengthOfMonth()).map { month.atDay(it) }
+        Row(modifier = Modifier.fillMaxWidth()) {
+            (0 until 7).forEach { i ->
+                Text(
+                    firstDay.plus(i.toLong()).getDisplayName(TextStyle.NARROW, Locale.getDefault()),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        }
+        Spacer(Modifier.height(Spacing.xs))
+        cells.chunked(7).forEach { week ->
+            Row(modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
+                (0 until 7).forEach { i ->
+                    val day = week.getOrNull(i)
+                    Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                        if (day != null) {
+                            val mood = Mood.of(moods[day.toString()])
+                            val reachable = !day.isAfter(today)
+                            Box(
+                                modifier = Modifier
+                                    .size(32.dp)
+                                    .clip(Ui.round)
+                                    .background(mood?.color ?: androidx.compose.ui.graphics.Color.Transparent)
+                                    .then(
+                                        if (day == today && mood == null) Modifier.border(1.5.dp, MaterialTheme.colorScheme.primary, Ui.round)
+                                        else Modifier
+                                    )
+                                    .clickable(enabled = reachable) { onOpenDay(day.toString()) }
+                                    .semantics {
+                                        contentDescription = day.dayOfMonth.toString() + (mood?.let { ", ${it.label}" } ?: "")
+                                    },
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Text(
+                                    day.dayOfMonth.toString(),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = when {
+                                        mood != null -> androidx.compose.ui.graphics.Color.White
+                                        reachable -> MaterialTheme.colorScheme.onSurface
+                                        else -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
+                                    },
+                                )
+                            }
+                        }
+                    }
+                }
             }
         }
     }

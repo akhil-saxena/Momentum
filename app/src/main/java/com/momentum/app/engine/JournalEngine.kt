@@ -51,4 +51,34 @@ object JournalEngine {
                 null
             }
         }.sortedBy { it.yearsAgo }
+
+    /**
+     * How many days in a row have an entry, counting back from [today]. A day not yet
+     * written does not break the run: the count then runs back from yesterday.
+     */
+    fun streak(entries: List<JournalEntryEntity>, today: LocalDate): Int {
+        val days = entries.mapNotNull { runCatching { LocalDate.parse(it.date) }.getOrNull() }.toSet()
+        var day = if (today in days) today else today.minusDays(1)
+        var count = 0
+        while (day in days) {
+            count++
+            day = day.minusDays(1)
+        }
+        return count
+    }
+
+    /** Every tag in use, most used first, then by name. */
+    fun tagsInUse(entries: List<JournalEntryEntity>): List<String> =
+        entries.flatMap { com.momentum.app.util.TagList.parse(it.tags) }
+            .groupingBy { it }.eachCount().entries
+            .sortedWith(compareByDescending<Map.Entry<String, Int>> { it.value }.thenBy { it.key })
+            .map { it.key }
+
+    /** Whether an entry matches a search: every word must be in its text, tags or place. */
+    fun matches(entry: JournalEntryEntity, query: String): Boolean {
+        val words = query.lowercase().split(' ').filter { it.isNotBlank() }
+        if (words.isEmpty()) return true
+        val hay = listOf(entry.body, entry.tags.orEmpty().replace(',', ' '), entry.place.orEmpty()).joinToString(" ").lowercase()
+        return words.all { it.trimStart('#') in hay }
+    }
 }

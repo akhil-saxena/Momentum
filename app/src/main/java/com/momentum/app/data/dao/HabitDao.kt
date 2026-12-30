@@ -49,6 +49,10 @@ interface HabitDao {
     @Query("SELECT * FROM habit_logs WHERE habitId = :habitId")
     suspend fun getLogsFor(habitId: String): List<HabitLogEntity>
 
+    /** Every habit's count for one day. */
+    @Query("SELECT * FROM habit_logs WHERE date = :date")
+    suspend fun getLogsOn(date: String): List<HabitLogEntity>
+
     @Query("SELECT * FROM habit_logs WHERE habitId = :habitId AND date = :date")
     suspend fun getLog(habitId: String, date: String): HabitLogEntity?
 

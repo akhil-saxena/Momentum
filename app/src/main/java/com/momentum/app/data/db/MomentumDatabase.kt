@@ -39,7 +39,7 @@ import com.momentum.app.data.model.*
         NoteEntity::class,
         JournalEntryEntity::class,
     ],
-    version = 6,
+    version = 7,
     exportSchema = true,
 )
 abstract class MomentumDatabase : RoomDatabase() {
@@ -135,6 +135,22 @@ abstract class MomentumDatabase : RoomDatabase() {
                     "CREATE TABLE IF NOT EXISTS `journal_entries` (`date` TEXT NOT NULL, `body` TEXT NOT NULL, " +
                         "`mood` INTEGER, `updatedAt` TEXT NOT NULL, `photo` TEXT, PRIMARY KEY(`date`))",
                 )
+            }
+        }
+
+        /**
+         * Migration from v6 to v7: notes gain a colour, a picture and an archive; journal
+         * entries gain tags, a place and the time they were first written. All are optional,
+         * so existing rows need no values.
+         */
+        val MIGRATION_6_7 = object : Migration(6, 7) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE notes ADD COLUMN color TEXT")
+                db.execSQL("ALTER TABLE notes ADD COLUMN photo TEXT")
+                db.execSQL("ALTER TABLE notes ADD COLUMN archivedAt TEXT")
+                db.execSQL("ALTER TABLE journal_entries ADD COLUMN tags TEXT")
+                db.execSQL("ALTER TABLE journal_entries ADD COLUMN place TEXT")
+                db.execSQL("ALTER TABLE journal_entries ADD COLUMN writtenAt TEXT")
             }
         }
     }

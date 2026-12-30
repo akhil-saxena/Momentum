@@ -156,7 +156,7 @@ fun HabitEditScreen(
     Scaffold(
         topBar = {
             MomentumTopBar(
-                title = if (viewModel.isNew) "New Habit" else "Edit Habit",
+                title = if (viewModel.isNew) "New habit" else "Edit habit",
                 onBack = close,
                 actions = {
                     if (!viewModel.isNew) {
@@ -275,7 +275,7 @@ fun HabitEditScreen(
 
             Spacer(Modifier.height(Spacing.xs))
             MomentumButton(
-                text = if (viewModel.isNew) "Create Habit" else "Save Changes",
+                text = if (viewModel.isNew) "Create habit" else "Save changes",
                 onClick = {
                     Haptics.done(); Sfx.play(SoundEvent.CREATED)
                     viewModel.save(

@@ -101,7 +101,7 @@ private fun QuickLogDialog(
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text(
-                    text = "Log Progress",
+                    text = "Log progress",
                     style = MaterialTheme.typography.titleMedium,
                 )
 

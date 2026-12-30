@@ -321,7 +321,7 @@ fun TodayScreen(
                             EmptyState(
                                 title = if (isToday) "Nothing planned for today" else "Nothing planned",
                                 subtitle = "Add a task for this day, or set a goal to work towards",
-                                ctaText = "Add Task",
+                                ctaText = "Add task",
                                 onCta = { showQuickTask = true },
                                 icon = AppIcons.resolve("sun"),
                             )

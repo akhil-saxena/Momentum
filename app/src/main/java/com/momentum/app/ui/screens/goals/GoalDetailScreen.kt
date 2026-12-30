@@ -282,7 +282,7 @@ fun GoalDetailScreen(
                                 shape = Ui.control,
                                 colors = ButtonDefaults.buttonColors(containerColor = projectColor),
                             ) {
-                                Text("Log Progress", style = MaterialTheme.typography.labelLarge)
+                                Text("Log progress", style = MaterialTheme.typography.labelLarge)
                             }
                             OutlinedButton(
                                 onClick = { onNavigateToTasksFiltered(p.id) },
@@ -321,7 +321,7 @@ fun GoalDetailScreen(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .clip(Ui.small)
-                                        .clickable { showingExplanation = "Goal Strength" },
+                                        .clickable { showingExplanation = "Goal strength" },
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
                                     Box(modifier = Modifier.size(48.dp), contentAlignment = Alignment.Center) {
@@ -360,12 +360,12 @@ fun GoalDetailScreen(
                                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                                     if (gs.isTimeBased) {
                                         StatBadge("Consistency", "${gs.consistencyPercent}%", projectColor, Modifier.weight(1f)) { showingExplanation = "Consistency" }
-                                        gs.bestDay?.let { StatBadge("Best Day", it, projectColor, Modifier.weight(1f)) { showingExplanation = "Best Day" } }
-                                        StatBadge("Avg/Session", String.format("%.1f", gs.avgPerDay) + " ${p.unit}", projectColor, Modifier.weight(1f)) { showingExplanation = "Avg/Session" }
+                                        gs.bestDay?.let { StatBadge("Best day", it, projectColor, Modifier.weight(1f)) { showingExplanation = "Best day" } }
+                                        StatBadge("Avg/session", String.format("%.1f", gs.avgPerDay) + " ${p.unit}", projectColor, Modifier.weight(1f)) { showingExplanation = "Avg/session" }
                                     } else {
                                         if (gs.progressPercent > 0) StatBadge("Progress", "${gs.progressPercent}%", projectColor, Modifier.weight(1f)) { showingExplanation = "Progress" }
-                                        StatBadge("Active Days", "${gs.totalDaysActive}", projectColor, Modifier.weight(1f)) { showingExplanation = "Active Days" }
-                                        gs.bestDay?.let { StatBadge("Best Day", it, projectColor, Modifier.weight(1f)) { showingExplanation = "Best Day" } }
+                                        StatBadge("Active days", "${gs.totalDaysActive}", projectColor, Modifier.weight(1f)) { showingExplanation = "Active days" }
+                                        gs.bestDay?.let { StatBadge("Best day", it, projectColor, Modifier.weight(1f)) { showingExplanation = "Best day" } }
                                     }
                                 }
                             }
@@ -412,7 +412,7 @@ fun GoalDetailScreen(
                             MomentumCircleButton(
                                 icon = AppIcons.resolve("plus"),
                                 onClick = { onNavigateToAddMilestone(p.id, p.unit) },
-                                contentDescription = "Add Milestone",
+                                contentDescription = "Add milestone",
                                 size = 40.dp,
                             )
                         },
@@ -448,14 +448,14 @@ fun GoalDetailScreen(
                     }
                 }
 
-                // 5. Recent Logs — mini cards, tap to edit, "View All" link
+                // 5. Recent Logs — mini cards, tap to edit, "View all" link
                 item {
                     MomentumSectionHeader(
-                        title = "Recent Logs",
+                        title = "Recent logs",
                         action = if (recentLogs.isNotEmpty()) {
                             {
                                 MomentumTextButton(
-                                    text = "View All",
+                                    text = "View all",
                                     onClick = { onNavigateToLogs(p.id) },
                                 )
                             }
@@ -515,17 +515,17 @@ fun GoalDetailScreen(
                 title = { Text(showingExplanation!!) },
                 text = {
                     Text(when (showingExplanation) {
-                        "Goal Strength" -> buildString {
+                        "Goal strength" -> buildString {
                             append("Measures how consistently you work on this goal using exponential smoothing.\n\n")
                             append("Each day you log, strength grows. Each day you miss, it shrinks slowly.\n\n")
                             append("70%+ = Strong · 40-69% = Building · 10-39% = Fading · <10% = New\n\n")
                             if (goalStrength != null) append("This week: ${goalStrength!!.activeLast7}/7 days active\n${goalStrength!!.reason}")
                         }
                         "Consistency" -> "Percentage of days you logged progress since starting this goal."
-                        "Best Day" -> "The day of the week where you tend to log the most."
-                        "Avg/Session" -> "Your average amount logged per active day."
+                        "Best day" -> "The day of the week where you tend to log the most."
+                        "Avg/session" -> "Your average amount logged per active day."
                         "Progress" -> "How far along you are toward your total target."
-                        "Active Days" -> "Total number of days where you logged at least one entry."
+                        "Active days" -> "Total number of days where you logged at least one entry."
                         else -> ""
                     })
                 },
@@ -634,7 +634,7 @@ private fun GoalProjectionCardInline(projection: GoalProjectionInfo, accentColor
             Spacer(Modifier.width(Spacing.md))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    "Projected Completion",
+                    "Projected completion",
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
                 )
@@ -743,7 +743,7 @@ private fun EditMilestoneDialog(
         onDismissRequest = onDismiss,
         shape = Ui.card,
         containerColor = MaterialTheme.colorScheme.surface,
-        title = { Text("Edit Milestone", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold) },
+        title = { Text("Edit milestone", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
                 MomentumTextField(

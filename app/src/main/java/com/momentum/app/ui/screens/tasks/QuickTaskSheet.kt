@@ -91,7 +91,7 @@ fun QuickTaskSheet(
                 .padding(start = Spacing.sheet, end = Spacing.sheet, top = Spacing.xs, bottom = Spacing.sheet),
             verticalArrangement = Arrangement.spacedBy(Spacing.field),
         ) {
-            Text("New Task", style = MaterialTheme.typography.headlineSmall)
+            Text("New task", style = MaterialTheme.typography.headlineSmall)
 
             MomentumTextField(
                 value = title,
@@ -177,7 +177,7 @@ fun QuickTaskSheet(
             )
 
             MomentumButton(
-                text = "Add Task",
+                text = "Add task",
                 onClick = {
                     if (title.isNotBlank()) {
                         onSubmit(
@@ -259,7 +259,7 @@ fun QuickTaskSheet(
                 title = "Discard changes?",
                 text = "You have unsaved task details that will be lost.",
                 confirmText = "Discard",
-                dismissText = "Keep Editing",
+                dismissText = "Keep editing",
                 onConfirm = { resetFields(); showDiscardDialog = false; onDismiss() },
                 onDismiss = { showDiscardDialog = false },
                 isDanger = true,

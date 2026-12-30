@@ -242,7 +242,7 @@ fun JournalScreen(
                 EmptyState(
                     title = "No entries yet",
                     subtitle = "A few lines a day adds up to a record of the year",
-                    ctaText = "Write Today's Entry",
+                    ctaText = "Write today's entry",
                     onCta = { onOpenEntry(LocalDate.now().toString()) },
                     icon = AppIcons.resolve("journal"),
                 )

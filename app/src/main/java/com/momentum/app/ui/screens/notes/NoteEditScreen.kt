@@ -72,7 +72,7 @@ fun NoteEditScreen(
     Scaffold(
         topBar = {
             MomentumTopBar(
-                title = if (viewModel.isNew) "New Note" else "Note",
+                title = if (viewModel.isNew) "New note" else "Note",
                 onBack = onNavigateBack,
                 actions = {
                     MomentumCircleButton(

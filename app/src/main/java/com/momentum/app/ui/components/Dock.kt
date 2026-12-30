@@ -134,6 +134,7 @@ object DockOrder {
     fun format(order: List<Dest>): String = order.joinToString(",") { it.name }
 }
 
+private const val PEEKED = "peeked"
 private val RowHeight = 56.dp
 private val HandleHeight = 16.dp
 private val DockShape = RoundedCornerShape(30.dp)
@@ -162,6 +163,9 @@ fun Dock(
 ) {
     val context = LocalContext.current
     val density = LocalDensity.current
+    // The first time the dock is seen, its second row peeks out and settles back, to show
+    // that it is there. Opening it by hand before then counts as having seen it.
+    val prefs = remember { context.getSharedPreferences("dock", android.content.Context.MODE_PRIVATE) }
     val scope = rememberCoroutineScope()
     val reduced = remember { MomentumMotion.isReducedMotion(context) }
     val rowPx = with(density) { RowHeight.toPx() }
@@ -184,6 +188,17 @@ fun Dock(
                 initialVelocity = velocity,
             )
         }
+    }
+
+    LaunchedEffect(Unit) {
+        if (prefs.getBoolean(PEEKED, false)) return@LaunchedEffect
+        delay(1400)
+        if (expand.value == 0f && !adding && !reduced) {
+            expand.animateTo(0.5f, spring(dampingRatio = 0.7f, stiffness = 220f))
+            delay(450)
+            if (expand.targetValue == 0.5f) expand.animateTo(0f, spring(dampingRatio = 0.85f, stiffness = 260f))
+        }
+        prefs.edit().putBoolean(PEEKED, true).apply()
     }
 
     BackHandler(enabled = adding || expand.targetValue > 0f) {

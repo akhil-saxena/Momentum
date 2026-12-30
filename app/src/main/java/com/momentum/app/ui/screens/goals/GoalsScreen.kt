@@ -206,7 +206,7 @@ fun GoalsScreen(
                                     EmptyState(
                                         title = "No goals yet",
                                         subtitle = "Track reading, fitness, learning: anything you can measure",
-                                        ctaText = "Create a Goal",
+                                        ctaText = "Create a goal",
                                         onCta = { onNavigateToNewGoal("goal/new") },
                                         icon = AppIcons.resolve("target"),
                                     )
@@ -360,7 +360,7 @@ fun GoalsScreen(
                         archivedProjectToDelete = null
                     },
                     colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                ) { Text("Delete Everything") }
+                ) { Text("Delete everything") }
             },
             dismissButton = {
                 Row {
@@ -376,7 +376,7 @@ fun GoalsScreen(
                             showDeleteDialog = false
                             projectToDelete = null
                             archivedProjectToDelete = null
-                        }) { Text("Archive Instead") }
+                        }) { Text("Archive instead") }
                     }
                 }
             },

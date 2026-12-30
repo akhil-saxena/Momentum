@@ -77,7 +77,7 @@ fun SmartLogModal(
             verticalArrangement = Arrangement.spacedBy(Spacing.field),
         ) {
             Text(
-                text = "Log Progress",
+                text = "Log progress",
                 style = MaterialTheme.typography.headlineSmall,
             )
 
@@ -145,7 +145,7 @@ fun SmartLogModal(
             )
 
             MomentumButton(
-                text = "Log Progress",
+                text = "Log progress",
                 onClick = {
                     if (isSubmitting) return@MomentumButton
                     val amount = parsedAmount ?: return@MomentumButton

@@ -41,7 +41,7 @@ object ShareUtils {
             type = "text/plain"
             putExtra(Intent.EXTRA_TEXT, text)
         }
-        context.startActivity(Intent.createChooser(intent, "Share Progress"))
+        context.startActivity(Intent.createChooser(intent, "Share progress"))
     }
 
     fun shareWeeklySummary(
@@ -57,6 +57,6 @@ object ShareUtils {
             type = "text/plain"
             putExtra(Intent.EXTRA_TEXT, text)
         }
-        context.startActivity(Intent.createChooser(intent, "Share Weekly Summary"))
+        context.startActivity(Intent.createChooser(intent, "Share weekly summary"))
     }
 }

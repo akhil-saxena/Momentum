@@ -376,7 +376,7 @@ private fun SummaryLine(icon: String, color: androidx.compose.ui.graphics.Color,
  * Where an entry was written. The place can be typed, or filled in from where the phone is,
  * which asks for the phone's approximate location the first time.
  *
- * @param find looks up the name of the current place; null if it cannot be found
+ * @param find looks up the name of the current place, roughly or exactly; null if it cannot be found
  */
 @Composable
 fun PlaceSheet(
@@ -384,26 +384,37 @@ fun PlaceSheet(
     place: String?,
     onDismiss: () -> Unit,
     onSave: (String?) -> Unit,
-    find: suspend () -> String?,
+    find: suspend (exact: Boolean) -> String?,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var text by remember(visible) { mutableStateOf(place.orEmpty()) }
     var finding by remember(visible) { mutableStateOf(false) }
     var failed by remember(visible) { mutableStateOf<String?>(null) }
-    val lookUp = {
+    val lookUp = { exact: Boolean ->
         finding = true
         failed = null
         scope.launch {
-            val found = find()
+            val found = find(exact)
             finding = false
             if (found != null) text = found
             else failed = "Could not find where you are. Check that location is on, or type the place."
         }
         Unit
     }
-    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (granted) lookUp() else failed = "You can still type the place without location access."
+    val askRough = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) lookUp(false) else failed = "You can still type the place without location access."
+    }
+    // Android shows its own choice of precise or approximate when both are asked for.
+    val askExact = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
+        when {
+            result[Manifest.permission.ACCESS_FINE_LOCATION] == true -> lookUp(true)
+            result[Manifest.permission.ACCESS_COARSE_LOCATION] == true -> {
+                lookUp(false)
+                failed = "Only approximate access was allowed, so this is the area and not the street."
+            }
+            else -> failed = "You can still type the place without location access."
+        }
     }
     MomentumBottomSheet(visible = visible, onDismiss = onDismiss) {
         Column(
@@ -421,14 +432,33 @@ fun PlaceSheet(
                 keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Done, capitalization = KeyboardCapitalization.Words),
                 keyboardActions = KeyboardActions(onDone = { onSave(text) }),
             )
-            MomentumChip(
-                selected = false,
-                onClick = { if (PlaceFinder.hasPermission(context)) lookUp() else ask.launch(Manifest.permission.ACCESS_COARSE_LOCATION) },
-                label = if (finding) "Finding where you are\u2026" else "Use where I am now",
-                leadingIcon = AppIcons.resolve("place"),
-            )
+            // Three ways to fill it in: type it, or let the phone say roughly or exactly where it is.
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                MomentumChip(
+                    selected = false,
+                    onClick = {
+                        if (PlaceFinder.hasPermission(context)) lookUp(false)
+                        else askRough.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
+                    },
+                    label = "My area",
+                    leadingIcon = AppIcons.resolve("place"),
+                )
+                MomentumChip(
+                    selected = false,
+                    onClick = {
+                        if (PlaceFinder.hasExactPermission(context)) lookUp(true)
+                        else askExact.launch(
+                            arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION),
+                        )
+                    },
+                    label = "My exact place",
+                    leadingIcon = AppIcons.resolve("navigation"),
+                )
+            }
             Text(
-                failed ?: "Only the name is kept, on this phone. Your position is not stored.",
+                failed ?: if (finding) "Finding where you are\u2026"
+                    else "Your area is the neighbourhood and town; your exact place adds the street. Either way only " +
+                        "the name is kept, on this phone, and your position is not stored. Leave it empty for no place.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

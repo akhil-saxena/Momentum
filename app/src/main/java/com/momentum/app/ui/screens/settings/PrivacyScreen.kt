@@ -44,10 +44,11 @@ fun PrivacyScreen(onBack: () -> Unit) {
                 "any time.",
             "Places in the journal" to
                 "You can add where a journal entry was written. You can type the place, or tap to use " +
-                "where you are. Only then does the app ask your phone for its approximate location, and " +
-                "your phone's own service turns it into a place name such as a neighbourhood and town. " +
-                "The app keeps only that name, on your phone. It does not store your position, does not " +
-                "follow your location, and never sends it to us.",
+                "your area or your exact place. Only then does the app ask your phone for its location, " +
+                "approximate or precise as you chose, and your phone's own service turns it into a place " +
+                "name: a neighbourhood and town, or a street as well. The app keeps only that name, on " +
+                "your phone. It does not store your position, does not follow your location, and never " +
+                "sends it to us.",
             "Journal lock" to
                 "The lock is checked by your phone. The app only learns whether it passed, and never " +
                 "sees or stores your fingerprint, face, PIN or password.",

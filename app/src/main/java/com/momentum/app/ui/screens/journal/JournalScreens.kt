@@ -1,5 +1,7 @@
 package com.momentum.app.ui.screens.journal
 
+import com.momentum.app.ui.theme.LocalWindowLayout
+import com.momentum.app.ui.theme.readingWidth
 import com.momentum.app.ui.components.IconBadge
 import androidx.compose.foundation.background
 import androidx.compose.material3.Icon
@@ -11,7 +13,6 @@ import com.momentum.app.ui.theme.IconSize
 import com.momentum.app.util.PhotoList
 import com.momentum.app.util.TagList
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import com.momentum.app.ui.components.ActionSheet
@@ -21,7 +22,6 @@ import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import com.momentum.app.ui.components.IconLabel
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -50,7 +50,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -224,7 +223,7 @@ fun JournalEditScreen(
         place = draft.place,
         onDismiss = { showPlace = false },
         onSave = { viewModel.setPlace(it); showPlace = false },
-        find = { viewModel.findPlace() },
+        find = { exact -> viewModel.findPlace(exact) },
     )
 }
 
@@ -274,6 +273,8 @@ fun JournalScreen(
     val onThisDay by viewModel.onThisDay.collectAsState()
 
     Scaffold(
+        // On a wide window the journal keeps to a column that is comfortable to read.
+        modifier = if (LocalWindowLayout.current.wide) Modifier.readingWidth() else Modifier,
         // As a page the app shell and the page title take care of the system bars.
         contentWindowInsets = if (onNavigateBack == null) WindowInsets(0, 0, 0, 0) else ScaffoldDefaults.contentWindowInsets,
         topBar = {

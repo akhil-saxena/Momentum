@@ -808,7 +808,7 @@ private fun SceneHeader(
     val darkTheme = MaterialTheme.colorScheme.surface.luminance() < 0.5f
     val textColor = if (darkTheme || timeOfDay.sceneIsDark()) Color(0xFFFFFEF8) else Color(0xFF172E42)
     val height by animateDpAsState(
-        if (folded) 56.dp else 140.dp, spring(dampingRatio = 0.85f, stiffness = 380f), label = "sceneHeight",
+        if (folded) 48.dp else 140.dp, spring(dampingRatio = 0.85f, stiffness = 380f), label = "sceneHeight",
     )
     val greeting = timeOfDay.greeting.lowercase().replaceFirstChar { it.uppercase() }
     // A push up folds the scene down to a strip; a pull down, or a tap on the strip, opens it.

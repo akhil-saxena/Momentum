@@ -76,6 +76,15 @@ Everything you write is stored on your device. Back up to a file or to your own 
 Momentum is built to be quiet: soft colours, gentle sounds and touch feedback you can turn down or off, and a small pixel celebration when you reach a goal.
 ```
 
+## Release notes for 1.3.2 (195/500)
+
+```
+What's new in 1.3.2
+
+• When everything in Tasks, Habits, Goals or Notes is archived, the page now says so
+• Archived tasks can always be opened and brought back, even when no other tasks are left
+```
+
 ## Release notes for 1.3.1 (387/500)
 
 ```

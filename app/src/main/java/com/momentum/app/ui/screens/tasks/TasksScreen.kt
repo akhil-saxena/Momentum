@@ -13,7 +13,9 @@ import androidx.compose.foundation.lazy.staggeredgrid.itemsIndexed
 import com.momentum.app.ui.theme.LocalWindowLayout
 import com.momentum.app.util.Checklist
 import com.momentum.app.ui.sound.Sfx
+import com.momentum.app.ui.components.ARCHIVED_BELOW
 import com.momentum.app.ui.components.ArchiveBar
+import androidx.compose.ui.platform.LocalConfiguration
 import com.momentum.app.ui.theme.parseHexColor
 import com.momentum.app.ui.components.SheetAction
 import com.momentum.app.ui.components.ActionSheet
@@ -190,7 +192,8 @@ fun TasksScreen(
             }
         },
     ) { padding ->
-        if (tasks.isEmpty() && selectedGoalFilter == null) {
+        // Only when there is nothing at all: archived tasks need the list, for the bar that opens them.
+        if (tasks.isEmpty() && archivedTasks.isEmpty() && selectedGoalFilter == null && selectedDateFilter == null) {
             Box(modifier = Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
                 EmptyState(
                     title = "No tasks yet",
@@ -294,13 +297,36 @@ fun TasksScreen(
                     // Cards pad themselves at the screen edge, so pull the two columns back together.
                     horizontalArrangement = Arrangement.spacedBy(Spacing.md - Spacing.screen * 2),
                 ) {
-                    item(span = StaggeredGridItemSpan.FullLine) {
-                        OnboardingTip(
-                            text = "Swipe right when it is done, left to archive",
-                            settingsKey = "tip_tasks_shown",
-                            dismissed = tipDismissed,
-                            onDismiss = { viewModel.dismissTip() },
-                        )
+                    if (filteredTasks.isNotEmpty()) {
+                        item(span = StaggeredGridItemSpan.FullLine) {
+                            OnboardingTip(
+                                text = "Swipe right when it is done, left to archive",
+                                settingsKey = "tip_tasks_shown",
+                                dismissed = tipDismissed,
+                                onDismiss = { viewModel.dismissTip() },
+                            )
+                        }
+                    } else {
+                        item(key = "empty", span = StaggeredGridItemSpan.FullLine) {
+                            Box(
+                                modifier = Modifier
+                                    .height((LocalConfiguration.current.screenHeightDp * 0.55f).dp)
+                                    .padding(horizontal = Spacing.screen),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                EmptyState(
+                                    title = when {
+                                        selectedDateFilter != null -> "No tasks on this day"
+                                        selectedGoalFilter != null -> "All tasks for this goal are archived"
+                                        else -> "All tasks are archived"
+                                    },
+                                    subtitle = if (selectedDateFilter != null) "Clear the date to see the rest" else ARCHIVED_BELOW,
+                                    ctaText = "Add task",
+                                    onCta = { showQuickTask = true },
+                                    icon = AppIcons.resolve(if (selectedDateFilter != null) "check-circle" else "archive"),
+                                )
+                            }
+                        }
                     }
                     // Late tasks, counted among what is listed, with one tap to bring them to today.
                     // A list narrowed to one day has no use for it.

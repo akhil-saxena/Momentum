@@ -62,6 +62,7 @@ import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
@@ -134,7 +135,7 @@ object DockOrder {
 }
 
 private val RowHeight = 56.dp
-private val HandleHeight = 14.dp
+private val HandleHeight = 16.dp
 private val DockShape = RoundedCornerShape(30.dp)
 private val DockOuterBottom = 8.dp
 private val DockInnerBottom = 6.dp
@@ -218,13 +219,27 @@ fun Dock(
                 .padding(horizontal = 16.dp)
                 .padding(bottom = DockOuterBottom)
                 .widthIn(max = 480.dp),
+            contentAlignment = Alignment.TopCenter,
         ) {
+            val toggle = { adding = false; settle(expand.targetValue == 0f) }
+            // The handle is small, so a tap just above the dock counts as a tap on it too.
+            Box(
+                Modifier
+                    .offset(y = (-18).dp)
+                    .size(width = 150.dp, height = 18.dp)
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                        onClick = toggle,
+                    )
+                    .clearAndSetSemantics { },
+            )
             DockFrame(
                 expand = expand.value,
                 handleTint = if (elsewhere && expand.value < 0.5f) MaterialTheme.colorScheme.primary
                     else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f),
                 handleLabel = if (expand.targetValue > 0f) "Hide more pages" else "Show more pages",
-                onHandle = { adding = false; settle(expand.targetValue == 0f) },
+                onHandle = toggle,
                 modifier = Modifier.draggable(
                     state = rememberDraggableState { delta ->
                         scope.launch { expand.snapTo((expand.value - delta / rowPx).coerceIn(0f, 1f)) }

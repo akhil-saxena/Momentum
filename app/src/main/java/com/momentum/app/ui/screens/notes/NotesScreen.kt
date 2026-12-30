@@ -101,7 +101,7 @@ fun NotesScreen(
                 EmptyState(
                     title = "No notes yet",
                     subtitle = "Lists, ideas, things to remember",
-                    ctaText = "Write a Note",
+                    ctaText = "Write a note",
                     onCta = onNewNote,
                     icon = AppIcons.resolve("note"),
                 )

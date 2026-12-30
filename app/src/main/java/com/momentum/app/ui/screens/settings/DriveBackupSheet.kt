@@ -134,7 +134,7 @@ fun DriveBackupSheet(
                 }
 
                 MomentumButton(
-                    text = if (isBackingUp) "Backing up\u2026" else "Backup Now",
+                    text = if (isBackingUp) "Backing up\u2026" else "Back up now",
                     onClick = onBackupNow,
                     enabled = !isBackingUp,
                     loading = isBackingUp,
@@ -192,12 +192,12 @@ fun DriveBackupSheet(
                 }
 
                 MomentumOutlinedButton(
-                    text = "Restore from Backup",
+                    text = "Restore from backup",
                     onClick = onOpenRestore,
                 )
 
                 MomentumTextButton(
-                    text = "Sign Out",
+                    text = "Sign out",
                     onClick = {
                         signInClient.signOut()
                         onSignOut()

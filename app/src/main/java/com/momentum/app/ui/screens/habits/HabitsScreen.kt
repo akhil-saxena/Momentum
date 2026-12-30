@@ -167,7 +167,7 @@ fun HabitsScreen(
                         EmptyState(
                             title = "No habits yet",
                             subtitle = "Small things you want to do most days",
-                            ctaText = "Create a Habit",
+                            ctaText = "Create a habit",
                             onCta = { onNewHabit("habit/new") },
                             icon = AppIcons.resolve("repeat"),
                         )

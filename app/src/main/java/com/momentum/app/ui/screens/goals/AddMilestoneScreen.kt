@@ -61,7 +61,7 @@ fun AddMilestoneScreen(
 
     Scaffold(
         topBar = {
-            MomentumTopBar(title = "Add Milestone", onBack = onNavigateBack)
+            MomentumTopBar(title = "Add milestone", onBack = onNavigateBack)
         },
     ) { padding ->
         Column(
@@ -106,7 +106,7 @@ fun AddMilestoneScreen(
             Spacer(Modifier.weight(1f))
 
             MomentumButton(
-                text = "Create Milestone",
+                text = "Create milestone",
                 enabled = name.isNotBlank(),
                 onClick = {
                     if (name.isBlank()) return@MomentumButton

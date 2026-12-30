@@ -155,7 +155,7 @@ fun EditGoalScreen(
     Scaffold(
         topBar = {
             MomentumTopBar(
-                title = "Edit Goal",
+                title = "Edit goal",
                 onBack = { if (hasChanges) showDiscardDialog = true else onNavigateBack() },
                 actions = {
                     MomentumCircleButton(
@@ -261,7 +261,7 @@ fun EditGoalScreen(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("Smart Planning", style = MaterialTheme.typography.titleSmall)
+                            Text("Smart planning", style = MaterialTheme.typography.titleSmall)
                             Text(
                                 if (planningMode == "smart") "Recalculates daily target based on progress"
                                 else "Fixed daily amount regardless of progress",
@@ -284,7 +284,7 @@ fun EditGoalScreen(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("Rest Days", style = MaterialTheme.typography.titleSmall)
+                            Text("Rest days", style = MaterialTheme.typography.titleSmall)
                             Text("Take days off from your goal", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         Switch(
@@ -423,7 +423,7 @@ fun EditGoalScreen(
                 enabled = saveEnabled,
                 shape = Ui.control,
             ) {
-                Text("Save Changes", style = MaterialTheme.typography.labelLarge)
+                Text("Save changes", style = MaterialTheme.typography.labelLarge)
             }
         }
     }
@@ -517,7 +517,7 @@ fun EditGoalScreen(
             title = "Discard changes?",
             text = "You have unsaved changes that will be lost.",
             confirmText = "Discard",
-            dismissText = "Keep Editing",
+            dismissText = "Keep editing",
             onConfirm = { onNavigateBack() },
             onDismiss = { showDiscardDialog = false },
             isDanger = true,

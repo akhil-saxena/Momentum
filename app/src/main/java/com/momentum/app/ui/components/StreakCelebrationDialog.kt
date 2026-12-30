@@ -93,7 +93,7 @@ fun StreakCelebrationDialog(
                     modifier = Modifier.fillMaxWidth(),
                     shape = Ui.control,
                 ) {
-                    Text("Keep Going!", fontWeight = FontWeight.SemiBold)
+                    Text("Keep going!", fontWeight = FontWeight.SemiBold)
                 }
             }
         }

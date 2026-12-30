@@ -105,7 +105,7 @@ fun LogHistoryScreen(
     Scaffold(
         topBar = {
             MomentumTopBar(
-                title = p?.name ?: "Log History",
+                title = p?.name ?: "Log history",
                 onBack = onNavigateBack,
                 subtitle = "Log history",
                 titleIcon = p?.let { AppIcons.resolve(it.icon) },

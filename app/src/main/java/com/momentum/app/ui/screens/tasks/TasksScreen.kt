@@ -193,7 +193,7 @@ fun TasksScreen(
                 EmptyState(
                     title = "No tasks yet",
                     subtitle = "Add your first task to stay organized",
-                    ctaText = "Add Task",
+                    ctaText = "Add task",
                     onCta = { showQuickTask = true },
                     icon = AppIcons.resolve("check-circle"),
                 )
@@ -260,7 +260,7 @@ fun TasksScreen(
                         EmptyState(
                             title = "No tasks for this goal",
                             subtitle = "Tap another goal or add a task",
-                            ctaText = "Add Task",
+                            ctaText = "Add task",
                             onCta = { showQuickTask = true },
                             icon = AppIcons.resolve("check-circle"),
                         )

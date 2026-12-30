@@ -277,7 +277,7 @@ fun SettingsScreen(
             // ── Reminders ─────────────────────────────────────────
             SettingsSection("Reminders") {
                 SettingsRow(
-                    title = "Daily Reminder", icon = AppIcons.resolve("bell"), iconColor = Hue.Sun,
+                    title = "Daily reminder", icon = AppIcons.resolve("bell"), iconColor = Hue.Sun,
                     subtitle = if (notificationsEnabled) "On" else "Off",
                     checked = notificationsEnabled,
                     onCheckedChange = { enabled ->
@@ -296,7 +296,7 @@ fun SettingsScreen(
                 if (notificationsEnabled) {
                     Div()
                     SettingsRow(
-                        title = "Reminder Time", icon = AppIcons.resolve("clock"), iconColor = Hue.Sun,
+                        title = "Reminder time", icon = AppIcons.resolve("clock"), iconColor = Hue.Sun,
                         subtitle = formatTime(reminderHour, reminderMinute),
                         onClick = { showTimePicker = true },
                         showChevron = true,
@@ -304,7 +304,7 @@ fun SettingsScreen(
                 }
                 Div()
                 SettingsRow(
-                    title = "Task Due Alerts", icon = AppIcons.resolve("alarm"), iconColor = Hue.Sun,
+                    title = "Task due alerts", icon = AppIcons.resolve("alarm"), iconColor = Hue.Sun,
                     subtitle = if (taskAlertsEnabled) "On" else "Off",
                     checked = taskAlertsEnabled,
                     onCheckedChange = { viewModel.setTaskAlertsEnabled(it) },
@@ -319,7 +319,7 @@ fun SettingsScreen(
                 }
                 Div()
                 SettingsRow(
-                    title = "Journal Reminder", icon = AppIcons.resolve("journal"), iconColor = Hue.Journal,
+                    title = "Journal reminder", icon = AppIcons.resolve("journal"), iconColor = Hue.Journal,
                     subtitle = if (journalReminder) "On days with no entry yet" else "Off",
                     checked = journalReminder,
                     onCheckedChange = { enabled ->
@@ -334,7 +334,7 @@ fun SettingsScreen(
                 if (journalReminder) {
                     Div()
                     SettingsRow(
-                        title = "Journal Reminder Time", icon = AppIcons.resolve("clock"), iconColor = Hue.Journal,
+                        title = "Journal reminder time", icon = AppIcons.resolve("clock"), iconColor = Hue.Journal,
                         subtitle = formatTime(journalReminderMinutes / 60, journalReminderMinutes % 60),
                         onClick = { showJournalTimePicker = true },
                         showChevron = true,
@@ -566,7 +566,7 @@ fun SettingsScreen(
         MomentumDialog(
             title = "Are you sure?",
             text = "All your data will be permanently erased. This cannot be reversed.",
-            confirmText = "Delete Everything",
+            confirmText = "Delete everything",
             dismissText = "Cancel",
             onConfirm = { viewModel.executeDeleteAll() },
             onDismiss = { viewModel.cancelDelete() },

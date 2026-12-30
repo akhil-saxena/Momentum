@@ -89,7 +89,7 @@ fun TaskDetailSheet(
                 .padding(start = Spacing.sheet, end = Spacing.sheet, top = Spacing.xs, bottom = Spacing.sheet),
             verticalArrangement = Arrangement.spacedBy(Spacing.field),
         ) {
-            Text(if (readOnly) "Task Details" else "Edit Task", style = MaterialTheme.typography.headlineSmall)
+            Text(if (readOnly) "Task details" else "Edit task", style = MaterialTheme.typography.headlineSmall)
 
             // Title
             if (readOnly) {
@@ -239,7 +239,7 @@ fun TaskDetailSheet(
                     modifier = Modifier.fillMaxWidth(),
                     colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
                 ) {
-                    Text("Delete Task")
+                    Text("Delete task")
                 }
             }
 

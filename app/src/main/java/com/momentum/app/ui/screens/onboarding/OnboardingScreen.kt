@@ -44,9 +44,9 @@ private data class OnboardingPage(
  *
  * Presents three swipeable pages introducing the app's core value propositions,
  * with animated content transitions, page indicator dots, a skip button, and
- * a "Get Started" button on the final page.
+ * a "Get started" button on the final page.
  *
- * @param onComplete called when the user taps "Get Started" or "Skip".
+ * @param onComplete called when the user taps "Get started" or "Skip".
  */
 @Composable
 fun OnboardingScreen(onComplete: () -> Unit) {
@@ -65,7 +65,7 @@ fun OnboardingScreen(onComplete: () -> Unit) {
                 subtitle = "Goals count towards a finish line. Habits are done most days.",
             ),
             OnboardingPage(
-                icon = AppIcons.resolve("check-square"),
+                icon = AppIcons.resolve("check-circle"),
                 color = Hue.Sky,
                 title = "Tasks and notes",
                 subtitle = "Write down what needs doing, and anything worth remembering",

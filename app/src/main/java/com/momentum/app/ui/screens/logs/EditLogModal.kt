@@ -56,7 +56,7 @@ fun EditLogModal(
                 .padding(start = Spacing.sheet, end = Spacing.sheet, top = Spacing.xs, bottom = Spacing.sheet),
             verticalArrangement = Arrangement.spacedBy(Spacing.field),
         ) {
-            Text("Edit Log", style = MaterialTheme.typography.headlineSmall)
+            Text("Edit log", style = MaterialTheme.typography.headlineSmall)
 
             MomentumTextField(
                 value = amountText,
@@ -94,7 +94,7 @@ fun EditLogModal(
                     colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Text("Delete Log")
+                    Text("Delete log")
                 }
                 if (showDeleteConfirm) {
                     AlertDialog(

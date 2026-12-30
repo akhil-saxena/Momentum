@@ -28,7 +28,7 @@ Android dependencies, making the core algorithms trivially unit-testable.
            │
 ┌──────────▼──────────────────────────────────────────────────────┐
 │                      Data Layer                                  │
-│  Room Database (SQLite) · 8 entities · 7 DAOs                   │
+│  Room Database (SQLite) · 12 entities · 10 DAOs                  │
 │  Migrations · kotlinx-serialization for backup                  │
 └─────────────────────────────────────────────────────────────────┘
 ```
@@ -109,7 +109,7 @@ trivially testable and reusable.
 
 ### Data Layer (`data/`)
 
-**Room Database** (`MomentumDatabase`) with schema version 6 and 12 entities:
+**Room Database** (`MomentumDatabase`) with schema version 7 and 12 entities:
 
 | Entity | Table | Purpose |
 |--------|-------|---------|
@@ -128,7 +128,7 @@ trivially testable and reusable.
 
 **Migrations** are defined inline in `MomentumDatabase` for schema evolution
 (timer sessions + settings tables, `confettiShown`, `archivedAt`, performance indices, then habits, notes and the journal).
-The complete 1→6 chain is registered in `DatabaseModule`; destructive fallback is used
+The complete 1→7 chain is registered in `DatabaseModule`; destructive fallback is used
 only on downgrade. Schemas are exported to `app/schemas/` so migrations are validated
 against the real DDL.
 
@@ -140,7 +140,7 @@ against the real DDL.
 
 Hilt provides two modules:
 
-- **`DatabaseModule`** — Singleton Room database instance + all 7 DAOs
+- **`DatabaseModule`** — Singleton Room database instance + all 10 DAOs
 - **`BackupModule`** — `GoogleDriveRepository` (requires `Context` for Google API client)
 
 ## Background Work
@@ -176,13 +176,15 @@ carry the item's own icon and colour as a badge, and their buttons ("Mark done",
 
 ## Widgets (`widget/`)
 
-Six home screen widgets. All but the quote widget are classic `AppWidgetProvider` +
+Eight home screen widgets. All but the quote widget are classic `AppWidgetProvider` +
 `RemoteViews` implementations; `QuoteWidget` uses **Jetpack Glance**.
 
 | Widget | Shows |
 |--------|-------|
 | `GoalDetailsWidget` | Scrollable list of active goals with progress (`GoalListService`) |
 | `TasksWidget` | Scrollable task list with tap-to-complete checkboxes (`TaskListService`) |
+| `HabitsWidget` | The day's habits, to check in from the home screen |
+| `NotesWidget` | Your notes |
 | `LogProgressWidget` | One configured goal + a quick-log button |
 | `QuickActionsWidget` | "Log progress" and "New task" shortcuts |
 | `QuickTaskWidget` | Single "New task" button |
@@ -242,8 +244,8 @@ task from `TasksWidget` — goes through `DatabaseEntryPoint` inside `goAsync()`
 
 ## Changing the data model
 
-The database is at schema version 6. Once a build with version 6 is released, that version
-is frozen: existing installs hold data in exactly that shape.
+The database is at schema version 7. A released version is frozen: existing installs hold
+data in exactly that shape.
 
 - **Any change to an entity needs a new version.** Raise `version` in `MomentumDatabase`,
   write `MIGRATION_n_(n+1)`, register it in `DatabaseModule`, and commit the schema file
@@ -260,23 +262,12 @@ is frozen: existing installs hold data in exactly that shape.
 
 ## Testing Strategy
 
-```
-app/src/test/
-├── engine/
-│   ├── DailyTargetEngineTest.kt   # Adaptive target computation
-│   ├── StreakEngineTest.kt        # Streak calculation with rest days
-│   ├── BadgeEngineTest.kt         # Badge earning and progress
-│   ├── MilestoneEngineTest.kt     # Milestone detection
-│   ├── HabitEngineTest.kt         # Habit schedules, streaks, completion rate
-│   └── AnalyticsEngineTest.kt     # Scores, trends, insights, goal strength
-├── data/repository/
-│   └── TaskRecurrenceTest.kt      # Recurrence scheduling logic
-├── util/
-│   └── ExportUtilsTest.kt         # CSV escaping + backup-file validation
-└── ui/
-    ├── theme/AppIconsTest.kt      # Icon name resolution
-    └── animation/MotionPresetsTest.kt
-```
+| Folder in `app/src/test` | What it covers |
+|---|---|
+| `engine/` | Daily targets, streaks, badges, milestones, habits, journal, weekly review, analytics, sun and moon |
+| `data/` | Task recurrence, and migrations checked against the exported schemas |
+| `util/` | Backups (including old ones), exports, checklists, note formatting, ordering, dates and reminders |
+| `ui/`, `widget/` | Icon names, motion presets and widget notes |
 
 The engine layer is the most heavily tested because it contains the core
 business rules. Tests run on the JVM with no Android emulator required.
@@ -299,6 +290,6 @@ business rules. Tests run on the JVM with no Android emulator required.
 | Serialization | kotlinx-serialization | 1.7.3 |
 | Cloud Sync | Google Drive API | v3 |
 | Auth | Google Sign-In | 21.0.0 |
-| Build | Gradle (KTS) | 8.7.3 |
+| Build | Gradle (KTS), Android Gradle Plugin | 8.7.3 |
 | Min SDK | 26 (Android 8.0) | — |
-| Target SDK | 35 | — |
+| Target SDK | 36 (Android 16) | — |

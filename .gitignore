@@ -1,25 +1,30 @@
-*.iml
-.gradle
-/local.properties
-/.idea
-.DS_Store
-/build
-/captures
-.externalNativeBuild
-.cxx
-local.properties
-/app/build
-.superpowers/
-momentum-release.jks
-keystore.properties
+# Build output
+.gradle/
+.kotlin/
+build/
+captures/
+.externalNativeBuild/
+.cxx/
 *.apk
-app/google-services.json
+*.aab
+*.idsig
 
 # Built release files for upload
 /release/
 
-# Scratch checkouts made by tooling
-.claude/worktrees/
+# This machine only
+local.properties
+.idea/
+*.iml
+.DS_Store
 
-# Firebase CLI deploy cache
+# Signing and service files, never committed. See the .example files.
+*.jks
+*.keystore
+keystore.properties
+app/google-services.json
+
+# Tools
 .firebase/
+.claude/
+.superpowers/

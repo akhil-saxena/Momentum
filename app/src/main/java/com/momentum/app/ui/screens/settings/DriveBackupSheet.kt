@@ -55,6 +55,8 @@ fun DriveBackupSheet(
     onBackupNow: () -> Unit,
     onSyncTimeChanged: (Int, Int) -> Unit,
     onOpenRestore: () -> Unit,
+    onSaveFile: () -> Unit = {},
+    onRestoreFile: () -> Unit = {},
 ) {
     val context = LocalContext.current
 
@@ -82,7 +84,8 @@ fun DriveBackupSheet(
                 signInError = "Sign-in failed: ${e.message}"
             }
         } else {
-            signInError = "Sign-in cancelled (code: ${result.resultCode})"
+            // Google reports a refusal as a cancelled result and puts the reason inside it.
+            signInError = signInFailure(result.data)
         }
     }
 
@@ -93,7 +96,8 @@ fun DriveBackupSheet(
                 .padding(start = Spacing.sheet, end = Spacing.sheet, top = Spacing.xs, bottom = Spacing.sheet),
             verticalArrangement = Arrangement.spacedBy(Spacing.field),
         ) {
-            Text("Google Drive Backup", style = MaterialTheme.typography.headlineSmall)
+            Text("Backup and restore", style = MaterialTheme.typography.headlineSmall)
+            Text("Google Drive", style = MaterialTheme.typography.titleMedium)
 
             if (driveEmail == null) {
                 // Not signed in
@@ -202,8 +206,38 @@ fun DriveBackupSheet(
                 )
             }
 
+            // A file on this phone: no account needed, and a way to move data by hand.
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            Text("A file on this phone", style = MaterialTheme.typography.titleMedium)
+            Text(
+                "Save everything to a file you can keep or send, or restore from one.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            MomentumOutlinedButton(text = "Save a backup file", onClick = onSaveFile)
+            MomentumTextButton(text = "Restore from a file", onClick = onRestoreFile, modifier = Modifier.fillMaxWidth())
+
             Spacer(Modifier.height(Spacing.lg))
         }
+    }
+}
+
+/**
+ * Turns a failed Google sign-in into something a person can act on. A plain cancel says
+ * nothing; a refusal names its cause.
+ */
+private fun signInFailure(data: android.content.Intent?): String? {
+    val code = runCatching {
+        GoogleSignIn.getSignedInAccountFromIntent(data).getResult(com.google.android.gms.common.api.ApiException::class.java)
+        null
+    }.getOrElse { (it as? com.google.android.gms.common.api.ApiException)?.statusCode }
+    return when (code) {
+        // The user backed out of the account picker.
+        null, 12501 -> null
+        10 -> "Google does not recognise this copy of the app (error 10). Its signing key has not been registered for Google sign-in yet."
+        7 -> "No connection. Check the internet and try again."
+        12502 -> "A sign-in is already in progress."
+        else -> "Google sign-in failed (error $code)."
     }
 }
 

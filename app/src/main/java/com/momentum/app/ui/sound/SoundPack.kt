@@ -69,3 +69,11 @@ enum class SoundPack(val label: String, val sounds: Map<SoundEvent, Int>) {
         SoundEvent.MILESTONE_HIT to R.raw.mechanical_milestone_hit,
     ));
 }
+
+/** A few words on how the pack sounds, for the place where one is chosen. */
+val SoundPack.blurb: String
+    get() = when (this) {
+        SoundPack.SOFT -> "Rounded and quiet, like a soft chime"
+        SoundPack.PLAYFUL -> "Brighter and bouncier"
+        SoundPack.MECHANICAL -> "Short clicks, like keys and switches"
+    }

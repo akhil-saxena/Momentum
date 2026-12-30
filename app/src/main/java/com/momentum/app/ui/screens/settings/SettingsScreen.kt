@@ -1,5 +1,9 @@
 package com.momentum.app.ui.screens.settings
 
+import com.momentum.app.ui.components.Choice
+import com.momentum.app.ui.components.ChoiceSheet
+import com.momentum.app.ui.components.MomentumDialog
+import com.momentum.app.util.Haptics
 import com.momentum.app.ui.sound.Sfx
 import com.momentum.app.ui.theme.WeekStart
 import com.momentum.app.util.JournalLock
@@ -43,7 +47,6 @@ import androidx.compose.ui.unit.dp
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.momentum.app.ui.components.MomentumDialog
 import com.momentum.app.ui.components.MomentumDivider
 import com.momentum.app.ui.components.MomentumIconButton
 import com.momentum.app.ui.theme.raised
@@ -53,8 +56,8 @@ import com.momentum.app.ui.theme.Radius
 import com.momentum.app.ui.theme.Spacing
 import com.momentum.app.ui.sound.SoundEvent
 import com.momentum.app.ui.sound.SoundPack
+import com.momentum.app.ui.sound.blurb
 import com.momentum.app.util.Analytics
-import com.momentum.app.util.Haptics
 
 /**
  * Settings screen providing theme selection, daily reminder configuration, task alert toggles,
@@ -112,7 +115,20 @@ fun SettingsScreen(
     val midnightUnlocked by viewModel.midnightUnlocked.collectAsStateWithLifecycle()
 
     val context = LocalContext.current
+    val themeChoices = buildList {
+        add(Choice("system", "System", "Follows your phone"))
+        add(Choice("light", "Light"))
+        add(Choice("dark", "Dark"))
+        if (midnightUnlocked) add(Choice("midnight", "Midnight", "True black, for OLED screens"))
+    }
     var showTimePicker by remember { mutableStateOf(false) }
+    var showThemeSheet by remember { mutableStateOf(false) }
+    var showWeekSheet by remember { mutableStateOf(false) }
+    var showSoundSheet by remember { mutableStateOf(false) }
+    var showHapticSheet by remember { mutableStateOf(false) }
+    var showLeadSheet by remember { mutableStateOf(false) }
+    var showMidnightUnlocked by remember { mutableStateOf(false) }
+    val hapticLevel by viewModel.hapticLevel.collectAsStateWithLifecycle()
     var showDriveSheet by remember { mutableStateOf(false) }
     var showRestoreSheet by remember { mutableStateOf(false) }
 
@@ -154,29 +170,19 @@ fun SettingsScreen(
                 .padding(horizontal = Spacing.screen, vertical = Spacing.lg),
             verticalArrangement = Arrangement.spacedBy(Spacing.xxl),
         ) {
-            // ── Preferences ──────────────────────────────────────
-            SettingsSection("Preferences") {
-                // Theme — segmented button style
-                SettingsRow(title = "Theme", icon = AppIcons.resolve("palette"), iconColor = Hue.Grape)
-                val themes = buildList {
-                    add("light" to "Light")
-                    add("system" to "System")
-                    add("dark" to "Dark")
-                    if (midnightUnlocked) add("midnight" to "Midnight")
-                }
-                MomentumSegmented(
-                    options = themes,
-                    selected = themeMode,
-                    onSelect = { viewModel.setThemeMode(it) },
-                    modifier = Modifier.padding(horizontal = Spacing.lg).padding(bottom = Spacing.md),
+            // ── Appearance ───────────────────────────────────────
+            // Each choice is one line with its current value; tapping it opens the options.
+            SettingsSection("Appearance") {
+                SettingsRow(
+                    title = "Theme", icon = AppIcons.resolve("palette"), iconColor = Hue.Grape,
+                    value = themeChoices.firstOrNull { it.value == themeMode }?.label,
+                    onClick = { showThemeSheet = true },
                 )
                 Div()
-                SettingsRow(title = "Week starts on", icon = AppIcons.resolve("calendar"), iconColor = Hue.Grape)
-                MomentumSegmented(
-                    options = listOf(WeekStart.SUNDAY to "Sunday", WeekStart.MONDAY to "Monday"),
-                    selected = weekStart,
-                    onSelect = { viewModel.setWeekStart(it) },
-                    modifier = Modifier.padding(horizontal = Spacing.lg).padding(bottom = Spacing.md),
+                SettingsRow(
+                    title = "Week starts on", icon = AppIcons.resolve("calendar"), iconColor = Hue.Grape,
+                    value = if (weekStart == WeekStart.MONDAY) "Monday" else "Sunday",
+                    onClick = { showWeekSheet = true },
                 )
                 Div()
                 // Sound toggle
@@ -192,15 +198,11 @@ fun SettingsScreen(
                     onCheckedChange = { viewModel.setSoundEnabled(it) },
                 )
                 if (soundEnabled) {
-                    // Sound pack — same segmented style as theme
-                    MomentumSegmented(
-                        options = SoundPack.entries.map { it to it.label },
-                        selected = soundPack,
-                        onSelect = {
-                            viewModel.setSoundPack(it)
-                            viewModel.soundManager.play(SoundEvent.HABIT_DONE)
-                        },
-                        modifier = Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.xs),
+                    Div()
+                    SettingsRow(
+                        title = "Sound style", icon = AppIcons.resolve("music"), iconColor = Hue.Berry,
+                        value = soundPack.label,
+                        onClick = { showSoundSheet = true },
                     )
                     // Volume, with quiet and loud marks so the slider explains itself
                     Row(
@@ -251,6 +253,13 @@ fun SettingsScreen(
                         )
                     }
                 }
+                Div()
+                SettingsRow(
+                    title = "Touch feedback", icon = AppIcons.resolve("vibration"), iconColor = Hue.Berry,
+                    subtitle = "Only when something is done, picked up or deleted",
+                    value = hapticLevel.label,
+                    onClick = { showHapticSheet = true },
+                )
             }
 
             // ── Reminders ─────────────────────────────────────────
@@ -284,16 +293,16 @@ fun SettingsScreen(
                 Div()
                 SettingsRow(
                     title = "Task Due Alerts", icon = AppIcons.resolve("alarm"), iconColor = Hue.Sun,
-                    subtitle = if (taskAlertsEnabled) formatLeadTime(taskAlertLeadMinutes) + " before" else "Off",
+                    subtitle = if (taskAlertsEnabled) "On" else "Off",
                     checked = taskAlertsEnabled,
                     onCheckedChange = { viewModel.setTaskAlertsEnabled(it) },
                 )
                 if (taskAlertsEnabled) {
-                    MomentumSegmented(
-                        options = listOf(5 to "5 min", 30 to "30 min", 60 to "1 hr", 360 to "6 hr"),
-                        selected = taskAlertLeadMinutes,
-                        onSelect = { viewModel.setTaskAlertLeadMinutes(it) },
-                        modifier = Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.xs).padding(bottom = Spacing.md),
+                    Div()
+                    SettingsRow(
+                        title = "Alert me", icon = AppIcons.resolve("clock"), iconColor = Hue.Sun,
+                        value = formatLeadTime(taskAlertLeadMinutes) + " before",
+                        onClick = { showLeadSheet = true },
                     )
                 }
                 Div()
@@ -357,40 +366,12 @@ fun SettingsScreen(
             }
 
             // ── Data ──────────────────────────────────────────────
-            SettingsSection("Data") {
+            SettingsSection("Backup") {
                 SettingsRow(
-                    title = "Cloud Sync", icon = AppIcons.resolve("cloud"), iconColor = Hue.Sky,
-                    subtitle = if (driveEmail != null) {
-                        "$driveEmail \u00B7 ${formatTime(syncHour, syncMinute)}"
-                    } else {
-                        "Not connected"
-                    },
+                    title = "Backup and restore", icon = AppIcons.resolve("cloud"), iconColor = Hue.Sky,
+                    subtitle = driveEmail?.let { "Google Drive \u00B7 daily at ${formatTime(syncHour, syncMinute)}" }
+                        ?: "To Google Drive, or to a file",
                     onClick = { showDriveSheet = true },
-                    showChevron = true,
-                )
-                Div()
-                SettingsRow(
-                    title = "Export", icon = AppIcons.resolve("upload"), iconColor = Hue.Sky,
-                    subtitle = "Save a local backup",
-                    onClick = {
-                        
-                        viewModel.exportJsonBackup(context) { intent ->
-                            context.startActivity(android.content.Intent.createChooser(intent, "Save Backup"))
-                        }
-                    },
-                    showChevron = true,
-                )
-                Div()
-                SettingsRow(
-                    title = "Import", icon = AppIcons.resolve("download"), iconColor = Hue.Sky,
-                    subtitle = "Restore from a backup",
-                    onClick = {
-                        
-                        // A zip from this version, or a JSON backup from an earlier one.
-                        importLauncher.launch(
-                            arrayOf("application/zip", "application/x-zip-compressed", "application/json", "application/octet-stream"),
-                        )
-                    },
                     showChevron = true,
                 )
             }
@@ -411,7 +392,7 @@ fun SettingsScreen(
                         if (tapCount >= 3 && !midnightUnlocked) {
                             Haptics.done(); Sfx.play(SoundEvent.CREATED)
                             viewModel.unlockMidnight()
-                            Toast.makeText(context, "\uD83C\uDF19 Midnight theme unlocked!", Toast.LENGTH_LONG).show()
+                            showMidnightUnlocked = true
                         }
                     },
                 )
@@ -432,7 +413,7 @@ fun SettingsScreen(
                     title = "Rate this app", icon = AppIcons.resolve("star"), iconColor = Hue.Teal,
                     onClick = {
                         context.startActivity(
-                            Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=com.momentum.app"))
+                            Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=${context.packageName}"))
                         )
                     },
                     showChevron = true,
@@ -441,11 +422,15 @@ fun SettingsScreen(
                 SettingsRow(
                     title = "Send Feedback", icon = AppIcons.resolve("mail"), iconColor = Hue.Teal,
                     onClick = {
-                        val emailIntent = Intent(Intent.ACTION_SENDTO).apply {
-                            data = Uri.parse("mailto:feedback@momentum-app.com")
-                            putExtra(Intent.EXTRA_SUBJECT, "Momentum App Feedback")
+                        // Straight to a new email in the user's mail app, with the version filled in.
+                        val email = Intent(Intent.ACTION_SENDTO).apply {
+                            data = Uri.parse("mailto:")
+                            putExtra(Intent.EXTRA_EMAIL, arrayOf(FEEDBACK_EMAIL))
+                            putExtra(Intent.EXTRA_SUBJECT, "Momentum feedback (v${com.momentum.app.BuildConfig.VERSION_NAME})")
                         }
-                        context.startActivity(Intent.createChooser(emailIntent, "Send Feedback"))
+                        runCatching { context.startActivity(email) }.onFailure {
+                            Toast.makeText(context, "No email app found. Write to $FEEDBACK_EMAIL", Toast.LENGTH_LONG).show()
+                        }
                     },
                     showChevron = true,
                 )
@@ -465,6 +450,53 @@ fun SettingsScreen(
 
             Spacer(Modifier.height(Spacing.sm))
         }
+    }
+
+    // ── Choices ───────────────────────────────────────────────────────
+    ChoiceSheet(
+        visible = showThemeSheet, title = "Theme", options = themeChoices, selected = themeMode,
+        onSelect = { viewModel.setThemeMode(it) }, onDismiss = { showThemeSheet = false },
+    )
+    ChoiceSheet(
+        visible = showWeekSheet, title = "Week starts on",
+        options = listOf(Choice(WeekStart.SUNDAY, "Sunday"), Choice(WeekStart.MONDAY, "Monday")),
+        selected = weekStart,
+        onSelect = { viewModel.setWeekStart(it) }, onDismiss = { showWeekSheet = false },
+    )
+    ChoiceSheet(
+        visible = showSoundSheet, title = "Sound style",
+        hint = "Tap one to hear it",
+        options = SoundPack.entries.map { Choice(it, it.label, it.blurb) },
+        selected = soundPack,
+        // Play a short run of the pack's sounds, so the choice is heard rather than guessed.
+        onSelect = { viewModel.setSoundPack(it); viewModel.previewSounds() },
+        onDismiss = { showSoundSheet = false },
+        closeOnSelect = false,
+    )
+    ChoiceSheet(
+        visible = showHapticSheet, title = "Touch feedback",
+        hint = "Tap one to feel it. Nothing is felt while the phone is on silent.",
+        options = Haptics.Level.entries.map { Choice(it, it.label) },
+        selected = hapticLevel,
+        onSelect = { viewModel.setHapticLevel(it) },
+        onDismiss = { showHapticSheet = false },
+        closeOnSelect = false,
+    )
+    ChoiceSheet(
+        visible = showLeadSheet, title = "Alert me before a task is due",
+        options = listOf(5, 30, 60, 360).map { Choice(it, formatLeadTime(it) + " before") },
+        selected = taskAlertLeadMinutes,
+        onSelect = { viewModel.setTaskAlertLeadMinutes(it) }, onDismiss = { showLeadSheet = false },
+    )
+    if (showMidnightUnlocked) {
+        MomentumDialog(
+            title = "Midnight theme unlocked",
+            text = "You found it. Midnight is a true-black theme that suits OLED screens, now listed under Theme.",
+            confirmText = "Use it now",
+            dismissText = "Later",
+            onConfirm = { viewModel.setThemeMode("midnight"); showMidnightUnlocked = false },
+            onDismiss = { showMidnightUnlocked = false },
+        )
     }
 
     // ── Time picker ───────────────────────────────────────────────────
@@ -548,6 +580,17 @@ fun SettingsScreen(
         onSignOut = { viewModel.signOut() },
         onBackupNow = { Haptics.done(); Sfx.play(SoundEvent.CREATED); viewModel.backupNow() },
         onSyncTimeChanged = { h, m -> viewModel.setSyncTime(h, m) },
+        onSaveFile = {
+            viewModel.exportJsonBackup(context) { intent ->
+                context.startActivity(android.content.Intent.createChooser(intent, "Save backup"))
+            }
+        },
+        onRestoreFile = {
+            // A zip from this version, or a JSON backup from an earlier one.
+            importLauncher.launch(
+                arrayOf("application/zip", "application/x-zip-compressed", "application/json", "application/octet-stream"),
+            )
+        },
         onOpenRestore = {
             showDriveSheet = false
             showRestoreSheet = true
@@ -568,6 +611,9 @@ fun SettingsScreen(
 }
 
 
+
+/** Where feedback goes; the same address the privacy policy gives. */
+internal const val FEEDBACK_EMAIL = "akhilssaxena@gmail.com"
 
 // ── Components ────────────────────────────────────────────────────────
 
@@ -670,6 +716,8 @@ private fun SettingsRow(
     checked: Boolean? = null,
     onCheckedChange: ((Boolean) -> Unit)? = null,
     showChevron: Boolean = false,
+    /** The current choice, shown at the end of the row; the row then opens its options. */
+    value: String? = null,
 ) {
     Row(
         modifier = Modifier
@@ -701,6 +749,16 @@ private fun SettingsRow(
             Spacer(Modifier.width(Spacing.sm))
             // The row handles the tap; the switch only shows the state.
             Switch(checked = checked, onCheckedChange = null, colors = momentumSwitchColors())
+        } else if (value != null) {
+            Spacer(Modifier.width(Spacing.sm))
+            Text(value, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
+            Spacer(Modifier.width(Spacing.xs))
+            Icon(
+                AppIcons.resolve("chevron-right"),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(IconSize.sm),
+            )
         } else if (showChevron) {
             Icon(
                 AppIcons.resolve("chevron-right"),

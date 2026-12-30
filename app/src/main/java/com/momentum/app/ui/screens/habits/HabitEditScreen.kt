@@ -345,7 +345,7 @@ fun HabitEditScreen(
     if (showDelete) {
         MomentumDialog(
             title = "Delete '$name'?",
-            text = "The habit and its whole history will be removed. This cannot be undone.",
+            text = "The habit and its whole history will be removed.",
             confirmText = "Delete",
             dismissText = "Cancel",
             onConfirm = { Haptics.warn(); Sfx.play(SoundEvent.DELETED); showDelete = false; viewModel.delete(onRemoved) },

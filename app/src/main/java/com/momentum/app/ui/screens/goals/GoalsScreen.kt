@@ -253,7 +253,7 @@ fun GoalsScreen(
                                                 scope.launch {
                                                     val result = snackbarHostState.showSnackbar(
                                                         message = "Goal archived",
-                                                        actionLabel = "UNDO",
+                                                        actionLabel = "Undo",
                                                         duration = SnackbarDuration.Short,
                                                     )
                                                     if (result == SnackbarResult.ActionPerformed) {
@@ -344,7 +344,7 @@ fun GoalsScreen(
             title = { Text("Remove '$deleteName'?") },
             text = {
                 Text(if (isAlreadyArchived) {
-                    "This goal is archived. Delete it permanently along with all logs, tasks, and milestones?"
+                    "This goal is archived. Delete it along with all its logs, tasks and milestones?"
                 } else {
                     "Choose what to do with this goal and its data."
                 })
@@ -353,8 +353,8 @@ fun GoalsScreen(
                 TextButton(
                     onClick = {
                         Haptics.warn(); Sfx.play(SoundEvent.DELETED)
+                        // The undo bar says "Goal deleted" and offers to put it back.
                         viewModel.deleteProject(deleteId)
-                        Toast.makeText(context, "Goal deleted permanently", Toast.LENGTH_SHORT).show()
                         showDeleteDialog = false
                         projectToDelete = null
                         archivedProjectToDelete = null

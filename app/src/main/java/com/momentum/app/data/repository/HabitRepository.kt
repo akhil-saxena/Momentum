@@ -76,6 +76,26 @@ class HabitRepository @Inject constructor(
         habitDao.deleteHabit(id)
     }
 
+    /**
+     * Deletes the habit and hands back the habit with its history, so the delete can be undone
+     * with [restore].
+     *
+     * @return what was deleted, or null if there was no such habit.
+     */
+    suspend fun deleteForUndo(id: String): DeletedHabit? {
+        val habit = habitDao.getById(id) ?: return null
+        val deleted = DeletedHabit(habit, habitDao.getLogsFor(id))
+        delete(id)
+        return deleted
+    }
+
+    /** Puts a deleted habit back as it was: same id, every day of its history, and its reminder. */
+    suspend fun restore(deleted: DeletedHabit) {
+        habitDao.upsert(deleted.habit)
+        deleted.logs.forEach { habitDao.upsertLog(it) }
+        reminders.schedule(deleted.habit)
+    }
+
     /** Sets the count for one day, clamped to 0..target. */
     suspend fun setCount(habit: HabitEntity, date: String, count: Int) {
         val clamped = count.coerceIn(0, habit.targetCount)
@@ -101,3 +121,6 @@ class HabitRepository @Inject constructor(
         ids.forEachIndexed { index, id -> habitDao.setSortOrder(id, index + 1) }
     }
 }
+
+/** A habit and its whole history, held for the few seconds its delete can be undone. */
+data class DeletedHabit(val habit: HabitEntity, val logs: List<HabitLogEntity>)

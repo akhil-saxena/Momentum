@@ -122,6 +122,11 @@ import com.momentum.app.ui.theme.IconSize
 import com.momentum.app.ui.theme.Spacing
 import com.momentum.app.util.DateUtils
 import com.momentum.app.util.Haptics
+import com.momentum.app.util.TaskReschedule
+import com.momentum.app.ui.screens.journal.LocalJournalLocked
+import com.momentum.app.ui.components.OverdueRow
+import com.momentum.app.ui.components.ActionSheet
+import com.momentum.app.ui.components.SheetAction
 import com.momentum.app.util.TimeOfDay
 import com.momentum.app.util.formatNum
 import java.time.LocalDate
@@ -175,6 +180,10 @@ fun TodayScreen(
         snapshotFlow { listState.layoutInfo.totalItemsCount }.collect { if (!dragged) listState.scrollToItem(0) }
     }
     var selectedTask by remember { mutableStateOf<TaskEntity?>(null) }
+    var longPressedTask by remember { mutableStateOf<TaskEntity?>(null) }
+    var longPressedHabit by remember { mutableStateOf<HabitItem?>(null) }
+    var longPressedGoal by remember { mutableStateOf<ProjectDashboardItem?>(null) }
+    var journalMenu by remember { mutableStateOf(false) }
     var loggingGoal by remember { mutableStateOf<ProjectDashboardItem?>(null) }
 
     LaunchedEffect(openNewTask) {
@@ -197,6 +206,9 @@ fun TodayScreen(
     val scope = rememberCoroutineScope()
     val isToday = selectedDate == today
     val visibleTasks = if (showTasks) tasks else emptyList()
+    val overdueIds = remember(visibleTasks, today) {
+        TaskReschedule.overdue(visibleTasks.map { it.task }, today).map { it.id }
+    }
     val visibleGoals = if (showGoals) goals else emptyList()
     val visibleHabits = if (showHabits) habits else emptyList()
     val isFuture = DateUtils.isAfter(selectedDate, today)
@@ -343,6 +355,7 @@ fun TodayScreen(
                             prompt = if (isToday) "How was today?" else "How was the day?",
                             onClick = { onNavigateToJournal(selectedDate) },
                             modifier = Modifier.padding(bottom = Spacing.lg),
+                            onLongClick = { Haptics.pickup(); journalMenu = true },
                         )
                     }
                 }
@@ -358,6 +371,19 @@ fun TodayScreen(
                     ),
                     verticalArrangement = Arrangement.spacedBy(Spacing.cardGap),
                 ) {
+                    // Late tasks ride along on today's list; one tap brings them all to today.
+                    if (isToday && overdueIds.isNotEmpty()) {
+                        item(key = "overdue_row") {
+                            OverdueRow(
+                                count = overdueIds.size,
+                                onMoveToToday = {
+                                    Haptics.done(); Sfx.play(SoundEvent.TAP)
+                                    viewModel.rescheduleTasks(overdueIds)
+                                },
+                                modifier = Modifier.animateItem(),
+                            )
+                        }
+                    }
                     itemsIndexed(visibleTasks, key = { _, it -> "task_${it.task.id}" }) { index, twg ->
                         val task = twg.task
                         val overdue = task.completedAt == null && task.dueDate != null &&
@@ -388,6 +414,7 @@ fun TodayScreen(
                                 }
                             },
                             onClick = { selectedTask = task },
+                            onLongPress = { Haptics.pickup(); longPressedTask = task },
                             modifier = Modifier.staggeredFadeIn(index).animateItem(),
                         )
                     }
@@ -399,6 +426,7 @@ fun TodayScreen(
                             onStep = { viewModel.stepHabit(item.habit) },
                             onSetCount = { viewModel.setHabitCount(item.habit, it) },
                             onClick = { onNavigateToHabit(item.habit.id) },
+                            onLongClick = { Haptics.pickup(); longPressedHabit = item },
                             modifier = Modifier.staggeredFadeIn(visibleTasks.size + index).animateItem(),
                         )
                     }
@@ -408,6 +436,7 @@ fun TodayScreen(
                             isToday = isToday,
                             onClick = { onNavigateToGoal(item.project.id) },
                             onLog = { loggingGoal = item },
+                            onLongClick = { Haptics.pickup(); longPressedGoal = item },
                             modifier = Modifier.staggeredFadeIn(visibleTasks.size + visibleHabits.size + index).animateItem(),
                         )
                     }
@@ -419,6 +448,7 @@ fun TodayScreen(
                                 prompt = if (isToday) "How was today?" else "How was the day?",
                                 onClick = { onNavigateToJournal(selectedDate) },
                                 modifier = Modifier.animateItem(),
+                                onLongClick = { Haptics.pickup(); journalMenu = true },
                             )
                         }
                     }
@@ -461,6 +491,84 @@ fun TodayScreen(
         initialDate = selectedDate,
     )
 
+    // Press and hold a task: edit it, or re-date it without opening it.
+    longPressedTask?.let { task ->
+        ActionSheet(
+            visible = true,
+            title = task.title,
+            onDismiss = { longPressedTask = null },
+            actions = buildList {
+                add(SheetAction("Edit", AppIcons.resolve("edit-3")) { selectedTask = task })
+                if (TaskReschedule.canMoveTo(task, today)) {
+                    add(SheetAction("Move to today", AppIcons.resolve("sun")) {
+                        Haptics.done(); Sfx.play(SoundEvent.TAP)
+                        viewModel.rescheduleTasks(listOf(task.id))
+                    })
+                }
+                if (TaskReschedule.canMoveTo(task, TaskReschedule.tomorrow(today))) {
+                    add(SheetAction("Move to tomorrow", AppIcons.resolve("calendar")) {
+                        Haptics.done(); Sfx.play(SoundEvent.TAP)
+                        viewModel.rescheduleTasks(listOf(task.id), toTomorrow = true)
+                    })
+                }
+            },
+        )
+    }
+
+    // Press and hold a habit: open it or put it away.
+    longPressedHabit?.let { item ->
+        ActionSheet(
+            visible = true,
+            title = item.habit.name,
+            onDismiss = { longPressedHabit = null },
+            actions = listOf(
+                SheetAction("Open", AppIcons.resolve("external-link")) { onNavigateToHabit(item.habit.id) },
+                SheetAction("Archive", AppIcons.resolve("archive")) {
+                    Haptics.done(); Sfx.play(SoundEvent.ARCHIVED)
+                    viewModel.archiveHabit(item.habit.id)
+                },
+            ),
+        )
+    }
+
+    // Press and hold a goal: open it, log against it, or put it away.
+    longPressedGoal?.let { item ->
+        ActionSheet(
+            visible = true,
+            title = item.project.name,
+            onDismiss = { longPressedGoal = null },
+            actions = buildList {
+                add(SheetAction("Open", AppIcons.resolve("external-link")) { onNavigateToGoal(item.project.id) })
+                // Progress is logged for today, so only today's list offers it.
+                if (isToday) add(SheetAction("Log progress", AppIcons.resolve("plus")) { loggingGoal = item })
+                add(SheetAction("Archive", AppIcons.resolve("archive")) {
+                    Haptics.done(); Sfx.play(SoundEvent.ARCHIVED)
+                    viewModel.archiveGoal(item.project.id)
+                })
+            },
+        )
+    }
+
+    // Press and hold the day's journal row. A locked journal can only be opened (and unlocked)
+    // from here, never deleted unseen.
+    if (journalMenu) {
+        val canDelete = journalEntry != null && !LocalJournalLocked.current
+        ActionSheet(
+            visible = true,
+            title = "Journal \u00B7 ${DateUtils.formatFriendly(selectedDate)}",
+            onDismiss = { journalMenu = false },
+            actions = buildList {
+                add(SheetAction("Open", AppIcons.resolve("external-link")) { onNavigateToJournal(selectedDate) })
+                if (canDelete) {
+                    add(SheetAction("Delete entry", AppIcons.resolve("trash-2"), destructive = true) {
+                        Haptics.warn(); Sfx.play(SoundEvent.DELETED)
+                        viewModel.deleteJournalEntry()
+                    })
+                }
+            },
+        )
+    }
+
     TaskDetailSheet(
         task = selectedTask,
         goals = activeGoals,
@@ -468,8 +576,8 @@ fun TodayScreen(
         onSave = { viewModel.updateTask(it) },
         onDelete = {
             Haptics.warn(); Sfx.play(SoundEvent.DELETED)
+            // The undo bar says "Task deleted" and offers to put it back.
             viewModel.deleteTask(it)
-            Toast.makeText(context, "Task deleted", Toast.LENGTH_SHORT).show()
         },
     )
 
@@ -653,8 +761,9 @@ private fun HabitTodayRow(
     onSetCount: (Int) -> Unit,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    onLongClick: (() -> Unit)? = null,
 ) {
-    MomentumCard(modifier = modifier, padding = 0.dp, onClick = onClick) {
+    MomentumCard(modifier = modifier, padding = 0.dp, onClick = onClick, onLongClick = onLongClick) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -700,6 +809,7 @@ private fun GoalTodayRow(
     onClick: () -> Unit,
     onLog: () -> Unit,
     modifier: Modifier = Modifier,
+    onLongClick: (() -> Unit)? = null,
 ) {
     val project = item.project
     val color = parseColor(project.color) ?: MaterialTheme.colorScheme.primary
@@ -715,7 +825,7 @@ private fun GoalTodayRow(
         else -> "Nothing logged"
     }
 
-    MomentumCard(modifier = modifier, padding = 0.dp, onClick = onClick) {
+    MomentumCard(modifier = modifier, padding = 0.dp, onClick = onClick, onLongClick = onLongClick) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()

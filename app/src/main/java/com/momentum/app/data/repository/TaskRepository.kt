@@ -78,6 +78,41 @@ class TaskRepository @Inject constructor(
         alertScheduler.cancel(id)
     }
 
+    /**
+     * Puts back tasks exactly as they were, alerts included. Used to undo a delete or a move:
+     * each task is written with the id and fields it had.
+     */
+    suspend fun restore(tasks: List<TaskEntity>) {
+        tasks.forEach { task ->
+            taskDao.upsert(task)
+            alertScheduler.schedule(task)
+        }
+    }
+
+    /**
+     * Deletes a task and hands back what was deleted, so the delete can be undone with [restore].
+     *
+     * @return the task as it was, or null if there was no such task.
+     */
+    suspend fun deleteForUndo(id: String): TaskEntity? {
+        val task = taskDao.getById(id) ?: return null
+        delete(id)
+        return task
+    }
+
+    /**
+     * Moves open tasks to [date], keeping each one's time, and re-times their alerts.
+     * Tasks that are finished, archived or already due that day are left alone.
+     *
+     * @return the moved tasks as they were before, for undoing the move with [restore].
+     */
+    suspend fun moveToDate(ids: List<String>, date: String): List<TaskEntity> {
+        val before = ids.mapNotNull { taskDao.getById(it) }
+            .filter { com.momentum.app.util.TaskReschedule.canMoveTo(it, date) }
+        before.forEach { update(com.momentum.app.util.TaskReschedule.moveTo(it, date)) }
+        return before
+    }
+
     /** Soft-archives a task with today's date. */
     suspend fun archive(id: String) {
         taskDao.setArchived(id, DateUtils.today())

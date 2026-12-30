@@ -69,6 +69,11 @@ class GoalsViewModel @Inject constructor(
 
     init {
         refresh()
+        // Goals also change away from this screen (a goal deleted from its edit screen, and
+        // that delete undone), so follow the table. The first value is the load above.
+        viewModelScope.launch {
+            projectRepo.getActiveProjects().drop(1).collect { refresh() }
+        }
         viewModelScope.launch {
             tagRepo.getAllTags().collect { _tags.value = it }
         }
@@ -107,12 +112,19 @@ class GoalsViewModel @Inject constructor(
         }
     }
 
-    /** Permanently deletes a project and all its associated data. */
+    /**
+     * Deletes a project and all its associated data, and offers for a few seconds to put the
+     * goal back with everything it had.
+     */
     fun deleteProject(id: String) {
         viewModelScope.launch {
-            projectRepo.delete(id)
+            val deleted = projectRepo.deleteForUndo(id) ?: return@launch
             Analytics.goalDeleted()
             refresh()
+            com.momentum.app.ui.components.UndoBar.show("Goal deleted") {
+                projectRepo.restore(deleted)
+                refresh()
+            }
         }
     }
 

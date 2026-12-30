@@ -257,7 +257,7 @@ fun HabitsScreen(
                     Sfx.play(SoundEvent.ARCHIVED)
                     viewModel.archive(habit.id)
                     scope.launch {
-                        val result = snackbar.showSnackbar("Habit archived", actionLabel = "UNDO", duration = SnackbarDuration.Short)
+                        val result = snackbar.showSnackbar("Habit archived", actionLabel = "Undo", duration = SnackbarDuration.Short)
                         if (result == SnackbarResult.ActionPerformed) viewModel.unarchive(habit.id)
                     }
                 },
@@ -269,7 +269,7 @@ fun HabitsScreen(
     deleting?.let { habit ->
         MomentumDialog(
             title = "Delete '${habit.name}'?",
-            text = "The habit and its whole history will be removed. This cannot be undone.",
+            text = "The habit and its whole history will be removed.",
             confirmText = "Delete",
             dismissText = "Cancel",
             onConfirm = {

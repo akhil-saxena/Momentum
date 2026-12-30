@@ -62,7 +62,9 @@ maps. Detail screens are pushed onto the nav stack as separate composable destin
 tokens in `theme/`, not from raw Material widgets: `MomentumCard` (the one card),
 `IconBadge` and `TagPill` (what kind of thing a row is, and what it belongs to),
 `MomentumTopBar` / `MomentumLargeTopBar`, `MomentumButton` /
-`MomentumCircleButton`, `MomentumSegmented`, `MomentumBottomSheet`. Corner shapes come
+`MomentumCircleButton`, `MomentumSegmented`, `MomentumBottomSheet`. A delete or a bulk move
+is followed by `UndoBar.show(message) { restore }`: one message with an Undo button, hosted
+above every screen in `MainActivity` so it outlives the screen that asked for it. Corner shapes come
 from `Ui`, lift from `Modifier.raised`, margins and gaps from the layout roles in
 `Spacing` (`screen`, `cardGap`, `field`, `sheet`), and per-kind colors from `Hue`.
 

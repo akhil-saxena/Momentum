@@ -575,7 +575,7 @@ fun GoalDetailScreen(
         onSave = { id, amount, note ->
             viewModel.editLog(id, amount, note)
         },
-        onDelete = { id -> viewModel.deleteLog(id) },
+        onDelete = { id -> Haptics.warn(); Sfx.play(SoundEvent.DELETED); viewModel.deleteLog(id) },
     )
 
     // Edit milestone dialog
@@ -583,7 +583,7 @@ fun GoalDetailScreen(
         milestone = editingMilestone,
         onDismiss = { editingMilestone = null },
         onSave = { updated -> viewModel.updateMilestone(updated) },
-        onDelete = { id -> viewModel.deleteMilestone(id) },
+        onDelete = { id -> Haptics.warn(); Sfx.play(SoundEvent.DELETED); viewModel.deleteMilestone(id) },
     )
 
 }

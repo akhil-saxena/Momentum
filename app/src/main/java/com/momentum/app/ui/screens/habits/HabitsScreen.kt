@@ -167,7 +167,7 @@ fun HabitsScreen(
                         EmptyState(
                             title = "No habits yet",
                             subtitle = "Small things you want to do most days",
-                            ctaText = "Create a habit",
+                            ctaText = "Create habit",
                             onCta = { onNewHabit("habit/new") },
                             icon = AppIcons.resolve("repeat"),
                         )
@@ -268,7 +268,7 @@ fun HabitsScreen(
 
     deleting?.let { habit ->
         MomentumDialog(
-            title = "Delete '${habit.name}'?",
+            title = "Delete \u201C${habit.name}\u201D?",
             text = "The habit and its whole history will be removed.",
             confirmText = "Delete",
             dismissText = "Cancel",
@@ -303,7 +303,7 @@ private fun ArchivedHabitCard(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.weight(1f),
             )
-            TextButton(onClick = onRestore) { Text("Restore", style = MaterialTheme.typography.labelLarge) }
+            TextButton(onClick = onRestore) { Text("Bring back", style = MaterialTheme.typography.labelLarge) }
             TextButton(onClick = onDelete) {
                 Text("Delete", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.error)
             }

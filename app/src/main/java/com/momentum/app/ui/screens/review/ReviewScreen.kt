@@ -163,7 +163,7 @@ private fun Headline(week: WeekReview) {
             )
             Stat(
                 value = "${week.journalDays}/7",
-                label = "Days journaled",
+                label = "Days written",
                 modifier = Modifier.weight(1f),
             )
         }

@@ -94,7 +94,7 @@ fun SettingsScreen(
     ) { granted ->
         viewModel.setJournalReminder(granted)
         if (!granted) {
-            Toast.makeText(toastContext, "Notification permission required for reminders", Toast.LENGTH_LONG).show()
+            Toast.makeText(toastContext, "Allow notifications for Momentum to get reminders", Toast.LENGTH_LONG).show()
         }
     }
     val reminderHour by viewModel.reminderHour.collectAsStateWithLifecycle()
@@ -131,7 +131,6 @@ fun SettingsScreen(
     var showHapticSheet by remember { mutableStateOf(false) }
     var showLeadSheet by remember { mutableStateOf(false) }
     var showLegalSheet by remember { mutableStateOf(false) }
-    var showJournalExport by remember { mutableStateOf(false) }
     var showMidnightUnlocked by remember { mutableStateOf(false) }
     val hapticLevel by viewModel.hapticLevel.collectAsStateWithLifecycle()
     val backupPhotos by viewModel.backupPhotos.collectAsStateWithLifecycle()
@@ -148,7 +147,7 @@ fun SettingsScreen(
     ) { granted ->
         viewModel.setNotificationsEnabled(granted)
         if (!granted) {
-            Toast.makeText(context, "Notification permission required for reminders", Toast.LENGTH_LONG).show()
+            Toast.makeText(context, "Allow notifications for Momentum to get reminders", Toast.LENGTH_LONG).show()
         }
     }
 
@@ -279,7 +278,7 @@ fun SettingsScreen(
             // ── Reminders ─────────────────────────────────────────
             SettingsSection("Reminders") {
                 SettingsRow(
-                    title = "Daily reminder", icon = AppIcons.resolve("bell"), iconColor = Hue.Sun,
+                    title = "Daily summary", icon = AppIcons.resolve("bell"), iconColor = Hue.Sun,
                     subtitle = if (notificationsEnabled) "On" else "Off",
                     checked = notificationsEnabled,
                     onCheckedChange = { enabled ->
@@ -298,7 +297,7 @@ fun SettingsScreen(
                 if (notificationsEnabled) {
                     Div()
                     SettingsRow(
-                        title = "Reminder time", icon = AppIcons.resolve("clock"), iconColor = Hue.Sun,
+                        title = "Summary time", icon = AppIcons.resolve("clock"), iconColor = Hue.Sun,
                         subtitle = formatTime(reminderHour, reminderMinute),
                         onClick = { showTimePicker = true },
                         showChevron = true,
@@ -306,7 +305,7 @@ fun SettingsScreen(
                 }
                 Div()
                 SettingsRow(
-                    title = "Task due alerts", icon = AppIcons.resolve("alarm"), iconColor = Hue.Sun,
+                    title = "Task reminders", icon = AppIcons.resolve("alarm"), iconColor = Hue.Sun,
                     subtitle = if (taskAlertsEnabled) "On" else "Off",
                     checked = taskAlertsEnabled,
                     onCheckedChange = { viewModel.setTaskAlertsEnabled(it) },
@@ -314,7 +313,7 @@ fun SettingsScreen(
                 if (taskAlertsEnabled) {
                     Div()
                     SettingsRow(
-                        title = "Alert me", icon = AppIcons.resolve("clock"), iconColor = Hue.Sun,
+                        title = "Remind me", icon = AppIcons.resolve("clock"), iconColor = Hue.Sun,
                         value = formatLeadTime(taskAlertLeadMinutes) + " before",
                         onClick = { showLeadSheet = true },
                     )
@@ -357,7 +356,7 @@ fun SettingsScreen(
                 SettingsRow(
                     title = "Lock journal", icon = AppIcons.resolve("lock"), iconColor = Hue.Journal,
                     subtitle = when {
-                        !lockAvailable && journalLock -> "Not in force: this phone has no screen lock"
+                        !lockAvailable && journalLock -> "Not working: this phone has no screen lock"
                         !lockAvailable -> "Set a screen lock on this phone first"
                         journalLock -> "Opens with fingerprint or screen lock"
                         else -> "Off"
@@ -379,17 +378,10 @@ fun SettingsScreen(
                 )
                 Div()
                 SettingsRow(
-                    title = "Backup and restore", icon = AppIcons.resolve("cloud"), iconColor = Hue.Sky,
+                    title = "Backup and export", icon = AppIcons.resolve("cloud"), iconColor = Hue.Sky,
                     subtitle = driveEmail?.let { "Google Drive \u00B7 daily at ${formatTime(syncHour, syncMinute)}" }
-                        ?: "To Google Drive, or to a file",
+                        ?: "Google Drive, a file, or an export",
                     onClick = { showDriveSheet = true },
-                    showChevron = true,
-                )
-                Div()
-                SettingsRow(
-                    title = "Export journal", icon = AppIcons.resolve("download"), iconColor = Hue.Journal,
-                    subtitle = "As a PDF with photos, or as plain text",
-                    onClick = { showJournalExport = true },
                     showChevron = true,
                 )
                 Div()
@@ -403,7 +395,7 @@ fun SettingsScreen(
             // ── About ─────────────────────────────────────────────
             SettingsSection("About") {
                 SettingsRow(
-                    title = "Rate this app", icon = AppIcons.resolve("star"), iconColor = Hue.Teal,
+                    title = "Rate Momentum", icon = AppIcons.resolve("star"), iconColor = Hue.Teal,
                     onClick = {
                         context.startActivity(
                             Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=${context.packageName}"))
@@ -468,22 +460,12 @@ fun SettingsScreen(
         } else viewModel.exportJournal(context, pdf)
     }
     ActionSheet(
-        visible = showJournalExport,
-        title = "Export journal",
-        onDismiss = { showJournalExport = false },
-        actions = listOf(
-            SheetAction("As a PDF, with photos", AppIcons.resolve("image")) { exportJournal(true) },
-            SheetAction("As plain text", AppIcons.resolve("note")) { exportJournal(false) },
-        ),
-    )
-
-    ActionSheet(
         visible = showLegalSheet,
         title = "Terms and privacy",
         onDismiss = { showLegalSheet = false },
         actions = listOf(
-            SheetAction("Privacy Policy", AppIcons.resolve("shield"), onClick = onNavigateToPrivacy),
-            SheetAction("Terms of Service", AppIcons.resolve("file-text"), onClick = onNavigateToTerms),
+            SheetAction("Privacy policy", AppIcons.resolve("shield"), onClick = onNavigateToPrivacy),
+            SheetAction("Terms of service", AppIcons.resolve("file-text"), onClick = onNavigateToTerms),
         ),
     )
 
@@ -518,7 +500,7 @@ fun SettingsScreen(
         closeOnSelect = false,
     )
     ChoiceSheet(
-        visible = showLeadSheet, title = "Alert me before a task is due",
+        visible = showLeadSheet, title = "Remind me before a task is due",
         options = listOf(5, 30, 60, 360).map { Choice(it, formatLeadTime(it) + " before") },
         selected = taskAlertLeadMinutes,
         onSelect = { viewModel.setTaskAlertLeadMinutes(it) }, onDismiss = { showLeadSheet = false },
@@ -579,7 +561,7 @@ fun SettingsScreen(
     if (deleteStep == 1) {
         MomentumDialog(
             title = "Delete all data?",
-            text = "This will permanently delete all goals, tasks, logs, milestones, and settings. This action cannot be undone.",
+            text = "This deletes everything in Momentum on this phone: goals, tasks, habits, notes, the journal and your settings. It cannot be undone.",
             confirmText = "Continue",
             dismissText = "Cancel",
             onConfirm = { viewModel.confirmDeleteStep1() },
@@ -589,8 +571,8 @@ fun SettingsScreen(
     }
     if (deleteStep == 2) {
         MomentumDialog(
-            title = "Are you sure?",
-            text = "All your data will be permanently erased. This cannot be reversed.",
+            title = "Delete everything?",
+            text = "There is no undo for this. Only a backup can bring it back.",
             confirmText = "Delete everything",
             dismissText = "Cancel",
             onConfirm = { viewModel.executeDeleteAll() },
@@ -622,6 +604,15 @@ fun SettingsScreen(
                 context.startActivity(android.content.Intent.createChooser(intent, "Save backup"))
             }
         },
+        onExport = { kind ->
+            when (kind) {
+                ExportKind.JOURNAL_PDF -> exportJournal(true)
+                ExportKind.JOURNAL_TEXT -> exportJournal(false)
+                ExportKind.GOALS_CSV -> viewModel.exportCsv(context) { intent ->
+                    context.startActivity(android.content.Intent.createChooser(intent, "Export goal progress"))
+                }
+            }
+        },
         onRestoreFile = {
             // A zip from this version, or a JSON backup from an earlier one.
             importLauncher.launch(
@@ -642,7 +633,7 @@ fun SettingsScreen(
         onRestoreComplete = {
             showRestoreSheet = false
             Haptics.done(); Sfx.play(SoundEvent.CREATED)
-            Toast.makeText(context, "Data restored", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, "Backup restored", Toast.LENGTH_SHORT).show()
         },
     )
 }

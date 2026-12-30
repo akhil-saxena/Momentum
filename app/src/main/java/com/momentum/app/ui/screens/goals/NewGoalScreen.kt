@@ -187,7 +187,7 @@ fun NewGoalScreen(
                     label = "Goal name",
                     modifier = Modifier.weight(1f),
                     isError = nameError,
-                    supportingText = if (nameError) "Goal name is required" else null,
+                    supportingText = if (nameError) "Give the goal a name" else null,
                     keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Next, capitalization = KeyboardCapitalization.Sentences),
                     keyboardActions = KeyboardActions(
                         onNext = { targetFocusRequester.requestFocus() },
@@ -232,7 +232,7 @@ fun NewGoalScreen(
                     imeAction = ImeAction.Done,
                 ),
                 isError = targetError,
-                supportingText = if (targetError) "Target must be a positive number" else null,
+                supportingText = if (targetError) "Enter a number above zero" else null,
             )
 
             // 5. Start date + deadline as 2 separate pickers
@@ -266,10 +266,10 @@ fun NewGoalScreen(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("Smart planning", style = MaterialTheme.typography.titleSmall)
+                            Text("Adjust as I go", style = MaterialTheme.typography.titleSmall)
                             Text(
-                                if (planningMode == "smart") "Recalculates daily target based on progress"
-                                else "Fixed daily amount regardless of progress",
+                                if (planningMode == "smart") "Each day's target follows how far along you are"
+                                else "The same amount every day",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -492,7 +492,7 @@ fun NewGoalScreen(
     if (showDiscardDialog) {
         MomentumDialog(
             title = "Discard changes?",
-            text = "You have unsaved changes that will be lost.",
+            text = "What you typed here will not be saved.",
             confirmText = "Discard",
             dismissText = "Keep editing",
             onConfirm = { onNavigateBack() },

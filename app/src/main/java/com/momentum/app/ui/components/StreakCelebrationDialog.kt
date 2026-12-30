@@ -1,5 +1,6 @@
 package com.momentum.app.ui.components
 
+import androidx.compose.foundation.layout.size
 import com.momentum.app.ui.theme.Ui
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
@@ -32,21 +33,21 @@ fun StreakCelebrationDialog(
     }
 
     val milestone = when {
-        streak >= 100 -> "100 Days!"
-        streak >= 50 -> "50 Days!"
-        streak >= 30 -> "1 Month!"
-        streak >= 14 -> "2 Weeks!"
-        streak >= 7 -> "1 Week!"
-        else -> "$streak Days!"
+        streak >= 100 -> "100 days"
+        streak >= 50 -> "50 days"
+        streak >= 30 -> "A month"
+        streak >= 14 -> "Two weeks"
+        streak >= 7 -> "A week"
+        else -> "$streak days"
     }
 
     val message = when {
-        streak >= 100 -> "Incredible dedication! You're unstoppable."
-        streak >= 50 -> "Half a century of consistency. Legendary!"
-        streak >= 30 -> "A full month! Your habit is locked in."
-        streak >= 14 -> "Two weeks strong! You're building momentum."
-        streak >= 7 -> "Your first week! The habit is forming."
-        else -> "Keep it up! Every day counts."
+        streak >= 100 -> "A hundred days of showing up for this."
+        streak >= 50 -> "Fifty days, one after another."
+        streak >= 30 -> "A whole month without a gap."
+        streak >= 14 -> "Fourteen days in a row."
+        streak >= 7 -> "Seven days in a row."
+        else -> "$streak days in a row."
     }
 
     Dialog(onDismissRequest = onDismiss) {
@@ -66,7 +67,11 @@ fun StreakCelebrationDialog(
                     .padding(Spacing.xxl),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Text("\uD83D\uDD25", fontSize = 48.sp)
+                androidx.compose.material3.Icon(
+                    com.momentum.app.ui.theme.AppIcons.resolve("flame"), contentDescription = null,
+                    tint = com.momentum.app.ui.theme.Hue.Sun,
+                    modifier = Modifier.size(48.dp),
+                )
                 Spacer(Modifier.height(Spacing.md))
                 Text(
                     milestone,
@@ -76,7 +81,7 @@ fun StreakCelebrationDialog(
                 )
                 Spacer(Modifier.height(Spacing.xs))
                 Text(
-                    "$streak-day streak on $goalName",
+                    "$goalName, every day so far",
                     style = MaterialTheme.typography.titleMedium,
                     textAlign = TextAlign.Center,
                 )
@@ -93,7 +98,7 @@ fun StreakCelebrationDialog(
                     modifier = Modifier.fillMaxWidth(),
                     shape = Ui.control,
                 ) {
-                    Text("Keep going!", fontWeight = FontWeight.SemiBold)
+                    Text("Done", fontWeight = FontWeight.SemiBold)
                 }
             }
         }

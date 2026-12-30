@@ -73,7 +73,7 @@ fun ProjectCard(
     val isCompleted = (project.totalTarget ?: 0.0) > 0 && item.totalLogged >= project.totalTarget!!
     val daysText = if (project.deadline != null) {
         if (isCompleted) {
-            "Completed"
+            "Reached"
         } else {
             val days = DateUtils.daysFromNow(project.deadline)
             when {

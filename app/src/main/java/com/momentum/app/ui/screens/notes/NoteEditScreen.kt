@@ -139,7 +139,7 @@ fun NoteEditScreen(
                     MomentumCircleButton(
                         icon = AppIcons.resolve("more-horizontal"),
                         onClick = { showMore = true },
-                        contentDescription = "More",
+                        contentDescription = "More actions",
                     )
                 },
             )
@@ -258,7 +258,7 @@ fun NoteEditScreen(
                 }
             })
             if (!viewModel.isNew || draft.title.isNotBlank() || draft.body.isNotBlank()) {
-                add(SheetAction(if (draft.archived) "Bring back from archive" else "Archive", AppIcons.resolve("archive")) {
+                add(SheetAction(if (draft.archived) "Bring back" else "Archive", AppIcons.resolve("archive")) {
                     Haptics.done()
                     viewModel.setArchived(!draft.archived) { if (!draft.archived) onNavigateBack() }
                 })

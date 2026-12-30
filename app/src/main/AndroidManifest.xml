@@ -163,7 +163,7 @@
 
         <receiver
             android:name=".widget.LogProgressWidget"
-            android:label="Quick Log"
+            android:label="Log progress"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
@@ -176,7 +176,7 @@
 
         <receiver
             android:name=".widget.QuickTaskWidget"
-            android:label="Quick Task"
+            android:label="New task"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
@@ -188,7 +188,7 @@
 
         <receiver
             android:name=".widget.QuickActionsWidget"
-            android:label="Quick Actions"
+            android:label="Shortcuts"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />

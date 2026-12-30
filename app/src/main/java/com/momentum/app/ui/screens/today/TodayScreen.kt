@@ -595,7 +595,7 @@ fun TodayScreen(
             actions = buildList {
                 add(SheetAction("Open", AppIcons.resolve("external-link")) { onNavigateToJournal(selectedDate) })
                 if (canDelete) {
-                    add(SheetAction("Delete entry", AppIcons.resolve("trash-2"), destructive = true) {
+                    add(SheetAction("Delete journal entry", AppIcons.resolve("trash-2"), destructive = true) {
                         Haptics.warn(); Sfx.play(SoundEvent.DELETED)
                         viewModel.deleteJournalEntry()
                     })
@@ -884,7 +884,7 @@ private fun GoalTodayRow(
                             modifier = Modifier
                                 .background(Hue.Sun.copy(alpha = 0.16f), Ui.chip)
                                 .padding(horizontal = Spacing.sm, vertical = 2.dp)
-                                .semantics { contentDescription = "${item.streak} day streak" },
+                                .semantics { contentDescription = "${item.streak}-day streak" },
                         ) {
                             IconLabel(
                                 icon = AppIcons.resolve("flame"),
@@ -927,7 +927,7 @@ private fun GoalTodayRow(
             } else if (done) {
                 Icon(
                     AppIcons.resolve("check-circle"),
-                    contentDescription = "Target met",
+                    contentDescription = "Today's target met",
                     tint = color,
                     modifier = Modifier.padding(end = Spacing.sm).size(IconSize.lg),
                 )

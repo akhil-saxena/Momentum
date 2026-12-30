@@ -21,10 +21,10 @@ enum class TimeOfDay {
     }
 
     val greeting: String get() = when (this) {
-        MORNING -> "Good Morning"
-        AFTERNOON -> "Good Afternoon"
-        EVENING -> "Good Evening"
-        NIGHT -> "Good Night"
+        MORNING -> "Good morning"
+        AFTERNOON -> "Good afternoon"
+        EVENING -> "Good evening"
+        NIGHT -> "Good evening"
     }
 
     val emoji: String get() = when (this) {

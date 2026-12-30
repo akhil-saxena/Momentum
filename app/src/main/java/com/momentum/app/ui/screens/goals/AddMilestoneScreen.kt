@@ -87,7 +87,7 @@ fun AddMilestoneScreen(
                 modifier = Modifier.fillMaxWidth(),
             )
 
-            Text("Target type", style = MaterialTheme.typography.titleSmall)
+            Text("Measure by", style = MaterialTheme.typography.titleSmall)
             MomentumSegmented(
                 options = listOf("percent" to "Percentage", "units" to unit.replaceFirstChar { it.uppercase() }),
                 selected = targetType,
@@ -106,7 +106,7 @@ fun AddMilestoneScreen(
             Spacer(Modifier.weight(1f))
 
             MomentumButton(
-                text = "Create milestone",
+                text = "Add milestone",
                 enabled = name.isNotBlank(),
                 onClick = {
                     if (name.isBlank()) return@MomentumButton

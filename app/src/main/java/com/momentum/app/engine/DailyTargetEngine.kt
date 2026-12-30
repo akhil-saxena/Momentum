@@ -79,7 +79,7 @@ object DailyTargetEngine {
 
         // ── Boundary checks ─────────────────────────────────────────────
         if (S != null && isBefore(todayStr, S)) {
-            return zeroResult("Project not started.")
+            return zeroResult("Not started yet.")
         }
         if (D != null && isAfter(todayStr, D)) {
             return zeroResult("Past deadline.")
@@ -376,14 +376,14 @@ object DailyTargetEngine {
     ): String {
         // Overachieving: already logged more than required today
         if (finalRequired > 0.0 && loggedToday >= finalRequired) {
-            return "Great work! You've logged ${fmtNum(loggedToday)} of ${fmtNum(finalRequired)} $unit."
+            return "Today's target met: ${fmtNum(loggedToday)} of ${fmtNum(finalRequired)} $unit."
         }
 
         // New project (<=2 days elapsed, no logs at all)
         if (S != null && totalLogged == 0.0 && loggedToday == 0.0) {
             val elapsed = daysBetween(S, todayStr)
             if (elapsed <= 2) {
-                return "Start logging to build momentum!"
+                return "Log a little today to get it started."
             }
         }
 
@@ -391,23 +391,23 @@ object DailyTargetEngine {
         if (T == null || T <= 0.0 || D == null) {
             return when {
                 finalRequired > 0.0 -> "Target: ${fmtNum(finalRequired)} $unit today."
-                totalLogged > 0.0 -> "Keep going! ${fmtNum(totalLogged)} $unit logged so far."
-                else -> "Start logging to build momentum!"
+                totalLogged > 0.0 -> "${fmtNum(totalLogged)} $unit logged so far."
+                else -> "Log a little today to get it started."
             }
         }
 
         // Behind schedule
         if (lag > 0.05) {
-            return "You need ${fmtNum(finalRequired)} $unit today to get back on track."
+            return "${fmtNum(finalRequired)} $unit today to get back on track."
         }
 
         // Ahead of schedule
         if (lead >= 0.05) {
-            return "You're ahead by ${fmtNum(lead)} $unit. Keep it up!"
+            return "Ahead by ${fmtNum(lead)} $unit."
         }
 
         // On track
-        return "Right on track. Keep it up!"
+        return "Right on track."
     }
 
     /** Rounds [n] to one decimal place. */

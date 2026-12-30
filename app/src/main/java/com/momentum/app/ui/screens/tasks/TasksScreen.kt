@@ -148,11 +148,11 @@ fun TasksScreen(
             if (result.completed) {
                 Haptics.done()
                 Sfx.play(SoundEvent.TASK_COMPLETE)
-                Toast.makeText(context, "Task completed", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, "Task done", Toast.LENGTH_SHORT).show()
             } else {
                 Haptics.tick()
                 Sfx.play(SoundEvent.TASK_UNDO)
-                Toast.makeText(context, "Task restored", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, "Marked not done", Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -194,7 +194,7 @@ fun TasksScreen(
             Box(modifier = Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
                 EmptyState(
                     title = "No tasks yet",
-                    subtitle = "Add your first task to stay organized",
+                    subtitle = "Things to do, with a date or without",
                     ctaText = "Add task",
                     onCta = { showQuickTask = true },
                     icon = AppIcons.resolve("check-circle"),
@@ -296,7 +296,7 @@ fun TasksScreen(
                 ) {
                     item(span = StaggeredGridItemSpan.FullLine) {
                         OnboardingTip(
-                            text = "Swipe right to complete, left to archive",
+                            text = "Swipe right when it is done, left to archive",
                             settingsKey = "tip_tasks_shown",
                             dismissed = tipDismissed,
                             onDismiss = { viewModel.dismissTip() },
@@ -599,7 +599,7 @@ private fun ArchivedTaskCard(
                 else -> Color.Transparent
             }
             val label = when (direction) {
-                SwipeToDismissBoxValue.StartToEnd -> "Restore"
+                SwipeToDismissBoxValue.StartToEnd -> "Bring back"
                 SwipeToDismissBoxValue.EndToStart -> "Delete"
                 else -> ""
             }

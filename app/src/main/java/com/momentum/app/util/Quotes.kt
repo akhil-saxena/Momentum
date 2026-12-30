@@ -81,26 +81,7 @@ val LOCAL_QUOTES = listOf(
     Quote("Simplicity changes behavior. Make the habit tiny and it becomes automatic.", "BJ Fogg"),
     Quote("The easier you make the first step, the more likely you are to keep going.", "BJ Fogg"),
 
-    // ── Kobe Bryant ──
-    Quote("Everything negative\u2014pressure, challenges\u2014is all an opportunity for me to rise.", "Kobe Bryant"),
-    Quote("The moment you give up is the moment you let someone else win.", "Kobe Bryant"),
-    Quote("I have nothing in common with lazy people who blame others for their lack of success.", "Kobe Bryant"),
-    Quote("Rest at the end, not in the middle.", "Kobe Bryant"),
-    Quote("Great things come from hard work and perseverance. No excuses.", "Kobe Bryant"),
 
-    // ── Michael Jordan ──
-    Quote("Some people want it to happen, some wish it would happen, others make it happen.", "Michael Jordan"),
-    Quote("I have failed over and over and over again in my life. And that is why I succeed.", "Michael Jordan"),
-    Quote("Obstacles do not have to stop you. If you run into a wall, do not turn around and give up.", "Michael Jordan"),
-    Quote("The key to success is failure.", "Michael Jordan"),
-    Quote("I can accept failure. Everyone fails at something. But I cannot accept not trying.", "Michael Jordan"),
-
-    // ── Vince Lombardi ──
-    Quote("The only place success comes before work is in the dictionary.", "Vince Lombardi"),
-    Quote("Winners never quit and quitters never win.", "Vince Lombardi"),
-    Quote("Perfection is not attainable, but if we chase perfection we can catch excellence.", "Vince Lombardi"),
-    Quote("It is not whether you get knocked down; it is whether you get up.", "Vince Lombardi"),
-    Quote("The difference between a successful person and others is not a lack of strength, not a lack of knowledge, but rather a lack of will.", "Vince Lombardi"),
 
     // ── Muhammad Ali ──
     Quote("I hated every minute of training, but I said: do not quit. Suffer now and live the rest of your life as a champion.", "Muhammad Ali"),
@@ -115,12 +96,6 @@ val LOCAL_QUOTES = listOf(
     Quote("Have the courage to follow your heart and intuition. They somehow already know what you truly want to become.", "Steve Jobs"),
     Quote("Innovation distinguishes between a leader and a follower.", "Steve Jobs"),
 
-    // ── Jeff Bezos ──
-    Quote("Your brand is what people say about you when you are not in the room.", "Jeff Bezos"),
-    Quote("In the end, we are our choices. Build yourself a great story.", "Jeff Bezos"),
-    Quote("Life is too short to hang out with people who are not resourceful.", "Jeff Bezos"),
-    Quote("I knew that if I failed I would not regret that, but I knew the one thing I might regret is not trying.", "Jeff Bezos"),
-
     // ── Satya Nadella ──
     Quote("Do not be a know-it-all; be a learn-it-all.", "Satya Nadella"),
     Quote("The true scarce commodity of the future will be human attention.", "Satya Nadella"),
@@ -130,10 +105,6 @@ val LOCAL_QUOTES = listOf(
     Quote("The difference between successful people and really successful people is that really successful people say no to almost everything.", "Warren Buffett"),
     Quote("Someone is sitting in the shade today because someone planted a tree a long time ago.", "Warren Buffett"),
     Quote("Chains of habit are too light to be felt until they are too heavy to be broken.", "Warren Buffett"),
-
-    // ── Elon Musk ──
-    Quote("When something is important enough, you do it even if the odds are not in your favor.", "Elon Musk"),
-    Quote("Persistence is very important. You should not give up unless you are forced to give up.", "Elon Musk"),
 
     // ── Stephen King ──
     Quote("Amateurs sit and wait for inspiration; the rest of us just get up and go to work.", "Stephen King"),
@@ -153,7 +124,6 @@ val LOCAL_QUOTES = listOf(
     Quote("One day you will wake up and there will not be any more time to do the things you have always wanted. Do it now.", "Paulo Coelho"),
 
     // ── Albert Einstein ──
-    Quote("Insanity is doing the same thing over and over and expecting different results.", "Unknown"),
     Quote("Life is like riding a bicycle. To keep your balance, you must keep moving.", "Albert Einstein"),
     Quote("Strive not to be a success, but rather to be of value.", "Albert Einstein"),
     Quote("In the middle of difficulty lies opportunity.", "Albert Einstein"),
@@ -211,32 +181,8 @@ val LOCAL_QUOTES = listOf(
     Quote("You become what you believe.", "Oprah Winfrey"),
     Quote("Where there is no struggle, there is no strength.", "Oprah Winfrey"),
 
-    // ── Jim Rohn ──
-    Quote("Discipline is the bridge between goals and accomplishment.", "Jim Rohn"),
-    Quote("We must all suffer one of two things: the pain of discipline or the pain of regret.", "Jim Rohn"),
-    Quote("Success is nothing more than a few simple disciplines, practiced every day.", "Jim Rohn"),
-    Quote("Either you run the day, or the day runs you.", "Jim Rohn"),
-    Quote("Do not wish it were easier; wish you were better.", "Jim Rohn"),
-    Quote("If you are not willing to risk the unusual, you will have to settle for the ordinary.", "Jim Rohn"),
-    Quote("Motivation is what gets you started. Habit is what keeps you going.", "Jim Rohn"),
 
-    // ── Tony Robbins ──
-    Quote("It is in your moments of decision that your destiny is shaped.", "Tony Robbins"),
-    Quote("Setting goals is the first step in turning the invisible into the visible.", "Tony Robbins"),
-    Quote("The path to success is to take massive, determined action.", "Tony Robbins"),
-    Quote("Progress equals happiness.", "Tony Robbins"),
 
-    // ── Napoleon Hill ──
-    Quote("A goal is a dream with a deadline.", "Napoleon Hill"),
-    Quote("Strength and growth come only through continuous effort and struggle.", "Napoleon Hill"),
-    Quote("Do not wait. The time will never be just right.", "Napoleon Hill"),
-    Quote("Whatever the mind can conceive and believe, it can achieve.", "Napoleon Hill"),
-
-    // ── Zig Ziglar ──
-    Quote("You do not have to be great to start, but you have to start to be great.", "Zig Ziglar"),
-    Quote("People often say that motivation does not last. Well, neither does bathing\u2014that is why we recommend it daily.", "Zig Ziglar"),
-    Quote("What you get by achieving your goals is not as important as what you become by achieving your goals.", "Zig Ziglar"),
-    Quote("Lack of direction, not lack of time, is the problem. We all have twenty-four hour days.", "Zig Ziglar"),
 
     // ── Henry David Thoreau ──
     Quote("Go confidently in the direction of your dreams. Live the life you have imagined.", "Henry David Thoreau"),
@@ -297,21 +243,7 @@ val LOCAL_QUOTES = listOf(
     Quote("Your days are your life in miniature. As you live your hours, so you create your years.", "Robin Sharma"),
     Quote("Consistency is the mother of mastery.", "Robin Sharma"),
 
-    // ── David Goggins ──
-    Quote("You are in danger of living a life so comfortable and soft that you will die without ever realizing your true potential.", "David Goggins"),
-    Quote("Motivation is crap. Motivation comes and goes. When you are driven, whatever is in front of you will get destroyed.", "David Goggins"),
-    Quote("We do not rise to the level of our expectations; we fall to the level of our training.", "David Goggins"),
-    Quote("Suffering is the true test of life.", "David Goggins"),
-    Quote("The only way to grow is to get comfortable being uncomfortable.", "David Goggins"),
 
-    // ── Jocko Willink ──
-    Quote("Discipline equals freedom.", "Jocko Willink"),
-    Quote("Do not expect to be motivated every day to get out there and make things happen. You will not be. Do not count on motivation. Count on discipline.", "Jocko Willink"),
-    Quote("The more you practice, the better you get, the more freedom you have to create.", "Jocko Willink"),
-
-    // ── Jordan Peterson ──
-    Quote("Compare yourself to who you were yesterday, not to who someone else is today.", "Jordan Peterson"),
-    Quote("Set your house in perfect order before you criticize the world.", "Jordan Peterson"),
 
     // ── Tim Ferriss ──
     Quote("Focus on being productive instead of busy.", "Tim Ferriss"),
@@ -338,12 +270,9 @@ val LOCAL_QUOTES = listOf(
     Quote("People do not buy what you do; they buy why you do it.", "Simon Sinek"),
 
     // ── Athletes ──
-    Quote("Hard work beats talent when talent does not work hard.", "Tim Notke"),
     Quote("Greatness is not given; it is earned in the moments when nobody is watching.", "Serena Williams"),
     Quote("You miss 100 percent of the shots you never take.", "Wayne Gretzky"),
-    Quote("Set your goals high, and do not stop until you get there.", "Bo Jackson"),
     Quote("The more difficult the victory, the greater the happiness in winning.", "Pele"),
-    Quote("Success is where preparation and opportunity meet.", "Bobby Unser"),
 
     // ── Miyamoto Musashi ──
     Quote("There is nothing outside of yourself that can ever enable you to get better, stronger, richer, quicker, or smarter. Everything is within.", "Miyamoto Musashi"),
@@ -381,16 +310,9 @@ val LOCAL_QUOTES = listOf(
     Quote("Life is not about finding yourself. Life is about creating yourself.", "George Bernard Shaw"),
     Quote("Progress is impossible without change, and those who cannot change their minds cannot change anything.", "George Bernard Shaw"),
 
-    // ── Will Smith ──
-    Quote("The separation of talent and skill is one of the greatest misunderstood concepts. Talent you have naturally. Skill is only developed by hours of beating on your craft.", "Will Smith"),
-
     // ── Denzel Washington ──
     Quote("Without commitment, you will never start. Without consistency, you will never finish.", "Denzel Washington"),
     Quote("Dreams without goals are just dreams, and they ultimately fuel disappointment.", "Denzel Washington"),
-
-    // ── Les Brown ──
-    Quote("You do not have to be great to get started, but you have to get started to be great.", "Les Brown"),
-    Quote("Shoot for the moon. Even if you miss, you will land among the stars.", "Les Brown"),
 
     // ── John Wooden ──
     Quote("Do not let what you cannot do interfere with what you can do.", "John Wooden"),
@@ -456,26 +378,4 @@ val LOCAL_QUOTES = listOf(
 
     // ── Charles Darwin ──
     Quote("It is not the strongest of the species that survives, nor the most intelligent, but the one most responsive to change.", "Charles Darwin"),
-
-    // ── Original / Anonymous motivational quotes ──
-    Quote("Show up. Do the work. Let the results follow.", "Unknown"),
-    Quote("Consistency is louder than intensity.", "Unknown"),
-    Quote("You are one decision away from a completely different life.", "Unknown"),
-    Quote("Start before you are ready. Learn as you go.", "Unknown"),
-    Quote("Every expert was once a beginner. Every master was once a disaster.", "Unknown"),
-    Quote("Discipline is choosing between what you want now and what you want most.", "Unknown"),
-    Quote("Your habits will determine your future. Choose them wisely.", "Unknown"),
-    Quote("Stop waiting for Monday, January, or next year. Start now.", "Unknown"),
-    Quote("A year from now you will wish you had started today.", "Unknown"),
-    Quote("Small steps every day lead to big transformations.", "Unknown"),
-    Quote("The only bad workout is the one that did not happen.", "Unknown"),
-    Quote("You will never always be motivated, so you must learn to be disciplined.", "Unknown"),
-    Quote("When you feel like quitting, think about why you started.", "Unknown"),
-    Quote("Progress, not perfection, is the goal.", "Unknown"),
-    Quote("One percent better every day is 37 times better in a year.", "Unknown"),
-    Quote("The pain of discipline weighs ounces. The pain of regret weighs tons.", "Unknown"),
-    Quote("Your future self will thank you for the work you put in today.", "Unknown"),
-    Quote("Do not count the days. Make the days count.", "Unknown"),
-    Quote("Success is built on daily habits, not once-in-a-lifetime transformations.", "Unknown"),
-    Quote("Momentum builds one rep at a time.", "Unknown"),
 )

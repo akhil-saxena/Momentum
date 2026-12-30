@@ -423,7 +423,7 @@ class SettingsViewModel @Inject constructor(
     /** Handles Google Sign-In success by storing the email and initializing the Drive repo. */
     fun onSignedIn(email: String) {
         if (!isOnline()) {
-            _backupMessage.value = "No internet connection"
+            _backupMessage.value = "No connection. Check the internet and try again."
             return
         }
         _driveEmail.value = email
@@ -452,7 +452,7 @@ class SettingsViewModel @Inject constructor(
     /** Triggers an immediate backup to Google Drive and updates the last-backup timestamp. */
     fun backupNow() {
         if (!isOnline()) {
-            _backupMessage.value = "No internet connection"
+            _backupMessage.value = "No connection. Check the internet and try again."
             return
         }
         viewModelScope.launch {
@@ -464,10 +464,10 @@ class SettingsViewModel @Inject constructor(
                 _lastBackupTime.value = now
                 settingsDao.set(SettingsEntity("last_backup_time", now))
                 Analytics.backupExported("drive")
-                _backupMessage.value = "Backup saved to Google Drive → Momentum Backups"
+                _backupMessage.value = "Backup saved to Google Drive, in Momentum Backups"
             } else {
                 val error = result.exceptionOrNull()
-                _backupMessage.value = "Backup failed: ${error?.javaClass?.simpleName}: ${error?.message}"
+                _backupMessage.value = "Could not back up: ${error?.message}"
             }
         }
     }
@@ -529,7 +529,7 @@ class SettingsViewModel @Inject constructor(
                 onIntent(intent)
             } catch (e: Exception) {
                 android.util.Log.e("Settings", "Export failed", e)
-                _backupMessage.value = "Export failed: ${e.message ?: e.javaClass.simpleName}"
+                _backupMessage.value = "Could not save the backup file: ${e.message ?: e.javaClass.simpleName}"
             }
         }
     }
@@ -547,7 +547,7 @@ class SettingsViewModel @Inject constructor(
                 val bytes = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                     context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
                 } ?: run {
-                    _backupMessage.value = "Could not open the selected file."
+                    _backupMessage.value = "Could not open that file."
                     return@launch
                 }
                 com.momentum.app.util.ExportUtils.importBackup(
@@ -556,10 +556,10 @@ class SettingsViewModel @Inject constructor(
                 Analytics.backupRestored("json_local")
                 _backupMessage.value = "Backup restored."
             } catch (e: com.momentum.app.util.ExportUtils.InvalidBackupException) {
-                _backupMessage.value = "Restore failed: ${e.message}"
+                _backupMessage.value = "Could not restore: ${e.message}"
             } catch (e: Exception) {
                 android.util.Log.e("Settings", "Import failed", e)
-                _backupMessage.value = "Restore failed: ${e.message ?: e.javaClass.simpleName}"
+                _backupMessage.value = "Could not restore: ${e.message ?: e.javaClass.simpleName}"
             }
         }
     }

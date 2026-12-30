@@ -217,7 +217,7 @@ fun NotesScreen(
                         viewModel.setPinned(item.note.id, !pinned)
                     })
                 }
-                add(SheetAction(if (archived) "Bring back from archive" else "Archive", AppIcons.resolve("archive")) {
+                add(SheetAction(if (archived) "Bring back" else "Archive", AppIcons.resolve("archive")) {
                     Haptics.done()
                     viewModel.setArchived(item.note.id, !archived)
                 })

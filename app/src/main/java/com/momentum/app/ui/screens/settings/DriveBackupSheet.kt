@@ -91,10 +91,18 @@ fun DriveBackupSheet(
         if (result.resultCode == Activity.RESULT_OK) {
             try {
                 val account = GoogleSignIn.getSignedInAccountFromIntent(result.data).result
-                account?.email?.let { onSignedIn(it) }
-                signInError = null
+                if (GoogleSignIn.hasPermissions(account, Scope(DriveScopes.DRIVE_FILE))) {
+                    account?.email?.let { onSignedIn(it) }
+                    signInError = null
+                } else {
+                    // Signing in and allowing Drive are separate choices on Google's screen.
+                    // Sign out again so the next try asks for both.
+                    signInClient.signOut()
+                    signInError = "Google Drive was not allowed, so backups cannot be saved there. " +
+                        "Connect again and allow Drive access when Google asks."
+                }
             } catch (e: Exception) {
-                signInError = "Could not sign in: ${e.message}"
+                signInError = "Could not sign in to Google. Try again."
             }
         } else {
             // Google reports a refusal as a cancelled result and puts the reason inside it.
@@ -188,7 +196,7 @@ fun DriveBackupSheet(
                 }
 
                 Text(
-                    "Backups go to the \u201CMomentum Backups\u201D folder in your Google Drive.",
+                    "Your backup is in the \u201CMomentum Backups\u201D folder in your Google Drive. Each backup updates the last one.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

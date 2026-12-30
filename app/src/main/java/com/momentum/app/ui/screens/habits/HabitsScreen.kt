@@ -54,6 +54,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.momentum.app.data.model.HabitEntity
 import com.momentum.app.ui.animation.fadingEdges
 import com.momentum.app.ui.components.ActionSheet
+import com.momentum.app.ui.components.ARCHIVED_BELOW
 import com.momentum.app.ui.components.ArchiveBar
 import com.momentum.app.ui.components.EmptyState
 import com.momentum.app.ui.components.IconBadge
@@ -119,6 +120,7 @@ fun HabitsScreen(
                     title = "Habits",
                     subtitle = when {
                         items == null -> " "
+                        items.isEmpty() && state.archived.isNotEmpty() -> "${state.archived.size} archived"
                         items.isEmpty() -> "Nothing to keep up yet"
                         else -> {
                             val due = items.filter { it.scheduled }
@@ -164,12 +166,13 @@ fun HabitsScreen(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center,
                     ) {
+                        val allArchived = state.archived.isNotEmpty()
                         EmptyState(
-                            title = "No habits yet",
-                            subtitle = "Small things you want to do most days",
+                            title = if (allArchived) "All habits are archived" else "No habits yet",
+                            subtitle = if (allArchived) ARCHIVED_BELOW else "Small things you want to do most days",
                             ctaText = "Create habit",
                             onCta = { onNewHabit("habit/new") },
-                            icon = AppIcons.resolve("repeat"),
+                            icon = AppIcons.resolve(if (allArchived) "archive" else "repeat"),
                         )
                         Spacer(Modifier.height(Spacing.md))
                         Text(

@@ -1,5 +1,6 @@
 package com.momentum.app.ui.screens.today
 
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.ui.input.pointer.pointerInput
 import java.time.temporal.ChronoUnit
@@ -307,29 +308,22 @@ fun TodayScreen(
         }
         // The chosen day: its title and filters, then everything planned for it.
         val dayPlan: @Composable ColumnScope.() -> Unit = {
+            // The day on the left, how far along it is on the right, on one line.
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(start = Spacing.screen, end = Spacing.screen, top = Spacing.xl, bottom = Spacing.sm),
+                    .padding(start = Spacing.screen, end = Spacing.screen, top = Spacing.lg, bottom = Spacing.sm)
+                    // As tall as the "Today" button, so the row does not grow when it appears.
+                    .heightIn(min = 48.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = DateUtils.formatFriendly(selectedDate),
-                        style = MaterialTheme.typography.headlineMedium,
-                    )
-                    Text(
-                        text = when {
-                            !loaded -> " "
-                            total == 0 -> "Nothing planned"
-                            done >= total -> "All $total done"
-                            else -> "$done of $total done"
-                        },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = if (total > 0 && done >= total) MaterialTheme.colorScheme.primary
-                            else MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
+                Text(
+                    text = DateUtils.formatFriendly(selectedDate),
+                    style = MaterialTheme.typography.headlineMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
                 if (!isToday) {
                     MomentumTextButton(
                         text = "Today",
@@ -338,7 +332,20 @@ fun TodayScreen(
                             scope.launch { weekPager.animateScrollToPage(WEEKS_EACH_WAY) }
                         },
                     )
+                    Spacer(Modifier.width(Spacing.xs))
                 }
+                Text(
+                    text = when {
+                        !loaded -> " "
+                        total == 0 -> "Nothing planned"
+                        done >= total -> "All $total done"
+                        else -> "$done of $total done"
+                    },
+                    style = MaterialTheme.typography.labelLarge,
+                    color = if (total > 0 && done >= total) MaterialTheme.colorScheme.primary
+                        else MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                )
             }
             // What the day's list is showing. Each says what it is and how many there are.
             Row(

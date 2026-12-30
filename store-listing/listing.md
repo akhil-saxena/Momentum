@@ -21,37 +21,44 @@ Momentum: Goal & Habit Tracker
 Plan your day, build habits and reach your goals, with notes and a daily journal
 ```
 
-## Full description (2152/4000)
+## Full description (2801/4000)
 
 ```
 Momentum brings your day together: the tasks you need to do, the habits you are building and the goals you are working towards, in one calm list.
 
 ONE LIST FOR THE DAY
-Open the app and see what today holds. Tick off a task, check in a habit or log progress on a goal without hunting through tabs. A small pixel landscape at the top follows the time of day, from sunrise to a starry night.
+Open the app and see what today holds. Tick off a task, check in a habit or log progress on a goal from the same list. Swipe sideways to look at yesterday or tomorrow. A small pixel landscape at the top follows the time of day, from sunrise to a starry night.
+
+EVERYTHING ONE TAP AWAY
+A bar at the bottom holds Today, Tasks, Habits and Goals. Pull it up for Notes, Journal, Calendar, Search and Settings, and arrange both rows the way you like. The plus button starts a task, habit, goal, note or journal entry from anywhere.
 
 HABITS THAT STICK
 • Daily habits, or only on the days you choose
 • One tap to check in, or count up (8 glasses of water)
 • Streaks, reminders at the time you pick, and a view of which weekdays you keep best
-• Check in straight from the notification or the home-screen widget
+• Check in straight from the reminder or the home-screen widget
 
 GOALS YOU CAN MEASURE
 • Set a target and a deadline: 400 km, 12 books, 40 hours
 • See how much to do today to stay on track
-• Progress charts, milestones, streaks and a projected finish date
+• Progress charts, milestones, streaks and a likely finish date
 
 TASKS IN THE ORDER YOU WANT
-• Due dates, times, repeats and alerts before a task is due
+• Due dates, times, repeats and reminders before a task is due
 • Flag what is important and break a task into a checklist
+• Move late tasks to today in one tap, or push one to tomorrow from its reminder
 • Drag tasks, habits and goals into the order that suits you
-• Link tasks to the goal they serve
 
-NOTES AND A PRIVATE JOURNAL
-• Quick notes with checklists, pinned to the top or linked to a goal
-• A journal entry for each day, with your mood and a photo
-• See your mood over the month and what you wrote on this day a year ago
+NOTES, YOUR WAY
+• Headings, bullets and numbered lists, with an optional checklist
+• Colours to tell notes apart, a photo, and an archive for the ones you are done with
+• Pin a note, link it to a goal, or turn it into a task
+
+A PRIVATE JOURNAL
+• An entry for each day, with your mood, photos, tags and where you were
+• See what you got done that day beside what you wrote
+• A month of moods, your writing streak, and what you wrote on this day a year ago
 • Lock the journal behind your fingerprint or screen lock
-• Export the journal as a PDF or plain text
 
 LOOK BACK AND PLAN AHEAD
 • A calendar showing goals, tasks and habits on every day
@@ -59,14 +66,28 @@ LOOK BACK AND PLAN AHEAD
 • Search across tasks, goals, habits, notes and the journal
 
 MADE FOR EVERY SCREEN
-• Layouts for phones, foldables and tablets, in portrait and landscape
+• Layouts for phones, foldables, tablets and Chromebooks, in portrait and landscape
 • Light and dark themes
-• Home-screen widgets for tasks, goals, habits, notes and quick actions
+• Home-screen widgets for tasks, goals, habits, notes and shortcuts
 
 YOUR DATA STAYS YOURS
-Everything you write is stored on your device. Back up to a file or to your own Google Drive whenever you like, and restore on a new phone. No account is needed.
+Everything you write is stored on your device. Back up to a file or to your own Google Drive, with or without photos, and restore on a new phone. Export your journal or goal progress to read elsewhere. Deleting something offers an undo. No account is needed.
 
-Momentum is built to be quiet and encouraging: soft colours, gentle sounds you can switch off, and small celebrations when you clear the day.
+Momentum is built to be quiet: soft colours, gentle sounds and touch feedback you can turn down or off, and a small pixel celebration when you reach a goal.
+```
+
+## Release notes for 1.3.0 (496/500)
+
+```
+What's new in 1.3.0
+
+• A new bottom bar: pull it up for Notes, Journal, Calendar, Search and Settings, and arrange it your way
+• The plus button now creates a task, habit, goal, note or journal entry
+• Notes gain lists, colours, photos and an archive
+• The journal gains tags, places, several photos and insights
+• Swipe Today's list to change day; long-press anything for more
+• Undo after deleting; move late tasks to today in one tap
+• Simpler Settings, quieter touch feedback, clearer wording
 ```
 
 ## Graphics
@@ -81,6 +102,7 @@ Momentum is built to be quiet and encouraging: soft colours, gentle sounds you c
 | Foldable, folded portrait 10:16 | `screenshots/foldable/folded-10x16-*.png` (3) | 1200 x 1920 |
 | 7-inch tablet screenshots | `screenshots/tablet/` (reuse) | 2560 x 1600 |
 | 10-inch tablet screenshots | `screenshots/tablet/` (5) | 2560 x 1600 |
+| Chromebook screenshots | `screenshots/desktop/` (5) | 1920 x 1080 |
 
 Play asks for at least one unfolded screenshot at 1:1 and one at 4:3, and one folded portrait
 screenshot at 10:16; the foldable set has three of each, at exactly those shapes. Phone
@@ -88,3 +110,14 @@ screenshots are 2:1, the tallest Play accepts, with a 20:9 screen framed inside.
 
 The screenshots are composed by `tools/compose_store_screenshots.py` from the captures in
 `screenshots/raw/`.
+
+## Changes to declare in Play Console for 1.3.0
+
+- **Privacy policy:** `privacy-policy.md` changed (places in the journal, photos on notes, the
+  choice to leave photos out of backups). Publish the new text wherever the policy is hosted.
+- **Permissions:** the app now asks for approximate location (`ACCESS_COARSE_LOCATION`), only
+  when someone taps "Use where I am now" on a journal entry. It is used in the foreground
+  only, and only the resulting place name is kept, on the device.
+- **Data safety:** nothing new leaves the device, so the answers do not change. If Play asks
+  about location because of the permission: it is not collected or shared; it is processed on
+  the device to name a place.

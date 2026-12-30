@@ -65,10 +65,10 @@ PHONE = dict(size=(1080, 2160), status=66, shot_h=1680, title_y=96, title_size=6
 phone = [
     ('today',    '1-today.png',    'Your whole day in one list', 'Tasks, habits and goals together',            '#DDEBD0'),
     ('habits',   '2-habits.png',   'Build habits that stick',    'Streaks, reminders and one-tap check-ins',    '#DCEBF7'),
-    ('tasks',    '3-tasks.png',    'Tasks in the order you want', 'Flag what matters, add steps, drag to arrange', '#FBE9CC'),
+    ('tasks',    '3-tasks.png',    'Tasks in the order you want', 'Flag what matters, add steps, move late ones on', '#FBE9CC'),
     ('goal_detail', '4-goals.png', 'Goals you can measure',      'Know how much to do today to stay on track',  '#E6DDF6'),
-    ('journal',  '5-journal.png',  'A journal for every day',    'Moods, photos and a look back a year',        '#F6DCE6'),
-    ('notes',    '6-notes.png',    'Notes with checklists',      'Pin what matters and link notes to goals',    '#D5EEEA'),
+    ('journal',  '5-journal.png',  'A journal for every day',    'Moods, photos, tags and where you were',      '#F6DCE6'),
+    ('notes',    '6-notes.png',    'Notes, your way',            'Lists, colours and photos, linked to goals',  '#D5EEEA'),
     ('calendar', '7-calendar.png', 'The month at a glance',      'Goals, tasks and habits on one calendar',     '#DCEBF7'),
     ('review',   '8-review.png',   'Your week, reviewed', 'What got done, and how the days felt',    '#DDEBD0'),
 ]
@@ -108,4 +108,15 @@ folds = [compose(s, 'foldable/' + n, t, sub, bg, **cfg)
          for cfg, group in ((SQUARE, square), (FOUR_THREE, four_three), (FOLDED, folded))
          for s, n, t, sub, bg in group]
 
-print('done', len(sheet), len(tabs), len(folds))
+# Chromebooks and desktop windows: Play asks for 16:9.
+DESKTOP = dict(size=(1920, 1080), status=36, shot_h=760, title_y=60, title_size=60, sub_size=32, border=12, radius=26)
+desktop = [
+    ('desk_today',    '1-today.png',    'Your day on the big screen',     'The scene and week on the left, the plan on the right', '#DDEBD0'),
+    ('desk_goals',    '2-goals.png',    'Goals open beside the list',     'Pick one and keep the rest in view',                    '#E6DDF6'),
+    ('desk_tasks',    '3-tasks.png',    'Room for every task',            'Two columns, in the order you choose',                  '#FBE9CC'),
+    ('desk_journal',  '4-journal.png',  'A journal for every day',        'Moods, photos, tags and where you were',                '#F6DCE6'),
+    ('desk_calendar', '5-calendar.png', 'The month and the day together', 'Tap a date to see everything on it',                    '#D5EEEA'),
+]
+desks = [compose(s, 'desktop/' + n, t, sub, bg, **DESKTOP) for s, n, t, sub, bg in desktop]
+
+print('done', len(sheet), len(tabs), len(folds), len(desks))

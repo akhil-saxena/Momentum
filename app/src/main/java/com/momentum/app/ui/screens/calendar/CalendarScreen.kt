@@ -37,7 +37,7 @@ import com.momentum.app.ui.components.OnboardingTip
 import com.momentum.app.util.Analytics
 import com.momentum.app.ui.theme.AppIcons
 import com.momentum.app.ui.theme.Spacing
-import com.momentum.app.util.HapticUtils
+import com.momentum.app.util.Haptics
 import kotlinx.coroutines.launch
 import java.time.YearMonth
 import java.time.format.TextStyle
@@ -217,7 +217,7 @@ fun CalendarScreen(
                         dayData = dayData,
                         selectedDay = selectedDay,
                         accentColor = goalAccentColor,
-                        onDayClick = { HapticUtils.light(context); Sfx.play(SoundEvent.DAY_SELECT); viewModel.selectDay(it) },
+                        onDayClick = { Haptics.tick(); Sfx.play(SoundEvent.DAY_SELECT); viewModel.selectDay(it) },
                     )
                     Spacer(Modifier.height(Spacing.md))
                     CalendarLegend()

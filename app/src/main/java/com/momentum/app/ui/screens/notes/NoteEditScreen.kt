@@ -41,7 +41,7 @@ import com.momentum.app.ui.theme.Hue
 import com.momentum.app.ui.theme.Spacing
 import com.momentum.app.ui.theme.parseHexColor
 import com.momentum.app.util.Analytics
-import com.momentum.app.util.HapticUtils
+import com.momentum.app.util.Haptics
 
 /**
  * Writes or edits one note: a title, the text, and optionally the goal it is about. It saves
@@ -153,7 +153,7 @@ fun NoteEditScreen(
             confirmText = "Delete",
             dismissText = "Cancel",
             onConfirm = {
-                HapticUtils.error(context); Sfx.play(SoundEvent.DELETED)
+                Haptics.warn(); Sfx.play(SoundEvent.DELETED)
                 showDelete = false
                 viewModel.delete(onNavigateBack)
             },

@@ -1,6 +1,7 @@
 package com.momentum.app.ui.screens.settings
 
 import com.momentum.app.ui.theme.WeekStart
+import com.momentum.app.util.Haptics
 import com.momentum.app.util.JournalLock
 import com.momentum.app.util.JournalReminder
 import com.momentum.app.ui.theme.localeWeekStart
@@ -166,6 +167,7 @@ class SettingsViewModel @Inject constructor(
             val savedTheme = settingsDao.get("theme_mode")
             _themeMode.value = savedTheme ?: "system"
             _notificationsEnabled.value = settingsDao.get("notifications_enabled") == "true"
+            _hapticLevel.value = Haptics.Level.parse(settingsDao.get(Haptics.KEY))
             _journalReminder.value = settingsDao.get(JournalReminder.KEY_ENABLED) == "true"
             _journalReminderMinutes.value =
                 settingsDao.get(JournalReminder.KEY_MINUTES)?.toIntOrNull() ?: JournalReminder.DEFAULT_MINUTES
@@ -228,6 +230,18 @@ class SettingsViewModel @Inject constructor(
                 NotificationUtils.cancelAll(context)
             }
         }
+    }
+
+    /** How strong touch feedback is; [Haptics.Level.OFF] turns it off. */
+    private val _hapticLevel = MutableStateFlow(Haptics.Level.NORMAL)
+    val hapticLevel: StateFlow<Haptics.Level> = _hapticLevel.asStateFlow()
+
+    fun setHapticLevel(level: Haptics.Level) {
+        _hapticLevel.value = level
+        Haptics.level = level
+        // Let the choice be felt straight away.
+        Haptics.preview(level)
+        viewModelScope.launch { settingsDao.set(SettingsEntity(Haptics.KEY, level.name)) }
     }
 
     /** Whether the evening journal reminder is on, and its time as minutes after midnight. */

@@ -68,7 +68,7 @@ import com.momentum.app.ui.animation.bounceOnClick
 import com.momentum.app.ui.sound.SoundEvent
 import com.momentum.app.util.Analytics
 import com.momentum.app.util.DateUtils
-import com.momentum.app.util.HapticUtils
+import com.momentum.app.util.Haptics
 import com.momentum.app.util.ShareUtils
 import com.momentum.app.util.formatNum
 
@@ -135,7 +135,7 @@ fun GoalDetailScreen(
     // Snackbar + haptic on log result
     LaunchedEffect(lastLogResult) {
         val result = lastLogResult ?: return@LaunchedEffect
-        HapticUtils.success(context)
+        Haptics.success()
         Sfx.play(SoundEvent.GOAL_LOGGED)
         val msg = if (result.dailyTargetHit) {
             "Daily target hit! Logged ${formatNum(result.amount)} ${result.unit}"
@@ -149,7 +149,7 @@ fun GoalDetailScreen(
     // Personal best snackbar
     LaunchedEffect(personalBest) {
         val amount = personalBest ?: return@LaunchedEffect
-        HapticUtils.success(context)
+        Haptics.success()
         Sfx.play(SoundEvent.BADGE_EARNED)
         snackbarHostState.showSnackbar(
             "\u2B50 Personal best! ${formatNum(amount)} ${project?.unit ?: ""} today",

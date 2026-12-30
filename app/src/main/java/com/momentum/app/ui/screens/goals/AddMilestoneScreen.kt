@@ -28,7 +28,7 @@ import com.momentum.app.ui.components.MomentumTextField
 import com.momentum.app.ui.theme.Spacing
 import com.momentum.app.util.Analytics
 import com.momentum.app.util.DateUtils
-import com.momentum.app.util.HapticUtils
+import com.momentum.app.util.Haptics
 import java.util.UUID
 
 /**
@@ -121,7 +121,7 @@ fun AddMilestoneScreen(
                             targetUnits = if (targetType == "units") value else null,
                         )
                     )
-                    HapticUtils.success(context); Sfx.play(SoundEvent.CREATED)
+                    Haptics.done(); Sfx.play(SoundEvent.CREATED)
                     Toast.makeText(context, "Milestone added", Toast.LENGTH_SHORT).show()
                     onNavigateBack()
                 },

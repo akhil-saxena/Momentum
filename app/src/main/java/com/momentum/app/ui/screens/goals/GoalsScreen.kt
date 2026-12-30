@@ -60,7 +60,7 @@ import com.momentum.app.ui.theme.Radius
 import com.momentum.app.ui.theme.Spacing
 import com.momentum.app.util.Analytics
 import com.momentum.app.util.DateUtils
-import com.momentum.app.util.HapticUtils
+import com.momentum.app.util.Haptics
 import kotlinx.coroutines.launch
 
 private data class GoalTemplate(
@@ -152,7 +152,7 @@ fun GoalsScreen(
         val reorder = rememberReorderState(
             grid = gridState,
             canDrag = { it in goalIds },
-            onMove = { from, to -> HapticUtils.light(context); viewModel.moveGoal(from as String, to as String) },
+            onMove = { from, to -> Haptics.tick(); viewModel.moveGoal(from as String, to as String) },
             onDrop = { viewModel.saveOrder() },
             onHold = { id -> menuFor = id as String },
         )
@@ -251,7 +251,7 @@ fun GoalsScreen(
                                     onMenuAction = { action ->
                                         when (action) {
                                             ProjectAction.ARCHIVE -> {
-                                                HapticUtils.medium(context)
+                                                Haptics.done()
                                                 viewModel.archiveProject(item.project.id)
                                                 scope.launch {
                                                     val result = snackbarHostState.showSnackbar(
@@ -355,7 +355,7 @@ fun GoalsScreen(
             confirmButton = {
                 TextButton(
                     onClick = {
-                        HapticUtils.error(context); Sfx.play(SoundEvent.DELETED)
+                        Haptics.warn(); Sfx.play(SoundEvent.DELETED)
                         viewModel.deleteProject(deleteId)
                         Toast.makeText(context, "Goal deleted permanently", Toast.LENGTH_SHORT).show()
                         showDeleteDialog = false

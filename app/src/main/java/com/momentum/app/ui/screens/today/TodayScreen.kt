@@ -105,7 +105,7 @@ import com.momentum.app.ui.theme.AppIcons
 import com.momentum.app.ui.theme.IconSize
 import com.momentum.app.ui.theme.Spacing
 import com.momentum.app.util.DateUtils
-import com.momentum.app.util.HapticUtils
+import com.momentum.app.util.Haptics
 import com.momentum.app.util.TimeOfDay
 import com.momentum.app.util.formatNum
 import java.time.LocalDate
@@ -236,7 +236,7 @@ fun TodayScreen(
                 pagerState = weekPager,
                 today = today,
                 selectedDate = selectedDate,
-                onSelect = { HapticUtils.light(context); Sfx.play(SoundEvent.DAY_SELECT); viewModel.selectDate(it) },
+                onSelect = { Haptics.tick(); Sfx.play(SoundEvent.DAY_SELECT); viewModel.selectDate(it) },
             )
         }
         // The chosen day: its title and filters, then everything planned for it.
@@ -363,9 +363,9 @@ fun TodayScreen(
                             onToggle = {
                                 viewModel.toggleTask(task.id) { completed ->
                                     if (completed) {
-                                        HapticUtils.success(context); Sfx.play(SoundEvent.TASK_COMPLETE)
+                                        Haptics.done(); Sfx.play(SoundEvent.TASK_COMPLETE)
                                     } else {
-                                        HapticUtils.light(context); Sfx.play(SoundEvent.TASK_UNDO)
+                                        Haptics.tick(); Sfx.play(SoundEvent.TASK_UNDO)
                                     }
                                 }
                             },
@@ -434,7 +434,7 @@ fun TodayScreen(
         visible = showQuickTask,
         onDismiss = { showQuickTask = false },
         onSubmit = { title, dueDate, dueTime, goalId, notes, recurring, important, checklist ->
-            HapticUtils.success(context); Sfx.play(SoundEvent.CREATED)
+            Haptics.done(); Sfx.play(SoundEvent.CREATED)
             // A task added from a day's plan belongs to that day unless a date was picked.
             viewModel.createTask(title, dueDate ?: selectedDate, dueTime, goalId, notes, recurring, important, checklist)
             Toast.makeText(context, "Task added", Toast.LENGTH_SHORT).show()
@@ -449,7 +449,7 @@ fun TodayScreen(
         onDismiss = { selectedTask = null },
         onSave = { viewModel.updateTask(it) },
         onDelete = {
-            HapticUtils.error(context); Sfx.play(SoundEvent.DELETED)
+            Haptics.warn(); Sfx.play(SoundEvent.DELETED)
             viewModel.deleteTask(it)
             Toast.makeText(context, "Task deleted", Toast.LENGTH_SHORT).show()
         },
@@ -460,7 +460,7 @@ fun TodayScreen(
             visible = true,
             onDismiss = { loggingGoal = null },
             onSubmit = { amount, note ->
-                HapticUtils.success(context); Sfx.play(SoundEvent.GOAL_LOGGED)
+                Haptics.done(); Sfx.play(SoundEvent.GOAL_LOGGED)
                 viewModel.logProgress(item.project, amount, note)
             },
             unit = item.project.unit,
@@ -591,7 +591,7 @@ private fun FilterToggle(
         label = "filterContainer",
     )
     Surface(
-        onClick = { HapticUtils.light(context); Sfx.play(SoundEvent.TOGGLE); onClick() },
+        onClick = { Sfx.play(SoundEvent.TOGGLE); onClick() },
         modifier = Modifier
             .size(40.dp)
             .bounceOnClick(0.9f)

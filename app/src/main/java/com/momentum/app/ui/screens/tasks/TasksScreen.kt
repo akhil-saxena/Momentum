@@ -55,7 +55,7 @@ import com.momentum.app.ui.theme.Radius
 import com.momentum.app.ui.theme.Spacing
 import com.momentum.app.util.Analytics
 import com.momentum.app.util.DateUtils
-import com.momentum.app.util.HapticUtils
+import com.momentum.app.util.Haptics
 
 /**
  * Main tasks tab displaying active and archived tasks with swipe-to-complete and
@@ -145,11 +145,11 @@ fun TasksScreen(
     LaunchedEffect(Unit) {
         viewModel.toggleEvent.collect { result ->
             if (result.completed) {
-                HapticUtils.success(context)
+                Haptics.done()
                 Sfx.play(SoundEvent.TASK_COMPLETE)
                 Toast.makeText(context, "Task completed", Toast.LENGTH_SHORT).show()
             } else {
-                HapticUtils.light(context)
+                Haptics.tick()
                 Sfx.play(SoundEvent.TASK_UNDO)
                 Toast.makeText(context, "Task restored", Toast.LENGTH_SHORT).show()
             }
@@ -158,7 +158,7 @@ fun TasksScreen(
     // Show toast after archive
     LaunchedEffect(Unit) {
         viewModel.archiveEvent.collect {
-            HapticUtils.light(context)
+            Haptics.tick()
             Sfx.play(SoundEvent.ARCHIVED)
             Toast.makeText(context, "Task archived", Toast.LENGTH_SHORT).show()
         }
@@ -277,7 +277,7 @@ fun TasksScreen(
                 val reorder = rememberReorderState(
                     grid = gridState,
                     canDrag = { selectedDateFilter == null && it in openIds },
-                    onMove = { from, to -> HapticUtils.light(context); viewModel.moveTask(from as String, to as String) },
+                    onMove = { from, to -> Haptics.tick(); viewModel.moveTask(from as String, to as String) },
                     onDrop = { Sfx.play(SoundEvent.TAP); viewModel.saveOrder() },
                     onHold = { id -> longPressedTask = filteredTasks.firstOrNull { it.task.id == id }?.task },
                 )
@@ -330,7 +330,7 @@ fun TasksScreen(
                                 onClick = { selectedTask = twg.task },
                                 // A task that can be dragged opens its menu when the hold ends.
                                 onLongPress = {
-                                    HapticUtils.medium(context)
+                                    Haptics.pickup()
                                     if (!canReorder) longPressedTask = twg.task
                                 },
                                 swipeEnabled = reorder.draggingKey == null,
@@ -416,7 +416,7 @@ fun TasksScreen(
         visible = showQuickTask,
         onDismiss = { showQuickTask = false },
         onSubmit = { title, dueDate, dueTime, goalId, notes, recurring, important, checklist ->
-            HapticUtils.success(context); Sfx.play(SoundEvent.CREATED)
+            Haptics.done(); Sfx.play(SoundEvent.CREATED)
             viewModel.createTask(title, dueDate, dueTime, goalId, notes, recurring, important, checklist)
             Toast.makeText(context, "Task added", Toast.LENGTH_SHORT).show()
         },
@@ -440,7 +440,7 @@ fun TasksScreen(
             onDismiss = { selectedTask = null },
             onSave = { viewModel.updateTask(it) },
             onDelete = {
-                HapticUtils.error(context); Sfx.play(SoundEvent.DELETED)
+                Haptics.warn(); Sfx.play(SoundEvent.DELETED)
                 viewModel.deleteTask(it)
                 Toast.makeText(context, "Task deleted", Toast.LENGTH_SHORT).show()
             },

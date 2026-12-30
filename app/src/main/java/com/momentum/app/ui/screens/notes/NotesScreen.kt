@@ -57,7 +57,7 @@ import com.momentum.app.ui.theme.Spacing
 import com.momentum.app.ui.theme.parseHexColor
 import com.momentum.app.util.Analytics
 import com.momentum.app.util.DateUtils
-import com.momentum.app.util.HapticUtils
+import com.momentum.app.util.Haptics
 
 /**
  * The Notes side of the Tasks tab: every note, pinned ones first, with a search once there
@@ -139,7 +139,7 @@ fun NotesScreen(
                     NoteCard(
                         item = item,
                         onClick = { onOpenNote(item.note.id) },
-                        onLongClick = { HapticUtils.medium(context); actionsFor = item },
+                        onLongClick = { Haptics.pickup(); actionsFor = item },
                         modifier = Modifier.animateItem(),
                     )
                 }
@@ -169,7 +169,7 @@ fun NotesScreen(
             confirmText = "Delete",
             dismissText = "Cancel",
             onConfirm = {
-                HapticUtils.error(context); Sfx.play(SoundEvent.DELETED)
+                Haptics.warn(); Sfx.play(SoundEvent.DELETED)
                 viewModel.delete(item.note.id)
                 deleting = null
             },

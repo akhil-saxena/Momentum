@@ -8,7 +8,6 @@ import com.momentum.app.ui.sound.Sfx
 import com.momentum.app.ui.theme.cardBorder
 import com.momentum.app.ui.theme.Ui
 import androidx.compose.ui.platform.LocalContext
-import com.momentum.app.util.HapticUtils
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.ui.graphics.graphicsLayer
@@ -80,7 +79,7 @@ fun MomentumBottomBar(
     val half = (items.size + 1) / 2
     val addButton: @Composable () -> Unit = {
         Surface(
-            onClick = { HapticUtils.medium(context); Sfx.play(SoundEvent.SHEET_OPEN); onAdd() },
+            onClick = { Sfx.play(SoundEvent.SHEET_OPEN); onAdd() },
             modifier = Modifier.size(if (vertical) 48.dp else 54.dp).bounceOnClick(0.88f)
                 .raised(Ui.round, 6.dp),
             shape = Ui.round,
@@ -171,7 +170,7 @@ private fun BarItem(item: BottomBarItem, modifier: Modifier = Modifier) {
     )
     Surface(
         onClick = {
-            if (!item.selected) { HapticUtils.light(context); Sfx.play(SoundEvent.NAV) }
+            if (!item.selected) { Sfx.play(SoundEvent.NAV) }
             item.onClick()
         },
         modifier = modifier

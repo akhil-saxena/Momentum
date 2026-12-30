@@ -205,9 +205,13 @@ object ExportUtils {
      */
     suspend fun exportJson(db: MomentumDatabase, photoDir: File? = null): String {
         val data = buildBackupData(db)
-        val photos = photoDir?.let { dir -> readPhotos(dir, data.journal.mapNotNull { it.photo }) }.orEmpty()
+        val photos = photoDir?.let { dir -> readPhotos(dir, photoNames(data)) }.orEmpty()
         return exportToJson(data.copy(journalPhotos = photos))
     }
+
+    /** Every photo file a backup must carry: each journal entry's, and each note's. */
+    internal fun photoNames(data: BackupData): List<String> =
+        (data.journal.flatMap { PhotoList.parse(it.photo) } + data.notes.mapNotNull { it.photo }).distinct()
 
     /** Name of the data file inside a zipped backup, and the folder its photos sit in. */
     private const val ZIP_DATA = "backup.json"
@@ -224,7 +228,7 @@ object ExportUtils {
      */
     suspend fun exportZip(db: MomentumDatabase, photoDir: File?, out: OutputStream) {
         val data = buildBackupData(db)
-        writeZip(exportToJson(data), photoDir, data.journal.mapNotNull { it.photo }, out)
+        writeZip(exportToJson(data), photoDir, photoNames(data), out)
     }
 
     internal fun writeZip(json: String, photoDir: File?, photoNames: List<String>, out: OutputStream) {

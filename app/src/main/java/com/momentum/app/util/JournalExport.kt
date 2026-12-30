@@ -30,7 +30,7 @@ object JournalExport {
     /** "Tuesday, 29 December 2026 · Good"; an unreadable date is shown as stored. */
     internal fun heading(entry: JournalEntryEntity): String {
         val day = runCatching { LocalDate.parse(entry.date).format(DAY) }.getOrDefault(entry.date)
-        return listOfNotNull(day, MOODS[entry.mood]).joinToString(" \u00B7 ")
+        return listOfNotNull(day, MOODS[entry.mood], entry.place?.takeIf { it.isNotBlank() }).joinToString(" \u00B7 ")
     }
 
     /** Oldest first, the order a journal is read in. */
@@ -48,7 +48,9 @@ object JournalExport {
         all.forEach { entry ->
             append("\n").append(heading(entry)).append("\n")
             if (entry.body.isNotBlank()) append(entry.body.trim()).append("\n")
-            if (entry.photo != null) append("[Photo]\n")
+            TagList.parse(entry.tags).takeIf { it.isNotEmpty() }?.let { tags -> append(tags.joinToString(" ") { "#$it" }).append("\n") }
+            val photos = PhotoList.parse(entry.photo).size
+            if (photos == 1) append("[Photo]\n") else if (photos > 1) append("[$photos photos]\n")
         }
     }
 
@@ -128,7 +130,7 @@ object JournalExport {
             if (y + 48f > bottom) newPage()
             draw(heading(entry), head, 4f)
             if (entry.body.isNotBlank()) draw(entry.body.trim(), body, 8f)
-            entry.photo?.let { name -> JournalPhotos.load(context, name, 1200)?.let { drawPhoto(it) } }
+            PhotoList.parse(entry.photo).forEach { name -> JournalPhotos.load(context, name, 1200)?.let { drawPhoto(it) } }
             y += 10f
         }
         page?.let { pdf.finishPage(it) }

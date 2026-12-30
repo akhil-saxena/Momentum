@@ -169,6 +169,7 @@ class SettingsViewModel @Inject constructor(
             _themeMode.value = savedTheme ?: "system"
             _notificationsEnabled.value = settingsDao.get("notifications_enabled") == "true"
             _hapticLevel.value = Haptics.Level.parse(settingsDao.get(Haptics.KEY))
+            _backupPhotos.value = settingsDao.get(BackupRepository.KEY_INCLUDE_PHOTOS) != "false"
             _journalReminder.value = settingsDao.get(JournalReminder.KEY_ENABLED) == "true"
             _journalReminderMinutes.value =
                 settingsDao.get(JournalReminder.KEY_MINUTES)?.toIntOrNull() ?: JournalReminder.DEFAULT_MINUTES
@@ -234,6 +235,16 @@ class SettingsViewModel @Inject constructor(
     }
 
     /** How strong touch feedback is; [Haptics.Level.OFF] turns it off. */
+    private val _backupPhotos = MutableStateFlow(true)
+
+    /** Whether backups carry the journal's and notes' photos. */
+    val backupPhotos: StateFlow<Boolean> = _backupPhotos.asStateFlow()
+
+    fun setBackupPhotos(include: Boolean) {
+        _backupPhotos.value = include
+        viewModelScope.launch { settingsDao.set(SettingsEntity(BackupRepository.KEY_INCLUDE_PHOTOS, include.toString())) }
+    }
+
     private val _hapticLevel = MutableStateFlow(Haptics.Level.NORMAL)
     val hapticLevel: StateFlow<Haptics.Level> = _hapticLevel.asStateFlow()
 
@@ -479,9 +490,7 @@ class SettingsViewModel @Inject constructor(
                 val file = java.io.File(context.cacheDir, "momentum_backup_${java.time.LocalDate.now()}.zip")
                 kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                     file.outputStream().use { out ->
-                        com.momentum.app.util.ExportUtils.exportZip(
-                            database, com.momentum.app.util.JournalPhotos.folder(context), out,
-                        )
+                        com.momentum.app.util.ExportUtils.exportZip(database, backupRepo.photosForBackup(), out)
                     }
                 }
                 val uri = androidx.core.content.FileProvider.getUriForFile(

@@ -23,6 +23,9 @@ interface NoteDao {
     @Upsert
     suspend fun upsertNote(note: NoteEntity)
 
+    @Query("UPDATE notes SET archivedAt = :archivedAt, pinned = 0 WHERE id = :id")
+    suspend fun setArchived(id: String, archivedAt: String?)
+
     @Query("UPDATE notes SET pinned = :pinned WHERE id = :id")
     suspend fun setPinned(id: String, pinned: Int)
 

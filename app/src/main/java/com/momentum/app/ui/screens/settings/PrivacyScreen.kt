@@ -25,23 +25,29 @@ import com.momentum.app.ui.theme.Spacing
 fun PrivacyScreen(onBack: () -> Unit) {
     LegalPage(
         title = "Privacy Policy",
-        updated = "Last updated: December 29, 2026",
+        updated = "Last updated: December 30, 2026",
         sections = listOf(
             "In short" to
                 "Everything you write in Momentum stays on your phone. We run no servers that hold it, " +
                 "we never see it, and we never sell information about you.",
             "What stays on your phone" to
                 "Your goals, progress logs and milestones, tasks and checklists, habits and check-ins, " +
-                "notes, journal entries with their moods and photos, and your settings.\n\n" +
-                "A photo you add to a journal entry is copied into the app's private storage. The app " +
+                "notes, journal entries with their moods, tags, places and photos, and your settings.\n\n" +
+                "A photo you add to a journal entry or a note is copied into the app's private storage. The app " +
                 "does not read the rest of your photo library; you pick one picture at a time through " +
                 "your phone's own photo picker.",
             "Backups you start yourself" to
                 "You can save a backup file, or export the journal as a PDF or text file, and keep or " +
                 "send it wherever you like.\n\n" +
                 "If you connect Google Drive, a backup file is saved to your own Drive account. We " +
-                "cannot see or open it. You can disconnect, or delete the backups from your Drive, at " +
+                "cannot see or open it. You choose whether backups include your photos. You can disconnect, or delete the backups from your Drive, at " +
                 "any time.",
+            "Places in the journal" to
+                "You can add where a journal entry was written. You can type the place, or tap to use " +
+                "where you are. Only then does the app ask your phone for its approximate location, and " +
+                "your phone's own service turns it into a place name such as a neighbourhood and town. " +
+                "The app keeps only that name, on your phone. It does not store your position, does not " +
+                "follow your location, and never sends it to us.",
             "Journal lock" to
                 "The lock is checked by your phone. The app only learns whether it passed, and never " +
                 "sees or stores your fingerprint, face, PIN or password.",
@@ -55,7 +61,7 @@ fun PrivacyScreen(onBack: () -> Unit) {
                 "advertising ID.",
             "What we do not collect" to
                 "Your name, email address or phone number. The content of your goals, tasks, habits, " +
-                "notes or journal. Your photos, location, contacts or files. Biometric, financial or " +
+                "notes or journal. Your photos, your location, contacts or files. Biometric, financial or " +
                 "health information.",
             "Your choices" to
                 "Delete everything at any time from Settings, or by uninstalling the app. Save a backup " +

@@ -133,6 +133,7 @@ fun SettingsScreen(
     var showLegalSheet by remember { mutableStateOf(false) }
     var showMidnightUnlocked by remember { mutableStateOf(false) }
     val hapticLevel by viewModel.hapticLevel.collectAsStateWithLifecycle()
+    val backupPhotos by viewModel.backupPhotos.collectAsStateWithLifecycle()
     var showDriveSheet by remember { mutableStateOf(false) }
     var showRestoreSheet by remember { mutableStateOf(false) }
 
@@ -590,6 +591,8 @@ fun SettingsScreen(
         onSignOut = { viewModel.signOut() },
         onBackupNow = { Haptics.done(); Sfx.play(SoundEvent.CREATED); viewModel.backupNow() },
         onSyncTimeChanged = { h, m -> viewModel.setSyncTime(h, m) },
+        includePhotos = backupPhotos,
+        onIncludePhotosChange = { viewModel.setBackupPhotos(it) },
         onSaveFile = {
             viewModel.exportJsonBackup(context) { intent ->
                 context.startActivity(android.content.Intent.createChooser(intent, "Save backup"))

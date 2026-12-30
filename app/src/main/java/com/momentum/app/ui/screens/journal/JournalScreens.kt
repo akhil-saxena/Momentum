@@ -1,5 +1,14 @@
 package com.momentum.app.ui.screens.journal
 
+import androidx.compose.foundation.background
+import androidx.compose.material3.Icon
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.graphics.Color
+import com.momentum.app.ui.components.IconLabel
+import com.momentum.app.ui.components.MomentumTextField
+import com.momentum.app.ui.theme.IconSize
+import com.momentum.app.util.PhotoList
+import com.momentum.app.util.TagList
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -96,9 +105,14 @@ fun JournalEditScreen(
     val day = remember(viewModel.date) { LocalDate.parse(viewModel.date) }
     val today = remember { LocalDate.now() }
     val anniversary by viewModel.anniversary.collectAsState()
-    val pickPhoto = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        if (uri != null) viewModel.setPhoto(uri)
-    }
+    val summary by viewModel.summary.collectAsState()
+    val knownTags by viewModel.knownTags.collectAsState()
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val pickPhotos = rememberLauncherForActivityResult(
+        ActivityResultContracts.PickMultipleVisualMedia(JournalEditViewModel.MAX_PHOTOS),
+    ) { uris -> if (uris.isNotEmpty()) viewModel.addPhotos(uris) }
+    var showPlace by remember { mutableStateOf(false) }
 
     LifecycleStartEffect(Unit) {
         onStopOrDispose { viewModel.save() }
@@ -137,21 +151,55 @@ fun JournalEditScreen(
             ChoiceGroup(label = if (day == today) "How is today going?" else "How was the day?") {
                 MoodPicker(selected = draft.mood, onSelect = viewModel::setMood)
             }
+            Spacer(Modifier.height(Spacing.lg))
+            // Where and when: the place is the user's to add, the time is kept on its own.
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                MomentumChip(
+                    selected = draft.place != null,
+                    onClick = { showPlace = true },
+                    label = draft.place ?: "Add a place",
+                    leadingIcon = AppIcons.resolve("place"),
+                    accentColor = Hue.Journal,
+                )
+                draft.writtenAt?.let { stamp ->
+                    Spacer(Modifier.width(Spacing.md))
+                    IconLabel(
+                        icon = AppIcons.resolve("clock"),
+                        text = "Written " + writtenLabel(stamp, viewModel.date),
+                        style = MaterialTheme.typography.labelMedium,
+                    )
+                }
+            }
             Spacer(Modifier.height(Spacing.xl))
             PlainTextField(
                 value = draft.body,
                 onValueChange = viewModel::setBody,
-                placeholder = "Write about your day\u2026",
+                // A different question each day, for the days the page stays blank.
+                placeholder = OPENERS[day.dayOfYear % OPENERS.size],
                 modifier = Modifier.fillMaxWidth(),
             )
             Spacer(Modifier.height(Spacing.lg))
-            JournalPhotoSection(
-                photo = draft.photo,
+            JournalPhotosSection(
+                photos = draft.photos,
+                canAdd = draft.photos.size < JournalEditViewModel.MAX_PHOTOS,
                 onPick = {
-                    pickPhoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                    pickPhotos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                 },
                 onRemove = viewModel::removePhoto,
             )
+            Spacer(Modifier.height(Spacing.xl))
+            ChoiceGroup(label = "Tags") {
+                TagEditor(
+                    tags = draft.tags,
+                    suggestions = knownTags.filter { it !in draft.tags }.take(8),
+                    onAdd = viewModel::addTag,
+                    onRemove = viewModel::removeTag,
+                )
+            }
+            if (!summary.isEmpty) {
+                Spacer(Modifier.height(Spacing.xl))
+                DaySummaryCard(summary = summary, isToday = day == today)
+            }
             Spacer(Modifier.height(Spacing.xl))
             ChoiceGroup(label = "Not sure where to start?") {
                 Row(
@@ -169,7 +217,34 @@ fun JournalEditScreen(
             }
         }
     }
+
+    PlaceSheet(
+        visible = showPlace,
+        place = draft.place,
+        onDismiss = { showPlace = false },
+        onSave = { viewModel.setPlace(it); showPlace = false },
+        find = { viewModel.findPlace() },
+    )
 }
+
+/** Questions the empty page asks, one a day. */
+private val OPENERS = listOf(
+    "What went well today?",
+    "What is on your mind?",
+    "What would you do differently?",
+    "Who made today better?",
+    "What are you looking forward to?",
+    "What took the most out of you?",
+    "What did you notice today?",
+)
+
+/** "9:42 PM", with the date as well when the entry was written on another day than its own. */
+private fun writtenLabel(stamp: String, entryDate: String): String = runCatching {
+    val at = java.time.LocalDateTime.parse(stamp)
+    val time = at.format(DateTimeFormatter.ofPattern("h:mm a", Locale.getDefault()))
+    if (at.toLocalDate().toString() == entryDate) time
+    else at.format(DateTimeFormatter.ofPattern("d MMM", Locale.getDefault())) + ", " + time
+}.getOrDefault("")
 
 /**
  * Every journal entry, newest first, under a heading for each month.
@@ -184,8 +259,14 @@ fun JournalScreen(
 ) {
     LaunchedEffect(Unit) { Analytics.screenView("JournalScreen") }
     val months by viewModel.months.collectAsState()
-    val count = months?.sumOf { it.entries.size } ?: 0
     val moodTrend by viewModel.moodTrend.collectAsState()
+    val total by viewModel.total.collectAsState()
+    val count = total ?: 0
+    val query by viewModel.query.collectAsState()
+    val tagFilter by viewModel.tag.collectAsState()
+    val tags by viewModel.tags.collectAsState()
+    val streak by viewModel.streak.collectAsState()
+    val moods by viewModel.moods.collectAsState()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var showExport by remember { mutableStateOf(false) }
@@ -209,10 +290,10 @@ fun JournalScreen(
         contentWindowInsets = if (onNavigateBack == null) WindowInsets(0, 0, 0, 0) else ScaffoldDefaults.contentWindowInsets,
         topBar = {
             val subtitle = when {
-                months == null -> null
+                total == null -> null
                 count == 1 -> "1 entry"
                 else -> "$count entries"
-            }
+            }?.let { if (streak >= 2) "$it \u00B7 $streak days in a row" else it }
             val actions: @Composable RowScope.() -> Unit = {
                 if (count > 0) {
                     MomentumCircleButton(
@@ -237,7 +318,7 @@ fun JournalScreen(
         },
     ) { padding ->
         val loaded = months
-        if (loaded != null && loaded.isEmpty()) {
+        if (loaded != null && count == 0) {
             Box(modifier = Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
                 EmptyState(
                     title = "No entries yet",
@@ -253,9 +334,58 @@ fun JournalScreen(
                 contentPadding = PaddingValues(horizontal = Spacing.screen, vertical = Spacing.md),
                 verticalArrangement = Arrangement.spacedBy(Spacing.cardGap),
             ) {
-                moodTrend?.let { trend -> item(key = "mood_trend") { MoodTrendCard(trend) } }
-                items(onThisDay, key = { "then_${it.entry.date}" }) { past ->
-                    OnThisDayCard(anniversary = past, onClick = { onOpenEntry(past.entry.date) })
+                // A search is only worth its space once the journal is longer than a screen.
+                if (count > 4) {
+                    item(key = "search") {
+                        MomentumTextField(
+                            value = query,
+                            onValueChange = viewModel::search,
+                            label = "Search the journal",
+                            modifier = Modifier.fillMaxWidth(),
+                            trailingIcon = {
+                                Icon(AppIcons.resolve("search"), contentDescription = null, modifier = Modifier.size(IconSize.md))
+                            },
+                        )
+                    }
+                }
+                if (tags.isNotEmpty()) {
+                    item(key = "tags") {
+                        Row(
+                            modifier = Modifier.horizontalScroll(rememberScrollState()),
+                            horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                        ) {
+                            MomentumChip(selected = tagFilter == null, onClick = { viewModel.filterBy(null) }, label = "All")
+                            tags.forEach { tag ->
+                                MomentumChip(
+                                    selected = tagFilter == tag,
+                                    onClick = { viewModel.filterBy(if (tagFilter == tag) null else tag) },
+                                    label = "#$tag",
+                                    accentColor = Hue.Journal,
+                                )
+                            }
+                        }
+                    }
+                }
+                val searching = query.isNotBlank() || tagFilter != null
+                // The charts describe the whole journal, so they step aside for a search.
+                if (!searching) {
+                    moodTrend?.let { trend -> item(key = "mood_trend") { MoodTrendCard(trend) } }
+                    if (moods.isNotEmpty()) item(key = "mood_month") { MoodMonthCard(moods = moods, onOpenDay = onOpenEntry) }
+                }
+                if (searching && loaded.orEmpty().isEmpty()) {
+                    item(key = "no_match") {
+                        Text(
+                            "No entry matches.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(vertical = Spacing.lg),
+                        )
+                    }
+                }
+                if (!searching) {
+                    items(onThisDay, key = { "then_${it.entry.date}" }) { past ->
+                        OnThisDayCard(anniversary = past, onClick = { onOpenEntry(past.entry.date) })
+                    }
                 }
                 loaded.orEmpty().forEach { month ->
                     item(key = "month_${month.label}") { MomentumSectionHeader(title = month.label) }
@@ -289,7 +419,9 @@ private fun ExportSheet(visible: Boolean, onDismiss: () -> Unit, onExport: (pdf:
 private fun JournalEntryCard(entry: JournalEntryEntity, onClick: () -> Unit) {
     val day = remember(entry.date) { LocalDate.parse(entry.date) }
     val mood = Mood.of(entry.mood)
-    val photo = rememberJournalPhoto(entry.photo, maxEdge = 200)
+    val photoNames = remember(entry.photo) { PhotoList.parse(entry.photo) }
+    val photo = rememberJournalPhoto(photoNames.firstOrNull(), maxEdge = 200)
+    val tags = remember(entry.tags) { TagList.parse(entry.tags) }
     MomentumCard(padding = Spacing.lg, onClick = onClick) {
         // With nothing written, the mood alone sits level with the date.
         Row(verticalAlignment = if (entry.body.isBlank()) Alignment.CenterVertically else Alignment.Top) {
@@ -321,15 +453,41 @@ private fun JournalEntryCard(entry: JournalEntryEntity, onClick: () -> Unit) {
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
+                // Where it was written and what it is about, quietly under the words.
+                val foot = listOfNotNull(entry.place?.takeIf { it.isNotBlank() }, tags.joinToString(" ") { "#$it" }.ifEmpty { null })
+                if (foot.isNotEmpty()) {
+                    Spacer(Modifier.height(Spacing.xs))
+                    Text(
+                        text = foot.joinToString(" \u00B7 "),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
             if (photo != null) {
                 Spacer(Modifier.width(Spacing.md))
-                Image(
-                    bitmap = photo.asImageBitmap(),
-                    contentDescription = "Photo",
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.size(56.dp).clip(Ui.badge),
-                )
+                Box {
+                    Image(
+                        bitmap = photo.asImageBitmap(),
+                        contentDescription = if (photoNames.size > 1) "${photoNames.size} photos" else "Photo",
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.size(56.dp).clip(Ui.badge),
+                    )
+                    if (photoNames.size > 1) {
+                        Text(
+                            "+${photoNames.size - 1}",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = Color.White,
+                            modifier = Modifier
+                                .align(Alignment.BottomEnd)
+                                .padding(3.dp)
+                                .background(Color.Black.copy(alpha = 0.55f), Ui.small)
+                                .padding(horizontal = 5.dp, vertical = 1.dp),
+                        )
+                    }
+                }
             }
         }
     }

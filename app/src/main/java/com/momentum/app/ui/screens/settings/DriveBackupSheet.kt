@@ -1,5 +1,11 @@
 package com.momentum.app.ui.screens.settings
 
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Switch
+import androidx.compose.ui.semantics.Role
+import com.momentum.app.ui.theme.momentumSwitchColors
+import androidx.compose.foundation.layout.Row
 import android.app.Activity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -55,6 +61,8 @@ fun DriveBackupSheet(
     onBackupNow: () -> Unit,
     onSyncTimeChanged: (Int, Int) -> Unit,
     onOpenRestore: () -> Unit,
+    includePhotos: Boolean = true,
+    onIncludePhotosChange: (Boolean) -> Unit = {},
     onSaveFile: () -> Unit = {},
     onRestoreFile: () -> Unit = {},
 ) {
@@ -97,6 +105,30 @@ fun DriveBackupSheet(
             verticalArrangement = Arrangement.spacedBy(Spacing.field),
         ) {
             Text("Backup and restore", style = MaterialTheme.typography.headlineSmall)
+            // What a backup holds and where it goes, said once for both kinds below.
+            Text(
+                "A backup holds everything in the app. It is saved only where you put it: your own Google Drive, " +
+                    "or a file you keep. It is never sent to us, and we cannot see it.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .toggleable(value = includePhotos, role = Role.Switch, onValueChange = onIncludePhotosChange),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text("Include photos", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        if (includePhotos) "Journal and note photos are in the backup" else "Smaller backups, without your photos",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Switch(checked = includePhotos, onCheckedChange = null, colors = momentumSwitchColors())
+            }
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             Text("Google Drive", style = MaterialTheme.typography.titleMedium)
 
             if (driveEmail == null) {

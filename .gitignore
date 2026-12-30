@@ -20,3 +20,6 @@ app/google-services.json
 
 # Scratch checkouts made by tooling
 .claude/worktrees/
+
+# Firebase CLI deploy cache
+.firebase/

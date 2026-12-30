@@ -5,7 +5,7 @@ import com.momentum.app.ui.theme.WeekStart
 import com.momentum.app.util.Haptics
 import com.momentum.app.util.JournalLock
 import com.momentum.app.util.JournalReminder
-import com.momentum.app.ui.theme.localeWeekStart
+import com.momentum.app.ui.theme.defaultWeekStart
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -94,7 +94,7 @@ class SettingsViewModel @Inject constructor(
     val themeMode: StateFlow<String> = _themeMode.asStateFlow()
 
     /** First day of the week: [WeekStart.SUNDAY] or [WeekStart.MONDAY]. */
-    private val _weekStart = MutableStateFlow(WeekStart.toSetting(localeWeekStart()))
+    private val _weekStart = MutableStateFlow(WeekStart.toSetting(defaultWeekStart()))
     val weekStart: StateFlow<String> = _weekStart.asStateFlow()
 
     fun setWeekStart(value: String) {

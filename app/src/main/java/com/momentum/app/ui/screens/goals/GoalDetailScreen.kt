@@ -46,7 +46,7 @@ import com.momentum.app.data.model.LogEntity
 import com.momentum.app.data.model.MilestoneEntity
 import com.momentum.app.data.model.ProjectionTier
 import com.momentum.app.ui.components.AnimatedProgressBar
-import com.momentum.app.ui.components.ConfettiOverlay
+import com.momentum.app.ui.components.PixelCelebration
 import com.momentum.app.ui.components.EmptyState
 import com.momentum.app.ui.components.MomentumCard
 import com.momentum.app.ui.components.MomentumDivider
@@ -543,8 +543,14 @@ fun GoalDetailScreen(
             )
         }
 
-        // Confetti overlay
-        ConfettiOverlay(
+        // A goal reached or a milestone met: a few seconds of pixel celebration over the page.
+        // Debug builds can ask to see it on opening a goal (`--ez celebrate_goal true`).
+        var previewing by remember { mutableStateOf(com.momentum.app.ui.theme.DesignPreview.celebrateOnGoal) }
+        PixelCelebration(
+            visible = previewing,
+            onFinish = { previewing = false; com.momentum.app.ui.theme.DesignPreview.celebrateOnGoal = false },
+        )
+        PixelCelebration(
             visible = showConfetti,
             onFinish = { viewModel.dismissConfetti() },
             onStart = { Sfx.play(SoundEvent.STREAK_MILESTONE) },

@@ -67,7 +67,7 @@ fun LogHistoryScreen(
         viewModel.snackbarEvent.collect {
             val result = snackbarHostState.showSnackbar(
                 message = "Log deleted",
-                actionLabel = "UNDO",
+                actionLabel = "Undo",
                 duration = SnackbarDuration.Short,
             )
             if (result == SnackbarResult.ActionPerformed) {

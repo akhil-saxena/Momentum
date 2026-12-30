@@ -185,6 +185,9 @@ class MainActivity : ComponentActivity() {
                         },
                     )
                 }
+                // "Deleted" with an Undo button, above every screen, so it stays up when the
+                // screen that deleted something closes.
+                com.momentum.app.ui.components.UndoBarHost(Modifier.align(Alignment.BottomCenter))
                   }
                   }
                 }

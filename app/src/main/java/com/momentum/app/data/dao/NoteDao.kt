@@ -36,6 +36,14 @@ interface NoteDao {
     @Query("UPDATE notes SET goalId = NULL WHERE goalId = :goalId")
     suspend fun unlinkGoal(goalId: String)
 
+    /** The notes about a goal, by id: remembered before the goal is deleted, so an undo can link them again. */
+    @Query("SELECT id FROM notes WHERE goalId = :goalId")
+    suspend fun noteIdsForGoal(goalId: String): List<String>
+
+    /** Links notes to a goal again after its delete is undone. */
+    @Query("UPDATE notes SET goalId = :goalId WHERE id IN (:ids)")
+    suspend fun linkGoal(ids: List<String>, goalId: String)
+
     /** Observes every journal entry, newest day first. */
     @Query("SELECT * FROM journal_entries ORDER BY date DESC")
     fun observeJournal(): Flow<List<JournalEntryEntity>>

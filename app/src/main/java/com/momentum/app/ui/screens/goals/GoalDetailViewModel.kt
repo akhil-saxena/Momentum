@@ -307,12 +307,20 @@ class GoalDetailViewModel @Inject constructor(
         }
     }
 
-    /** Deletes a log entry and refreshes all computed stats. */
+    /**
+     * Deletes a log entry and refreshes all computed stats. The entry can be put back for a
+     * few seconds.
+     */
     fun deleteLog(id: String) {
         viewModelScope.launch {
+            val deleted = logDao.getById(id) ?: return@launch
             logRepo.deleteLog(id)
             Analytics.logDeleted()
             loadAll()
+            com.momentum.app.ui.components.UndoBar.show("Log deleted") {
+                logRepo.reInsertLog(deleted)
+                loadAll()
+            }
         }
     }
 
@@ -345,11 +353,18 @@ class GoalDetailViewModel @Inject constructor(
         }
     }
 
-    /** Permanently removes a milestone. */
+    /** Removes a milestone; it can be put back for a few seconds. */
     fun deleteMilestone(id: String) {
         viewModelScope.launch {
+            val deleted = _milestones.value.firstOrNull { it.id == id }
+                ?: milestoneDao.getForProject(projectId).firstOrNull { it.id == id }
+                ?: return@launch
             milestoneDao.delete(id)
             _milestones.value = milestoneDao.getForProject(projectId)
+            com.momentum.app.ui.components.UndoBar.show("Milestone deleted") {
+                milestoneDao.upsert(deleted)
+                _milestones.value = milestoneDao.getForProject(projectId)
+            }
         }
     }
 

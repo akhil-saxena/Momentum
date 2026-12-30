@@ -102,6 +102,19 @@ class NoteRepository @Inject constructor(
     suspend fun getEntry(date: String): JournalEntryEntity? = noteDao.getEntry(date)
 
     /**
+     * Deletes a day's journal entry and hands back what was deleted, so it can be put back with
+     * [restoreEntry]. Its photo files are left where they are, so an undone delete still has them.
+     */
+    suspend fun deleteEntryForUndo(date: String): JournalEntryEntity? {
+        val entry = noteDao.getEntry(date) ?: return null
+        noteDao.deleteEntry(date)
+        return entry
+    }
+
+    /** Puts a deleted journal entry back exactly as it was. */
+    suspend fun restoreEntry(entry: JournalEntryEntity) = noteDao.upsertEntry(entry)
+
+    /**
      * Saves a day's journal entry; a day with no text, no mood and no photo has no entry.
      *
      * @param photo file names of the day's photos joined by commas, as [com.momentum.app.util.JournalPhotos] stored them.

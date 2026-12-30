@@ -443,12 +443,12 @@ fun EditGoalScreen(
     if (showDeleteDialog) {
         MomentumDialog(
             title = "Delete goal?",
-            text = "Delete '${name}' and all its logs? This can't be undone.",
+            text = "Delete '${name}' and all its logs, tasks and milestones?",
             confirmText = "Delete",
             dismissText = "Cancel",
             onConfirm = {
                 Haptics.warn(); Sfx.play(SoundEvent.DELETED)
-                Toast.makeText(context, "Goal deleted permanently", Toast.LENGTH_SHORT).show()
+                // The undo bar says "Goal deleted" and offers to put it back.
                 viewModel.deleteGoal()
                 onGoalDeleted()
             },

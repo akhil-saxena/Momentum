@@ -56,6 +56,8 @@ import com.momentum.app.ui.theme.Spacing
 import com.momentum.app.util.Analytics
 import com.momentum.app.util.DateUtils
 import com.momentum.app.util.Haptics
+import com.momentum.app.util.TaskReschedule
+import com.momentum.app.ui.components.OverdueRow
 
 /**
  * Main tasks tab displaying active and archived tasks with swipe-to-complete and
@@ -267,6 +269,9 @@ fun TasksScreen(
                     }
                 } else {
                 val gridState = rememberLazyStaggeredGridState()
+                val overdueIds = remember(filteredTasks) {
+                    TaskReschedule.overdue(filteredTasks.map { it.task }, DateUtils.today()).map { it.id }
+                }
                 val openIds = remember(filteredTasks) {
                     filteredTasks.filter { it.task.completedAt == null }.map { it.task.id }.toSet()
                 }
@@ -296,6 +301,20 @@ fun TasksScreen(
                             dismissed = tipDismissed,
                             onDismiss = { viewModel.dismissTip() },
                         )
+                    }
+                    // Late tasks, counted among what is listed, with one tap to bring them to today.
+                    // A list narrowed to one day has no use for it.
+                    if (overdueIds.isNotEmpty() && selectedDateFilter == null) {
+                        item(key = "overdue_row", span = StaggeredGridItemSpan.FullLine) {
+                            OverdueRow(
+                                count = overdueIds.size,
+                                onMoveToToday = {
+                                    Haptics.done(); Sfx.play(SoundEvent.TAP)
+                                    viewModel.rescheduleTasks(overdueIds)
+                                },
+                                modifier = Modifier.animateItem().padding(horizontal = Spacing.screen),
+                            )
+                        }
                     }
                     itemsIndexed(filteredTasks, key = { _, it -> it.task.id }) { index, twg ->
                         val today = DateUtils.today()
@@ -358,7 +377,10 @@ fun TasksScreen(
                             ArchivedTaskCard(
                                 twg = twg,
                                 onRestore = { viewModel.unarchiveTask(twg.task.id) },
-                                onDelete = { viewModel.deleteTask(twg.task.id) },
+                                onDelete = {
+                                    Haptics.warn(); Sfx.play(SoundEvent.DELETED)
+                                    viewModel.deleteTask(twg.task.id)
+                                },
                                 onClick = { selectedTask = twg.task; viewArchivedTask = true },
                                 modifier = Modifier.padding(horizontal = Spacing.screen).animateItem(),
                             )
@@ -380,6 +402,20 @@ fun TasksScreen(
             onDismiss = { longPressedTask = null },
             actions = buildList {
                 add(SheetAction("Edit", AppIcons.resolve("edit-3")) { selectedTask = task })
+                // Re-dating without opening the task: offered for any day the task is not already on.
+                val todayDate = DateUtils.today()
+                if (TaskReschedule.canMoveTo(task, todayDate)) {
+                    add(SheetAction("Move to today", AppIcons.resolve("sun")) {
+                        Haptics.done(); Sfx.play(SoundEvent.TAP)
+                        viewModel.rescheduleTasks(listOf(task.id))
+                    })
+                }
+                if (TaskReschedule.canMoveTo(task, TaskReschedule.tomorrow(todayDate))) {
+                    add(SheetAction("Move to tomorrow", AppIcons.resolve("calendar")) {
+                        Haptics.done(); Sfx.play(SoundEvent.TAP)
+                        viewModel.rescheduleTasks(listOf(task.id), toTomorrow = true)
+                    })
+                }
                 add(SheetAction("Archive", AppIcons.resolve("archive")) { viewModel.archiveTask(task.id) })
                 // The same reordering as dragging, one place at a time, for anyone who
                 // cannot drag. Offered only where there is somewhere to move to.
@@ -439,8 +475,8 @@ fun TasksScreen(
             onSave = { viewModel.updateTask(it) },
             onDelete = {
                 Haptics.warn(); Sfx.play(SoundEvent.DELETED)
+                // The undo bar says "Task deleted" and offers to put it back.
                 viewModel.deleteTask(it)
-                Toast.makeText(context, "Task deleted", Toast.LENGTH_SHORT).show()
             },
         )
     }

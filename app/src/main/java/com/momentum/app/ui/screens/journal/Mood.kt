@@ -102,6 +102,7 @@ fun MoodPicker(selected: Mood?, onSelect: (Mood?) -> Unit, modifier: Modifier = 
  *
  * @param prompt What to say when the day has no entry yet.
  * @param flat Draws it as a tinted block for use inside a sheet, instead of a raised card.
+ * @param onLongClick Press and hold, for the row's menu; only the card form uses it.
  */
 @Composable
 fun JournalRow(
@@ -110,6 +111,7 @@ fun JournalRow(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     flat: Boolean = false,
+    onLongClick: (() -> Unit)? = null,
 ) {
     // While the journal is locked the row says only that an entry exists, not what it holds.
     val locked = LocalJournalLocked.current && entry != null
@@ -158,6 +160,6 @@ fun JournalRow(
                 .padding(horizontal = Spacing.md, vertical = Spacing.md),
         ) { row() }
     } else {
-        MomentumCard(modifier = modifier, padding = Spacing.lg, onClick = onClick) { row() }
+        MomentumCard(modifier = modifier, padding = Spacing.lg, onClick = onClick, onLongClick = onLongClick) { row() }
     }
 }

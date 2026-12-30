@@ -131,6 +131,7 @@ fun SettingsScreen(
     var showHapticSheet by remember { mutableStateOf(false) }
     var showLeadSheet by remember { mutableStateOf(false) }
     var showLegalSheet by remember { mutableStateOf(false) }
+    var showJournalExport by remember { mutableStateOf(false) }
     var showMidnightUnlocked by remember { mutableStateOf(false) }
     val hapticLevel by viewModel.hapticLevel.collectAsStateWithLifecycle()
     val backupPhotos by viewModel.backupPhotos.collectAsStateWithLifecycle()
@@ -386,6 +387,13 @@ fun SettingsScreen(
                 )
                 Div()
                 SettingsRow(
+                    title = "Export journal", icon = AppIcons.resolve("download"), iconColor = Hue.Journal,
+                    subtitle = "As a PDF with photos, or as plain text",
+                    onClick = { showJournalExport = true },
+                    showChevron = true,
+                )
+                Div()
+                SettingsRow(
                     title = "Delete all data", icon = AppIcons.resolve("trash-2"), iconColor = MaterialTheme.colorScheme.error,
                     titleColor = MaterialTheme.colorScheme.error,
                     onClick = { viewModel.requestDeleteAll() },
@@ -452,6 +460,22 @@ fun SettingsScreen(
             )
         }
     }
+
+    // A locked journal is not handed out without its owner.
+    val exportJournal: (Boolean) -> Unit = { pdf ->
+        if (journalLock && JournalLock.isAvailable(context)) {
+            JournalLock.authenticate(context, "Export journal") { ok -> if (ok) viewModel.exportJournal(context, pdf) }
+        } else viewModel.exportJournal(context, pdf)
+    }
+    ActionSheet(
+        visible = showJournalExport,
+        title = "Export journal",
+        onDismiss = { showJournalExport = false },
+        actions = listOf(
+            SheetAction("As a PDF, with photos", AppIcons.resolve("image")) { exportJournal(true) },
+            SheetAction("As plain text", AppIcons.resolve("note")) { exportJournal(false) },
+        ),
+    )
 
     ActionSheet(
         visible = showLegalSheet,

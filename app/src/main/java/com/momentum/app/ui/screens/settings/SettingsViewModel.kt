@@ -483,6 +483,28 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
+    /**
+     * Writes the whole journal as a PDF (with its photos) or as plain text, and hands the
+     * file to the share sheet. Says so if there is nothing to export yet.
+     */
+    fun exportJournal(context: Context, pdf: Boolean) {
+        viewModelScope.launch {
+            val entries = database.noteDao().getAllEntries()
+            if (entries.isEmpty()) {
+                android.widget.Toast.makeText(context, "The journal has no entries yet", android.widget.Toast.LENGTH_SHORT).show()
+                return@launch
+            }
+            val file = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                val name = "journal-${java.time.LocalDate.now()}" + if (pdf) ".pdf" else ".txt"
+                java.io.File(context.cacheDir, name).also {
+                    if (pdf) com.momentum.app.util.JournalExport.writePdf(context, entries, it)
+                    else it.writeText(com.momentum.app.util.JournalExport.toText(entries))
+                }
+            }
+            com.momentum.app.util.JournalExport.share(context, file, if (pdf) "application/pdf" else "text/plain")
+        }
+    }
+
     /** Exports database as JSON and shares via system share sheet. */
     fun exportJsonBackup(context: Context, onIntent: (android.content.Intent) -> Unit) {
         viewModelScope.launch {

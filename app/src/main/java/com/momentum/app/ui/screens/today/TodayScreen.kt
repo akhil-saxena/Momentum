@@ -62,6 +62,22 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.snapshotFlow
+import kotlinx.coroutines.withTimeoutOrNull
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -118,7 +134,6 @@ import java.util.Locale
  * day's tasks with the goals that want progress that day.
  *
  * @param onNavigateToGoal called with a project ID when a goal row is tapped
- * @param onNavigateToSettings called when the settings button is tapped
  * @param openNewTask when true, opens the new-task sheet prefilled with the selected day
  * @param onNewTaskConsumed called once [openNewTask] has been handled
  */
@@ -127,8 +142,6 @@ fun TodayScreen(
     onNavigateToGoal: (String) -> Unit = {},
     onNavigateToHabit: (String) -> Unit = {},
     onNavigateToJournal: (String) -> Unit = {},
-    onNavigateToSettings: () -> Unit = {},
-    onNavigateToSearch: () -> Unit = {},
     openNewTask: Boolean = false,
     onNewTaskConsumed: () -> Unit = {},
     viewModel: TodayViewModel = hiltViewModel(),
@@ -147,6 +160,18 @@ fun TodayScreen(
     var showGoals by rememberSaveable { mutableStateOf(true) }
     var showHabits by rememberSaveable { mutableStateOf(true) }
     var showQuickTask by remember { mutableStateOf(false) }
+    // The scene can be folded down to a strip to give the day more room; it stays how it was left.
+    val prefs = remember { context.getSharedPreferences("today", android.content.Context.MODE_PRIVATE) }
+    var headerFolded by remember { mutableStateOf(prefs.getBoolean(HEADER_FOLDED, false)) }
+    val listState = rememberLazyListState()
+    // A day's tasks, habits and goals arrive one after another. A list keeps hold of the card
+    // it was showing, so without this the first to arrive stays on top and the rest load
+    // above it, out of sight; while the day settles the list is kept at its start.
+    LaunchedEffect(selectedDate) {
+        withTimeoutOrNull(1200) {
+            snapshotFlow { listState.layoutInfo.totalItemsCount }.collect { listState.scrollToItem(0) }
+        }
+    }
     var selectedTask by remember { mutableStateOf<TaskEntity?>(null) }
     var loggingGoal by remember { mutableStateOf<ProjectDashboardItem?>(null) }
 
@@ -217,9 +242,12 @@ fun TodayScreen(
                 date = remember(today) {
                     LocalDate.parse(today).format(DateTimeFormatter.ofPattern("EEEE, d MMMM", Locale.getDefault()))
                 },
-                onSettings = onNavigateToSettings,
-                onSearch = onNavigateToSearch,
                 celebrate = celebrate,
+                folded = headerFolded,
+                onFoldedChange = {
+                    headerFolded = it
+                    prefs.edit().putBoolean(HEADER_FOLDED, it).apply()
+                },
             )
     }
 
@@ -244,7 +272,7 @@ fun TodayScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(start = Spacing.screen, end = Spacing.screen, top = Spacing.xxl, bottom = Spacing.md),
+                    .padding(start = Spacing.screen, end = Spacing.screen, top = Spacing.xl, bottom = Spacing.sm),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(modifier = Modifier.weight(1f)) {
@@ -272,31 +300,18 @@ fun TodayScreen(
                             scope.launch { weekPager.animateScrollToPage(WEEKS_EACH_WAY) }
                         },
                     )
-                    Spacer(Modifier.width(Spacing.xs))
                 }
-                FilterToggle(
-                    icon = AppIcons.resolve("target"),
-                    label = "Goals",
-                    color = Hue.Goals,
-                    selected = showGoals,
-                    onClick = { showGoals = !showGoals },
-                )
-                Spacer(Modifier.width(Spacing.sm))
-                FilterToggle(
-                    icon = AppIcons.resolve("repeat"),
-                    label = "Habits",
-                    color = Hue.Habits,
-                    selected = showHabits,
-                    onClick = { showHabits = !showHabits },
-                )
-                Spacer(Modifier.width(Spacing.sm))
-                FilterToggle(
-                    icon = AppIcons.resolve("check-square"),
-                    label = "Tasks",
-                    color = Hue.Tasks,
-                    selected = showTasks,
-                    onClick = { showTasks = !showTasks },
-                )
+            }
+            // What the day's list is showing. Each says what it is and how many there are.
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = Spacing.screen, end = Spacing.screen, bottom = Spacing.md),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+            ) {
+                FilterChip("Tasks", tasks.size, AppIcons.resolve("check-circle"), Hue.Tasks, showTasks) { showTasks = !showTasks }
+                FilterChip("Habits", habits.size, AppIcons.resolve("repeat"), Hue.Habits, showHabits) { showHabits = !showHabits }
+                FilterChip("Goals", goals.size, AppIcons.resolve("target"), Hue.Goals, showGoals) { showGoals = !showGoals }
             }
 
             val nothingPlanned = tasks.isEmpty() && goals.isEmpty() && habits.isEmpty()
@@ -334,7 +349,11 @@ fun TodayScreen(
                 }
             } else {
                 LazyColumn(
-                    modifier = Modifier.fillMaxSize().fadingEdges(),
+                    state = listState,
+                    // Nothing is above the first card until the list has moved, so it only
+                    // fades at the top once there is something to fade into.
+                    modifier = Modifier.fillMaxSize()
+                        .fadingEdges(topFade = if (listState.canScrollBackward) 16.dp else 0.dp),
                     contentPadding = PaddingValues(
                         start = Spacing.screen, end = Spacing.screen, top = Spacing.xs, bottom = Spacing.lg,
                     ),
@@ -578,33 +597,46 @@ private fun DayChip(
 
 /** Badge-shaped toggle, like the icon badges on the cards below it, that shows or hides one kind of item in the day's list. */
 @Composable
-private fun FilterToggle(
-    icon: ImageVector,
+private fun FilterChip(
     label: String,
+    count: Int,
+    icon: ImageVector,
     color: Color,
     selected: Boolean,
     onClick: () -> Unit,
 ) {
-    val context = LocalContext.current
     val container by animateColorAsState(
         if (selected) color.copy(alpha = 0.16f) else MaterialTheme.colorScheme.surfaceContainerHighest,
         label = "filterContainer",
     )
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
     Surface(
         onClick = { Sfx.play(SoundEvent.TOGGLE); onClick() },
         modifier = Modifier
-            .size(40.dp)
-            .bounceOnClick(0.9f)
+            .height(34.dp)
+            .bounceOnClick(0.94f)
             .semantics {
                 this.selected = selected
-                contentDescription = if (selected) "Hide $label" else "Show $label"
+                contentDescription = if (selected) "Hide $count $label" else "Show $count $label"
             },
-        shape = Ui.badge,
+        shape = Ui.chip,
         color = container,
-        contentColor = if (selected) color else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+        contentColor = if (selected) MaterialTheme.colorScheme.onSurface else muted,
     ) {
-        Box(contentAlignment = Alignment.Center) {
-            Icon(icon, contentDescription = null, modifier = Modifier.size(22.dp))
+        Row(
+            modifier = Modifier.padding(start = 10.dp, end = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(icon, contentDescription = null, modifier = Modifier.size(16.dp), tint = if (selected) color else muted)
+            Spacer(Modifier.width(6.dp))
+            Text(label, style = MaterialTheme.typography.labelLarge, maxLines = 1)
+            Spacer(Modifier.width(6.dp))
+            Text(
+                "$count",
+                style = MaterialTheme.typography.labelLarge,
+                color = if (selected) color else muted,
+                maxLines = 1,
+            )
         }
     }
 }
@@ -767,67 +799,105 @@ private fun GoalTodayRow(
 private fun SceneHeader(
     timeOfDay: TimeOfDay,
     date: String,
-    onSettings: () -> Unit,
-    onSearch: () -> Unit,
     celebrate: Int = 0,
+    folded: Boolean = false,
+    onFoldedChange: (Boolean) -> Unit = {},
 ) {
     val shape = Ui.card
     // On a dark screen the scene is dimmed, so its text is always light there.
     val darkTheme = MaterialTheme.colorScheme.surface.luminance() < 0.5f
     val textColor = if (darkTheme || timeOfDay.sceneIsDark()) Color(0xFFFFFEF8) else Color(0xFF172E42)
+    val height by animateDpAsState(
+        if (folded) 56.dp else 140.dp, spring(dampingRatio = 0.85f, stiffness = 380f), label = "sceneHeight",
+    )
+    val greeting = timeOfDay.greeting.lowercase().replaceFirstChar { it.uppercase() }
+    // A push up folds the scene down to a strip; a pull down, or a tap on the strip, opens it.
+    var pulled by remember { mutableFloatStateOf(0f) }
+    val threshold = with(LocalDensity.current) { 18.dp.toPx() }
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .windowInsetsPadding(WindowInsets.statusBars)
             .padding(start = Spacing.screen, end = Spacing.screen, top = Spacing.sm)
-            .height(140.dp)
+            .height(height)
             .raised(shape)
             .clip(shape)
-            .border(cardBorder(), shape),
+            .border(cardBorder(), shape)
+            .draggable(
+                state = rememberDraggableState { pulled += it },
+                orientation = Orientation.Vertical,
+                onDragStarted = { pulled = 0f },
+                onDragStopped = {
+                    if (pulled < -threshold && !folded) onFoldedChange(true)
+                    if (pulled > threshold && folded) onFoldedChange(false)
+                },
+            )
+            .clickable(
+                enabled = folded,
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                onClickLabel = "Show the whole header",
+                onClick = { onFoldedChange(false) },
+            )
+            .semantics {
+                stateDescription = if (folded) "Folded" else "Open"
+            },
     ) {
+        // The scene keeps its full height and the card closes over it, so the strip shows
+        // the open sky at its top rather than a squashed landscape.
         PixelScene(
-            timeOfDay = timeOfDay, modifier = Modifier.fillMaxSize(),
+            timeOfDay = timeOfDay,
+            modifier = Modifier.fillMaxWidth().wrapContentHeight(Alignment.Top, unbounded = true).height(140.dp),
             dimmed = darkTheme && !timeOfDay.sceneIsDark(), celebrate = celebrate,
         )
-        Column(modifier = Modifier.padding(start = Spacing.xl, top = Spacing.lg, end = 72.dp)) {
-            Text(
-                date, style = MaterialTheme.typography.labelLarge, color = textColor.copy(alpha = 0.75f),
-                maxLines = 1, overflow = TextOverflow.Ellipsis,
-            )
-            Spacer(Modifier.height(2.dp))
-            // In a narrow header, such as the left pane of an unfolded phone, the greeting
-            // shrinks until it fits rather than being cut off after its first word.
-            val greeting = timeOfDay.greeting.lowercase().replaceFirstChar { it.uppercase() }
-            val full = MaterialTheme.typography.headlineLarge.fontSize
-            var greetingSize by remember(greeting) { mutableStateOf(full) }
-            Text(
-                text = greeting,
-                style = MaterialTheme.typography.headlineLarge,
-                fontSize = greetingSize,
-                color = textColor,
-                maxLines = 1,
-                softWrap = false,
-                onTextLayout = { if (it.hasVisualOverflow && greetingSize > 18.sp) greetingSize *= 0.92f },
-            )
+        Crossfade(targetState = folded, label = "sceneText") { strip ->
+            if (strip) {
+                Row(
+                    modifier = Modifier.fillMaxSize().padding(horizontal = Spacing.xl),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        greeting, style = MaterialTheme.typography.titleMedium, color = textColor,
+                        maxLines = 1, softWrap = false,
+                    )
+                    Spacer(Modifier.width(Spacing.sm))
+                    Text(
+                        date, style = MaterialTheme.typography.labelLarge, color = textColor.copy(alpha = 0.75f),
+                        maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            } else {
+                Column(modifier = Modifier.fillMaxSize().padding(start = Spacing.xl, top = Spacing.lg, end = Spacing.xl)) {
+                    Text(
+                        date, style = MaterialTheme.typography.labelLarge, color = textColor.copy(alpha = 0.75f),
+                        maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    )
+                    Spacer(Modifier.height(2.dp))
+                    // In a narrow header, such as the left pane of an unfolded phone, the greeting
+                    // shrinks until it fits rather than being cut off after its first word.
+                    val full = MaterialTheme.typography.headlineLarge.fontSize
+                    var greetingSize by remember(greeting) { mutableStateOf(full) }
+                    Text(
+                        text = greeting,
+                        style = MaterialTheme.typography.headlineLarge,
+                        fontSize = greetingSize,
+                        color = textColor,
+                        maxLines = 1,
+                        softWrap = false,
+                        onTextLayout = { if (it.hasVisualOverflow && greetingSize > 18.sp) greetingSize *= 0.92f },
+                    )
+                }
+            }
         }
-        // Settings and search share the right edge, one above the other, leaving the width
-        // of the header to the greeting.
-        Column(
-            modifier = Modifier.align(Alignment.TopEnd).padding(Spacing.md),
-            verticalArrangement = Arrangement.spacedBy(Spacing.sm),
-        ) {
-            MomentumCircleButton(
-                icon = AppIcons.resolve("settings"),
-                onClick = onSettings,
-                contentDescription = "Settings",
-                size = 40.dp,
-            )
-            MomentumCircleButton(
-                icon = AppIcons.resolve("search"),
-                onClick = onSearch,
-                contentDescription = "Search",
-                size = 40.dp,
-            )
-        }
+        // The same small handle as the dock's, to say the card can be moved.
+        Box(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = 5.dp)
+                .size(width = 28.dp, height = 4.dp)
+                .background(textColor.copy(alpha = 0.35f), Ui.control),
+        )
     }
 }
+
+private const val HEADER_FOLDED = "header_folded"

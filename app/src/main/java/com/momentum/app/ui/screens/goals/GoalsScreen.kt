@@ -85,14 +85,12 @@ private val goalTemplates = listOf(
  *
  * @param onNavigateToGoal called with a project ID when a goal card is tapped
  * @param onNavigateToNewGoal called with a route string to open the new-goal screen (may include template prefills)
- * @param hubSwitch the Goals / Habits switch, drawn under the title
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class, ExperimentalFoundationApi::class)
 @Composable
 fun GoalsScreen(
     onNavigateToGoal: (String) -> Unit = {},
     onNavigateToNewGoal: (String) -> Unit = {},
-    hubSwitch: @Composable () -> Unit = {},
     viewModel: GoalsViewModel = hiltViewModel(),
 ) {
     val context = LocalContext.current
@@ -140,7 +138,6 @@ fun GoalsScreen(
                         else -> "${allProjects.size} goals in progress"
                     },
                 )
-                hubSwitch()
             }
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },

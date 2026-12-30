@@ -174,7 +174,7 @@ fun TaskDetailSheet(
                             selected = important,
                             onClick = { important = !important },
                             label = "Important",
-                            leadingIcon = AppIcons.resolve("target"),
+                            leadingIcon = AppIcons.resolve("important"),
                             accentColor = Hue.Berry,
                         )
                     }

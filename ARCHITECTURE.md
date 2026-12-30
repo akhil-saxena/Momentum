@@ -49,12 +49,14 @@ Android dependencies, making the core algorithms trivially unit-testable.
 | `theme/` | Color scheme and hues (`Theme.kt`), type scale (`Type.kt`), shapes (`Style.kt`), shadow and borders (`Surfaces.kt`), icon lookup (`AppIcons.kt`), size tokens (`Tokens.kt`) |
 
 **Navigation** is handled by a single `NavHost` in `ui/MomentumApp.kt` with a swipeable
-`HorizontalPager` for the four main tabs (Today, Tasks, Goals, Calendar) and a floating
-bottom bar whose centre button adds whatever the current tab is about. Two tabs are hubs
-with a switch under their title: Goals shows goals or habits, Tasks shows tasks or notes.
-The journal is per day: it is opened from the day's list on Today and from the Calendar's
-day sheet, and has its own list of all entries. Detail screens are pushed
-onto the nav stack as separate composable destinations.
+`HorizontalPager` for the seven home pages (Today, Tasks, Habits, Goals, Notes, Journal,
+Calendar) and a floating dock (`ui/components/Dock.kt`). The dock has two rows: four items
+either side of the add button are always in view, and five more follow the finger up from
+under its handle. Search and Settings are dock items too, but open over the pages rather
+than being pages. The add button opens an arc of things to create. The order of the dock is
+the user's (`dock_order` in settings, arranged on the dock itself from Settings), and the
+pager follows it; widgets still ask for a page by its old tab number, which `LegacyTabs`
+maps. Detail screens are pushed onto the nav stack as separate composable destinations.
 
 **Design system.** Screens are built from the shared pieces in `components/` and the
 tokens in `theme/`, not from raw Material widgets: `MomentumCard` (the one card),

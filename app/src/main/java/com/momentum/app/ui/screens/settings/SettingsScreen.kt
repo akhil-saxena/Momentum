@@ -73,6 +73,7 @@ fun SettingsScreen(
     onNavigateBack: () -> Unit = {},
     onNavigateToTerms: () -> Unit = {},
     onNavigateToPrivacy: () -> Unit = {},
+    onNavigateToDock: () -> Unit = {},
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     LaunchedEffect(Unit) { Analytics.screenView("SettingsScreen") }
@@ -183,6 +184,12 @@ fun SettingsScreen(
                     title = "Week starts on", icon = AppIcons.resolve("calendar"), iconColor = Hue.Grape,
                     value = if (weekStart == WeekStart.MONDAY) "Monday" else "Sunday",
                     onClick = { showWeekSheet = true },
+                )
+                Div()
+                SettingsRow(
+                    title = "Arrange the bar", icon = AppIcons.resolve("grid"), iconColor = Hue.Grape,
+                    subtitle = "Choose what sits in the bottom bar",
+                    onClick = onNavigateToDock,
                 )
                 Div()
                 // Sound toggle

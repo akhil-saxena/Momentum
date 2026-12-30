@@ -116,6 +116,9 @@ fun EmptyState(
     }
 }
 
+/** Said under an [EmptyState] when a list is empty only because everything in it is archived. */
+const val ARCHIVED_BELOW = "Open Archived below to see them or bring one back"
+
 /**
  * One quiet line for an empty section inside a screen that has other content.
  * Use [EmptyState] only when the whole screen is empty.

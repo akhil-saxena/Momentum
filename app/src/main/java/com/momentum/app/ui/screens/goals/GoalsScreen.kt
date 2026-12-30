@@ -14,6 +14,7 @@ import androidx.compose.foundation.lazy.staggeredgrid.itemsIndexed
 import com.momentum.app.ui.theme.LocalWindowLayout
 import com.momentum.app.ui.sound.SoundEvent
 import com.momentum.app.ui.sound.Sfx
+import com.momentum.app.ui.components.ARCHIVED_BELOW
 import com.momentum.app.ui.components.ArchiveBar
 import com.momentum.app.ui.theme.Ui
 import com.momentum.app.ui.theme.Hue
@@ -203,12 +204,13 @@ fun GoalsScreen(
                                     horizontalAlignment = Alignment.CenterHorizontally,
                                     verticalArrangement = Arrangement.Center,
                                 ) {
+                                    val allArchived = allProjects.isEmpty() && archivedProjects.isNotEmpty()
                                     EmptyState(
-                                        title = "No goals yet",
-                                        subtitle = "Reading, running, saving: anything you can count",
+                                        title = if (allArchived) "All goals are archived" else "No goals yet",
+                                        subtitle = if (allArchived) ARCHIVED_BELOW else "Reading, running, saving: anything you can count",
                                         ctaText = "Create goal",
                                         onCta = { onNavigateToNewGoal("goal/new") },
-                                        icon = AppIcons.resolve("target"),
+                                        icon = AppIcons.resolve(if (allArchived) "archive" else "target"),
                                     )
                                     Spacer(modifier = Modifier.height(Spacing.md))
                                     Text(

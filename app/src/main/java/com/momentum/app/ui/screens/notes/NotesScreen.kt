@@ -59,7 +59,9 @@ import com.momentum.app.util.Analytics
 import com.momentum.app.util.DateUtils
 import com.momentum.app.util.Haptics
 import com.momentum.app.util.NoteFormat
+import com.momentum.app.ui.components.ARCHIVED_BELOW
 import com.momentum.app.ui.components.ArchiveBar
+import androidx.compose.ui.platform.LocalConfiguration
 import com.momentum.app.ui.components.MomentumChip
 import com.momentum.app.ui.screens.journal.rememberJournalPhoto
 import com.momentum.app.ui.theme.Ui
@@ -103,6 +105,7 @@ fun NotesScreen(
                     title = "Notes",
                     subtitle = when {
                         items == null -> " "
+                        state.total == 0 && state.archived.isNotEmpty() -> "${state.archived.size} archived"
                         state.total == 0 -> "Nothing written down yet"
                         state.total == 1 -> "1 note"
                         else -> "${state.total} notes"
@@ -170,6 +173,22 @@ fun NotesScreen(
                             if (query.isNotBlank()) "No note matches \u201C${query.trim()}\u201D."
                             else "No ${colorFilter?.label?.lowercase()} notes.",
                         )
+                    }
+                }
+                if (items != null && state.total == 0 && query.isBlank() && colorFilter == null) {
+                    item(key = "empty", span = StaggeredGridItemSpan.FullLine) {
+                        Box(
+                            modifier = Modifier.height((LocalConfiguration.current.screenHeightDp * 0.55f).dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            EmptyState(
+                                title = "All notes are archived",
+                                subtitle = ARCHIVED_BELOW,
+                                ctaText = "Write a note",
+                                onCta = onNewNote,
+                                icon = AppIcons.resolve("archive"),
+                            )
+                        }
                     }
                 }
                 items(items.orEmpty(), key = { it.note.id }) { item ->

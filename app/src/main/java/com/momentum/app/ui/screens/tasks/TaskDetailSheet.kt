@@ -207,7 +207,7 @@ fun TaskDetailSheet(
                 MomentumTextField(
                     value = notes,
                     onValueChange = { notes = it },
-                    label = "Notes (optional)",
+                    label = "Details (optional)",
                     singleLine = false,
                 )
             }
@@ -278,7 +278,7 @@ fun TaskDetailSheet(
             )
             AlertDialog(
                 onDismissRequest = { showTimePicker = false },
-                title = { Text("Select time") },
+                title = { Text("Pick a time") },
                 text = { TimePicker(state = timeState) },
                 confirmButton = {
                     TextButton(onClick = {

@@ -172,7 +172,7 @@ fun QuickTaskSheet(
             MomentumTextField(
                 value = notes,
                 onValueChange = { notes = it },
-                label = "Notes (optional)",
+                label = "Details (optional)",
                 singleLine = false,
             )
 
@@ -239,7 +239,7 @@ fun QuickTaskSheet(
             )
             AlertDialog(
                 onDismissRequest = { showTimePicker = false },
-                title = { Text("Select time") },
+                title = { Text("Pick a time") },
                 text = { TimePicker(state = timeState) },
                 confirmButton = {
                     TextButton(onClick = {
@@ -257,7 +257,7 @@ fun QuickTaskSheet(
         if (showDiscardDialog) {
             MomentumDialog(
                 title = "Discard changes?",
-                text = "You have unsaved task details that will be lost.",
+                text = "What you typed here will not be saved.",
                 confirmText = "Discard",
                 dismissText = "Keep editing",
                 onConfirm = { resetFields(); showDiscardDialog = false; onDismiss() },

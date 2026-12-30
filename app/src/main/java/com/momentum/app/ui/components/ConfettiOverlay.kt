@@ -71,7 +71,7 @@ fun ConfettiOverlay(
         onFinish()
     }
 
-    Canvas(modifier = Modifier.fillMaxSize().semantics { contentDescription = "Celebration animation" }) {
+    Canvas(modifier = Modifier.fillMaxSize().semantics { contentDescription = "Confetti" }) {
         val w = size.width
         val h = size.height
         val t = progress.value

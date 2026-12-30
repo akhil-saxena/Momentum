@@ -32,7 +32,7 @@ class BackupRepository @Inject constructor(
      * @return the uploaded backup file name on success.
      */
     suspend fun performBackup(): Result<String> = runCatching {
-        require(driveRepo.isInitialized()) { "Google Drive not connected. Please sign in first." }
+        require(driveRepo.isInitialized()) { "Connect Google Drive first." }
         val zip = java.io.ByteArrayOutputStream()
         ExportUtils.exportZip(database, photosForBackup(), zip)
         val folderId = driveRepo.getOrCreateFolder()

@@ -58,9 +58,9 @@ fun SmartLogModal(
         val parsedAmount = amountText.toDoubleOrNull()
         val amountError = when {
             amountText.isBlank() -> null
-            parsedAmount == null -> "Enter a valid number"
-            parsedAmount <= 0 -> "Amount must be greater than 0"
-            maxAllowable != null && parsedAmount > maxAllowable -> "Max ${com.momentum.app.util.formatNum(maxAllowable)} $unit remaining today"
+            parsedAmount == null -> "Enter a number"
+            parsedAmount <= 0 -> "Enter an amount above zero"
+            maxAllowable != null && parsedAmount > maxAllowable -> "Only ${com.momentum.app.util.formatNum(maxAllowable)} $unit left in today"
             else -> null
         }
         val isValid = parsedAmount != null && parsedAmount > 0 &&

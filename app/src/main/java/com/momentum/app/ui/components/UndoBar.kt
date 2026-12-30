@@ -1,5 +1,6 @@
 package com.momentum.app.ui.components
 
+import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.WindowInsets
@@ -74,5 +75,15 @@ fun UndoBarHost(modifier: Modifier = Modifier) {
         modifier = modifier
             .windowInsetsPadding(WindowInsets.navigationBars)
             .padding(bottom = if (UndoBar.dockShowing) DockCollapsedHeight + Spacing.sm else Spacing.sm),
-    )
+    ) { data ->
+        // Drawn like the dock it sits above: a paper pill with a hairline, the action in green.
+        androidx.compose.material3.Snackbar(
+            snackbarData = data,
+            modifier = Modifier.padding(horizontal = Spacing.sm),
+            shape = androidx.compose.foundation.shape.RoundedCornerShape(22.dp),
+            containerColor = androidx.compose.material3.MaterialTheme.colorScheme.inverseSurface,
+            contentColor = androidx.compose.material3.MaterialTheme.colorScheme.inverseOnSurface,
+            actionColor = androidx.compose.material3.MaterialTheme.colorScheme.primaryContainer,
+        )
+    }
 }

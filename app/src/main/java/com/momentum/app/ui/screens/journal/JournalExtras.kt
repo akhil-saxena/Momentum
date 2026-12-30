@@ -404,7 +404,7 @@ fun PlaceSheet(
         Unit
     }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (granted) lookUp() else failed = "Without location access the place can still be typed."
+        if (granted) lookUp() else failed = "You can still type the place without location access."
     }
     MomentumBottomSheet(visible = visible, onDismiss = onDismiss) {
         Column(

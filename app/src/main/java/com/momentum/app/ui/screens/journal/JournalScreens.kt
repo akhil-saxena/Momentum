@@ -230,13 +230,13 @@ fun JournalEditScreen(
 
 /** Questions the empty page asks, one a day. */
 private val OPENERS = listOf(
-    "What went well today?",
+    "What went well?",
     "What is on your mind?",
     "What would you do differently?",
-    "Who made today better?",
+    "Who made the day better?",
     "What are you looking forward to?",
     "What took the most out of you?",
-    "What did you notice today?",
+    "What did you notice?",
 )
 
 /** "9:42 PM", with the date as well when the entry was written on another day than its own. */
@@ -359,7 +359,7 @@ fun JournalScreen(
                 if (searching && loaded.orEmpty().isEmpty()) {
                     item(key = "no_match") {
                         Text(
-                            "No entry matches.",
+                            "No journal entry matches.",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(vertical = Spacing.lg),

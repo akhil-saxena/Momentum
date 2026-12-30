@@ -205,8 +205,8 @@ fun GoalsScreen(
                                 ) {
                                     EmptyState(
                                         title = "No goals yet",
-                                        subtitle = "Track reading, fitness, learning: anything you can measure",
-                                        ctaText = "Create a goal",
+                                        subtitle = "Reading, running, saving: anything you can count",
+                                        ctaText = "Create goal",
                                         onCta = { onNavigateToNewGoal("goal/new") },
                                         icon = AppIcons.resolve("target"),
                                     )
@@ -304,7 +304,7 @@ fun GoalsScreen(
                                     onArchiveCompleted = if (completedGoals.isNotEmpty()) {
                                         {
                                             completedGoals.forEach { viewModel.archiveProject(it.project.id) }
-                                            Toast.makeText(context, "${completedGoals.size} completed ${if (completedGoals.size == 1) "goal" else "goals"} archived", Toast.LENGTH_SHORT).show()
+                                            Toast.makeText(context, "${completedGoals.size} finished ${if (completedGoals.size == 1) "goal" else "goals"} archived", Toast.LENGTH_SHORT).show()
                                         }
                                     } else null,
                                 )
@@ -341,12 +341,12 @@ fun GoalsScreen(
                 projectToDelete = null
                 archivedProjectToDelete = null
             },
-            title = { Text("Remove '$deleteName'?") },
+            title = { Text("Delete \u201C$deleteName\u201D?") },
             text = {
                 Text(if (isAlreadyArchived) {
                     "This goal is archived. Delete it along with all its logs, tasks and milestones?"
                 } else {
-                    "Choose what to do with this goal and its data."
+                    "Deleting removes its logs, tasks and milestones too. Archiving puts it away and keeps them."
                 })
             },
             confirmButton = {
@@ -360,7 +360,7 @@ fun GoalsScreen(
                         archivedProjectToDelete = null
                     },
                     colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                ) { Text("Delete everything") }
+                ) { Text("Delete") }
             },
             dismissButton = {
                 Row {
@@ -423,7 +423,7 @@ private fun ArchivedGoalCard(
             modifier = Modifier.fillMaxWidth(),
         ) {
             TextButton(onClick = onRestore) {
-                Text("Restore", style = MaterialTheme.typography.labelMedium)
+                Text("Bring back", style = MaterialTheme.typography.labelMedium)
             }
             TextButton(onClick = onDelete) {
                 Text(

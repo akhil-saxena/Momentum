@@ -138,7 +138,7 @@ fun GoalDetailScreen(
         Haptics.success()
         Sfx.play(SoundEvent.GOAL_LOGGED)
         val msg = if (result.dailyTargetHit) {
-            "Daily target hit! Logged ${formatNum(result.amount)} ${result.unit}"
+            "Logged ${formatNum(result.amount)} ${result.unit}. Today's target is met."
         } else {
             "Logged ${formatNum(result.amount)} ${result.unit}"
         }
@@ -152,7 +152,7 @@ fun GoalDetailScreen(
         Haptics.success()
         Sfx.play(SoundEvent.BADGE_EARNED)
         snackbarHostState.showSnackbar(
-            "\u2B50 Personal best! ${formatNum(amount)} ${project?.unit ?: ""} today",
+            "Your best day yet: ${formatNum(amount)} ${project?.unit ?: ""}",
             duration = SnackbarDuration.Short,
         )
         viewModel.clearPersonalBest()
@@ -299,8 +299,8 @@ fun GoalDetailScreen(
                                 Text(
                                     when (activeTaskCount) {
                                         0 -> "Tasks"
-                                        1 -> "1 Task"
-                                        else -> "$activeTaskCount Tasks"
+                                        1 -> "1 task"
+                                        else -> "$activeTaskCount tasks"
                                     },
                                     style = MaterialTheme.typography.labelLarge,
                                 )
@@ -359,9 +359,9 @@ fun GoalDetailScreen(
                                 if (goalStrength != null) Spacer(Modifier.height(Spacing.lg))
                                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                                     if (gs.isTimeBased) {
-                                        StatBadge("Consistency", "${gs.consistencyPercent}%", projectColor, Modifier.weight(1f)) { showingExplanation = "Consistency" }
+                                        StatBadge("How often", "${gs.consistencyPercent}%", projectColor, Modifier.weight(1f)) { showingExplanation = "How often" }
                                         gs.bestDay?.let { StatBadge("Best day", it, projectColor, Modifier.weight(1f)) { showingExplanation = "Best day" } }
-                                        StatBadge("Avg/session", String.format("%.1f", gs.avgPerDay) + " ${p.unit}", projectColor, Modifier.weight(1f)) { showingExplanation = "Avg/session" }
+                                        StatBadge("Daily average", String.format("%.1f", gs.avgPerDay) + " ${p.unit}", projectColor, Modifier.weight(1f)) { showingExplanation = "Daily average" }
                                     } else {
                                         if (gs.progressPercent > 0) StatBadge("Progress", "${gs.progressPercent}%", projectColor, Modifier.weight(1f)) { showingExplanation = "Progress" }
                                         StatBadge("Active days", "${gs.totalDaysActive}", projectColor, Modifier.weight(1f)) { showingExplanation = "Active days" }
@@ -500,7 +500,7 @@ fun GoalDetailScreen(
                     }
                 } else {
                     item {
-                        EmptyHint("No logs yet. Your entries will show up here.")
+                        EmptyHint("No logs yet. Progress you log will show up here.")
                     }
                 }
 
@@ -516,16 +516,16 @@ fun GoalDetailScreen(
                 text = {
                     Text(when (showingExplanation) {
                         "Goal strength" -> buildString {
-                            append("Measures how consistently you work on this goal using exponential smoothing.\n\n")
-                            append("Each day you log, strength grows. Each day you miss, it shrinks slowly.\n\n")
-                            append("70%+ = Strong · 40-69% = Building · 10-39% = Fading · <10% = New\n\n")
-                            if (goalStrength != null) append("This week: ${goalStrength!!.activeLast7}/7 days active\n${goalStrength!!.reason}")
+                            append("Shows how steadily you have been working on this goal lately.\n\n")
+                            append("It grows each day you log and eases off slowly on days you do not.\n\n")
+                            append("70 and up is strong, 40 to 69 building, 10 to 39 quiet, under 10 new.\n\n")
+                            if (goalStrength != null) append("Last 7 days: ${goalStrength!!.activeLast7} of 7 active\n${goalStrength!!.reason}")
                         }
-                        "Consistency" -> "Percentage of days you logged progress since starting this goal."
-                        "Best day" -> "The day of the week where you tend to log the most."
-                        "Avg/session" -> "Your average amount logged per active day."
-                        "Progress" -> "How far along you are toward your total target."
-                        "Active days" -> "Total number of days where you logged at least one entry."
+                        "How often" -> "The share of days you have logged progress since you started."
+                        "Best day" -> "The day of the week you tend to log the most."
+                        "Daily average" -> "What you log on a typical day you log at all."
+                        "Progress" -> "How far along you are towards your total target."
+                        "Active days" -> "The number of days you logged anything."
                         else -> ""
                     })
                 },
@@ -634,19 +634,19 @@ private fun GoalProjectionCardInline(projection: GoalProjectionInfo, accentColor
             Spacer(Modifier.width(Spacing.md))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    "Projected completion",
+                    "Likely finish",
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
                 )
                 Spacer(Modifier.height(2.dp))
                 Text(
-                    "Est. ${projection.projectedDateStr} · Deadline ${projection.deadlineDateStr}",
+                    "Around ${projection.projectedDateStr} · deadline ${projection.deadlineDateStr}",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Spacer(Modifier.height(Spacing.xs))
                 Text(
-                    "Pace: ${String.format("%.1f", projection.ratePerDay)} ${projection.unit}/day",
+                    "Pace: ${String.format("%.1f", projection.ratePerDay)} ${projection.unit} a day",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                 )

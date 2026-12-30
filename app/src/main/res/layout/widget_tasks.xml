@@ -53,7 +53,7 @@
         android:id="@+id/empty_text"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="All clear!"
+        android:text="Nothing left to do"
         android:textSize="12sp"
         android:textColor="@color/widget_text_secondary"
         android:visibility="gone"

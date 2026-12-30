@@ -49,8 +49,8 @@ fun IconColorPicker(
                 .padding(start = Spacing.sheet, end = Spacing.sheet, top = Spacing.xs, bottom = Spacing.sheet),
             verticalArrangement = Arrangement.spacedBy(Spacing.lg),
         ) {
-            Text("Icon and color", style = MaterialTheme.typography.headlineSmall)
-            Text("Color", style = MaterialTheme.typography.titleSmall)
+            Text("Icon and colour", style = MaterialTheme.typography.headlineSmall)
+            Text("Colour", style = MaterialTheme.typography.titleSmall)
 
             // Color grid — fixed rows, no scroll conflict
             Row(
@@ -105,7 +105,7 @@ private fun ColorCircle(colorHex: String, isSelected: Boolean, onClick: () -> Un
             .background(color)
             .then(if (isSelected) Modifier.border(2.dp, MaterialTheme.colorScheme.onSurface, CircleShape) else Modifier)
             .selectable(selected = isSelected, role = Role.RadioButton, onClick = onClick)
-            .semantics { contentDescription = "Color $colorHex" },
+            .semantics { contentDescription = "Colour $colorHex" },
     )
 }
 

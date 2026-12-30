@@ -179,7 +179,7 @@ object HabitNotifications {
         val text = when {
             counted && count > 0 -> "$count of ${habit.targetCount} ${habit.unit} so far today".replace("  ", " ")
             counted -> "${habit.targetCount} ${habit.unit} to go today".replace("  ", " ")
-            streak > 1 -> "You are on a $streak-day streak. Keep it going."
+            streak > 1 -> "$streak days in a row so far."
             else -> "A good moment for today's habit."
         }
         val builder = base(context, habit)

@@ -42,8 +42,8 @@ fun EditLogModal(
         val parsedAmount = amountText.toDoubleOrNull()
         val amountError = when {
             amountText.isBlank() -> null
-            parsedAmount == null -> "Enter a valid number"
-            parsedAmount <= 0 -> "Amount must be greater than 0"
+            parsedAmount == null -> "Enter a number"
+            parsedAmount <= 0 -> "Enter an amount above zero"
             else -> null
         }
         val isValid = parsedAmount != null && parsedAmount > 0

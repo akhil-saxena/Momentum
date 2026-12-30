@@ -183,7 +183,7 @@ fun HabitCheck(
             .combinedClickable(
                 enabled = enabled,
                 role = Role.Checkbox,
-                onLongClickLabel = if (onSetCount != null && target > 1) "More ways to log" else null,
+                onLongClickLabel = if (onSetCount != null && target > 1) "More ways to count it" else null,
                 onLongClick = if (onSetCount != null && target > 1) {
                     { Haptics.pickup(); Sfx.play(SoundEvent.SHEET_OPEN); showShortcuts = true }
                 } else null,

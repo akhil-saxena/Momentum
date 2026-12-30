@@ -631,7 +631,7 @@ private fun CreateArc(open: Boolean, reduced: Boolean, onPick: (Create) -> Unit)
                     .clickable(
                         interactionSource = remember { MutableInteractionSource() },
                         indication = null,
-                        onClickLabel = "New ${create.label.lowercase()}",
+                        onClickLabel = if (create == Create.Journal) "New journal entry" else "New ${create.label.lowercase()}",
                         role = Role.Button,
                         onClick = { onPick(create) },
                     ),

@@ -246,7 +246,7 @@ fun HabitEditScreen(
                                 label = "Times",
                                 modifier = Modifier.weight(1f),
                                 isError = countError,
-                                supportingText = if (countError) "Between 2 and 99" else null,
+                                supportingText = if (countError) "From 2 to 99" else null,
                                 keyboardOptions = KeyboardOptions.Default.copy(
                                     keyboardType = KeyboardType.Number, imeAction = ImeAction.Next,
                                 ),
@@ -344,7 +344,7 @@ fun HabitEditScreen(
 
     if (showDelete) {
         MomentumDialog(
-            title = "Delete '$name'?",
+            title = "Delete \u201C$name\u201D?",
             text = "The habit and its whole history will be removed.",
             confirmText = "Delete",
             dismissText = "Cancel",

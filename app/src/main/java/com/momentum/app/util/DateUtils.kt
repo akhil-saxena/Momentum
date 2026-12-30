@@ -28,7 +28,7 @@ fun formatAmount(value: Double, unit: String): String {
 object DateUtils {
     private val formatter = DateTimeFormatter.ISO_LOCAL_DATE
     private val displayFormatter = DateTimeFormatter.ofPattern("EEEE, d MMMM")
-    private val shortFormatter = DateTimeFormatter.ofPattern("MMM d")
+    private val shortFormatter = DateTimeFormatter.ofPattern("d MMM")
 
     /** @return today's date as an ISO-8601 string (yyyy-MM-dd). */
     fun today(): String = LocalDate.now().format(formatter)

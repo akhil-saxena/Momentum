@@ -97,8 +97,8 @@ object ExportUtils {
         val parsed = try {
             gson.fromJson(json, BackupData::class.java)
         } catch (e: Exception) {
-            throw InvalidBackupException("File is not valid JSON.")
-        } ?: throw InvalidBackupException("File is empty.")
+            throw InvalidBackupException("This file is not a Momentum backup.")
+        } ?: throw InvalidBackupException("This file is empty.")
 
         @Suppress("USELESS_ELVIS") // Gson can leave non-null Kotlin fields null.
         val normalized = parsed.copy(
@@ -132,7 +132,7 @@ object ExportUtils {
         }
         if (normalized.version > BACKUP_FORMAT_VERSION) {
             throw InvalidBackupException(
-                "This backup was made by a newer version of Momentum. Please update the app.",
+                "This backup was made by a newer version of Momentum. Update the app, then try again.",
             )
         }
         return normalized

@@ -137,7 +137,7 @@ fun LogHistoryScreen(
                     MomentumCard {
                         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                             SummaryStat(formatAmount(totalAmount, unit), "Logged", Modifier.weight(1.3f))
-                            SummaryStat(totalEntries.toString(), if (totalEntries == 1) "Entry" else "Entries", Modifier.weight(1f))
+                            SummaryStat(totalEntries.toString(), if (totalEntries == 1) "Log" else "Logs", Modifier.weight(1f))
                             SummaryStat(activeDays.toString(), if (activeDays == 1) "Day" else "Days", Modifier.weight(1f))
                         }
                     }

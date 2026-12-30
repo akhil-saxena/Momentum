@@ -73,7 +73,7 @@ class QuickLogViewModel @AssistedInject constructor(
                 projectId = goalId,
                 date = DateUtils.today(),
                 amount = amount,
-                note = "Quick log from widget",
+                note = "Logged from the widget",
                 metric = project.unit,
             )
             Analytics.progressLogged("widget")

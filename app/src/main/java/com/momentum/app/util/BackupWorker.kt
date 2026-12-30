@@ -5,7 +5,6 @@ import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.momentum.app.data.repository.BackupRepository
-import com.momentum.app.data.repository.GoogleDriveRepository
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 
@@ -19,19 +18,18 @@ import dagger.assisted.AssistedInject
  * @param context the application context provided by WorkManager
  * @param workerParams the worker parameters provided by WorkManager
  * @param backupRepo repository that performs the backup serialization and upload
- * @param driveRepo repository used to check Google Drive initialization status
  */
 @HiltWorker
 class BackupWorker @AssistedInject constructor(
     @Assisted context: Context,
     @Assisted workerParams: WorkerParameters,
     private val backupRepo: BackupRepository,
-    private val driveRepo: GoogleDriveRepository,
 ) : CoroutineWorker(context, workerParams) {
 
     /**
-     * Performs the backup work. Retries if Google Drive is not yet initialized
-     * or if the backup fails (up to 3 attempts).
+     * Performs the backup work, retrying up to 3 times if it fails. Does nothing when no Drive
+     * account is connected, and does not retry when only the person can fix it, by allowing
+     * access to Drive.
      *
      * [BackupRepository.performBackup] wraps its work in `runCatching`, so it returns a failed
      * [kotlin.Result] instead of throwing. Only inspecting exceptions here meant every failed
@@ -41,7 +39,7 @@ class BackupWorker @AssistedInject constructor(
      *         or [Result.failure] after exhausting retry attempts
      */
     override suspend fun doWork(): Result {
-        if (!driveRepo.isInitialized()) return Result.retry()
+        if (!backupRepo.connect()) return Result.success()
 
         val outcome = try {
             backupRepo.performBackup()
@@ -51,6 +49,7 @@ class BackupWorker @AssistedInject constructor(
 
         return when {
             outcome.isSuccess -> Result.success()
+            DriveErrors.needsPermission(outcome.exceptionOrNull()) -> Result.failure()
             runAttemptCount < MAX_ATTEMPTS -> Result.retry()
             else -> Result.failure()
         }

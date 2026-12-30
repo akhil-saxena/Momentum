@@ -584,6 +584,20 @@ fun SettingsScreen(
     // ── Google Drive sheet ────────────────────────────────────────────
     val backupMessage by viewModel.backupMessage.collectAsStateWithLifecycle()
 
+    // Drive access is missing: Google's own screen asks for it, then the backup carries on.
+    val drivePermissionScreen by viewModel.drivePermissionScreen.collectAsStateWithLifecycle()
+    val drivePermissionLauncher = rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult(),
+    ) { result ->
+        if (result.resultCode == android.app.Activity.RESULT_OK) viewModel.backupNow(askForPermission = false)
+    }
+    LaunchedEffect(drivePermissionScreen) {
+        drivePermissionScreen?.let {
+            viewModel.onDrivePermissionScreenOpened()
+            drivePermissionLauncher.launch(it)
+        }
+    }
+
     DriveBackupSheet(
         visible = showDriveSheet,
         onDismiss = { showDriveSheet = false; viewModel.clearBackupMessage() },

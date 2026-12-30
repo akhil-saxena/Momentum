@@ -63,6 +63,8 @@ fun NoteEditScreen(
         onStopOrDispose { viewModel.save() }
     }
 
+    var wantsChecklist by remember { mutableStateOf(false) }
+
     // A new note opens ready to type.
     val bodyFocus = remember { FocusRequester() }
     LaunchedEffect(draft.loaded) {
@@ -75,6 +77,13 @@ fun NoteEditScreen(
                 title = if (viewModel.isNew) "New note" else "Note",
                 onBack = onNavigateBack,
                 actions = {
+                    if (!wantsChecklist && draft.checklist.isEmpty()) {
+                        MomentumCircleButton(
+                            icon = AppIcons.resolve("list"),
+                            onClick = { wantsChecklist = true },
+                            contentDescription = "Add a checklist",
+                        )
+                    }
                     MomentumCircleButton(
                         icon = AppIcons.resolve("pin"),
                         onClick = { viewModel.togglePinned() },
@@ -116,13 +125,17 @@ fun NoteEditScreen(
                 placeholder = "Write something\u2026",
                 modifier = Modifier.fillMaxWidth().focusRequester(bodyFocus),
             )
-            Spacer(Modifier.height(Spacing.xl))
-            ChecklistEditor(
-                checklist = draft.checklist,
-                onChange = viewModel::setChecklist,
-                newItem = draft.pendingStep,
-                onNewItemChange = viewModel::setPendingStep,
-            )
+            // A note is words first. The checklist is there once it has been asked for, or
+            // when the note already has one.
+            if (wantsChecklist || draft.checklist.isNotEmpty()) {
+                Spacer(Modifier.height(Spacing.xl))
+                ChecklistEditor(
+                    checklist = draft.checklist,
+                    onChange = viewModel::setChecklist,
+                    newItem = draft.pendingStep,
+                    onNewItemChange = viewModel::setPendingStep,
+                )
+            }
             if (goals.isNotEmpty()) {
                 Spacer(Modifier.height(Spacing.xl))
                 ChoiceGroup(label = "About a goal") {

@@ -490,7 +490,7 @@ private fun DockFrame(
 
 @Composable
 private fun DockItem(dest: Dest, selected: Boolean, onClick: (() -> Unit)?, modifier: Modifier = Modifier) {
-    // The page in view is marked by a soft pill behind its icon, and by its colour.
+    // The page in view is marked by a soft pill behind its icon and label, and by its colour.
     val pill by animateColorAsState(
         if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.14f) else Color.Transparent,
         label = "dockPill",
@@ -499,10 +499,10 @@ private fun DockItem(dest: Dest, selected: Boolean, onClick: (() -> Unit)?, modi
         if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
         label = "dockTint",
     )
-    val pillWidth by animateFloatAsState(
-        if (selected) 1f else 0.6f, spring(dampingRatio = 0.7f, stiffness = 500f), label = "dockPillWidth",
+    val grow by animateFloatAsState(
+        if (selected) 1f else 0.8f, spring(dampingRatio = 0.7f, stiffness = 500f), label = "dockPillGrow",
     )
-    Column(
+    Box(
         modifier = modifier
             .height(RowHeight)
             .then(
@@ -516,31 +516,35 @@ private fun DockItem(dest: Dest, selected: Boolean, onClick: (() -> Unit)?, modi
                     .semantics { this.selected = selected; role = Role.Tab }
                 else Modifier
             ),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
+        contentAlignment = Alignment.Center,
     ) {
-        Box(modifier = Modifier.size(width = 52.dp, height = 28.dp), contentAlignment = Alignment.Center) {
-            // The pill stretches on its own layer so the icon over it keeps its shape.
-            Box(Modifier.fillMaxSize().graphicsLayer { scaleX = pillWidth }.background(pill, Ui.control))
+        // The pill holds the icon and its label together, and keeps clear of its neighbours.
+        Box(
+            Modifier
+                .size(width = 62.dp, height = 48.dp)
+                .graphicsLayer { scaleX = grow; scaleY = grow }
+                .background(pill, RoundedCornerShape(18.dp)),
+        )
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Icon(
                 if (selected) AppIcons.resolve(dest.iconName) else AppIcons.resolveOutlined(dest.iconName),
                 contentDescription = null,
                 tint = tint,
                 modifier = Modifier.size(22.dp),
             )
+            Spacer(Modifier.height(3.dp))
+            Text(
+                dest.label,
+                style = MaterialTheme.typography.labelSmall,
+                fontSize = 10.5.sp,
+                lineHeight = 13.sp,
+                color = tint,
+                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                maxLines = 1,
+                overflow = TextOverflow.Clip,
+                softWrap = false,
+            )
         }
-        Spacer(Modifier.height(2.dp))
-        Text(
-            dest.label,
-            style = MaterialTheme.typography.labelSmall,
-            fontSize = 10.5.sp,
-            lineHeight = 13.sp,
-            color = tint,
-            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-            maxLines = 1,
-            overflow = TextOverflow.Clip,
-            softWrap = false,
-        )
     }
 }
 

@@ -29,7 +29,6 @@ import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.TextStyle
-import java.time.temporal.WeekFields
 import java.util.Locale
 import android.graphics.Bitmap
 import androidx.compose.foundation.Canvas
@@ -450,7 +449,7 @@ fun PlaceSheet(
 fun MoodMonthCard(moods: Map<String, Int>, onOpenDay: (String) -> Unit, modifier: Modifier = Modifier) {
     val today = remember { LocalDate.now() }
     var month by remember { mutableStateOf(YearMonth.from(today)) }
-    val firstDay = remember { WeekFields.of(Locale.getDefault()).firstDayOfWeek }
+    val firstDay = com.momentum.app.ui.theme.LocalWeekStart.current
     MomentumCard(modifier = modifier, padding = Spacing.lg) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f)) {

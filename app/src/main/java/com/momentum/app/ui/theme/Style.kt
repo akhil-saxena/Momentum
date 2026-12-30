@@ -38,6 +38,9 @@ object DesignPreview {
 
     /** Debug only: set off the header's celebration shortly after the home screen opens. */
     var celebrateOnOpen by mutableStateOf(false)
+
+    /** Debug only: play the full-screen celebration the next time a goal's page opens. */
+    var celebrateOnGoal by mutableStateOf(false)
 }
 
 /** Parses a stored hex color such as "#3FA066"; null when it is missing or malformed. */

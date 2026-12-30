@@ -852,6 +852,7 @@ private fun SceneHeader(
         )
         Crossfade(targetState = folded, label = "sceneText") { strip ->
             if (strip) {
+                // Only the greeting: the week row right below already says which day it is.
                 Row(
                     modifier = Modifier.fillMaxSize().padding(horizontal = Spacing.xl),
                     verticalAlignment = Alignment.CenterVertically,
@@ -859,11 +860,6 @@ private fun SceneHeader(
                     Text(
                         greeting, style = MaterialTheme.typography.titleMedium, color = textColor,
                         maxLines = 1, softWrap = false,
-                    )
-                    Spacer(Modifier.width(Spacing.sm))
-                    Text(
-                        date, style = MaterialTheme.typography.labelLarge, color = textColor.copy(alpha = 0.75f),
-                        maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
                 }
             } else {

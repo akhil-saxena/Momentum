@@ -1,5 +1,6 @@
 package com.momentum.app.ui.screens.journal
 
+import com.momentum.app.ui.components.IconBadge
 import androidx.compose.foundation.background
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.rememberCoroutineScope
@@ -270,20 +271,6 @@ fun JournalScreen(
     val moods by viewModel.moods.collectAsState()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var showExport by remember { mutableStateOf(false) }
-    // Builds the file off the main thread, then hands it to the share sheet.
-    fun export(pdf: Boolean) {
-        val all = viewModel.allEntries()
-        scope.launch {
-            val file = withContext(Dispatchers.IO) {
-                val name = "journal-${LocalDate.now()}" + if (pdf) ".pdf" else ".txt"
-                File(context.cacheDir, name).also {
-                    if (pdf) JournalExport.writePdf(context, all, it) else it.writeText(JournalExport.toText(all))
-                }
-            }
-            JournalExport.share(context, file, if (pdf) "application/pdf" else "text/plain")
-        }
-    }
     val onThisDay by viewModel.onThisDay.collectAsState()
 
     Scaffold(
@@ -302,11 +289,6 @@ fun JournalScreen(
                         icon = AppIcons.resolve("bar-chart-2"),
                         onClick = onOpenInsights,
                         contentDescription = "Journal insights",
-                    )
-                    MomentumCircleButton(
-                        icon = AppIcons.resolve("share"),
-                        onClick = { showExport = true },
-                        contentDescription = "Export journal",
                     )
                 }
                 MomentumCircleButton(
@@ -399,21 +381,6 @@ fun JournalScreen(
         }
     }
 
-    ExportSheet(visible = showExport, onDismiss = { showExport = false }, onExport = { export(it) })
-}
-
-/** The two ways to take the journal out of the app. */
-@Composable
-private fun ExportSheet(visible: Boolean, onDismiss: () -> Unit, onExport: (pdf: Boolean) -> Unit) {
-    ActionSheet(
-        visible = visible,
-        title = "Export journal",
-        onDismiss = onDismiss,
-        actions = listOf(
-            SheetAction("As a PDF, with photos", AppIcons.resolve("image")) { onExport(true) },
-            SheetAction("As plain text", AppIcons.resolve("note")) { onExport(false) },
-        ),
-    )
 }
 
 /** One day in the journal list: the date in a column, then the mood and the first lines. */

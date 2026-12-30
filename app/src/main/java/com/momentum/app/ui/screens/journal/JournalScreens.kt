@@ -255,6 +255,7 @@ private fun writtenLabel(stamp: String, entryDate: String): String = runCatching
 fun JournalScreen(
     onNavigateBack: (() -> Unit)?,
     onOpenEntry: (String) -> Unit,
+    onOpenInsights: () -> Unit = {},
     viewModel: JournalViewModel = hiltViewModel(),
 ) {
     LaunchedEffect(Unit) { Analytics.screenView("JournalScreen") }
@@ -296,6 +297,12 @@ fun JournalScreen(
             }?.let { if (streak >= 2) "$it \u00B7 $streak days in a row" else it }
             val actions: @Composable RowScope.() -> Unit = {
                 if (count > 0) {
+                    // The same button the Calendar uses for its review: what the entries add up to.
+                    MomentumCircleButton(
+                        icon = AppIcons.resolve("bar-chart-2"),
+                        onClick = onOpenInsights,
+                        contentDescription = "Journal insights",
+                    )
                     MomentumCircleButton(
                         icon = AppIcons.resolve("share"),
                         onClick = { showExport = true },
@@ -367,11 +374,6 @@ fun JournalScreen(
                     }
                 }
                 val searching = query.isNotBlank() || tagFilter != null
-                // The charts describe the whole journal, so they step aside for a search.
-                if (!searching) {
-                    moodTrend?.let { trend -> item(key = "mood_trend") { MoodTrendCard(trend) } }
-                    if (moods.isNotEmpty()) item(key = "mood_month") { MoodMonthCard(moods = moods, onOpenDay = onOpenEntry) }
-                }
                 if (searching && loaded.orEmpty().isEmpty()) {
                     item(key = "no_match") {
                         Text(
@@ -490,5 +492,69 @@ private fun JournalEntryCard(entry: JournalEntryEntity, onClick: () -> Unit) {
                 }
             }
         }
+    }
+}
+
+
+/**
+ * What the journal adds up to: how often it is written, how the days have felt lately, and a
+ * month of moods to look back through. Reached from the chart button on the Journal page.
+ */
+@Composable
+fun JournalInsightsScreen(
+    onNavigateBack: () -> Unit,
+    onOpenEntry: (String) -> Unit,
+    viewModel: JournalViewModel = hiltViewModel(),
+) {
+    LaunchedEffect(Unit) { Analytics.screenView("JournalInsightsScreen") }
+    val total by viewModel.total.collectAsState()
+    val streak by viewModel.streak.collectAsState()
+    val moodTrend by viewModel.moodTrend.collectAsState()
+    val moods by viewModel.moods.collectAsState()
+    val tags by viewModel.tags.collectAsState()
+    Scaffold(
+        topBar = {
+            MomentumTopBar(
+                title = "Journal insights", onBack = onNavigateBack,
+                titleIcon = AppIcons.resolve("journal"), titleIconTint = Hue.Journal,
+            )
+        },
+    ) { padding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = Spacing.screen, vertical = Spacing.md),
+            verticalArrangement = Arrangement.spacedBy(Spacing.cardGap),
+        ) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                InsightTile("${total ?: 0}", if (total == 1) "Entry" else "Entries", Modifier.weight(1f))
+                InsightTile("$streak", if (streak == 1) "Day in a row" else "Days in a row", Modifier.weight(1f))
+                val usual = Mood.of(moodTrend?.average?.let { kotlin.math.round(it).toInt() })
+                InsightTile(usual?.label ?: "\u2013", "Usual mood", Modifier.weight(1f), usual?.color)
+            }
+            moodTrend?.let { MoodTrendCard(it) }
+            MoodMonthCard(moods = moods, onOpenDay = onOpenEntry)
+            if (tags.isNotEmpty()) {
+                MomentumCard(padding = Spacing.lg) {
+                    Text("Written about most", style = MaterialTheme.typography.titleSmall)
+                    Spacer(Modifier.height(Spacing.sm))
+                    Text(
+                        tags.take(8).joinToString("   ") { "#$it" },
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun InsightTile(value: String, label: String, modifier: Modifier = Modifier, color: Color? = null) {
+    MomentumCard(modifier = modifier, padding = Spacing.md) {
+        Text(value, style = MaterialTheme.typography.titleLarge, color = color ?: MaterialTheme.colorScheme.onSurface, maxLines = 1)
+        Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
     }
 }

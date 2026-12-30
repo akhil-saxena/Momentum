@@ -64,6 +64,7 @@ import com.momentum.app.ui.screens.habits.HabitEditScreen
 import com.momentum.app.ui.screens.habits.HabitsScreen
 import com.momentum.app.ui.screens.journal.JournalEditScreen
 import com.momentum.app.ui.screens.journal.JournalGate
+import com.momentum.app.ui.screens.journal.JournalInsightsScreen
 import com.momentum.app.ui.screens.journal.JournalScreen
 import com.momentum.app.ui.screens.notes.NoteEditScreen
 import com.momentum.app.ui.screens.notes.NotesScreen
@@ -340,6 +341,7 @@ fun MomentumApp(
                             JournalScreen(
                                 onNavigateBack = null,
                                 onOpenEntry = { date -> navController.navigate("journal/$date") },
+                                onOpenInsights = { navController.navigate("journal/insights") },
                             )
                         }
                         Dest.Calendar -> CalendarScreen(
@@ -465,6 +467,22 @@ fun MomentumApp(
             ) {
                 JournalGate(onNavigateBack = { navController.popBackStack() }) {
                     JournalScreen(
+                        onNavigateBack = { navController.popBackStack() },
+                        onOpenEntry = { date -> navController.navigate("journal/$date") },
+                        onOpenInsights = { navController.navigate("journal/insights") },
+                    )
+                }
+            }
+            // Declared before the dated route so "insights" is not read as a date.
+            page(
+                route = "journal/insights",
+                enterTransition = { ScreenTransitions.slideInFromRight },
+                exitTransition = { ScreenTransitions.fadeExit },
+                popEnterTransition = { ScreenTransitions.fadeEnter },
+                popExitTransition = { ScreenTransitions.slideOutToRight },
+            ) {
+                JournalGate(onNavigateBack = { navController.popBackStack() }) {
+                    JournalInsightsScreen(
                         onNavigateBack = { navController.popBackStack() },
                         onOpenEntry = { date -> navController.navigate("journal/$date") },
                     )

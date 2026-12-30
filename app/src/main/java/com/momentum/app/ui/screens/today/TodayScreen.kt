@@ -1,5 +1,8 @@
 package com.momentum.app.ui.screens.today
 
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.ui.input.pointer.pointerInput
+import java.time.temporal.ChronoUnit
 import androidx.compose.ui.unit.sp
 import kotlin.math.roundToInt
 import com.momentum.app.ui.components.AnimatedProgressBar
@@ -278,6 +281,30 @@ fun TodayScreen(
                 onSelect = { Haptics.tick(); Sfx.play(SoundEvent.DAY_SELECT); viewModel.selectDate(it) },
             )
         }
+        // A sideways swipe on the day's list moves to the day before or after, and the week
+        // row follows. It is claimed here, so on this page it does not turn to the next page.
+        val weekStart = LocalWeekStart.current
+        val shiftDay: (Long) -> Unit = { by ->
+            val target = LocalDate.parse(selectedDate).plusDays(by)
+            val thisWeek = LocalDate.parse(today).with(TemporalAdjusters.previousOrSame(weekStart))
+            val weeks = ChronoUnit.WEEKS.between(thisWeek, target.with(TemporalAdjusters.previousOrSame(weekStart))).toInt()
+            if (weeks in -WEEKS_EACH_WAY..WEEKS_EACH_WAY) {
+                Haptics.tick(); Sfx.play(SoundEvent.DAY_SELECT)
+                viewModel.selectDate(target.toString())
+                scope.launch { weekPager.animateScrollToPage(WEEKS_EACH_WAY + weeks) }
+            }
+        }
+        val daySwipe = Modifier.pointerInput(selectedDate, today, weekStart) {
+            var moved = 0f
+            detectHorizontalDragGestures(
+                onDragStart = { moved = 0f },
+                onHorizontalDrag = { change, amount -> change.consume(); moved += amount },
+                onDragEnd = {
+                    val enough = 56.dp.toPx()
+                    if (moved <= -enough) shiftDay(1) else if (moved >= enough) shiftDay(-1)
+                },
+            )
+        }
         // The chosen day: its title and filters, then everything planned for it.
         val dayPlan: @Composable ColumnScope.() -> Unit = {
             Row(
@@ -327,7 +354,7 @@ fun TodayScreen(
 
             val nothingPlanned = tasks.isEmpty() && goals.isEmpty() && habits.isEmpty()
             if (loaded && visibleTasks.isEmpty() && visibleGoals.isEmpty() && visibleHabits.isEmpty()) {
-                Column(modifier = Modifier.fillMaxSize().padding(horizontal = Spacing.screen)) {
+                Column(modifier = Modifier.fillMaxSize().then(daySwipe).padding(horizontal = Spacing.screen)) {
                     Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                         if (nothingPlanned) {
                             EmptyState(
@@ -365,6 +392,7 @@ fun TodayScreen(
                     // Nothing is above the first card until the list has moved, so it only
                     // fades at the top once there is something to fade into.
                     modifier = Modifier.fillMaxSize()
+                        .then(daySwipe)
                         .fadingEdges(topFade = if (listState.canScrollBackward) 16.dp else 0.dp),
                     contentPadding = PaddingValues(
                         start = Spacing.screen, end = Spacing.screen, top = Spacing.xs, bottom = Spacing.lg,

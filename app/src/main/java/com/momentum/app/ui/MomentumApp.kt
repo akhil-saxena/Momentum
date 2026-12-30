@@ -200,6 +200,8 @@ fun MomentumApp(
     val showBottomBar = currentRoute == "home" || currentRoute == null
 
     val layout = LocalWindowLayout.current
+    val dockShowing = showBottomBar && !layout.compactHeight
+    androidx.compose.runtime.SideEffect { com.momentum.app.ui.components.UndoBar.dockShowing = dockShowing }
     // What is open beside the Goals, Habits and Notes lists on wide windows.
     val goalPane = rememberDetailPane()
     val habitPane = rememberDetailPane()

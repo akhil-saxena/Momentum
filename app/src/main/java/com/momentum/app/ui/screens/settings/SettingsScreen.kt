@@ -1,5 +1,7 @@
 package com.momentum.app.ui.screens.settings
 
+import com.momentum.app.ui.components.ActionSheet
+import com.momentum.app.ui.components.SheetAction
 import com.momentum.app.ui.components.Choice
 import com.momentum.app.ui.components.ChoiceSheet
 import com.momentum.app.ui.components.MomentumDialog
@@ -128,6 +130,7 @@ fun SettingsScreen(
     var showSoundSheet by remember { mutableStateOf(false) }
     var showHapticSheet by remember { mutableStateOf(false) }
     var showLeadSheet by remember { mutableStateOf(false) }
+    var showLegalSheet by remember { mutableStateOf(false) }
     var showMidnightUnlocked by remember { mutableStateOf(false) }
     val hapticLevel by viewModel.hapticLevel.collectAsStateWithLifecycle()
     var showDriveSheet by remember { mutableStateOf(false) }
@@ -169,7 +172,7 @@ fun SettingsScreen(
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = Spacing.screen, vertical = Spacing.lg),
-            verticalArrangement = Arrangement.spacedBy(Spacing.xxl),
+            verticalArrangement = Arrangement.spacedBy(Spacing.xl),
         ) {
             // ── Appearance ───────────────────────────────────────
             // Each choice is one line with its current value; tapping it opens the options.
@@ -188,10 +191,13 @@ fun SettingsScreen(
                 Div()
                 SettingsRow(
                     title = "Arrange the bar", icon = AppIcons.resolve("grid"), iconColor = Hue.Grape,
-                    subtitle = "Choose what sits in the bottom bar",
                     onClick = onNavigateToDock,
+                    showChevron = true,
                 )
-                Div()
+            }
+
+            // ── Sound and touch ──────────────────────────────────
+            SettingsSection("Sound and touch") {
                 // Sound toggle
                 val phoneSilent = viewModel.soundManager.isPhoneSilent()
                 SettingsRow(
@@ -263,7 +269,6 @@ fun SettingsScreen(
                 Div()
                 SettingsRow(
                     title = "Touch feedback", icon = AppIcons.resolve("vibration"), iconColor = Hue.Berry,
-                    subtitle = "Only when something is done, picked up or deleted",
                     value = hapticLevel.label,
                     onClick = { showHapticSheet = true },
                 )
@@ -338,14 +343,14 @@ fun SettingsScreen(
                 Div()
                 SettingsRow(
                     title = "Notification types", icon = AppIcons.resolve("bell"), iconColor = Hue.Sun,
-                    subtitle = "Daily summary, task alerts, habit and journal reminders",
+                    subtitle = "Choose which ones you get",
                     onClick = { com.momentum.app.util.NotificationChannels.openSystemSettings(context) },
                     showChevron = true,
                 )
             }
 
-            // ── Privacy ───────────────────────────────────────────
-            SettingsSection("Privacy") {
+            // ── Your data ─────────────────────────────────────────
+            SettingsSection("Your data") {
                 val lockAvailable = remember { JournalLock.isAvailable(context) }
                 SettingsRow(
                     title = "Lock journal", icon = AppIcons.resolve("lock"), iconColor = Hue.Journal,
@@ -370,10 +375,7 @@ fun SettingsScreen(
                         }
                     },
                 )
-            }
-
-            // ── Data ──────────────────────────────────────────────
-            SettingsSection("Backup") {
+                Div()
                 SettingsRow(
                     title = "Backup and restore", icon = AppIcons.resolve("cloud"), iconColor = Hue.Sky,
                     subtitle = driveEmail?.let { "Google Drive \u00B7 daily at ${formatTime(syncHour, syncMinute)}" }
@@ -381,41 +383,16 @@ fun SettingsScreen(
                     onClick = { showDriveSheet = true },
                     showChevron = true,
                 )
+                Div()
+                SettingsRow(
+                    title = "Delete all data", icon = AppIcons.resolve("trash-2"), iconColor = MaterialTheme.colorScheme.error,
+                    titleColor = MaterialTheme.colorScheme.error,
+                    onClick = { viewModel.requestDeleteAll() },
+                )
             }
 
             // ── About ─────────────────────────────────────────────
             SettingsSection("About") {
-                SettingsRow(
-                    title = "Version", icon = AppIcons.resolve("info"), iconColor = Hue.Teal,
-                    subtitle = "v${com.momentum.app.BuildConfig.VERSION_NAME}",
-                    onClick = {
-                        val now = System.currentTimeMillis()
-                        if (now - lastTapTime < 500) {
-                            tapCount++
-                        } else {
-                            tapCount = 1
-                        }
-                        lastTapTime = now
-                        if (tapCount >= 3 && !midnightUnlocked) {
-                            Haptics.done(); Sfx.play(SoundEvent.CREATED)
-                            viewModel.unlockMidnight()
-                            showMidnightUnlocked = true
-                        }
-                    },
-                )
-                Div()
-                SettingsRow(
-                    title = "Terms of Service", icon = AppIcons.resolve("file-text"), iconColor = Hue.Teal,
-                    onClick = onNavigateToTerms,
-                    showChevron = true,
-                )
-                Div()
-                SettingsRow(
-                    title = "Privacy Policy", icon = AppIcons.resolve("shield"), iconColor = Hue.Teal,
-                    onClick = onNavigateToPrivacy,
-                    showChevron = true,
-                )
-                Div()
                 SettingsRow(
                     title = "Rate this app", icon = AppIcons.resolve("star"), iconColor = Hue.Teal,
                     onClick = {
@@ -427,7 +404,7 @@ fun SettingsScreen(
                 )
                 Div()
                 SettingsRow(
-                    title = "Send Feedback", icon = AppIcons.resolve("mail"), iconColor = Hue.Teal,
+                    title = "Send feedback", icon = AppIcons.resolve("mail"), iconColor = Hue.Teal,
                     onClick = {
                         // Straight to a new email in the user's mail app, with the version filled in.
                         val email = Intent(Intent.ACTION_SENDTO).apply {
@@ -441,23 +418,49 @@ fun SettingsScreen(
                     },
                     showChevron = true,
                 )
+                Div()
+                SettingsRow(
+                    title = "Terms and privacy", icon = AppIcons.resolve("shield"), iconColor = Hue.Teal,
+                    onClick = { showLegalSheet = true },
+                    showChevron = true,
+                )
             }
 
-            // ── Delete ────────────────────────────────────────────
-            Spacer(Modifier.height(Spacing.sm))
-            OutlinedButton(
-                onClick = { viewModel.requestDeleteAll() },
-                modifier = Modifier.fillMaxWidth().height(ComponentSize.buttonHeight),
-                shape = Ui.control,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.4f)),
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
-            ) {
-                Text("Delete all data", style = MaterialTheme.typography.labelLarge)
-            }
-
-            Spacer(Modifier.height(Spacing.sm))
+            // The version closes the page. Three quick taps on it unlock the Midnight theme.
+            Text(
+                "Momentum ${com.momentum.app.BuildConfig.VERSION_NAME}",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(
+                        interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
+                        indication = null,
+                    ) {
+                        val now = System.currentTimeMillis()
+                        if (now - lastTapTime < 500) tapCount++ else tapCount = 1
+                        lastTapTime = now
+                        if (tapCount >= 3 && !midnightUnlocked) {
+                            Haptics.done(); Sfx.play(SoundEvent.CREATED)
+                            viewModel.unlockMidnight()
+                            showMidnightUnlocked = true
+                        }
+                    }
+                    .padding(vertical = Spacing.sm),
+            )
         }
     }
+
+    ActionSheet(
+        visible = showLegalSheet,
+        title = "Terms and privacy",
+        onDismiss = { showLegalSheet = false },
+        actions = listOf(
+            SheetAction("Privacy Policy", AppIcons.resolve("shield"), onClick = onNavigateToPrivacy),
+            SheetAction("Terms of Service", AppIcons.resolve("file-text"), onClick = onNavigateToTerms),
+        ),
+    )
 
     // ── Choices ───────────────────────────────────────────────────────
     ChoiceSheet(
@@ -482,7 +485,7 @@ fun SettingsScreen(
     )
     ChoiceSheet(
         visible = showHapticSheet, title = "Touch feedback",
-        hint = "Tap one to feel it. Nothing is felt while the phone is on silent.",
+        hint = "Felt only when something is done, picked up or deleted, and never while the phone is on silent. Tap one to feel it.",
         options = Haptics.Level.entries.map { Choice(it, it.label) },
         selected = hapticLevel,
         onSelect = { viewModel.setHapticLevel(it) },
@@ -725,6 +728,7 @@ private fun SettingsRow(
     showChevron: Boolean = false,
     /** The current choice, shown at the end of the row; the row then opens its options. */
     value: String? = null,
+    titleColor: androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color.Unspecified,
 ) {
     Row(
         modifier = Modifier
@@ -741,13 +745,13 @@ private fun SettingsRow(
                     else -> Modifier
                 }
             )
-            .padding(horizontal = Spacing.lg, vertical = Spacing.md),
+            .padding(horizontal = Spacing.lg, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         IconBadge(icon = icon, color = iconColor, size = 40.dp)
         Spacer(Modifier.width(Spacing.md))
         Column(modifier = Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.titleMedium)
+            Text(title, style = MaterialTheme.typography.titleMedium, color = titleColor)
             if (subtitle != null) {
                 Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }

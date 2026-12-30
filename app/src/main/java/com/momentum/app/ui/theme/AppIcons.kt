@@ -47,6 +47,7 @@ object AppIcons {
         "journal" to Icons.Rounded.AutoStories,
         "list" to Icons.Rounded.FormatListBulleted,
         "image" to Icons.Rounded.Image,
+        "vibration" to Icons.Rounded.Vibration,
         "arrow-up" to Icons.Rounded.ArrowUpward,
         "arrow-down" to Icons.Rounded.ArrowDownward,
         "lock" to Icons.Rounded.Lock,

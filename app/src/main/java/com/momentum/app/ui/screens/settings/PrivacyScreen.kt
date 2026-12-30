@@ -1,97 +1,111 @@
 package com.momentum.app.ui.screens.settings
 
-import com.momentum.app.ui.components.MomentumTopBar
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.*
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import com.momentum.app.ui.components.MomentumIconButton
+import com.momentum.app.ui.components.MomentumTopBar
+import com.momentum.app.ui.theme.readingWidth
 import com.momentum.app.ui.theme.Spacing
 
 /**
- * Static screen displaying the Momentum Privacy Policy.
- *
- * @param onBack called to return to the Settings screen
+ * The privacy policy, in the same words as the published one in
+ * store-listing/privacy-policy.md. Change both together.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PrivacyScreen(onBack: () -> Unit) {
-    Scaffold(
-        topBar = {
-            MomentumTopBar(title = "Privacy Policy", onBack = onBack)
-        },
-    ) { padding ->
+    LegalPage(
+        title = "Privacy Policy",
+        updated = "Last updated: December 29, 2026",
+        sections = listOf(
+            "In short" to
+                "Everything you write in Momentum stays on your phone. We run no servers that hold it, " +
+                "we never see it, and we never sell information about you.",
+            "What stays on your phone" to
+                "Your goals, progress logs and milestones, tasks and checklists, habits and check-ins, " +
+                "notes, journal entries with their moods and photos, and your settings.\n\n" +
+                "A photo you add to a journal entry is copied into the app's private storage. The app " +
+                "does not read the rest of your photo library; you pick one picture at a time through " +
+                "your phone's own photo picker.",
+            "Backups you start yourself" to
+                "You can save a backup file, or export the journal as a PDF or text file, and keep or " +
+                "send it wherever you like.\n\n" +
+                "If you connect Google Drive, a backup file is saved to your own Drive account. We " +
+                "cannot see or open it. You can disconnect, or delete the backups from your Drive, at " +
+                "any time.",
+            "Journal lock" to
+                "The lock is checked by your phone. The app only learns whether it passed, and never " +
+                "sees or stores your fingerprint, face, PIN or password.",
+            "Reminders" to
+                "Reminders are scheduled on your phone. Nothing in a notification is sent to us.",
+            "Analytics" to
+                "The app uses Google Firebase Analytics to understand in general terms how it is used, " +
+                "such as which screens are opened. This covers anonymous usage events, diagnostics and " +
+                "device identifiers, handled by Google under its own privacy policy. It never includes " +
+                "anything you write, and never your photos. The app shows no ads and does not use your " +
+                "advertising ID.",
+            "What we do not collect" to
+                "Your name, email address or phone number. The content of your goals, tasks, habits, " +
+                "notes or journal. Your photos, location, contacts or files. Biometric, financial or " +
+                "health information.",
+            "Your choices" to
+                "Delete everything at any time from Settings, or by uninstalling the app. Save a backup " +
+                "whenever you like. Turn reminders, Drive backup and the journal lock on or off as you " +
+                "wish.",
+            "Children" to
+                "Momentum does not knowingly collect data from children under 13.",
+            "Changes" to
+                "If this policy changes, the date at the top changes with it.",
+            "Contact" to
+                "Questions about this policy: $FEEDBACK_EMAIL",
+        ),
+        onBack = onBack,
+    )
+}
+
+/** A plain page of headed paragraphs, shared by the privacy policy and the terms. */
+@Composable
+internal fun LegalPage(
+    title: String,
+    updated: String,
+    sections: List<Pair<String, String>>,
+    onBack: () -> Unit,
+) {
+    Scaffold(topBar = { MomentumTopBar(title = title, onBack = onBack) }) { padding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(horizontal = Spacing.screen)
-                .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(Spacing.md),
+                .verticalScroll(rememberScrollState())
+                .readingWidth()
+                .padding(horizontal = Spacing.screen),
         ) {
             Spacer(Modifier.height(Spacing.sm))
             Text(
-                "Effective Date: March 15, 2026",
+                updated,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-
-            Section(
-                "1. Overview",
-                "Momentum is designed with privacy at its core. This policy explains how your information is handled when you use the App.",
-            )
-            Section(
-                "2. Data Collection",
-                "Momentum does not collect, transmit, or store any personal information on external servers. We do not use analytics, advertising frameworks, crash reporting services, or any form of third-party tracking.",
-            )
-            Section(
-                "3. Local Storage",
-                "All data you create — including goals, tasks, progress logs, milestones, and preferences — is stored exclusively on your device in an encrypted local database. This data is not accessible to us or any third party.",
-            )
-            Section(
-                "4. Cloud Sync",
-                "If you choose to enable cloud sync via Google Drive, your data is encrypted and uploaded to a folder in your personal Google Drive account. We do not have access to your Google account or the data stored within it. Cloud sync is entirely optional and requires your explicit authorization.",
-            )
-            Section(
-                "5. Third-Party Services",
-                "The App does not integrate with advertising networks, analytics platforms, or data brokers. The only third-party service used is Google Drive, and only when you explicitly enable cloud sync.",
-            )
-            Section(
-                "6. Permissions",
-                "The App may request the following device permissions:\n\n• Notifications — to deliver daily goal reminders and task due date alerts.\n• Internet — required only for optional Google Drive cloud sync.\n\nThese permissions are used solely for the stated purposes and can be revoked at any time through your device settings.",
-            )
-            Section(
-                "7. Data Retention",
-                "Your data persists on your device for as long as you use the App. You may delete all data at any time through Settings. Uninstalling the App removes all locally stored data permanently.",
-            )
-            Section(
-                "8. Children's Privacy",
-                "The App is not directed at children under 13. We do not knowingly collect information from children.",
-            )
-            Section(
-                "9. Changes to This Policy",
-                "We may update this policy periodically. Changes will be reflected within the App with an updated effective date. Continued use of the App constitutes acceptance of the revised policy.",
-            )
-            Section(
-                "10. Contact",
-                "For questions or concerns regarding this privacy policy, please contact us at saxena.akhil42@gmail.com.",
-            )
-
+            sections.forEach { (heading, body) ->
+                Spacer(Modifier.height(Spacing.lg))
+                Text(heading, style = MaterialTheme.typography.titleSmall)
+                Spacer(Modifier.height(Spacing.xs))
+                Text(
+                    body,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             Spacer(Modifier.height(Spacing.xxl))
         }
     }
-}
-
-@Composable
-private fun Section(title: String, body: String) {
-    Text(title, style = MaterialTheme.typography.titleSmall)
-    Text(
-        body,
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
 }

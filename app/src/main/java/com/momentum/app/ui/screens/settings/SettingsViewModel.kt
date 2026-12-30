@@ -1,5 +1,6 @@
 package com.momentum.app.ui.screens.settings
 
+import com.momentum.app.ui.sound.SoundEvent
 import com.momentum.app.ui.theme.WeekStart
 import com.momentum.app.util.Haptics
 import com.momentum.app.util.JournalLock
@@ -305,6 +306,24 @@ class SettingsViewModel @Inject constructor(
     fun setSoundEnabled(enabled: Boolean) {
         _soundEnabled.value = enabled
         soundManager.setEnabled(enabled)
+    }
+
+    private var soundPreview: kotlinx.coroutines.Job? = null
+
+    /**
+     * Plays a short run of the current pack: a tap, a switch, then a task and a habit being
+     * done, so a style can be judged by ear. Waits a moment first, since a pack that has
+     * just been chosen is still loading.
+     */
+    fun previewSounds() {
+        soundPreview?.cancel()
+        soundPreview = viewModelScope.launch {
+            kotlinx.coroutines.delay(350)
+            listOf(SoundEvent.TAP, SoundEvent.TOGGLE, SoundEvent.TASK_COMPLETE, SoundEvent.HABIT_DONE).forEach {
+                soundManager.play(it)
+                kotlinx.coroutines.delay(380)
+            }
+        }
     }
 
     fun setSoundPack(pack: SoundPack) {

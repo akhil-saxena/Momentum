@@ -1,5 +1,7 @@
 package com.momentum.app.ui.components
 
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.heightIn
 import com.momentum.app.ui.theme.Ui
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -31,10 +33,12 @@ fun MomentumMiniCard(
     val cardModifier = modifier.fillMaxWidth().raised(shape)
     val body: @Composable () -> Unit = {
         Box(
-            modifier = Modifier.padding(
+            // As tall as the finger-sized space it is given, so that space is not a gap instead.
+            modifier = Modifier.heightIn(min = if (onClick != null) 48.dp else 0.dp).padding(
                 horizontal = ComponentSize.miniCardPaddingH,
                 vertical = ComponentSize.miniCardPaddingV,
             ),
+            contentAlignment = Alignment.CenterStart,
         ) { content() }
     }
     if (onClick != null) {

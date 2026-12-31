@@ -1,5 +1,9 @@
 package com.momentum.app.ui.components
 
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
+import com.momentum.app.ui.theme.asInk
+import com.momentum.app.ui.theme.AppLook
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Box
@@ -48,15 +52,21 @@ fun MomentumTopBar(
         modifier = modifier
             .fillMaxWidth()
             .windowInsetsPadding(WindowInsets.statusBars)
-            .padding(horizontal = Spacing.screen, vertical = Spacing.sm)
+            // Bare icons have empty space around them; pulled out by that much, the glyphs
+            // themselves line up with the page's margins.
+            .padding(horizontal = if (AppLook.classic) Spacing.screen - 11.dp else Spacing.screen, vertical = Spacing.sm)
             .heightIn(min = 52.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         MomentumCircleButton(
             icon = AppIcons.resolve("arrow-left"), onClick = onBack, contentDescription = "Back",
+            tint = MaterialTheme.colorScheme.onSurface,
         )
-        Spacer(Modifier.width(Spacing.md))
-        if (titleIcon != null) {
+        Spacer(Modifier.width(if (AppLook.classic) Spacing.xs else Spacing.md))
+        if (titleIcon != null && AppLook.classic) {
+            Icon(titleIcon, contentDescription = null, tint = titleIconTint.asInk, modifier = Modifier.size(22.dp))
+            Spacer(Modifier.width(Spacing.sm))
+        } else if (titleIcon != null) {
             // A tinted badge, as on cards: a bare icon floats when the title has a second line.
             IconBadge(icon = titleIcon, color = titleIconTint, size = 36.dp)
             Spacer(Modifier.width(Spacing.md))
@@ -81,7 +91,7 @@ fun MomentumTopBar(
         Spacer(Modifier.width(Spacing.sm))
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+            horizontalArrangement = Arrangement.spacedBy(if (AppLook.classic) 0.dp else Spacing.sm),
             content = actions,
         )
     }
@@ -133,8 +143,13 @@ fun MomentumLargeTopBar(
         modifier = modifier
             .fillMaxWidth()
             .windowInsetsPadding(WindowInsets.statusBars)
-            .padding(start = Spacing.screen, end = Spacing.screen, top = Spacing.xl, bottom = Spacing.md),
-        verticalAlignment = Alignment.Top,
+            .padding(
+                start = Spacing.screen,
+                end = if (AppLook.classic) Spacing.screen - 11.dp else Spacing.screen,
+                top = Spacing.xl, bottom = Spacing.md,
+            ),
+        // A bare icon centres on the title; a ringed one hangs from the top beside both lines.
+        verticalAlignment = if (AppLook.classic && subtitle == null) Alignment.CenterVertically else Alignment.Top,
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(

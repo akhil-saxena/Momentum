@@ -14,9 +14,11 @@ import androidx.compose.ui.unit.dp
  * The one way surfaces lift off the page: a single soft, diffuse shadow tinted with the
  * page's own green-grey, never black. Apply before the surface so it is not clipped.
  *
+ * The classic look is flat: there nothing lifts, and the hairline alone marks a card's edge.
+ *
  * @param elevation 10.dp for cards; 2–4.dp for buttons and small controls.
  */
-fun Modifier.raised(shape: Shape, elevation: Dp = 10.dp): Modifier = shadow(
+fun Modifier.raised(shape: Shape, elevation: Dp = 10.dp): Modifier = if (AppLook.classic) this else shadow(
     elevation = elevation,
     shape = shape,
     clip = false,

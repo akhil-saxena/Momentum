@@ -1,5 +1,8 @@
 package com.momentum.app.ui.screens.settings
 
+import com.momentum.app.ui.animation.fadingEdges
+import com.momentum.app.ui.theme.AppLook
+import com.momentum.app.ui.theme.accentFill
 import com.momentum.app.ui.components.ActionSheet
 import com.momentum.app.ui.components.SheetAction
 import com.momentum.app.ui.components.Choice
@@ -38,8 +41,6 @@ import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.PhoneAndroid
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -115,15 +116,7 @@ fun SettingsScreen(
         if (deleteComplete) onNavigateBack()
     }
 
-    val midnightUnlocked by viewModel.midnightUnlocked.collectAsStateWithLifecycle()
-
     val context = LocalContext.current
-    val themeChoices = buildList {
-        add(Choice("system", "System", "Follows your phone"))
-        add(Choice("light", "Light"))
-        add(Choice("dark", "Dark"))
-        if (midnightUnlocked) add(Choice("midnight", "Midnight", "True black, for OLED screens"))
-    }
     var showTimePicker by remember { mutableStateOf(false) }
     var showThemeSheet by remember { mutableStateOf(false) }
     var showWeekSheet by remember { mutableStateOf(false) }
@@ -131,15 +124,10 @@ fun SettingsScreen(
     var showHapticSheet by remember { mutableStateOf(false) }
     var showLeadSheet by remember { mutableStateOf(false) }
     var showLegalSheet by remember { mutableStateOf(false) }
-    var showMidnightUnlocked by remember { mutableStateOf(false) }
     val hapticLevel by viewModel.hapticLevel.collectAsStateWithLifecycle()
     val backupPhotos by viewModel.backupPhotos.collectAsStateWithLifecycle()
     var showDriveSheet by remember { mutableStateOf(false) }
     var showRestoreSheet by remember { mutableStateOf(false) }
-
-    // Easter egg: 3 taps → Midnight theme
-    var tapCount by remember { mutableIntStateOf(0) }
-    var lastTapTime by remember { mutableLongStateOf(0L) }
 
     // Notification permission launcher (Android 13+)
     val notificationPermissionLauncher = rememberLauncherForActivityResult(
@@ -167,11 +155,13 @@ fun SettingsScreen(
             MomentumTopBar(title = "Settings", onBack = onNavigateBack)
         },
     ) { padding ->
+        val scroll = rememberScrollState()
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .verticalScroll(rememberScrollState())
+                .fadingEdges(scroll)
+                .verticalScroll(scroll)
                 .padding(horizontal = Spacing.screen, vertical = Spacing.lg),
             verticalArrangement = Arrangement.spacedBy(Spacing.xl),
         ) {
@@ -180,7 +170,7 @@ fun SettingsScreen(
             SettingsSection("Appearance") {
                 SettingsRow(
                     title = "Theme", icon = AppIcons.resolve("palette"), iconColor = Hue.Grape,
-                    value = themeChoices.firstOrNull { it.value == themeMode }?.label,
+                    value = themeName(themeMode),
                     onClick = { showThemeSheet = true },
                 )
                 Div()
@@ -243,7 +233,7 @@ fun SettingsScreen(
                                     Modifier
                                         .size(22.dp)
                                         .raised(CircleShape)
-                                        .background(MaterialTheme.colorScheme.primary, CircleShape)
+                                        .background(MaterialTheme.colorScheme.accentFill, CircleShape)
                                 )
                             },
                             track = { state ->
@@ -251,7 +241,7 @@ fun SettingsScreen(
                                     sliderState = state,
                                     modifier = Modifier.height(6.dp),
                                     colors = SliderDefaults.colors(
-                                        activeTrackColor = MaterialTheme.colorScheme.primary,
+                                        activeTrackColor = MaterialTheme.colorScheme.accentFill,
                                         inactiveTrackColor = MaterialTheme.colorScheme.outlineVariant,
                                     ),
                                     drawStopIndicator = null,
@@ -427,7 +417,7 @@ fun SettingsScreen(
                 )
             }
 
-            // The version closes the page. Three quick taps on it unlock the Midnight theme.
+            // The version closes the page.
             Text(
                 "Momentum ${com.momentum.app.BuildConfig.VERSION_NAME}",
                 style = MaterialTheme.typography.bodySmall,
@@ -435,19 +425,6 @@ fun SettingsScreen(
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable(
-                        interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
-                        indication = null,
-                    ) {
-                        val now = System.currentTimeMillis()
-                        if (now - lastTapTime < 500) tapCount++ else tapCount = 1
-                        lastTapTime = now
-                        if (tapCount >= 3 && !midnightUnlocked) {
-                            Haptics.done(); Sfx.play(SoundEvent.CREATED)
-                            viewModel.unlockMidnight()
-                            showMidnightUnlocked = true
-                        }
-                    }
                     .padding(vertical = Spacing.sm),
             )
         }
@@ -470,8 +447,8 @@ fun SettingsScreen(
     )
 
     // ── Choices ───────────────────────────────────────────────────────
-    ChoiceSheet(
-        visible = showThemeSheet, title = "Theme", options = themeChoices, selected = themeMode,
+    ThemeSheet(
+        visible = showThemeSheet, selected = themeMode,
         onSelect = { viewModel.setThemeMode(it) }, onDismiss = { showThemeSheet = false },
     )
     ChoiceSheet(
@@ -505,17 +482,6 @@ fun SettingsScreen(
         selected = taskAlertLeadMinutes,
         onSelect = { viewModel.setTaskAlertLeadMinutes(it) }, onDismiss = { showLeadSheet = false },
     )
-    if (showMidnightUnlocked) {
-        MomentumDialog(
-            title = "Midnight theme unlocked",
-            text = "You found it. Midnight is a true-black theme that suits OLED screens, now listed under Theme.",
-            confirmText = "Use it now",
-            dismissText = "Later",
-            onConfirm = { viewModel.setThemeMode("midnight"); showMidnightUnlocked = false },
-            onDismiss = { showMidnightUnlocked = false },
-        )
-    }
-
     // ── Time picker ───────────────────────────────────────────────────
     if (showTimePicker) {
         val timeState = rememberTimePickerState(
@@ -659,49 +625,6 @@ internal const val FEEDBACK_EMAIL = "akhilssaxena@gmail.com"
 
 // ── Components ────────────────────────────────────────────────────────
 
-@Composable
-private fun ThemeOption(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    label: String,
-    selected: Boolean,
-    onClick: () -> Unit,
-) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier
-            .clip(Ui.field)
-            .clickable(onClick = onClick)
-            .padding(horizontal = Spacing.lg, vertical = Spacing.sm),
-    ) {
-        Box(
-            modifier = Modifier
-                .size(44.dp)
-                .clip(CircleShape)
-                .background(
-                    if (selected) MaterialTheme.colorScheme.primaryContainer
-                    else MaterialTheme.colorScheme.surfaceVariant,
-                ),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                icon,
-                contentDescription = label,
-                modifier = Modifier.size(22.dp),
-                tint = if (selected) MaterialTheme.colorScheme.primary
-                else MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        Spacer(Modifier.height(Spacing.xs))
-        Text(
-            label,
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-            color = if (selected) MaterialTheme.colorScheme.primary
-            else MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
-}
-
 private fun formatLeadTime(minutes: Int): String = when {
     minutes >= 60 -> "${minutes / 60} ${if (minutes / 60 == 1) "hour" else "hours"}"
     else -> "$minutes min"
@@ -740,7 +663,7 @@ private fun SettingsSection(title: String, content: @Composable ColumnScope.() -
 private fun Div() {
     MomentumDivider(
         withPadding = false,
-        modifier = Modifier.padding(start = Spacing.lg + 40.dp + Spacing.md, end = Spacing.lg),
+        modifier = Modifier.padding(start = Spacing.lg + (if (AppLook.classic) 28.dp else 40.dp) + Spacing.md, end = Spacing.lg),
     )
 }
 
@@ -780,7 +703,7 @@ private fun SettingsRow(
             .padding(horizontal = Spacing.lg, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        IconBadge(icon = icon, color = iconColor, size = 40.dp)
+        IconBadge(icon = icon, color = iconColor, size = 40.dp, quiet = true)
         Spacer(Modifier.width(Spacing.md))
         Column(modifier = Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.titleMedium, color = titleColor)

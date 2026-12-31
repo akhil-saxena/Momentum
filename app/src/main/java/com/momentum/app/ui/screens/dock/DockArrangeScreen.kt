@@ -1,5 +1,6 @@
 package com.momentum.app.ui.screens.dock
 
+import com.momentum.app.ui.theme.AppLook
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -64,10 +65,14 @@ fun DockArrangeScreen(onBack: () -> Unit, viewModel: DockViewModel = hiltViewMod
                 onReorder = viewModel::setOrder,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
-                    .windowInsetsPadding(WindowInsets.navigationBars)
-                    .padding(horizontal = 16.dp)
-                    .padding(bottom = 8.dp)
-                    .widthIn(max = 480.dp)
+                    // The classic bar runs edge to edge and sees to the system bar itself.
+                    .then(
+                        if (AppLook.classic) Modifier else Modifier
+                            .windowInsetsPadding(WindowInsets.navigationBars)
+                            .padding(horizontal = 16.dp)
+                            .padding(bottom = 8.dp)
+                            .widthIn(max = 480.dp)
+                    )
                     .fillMaxWidth(),
             )
         }

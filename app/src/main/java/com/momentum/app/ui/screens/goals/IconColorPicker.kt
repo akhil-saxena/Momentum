@@ -1,5 +1,6 @@
 package com.momentum.app.ui.screens.goals
 
+import com.momentum.app.ui.theme.parseHexColor
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.Role
@@ -97,7 +98,7 @@ fun IconColorPicker(
 
 @Composable
 private fun ColorCircle(colorHex: String, isSelected: Boolean, onClick: () -> Unit) {
-    val color = try { Color(android.graphics.Color.parseColor(colorHex)) } catch (_: Exception) { Color.Gray }
+    val color = parseHexColor(colorHex) ?: Color.Gray
     Box(
         modifier = Modifier
             .size(40.dp)

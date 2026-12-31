@@ -1,5 +1,7 @@
 package com.momentum.app.ui.components.charts
 
+import com.momentum.app.ui.theme.AppLook
+import com.momentum.app.ui.theme.accentFill
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
@@ -42,6 +44,11 @@ fun ChartPager(
         Box(modifier) { pages[0]() }
         return
     }
+    // The first version simply listed its charts, and so does its look.
+    if (AppLook.classic) {
+        Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Spacing.md)) { pages.forEach { it() } }
+        return
+    }
     val pagerState = rememberPagerState { pages.size }
     Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         HorizontalPager(
@@ -64,7 +71,7 @@ fun ChartPager(
                 val active = pagerState.currentPage == index
                 val width by animateDpAsState(if (active) 18.dp else 6.dp, label = "dotWidth")
                 val color by animateColorAsState(
-                    if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
+                    if (active) MaterialTheme.colorScheme.accentFill else MaterialTheme.colorScheme.outline,
                     label = "dotColor",
                 )
                 Box(Modifier.size(width = width, height = 6.dp).background(color, CircleShape))

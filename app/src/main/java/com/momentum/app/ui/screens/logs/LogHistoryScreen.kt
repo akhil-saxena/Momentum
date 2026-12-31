@@ -128,7 +128,7 @@ fun LogHistoryScreen(
         } else {
             LazyColumn(
                 state = listState,
-                modifier = Modifier.fillMaxSize().padding(padding).fadingEdges(),
+                modifier = Modifier.fillMaxSize().padding(padding).fadingEdges(listState),
                 contentPadding = PaddingValues(horizontal = Spacing.screen, vertical = Spacing.md),
                 verticalArrangement = Arrangement.spacedBy(Spacing.cardGap),
             ) {

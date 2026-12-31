@@ -1,5 +1,7 @@
 package com.momentum.app.ui.screens.journal
 
+import androidx.compose.foundation.lazy.rememberLazyListState
+import com.momentum.app.ui.theme.asInk
 import com.momentum.app.ui.theme.LocalWindowLayout
 import com.momentum.app.ui.theme.readingWidth
 import com.momentum.app.ui.components.IconBadge
@@ -319,9 +321,11 @@ fun JournalScreen(
                 )
             }
         } else {
+            val scroll = rememberLazyListState()
             LazyColumn(
-                modifier = Modifier.fillMaxSize().padding(padding).fadingEdges(),
-                contentPadding = PaddingValues(horizontal = Spacing.screen, vertical = Spacing.md),
+                state = scroll,
+                modifier = Modifier.fillMaxSize().padding(padding).fadingEdges(scroll),
+                contentPadding = PaddingValues(start = Spacing.screen, end = Spacing.screen, top = Spacing.sm, bottom = if (onNavigateBack == null) Ui.listBottom else Spacing.md),
                 verticalArrangement = Arrangement.spacedBy(Spacing.cardGap),
             ) {
                 // A search is only worth its space once the journal is longer than a screen.
@@ -409,7 +413,7 @@ private fun JournalEntryCard(entry: JournalEntryEntity, onClick: () -> Unit) {
                     IconLabel(
                         icon = mood.icon,
                         text = mood.label,
-                        tint = mood.color,
+                        tint = mood.color.asInk,
                         style = MaterialTheme.typography.labelMedium,
                         gap = Spacing.xs,
                     )
@@ -500,7 +504,7 @@ fun JournalInsightsScreen(
                 InsightTile("${total ?: 0}", if (total == 1) "Entry" else "Entries", Modifier.weight(1f))
                 InsightTile("$streak", if (streak == 1) "Day in a row" else "Days in a row", Modifier.weight(1f))
                 val usual = Mood.of(moodTrend?.average?.let { kotlin.math.round(it).toInt() })
-                InsightTile(usual?.label ?: "\u2013", "Usual mood", Modifier.weight(1f), usual?.color)
+                InsightTile(usual?.label ?: "\u2013", "Usual mood", Modifier.weight(1f), usual?.color?.asInk)
             }
             moodTrend?.let { MoodTrendCard(it) }
             MoodMonthCard(moods = moods, onOpenDay = onOpenEntry)

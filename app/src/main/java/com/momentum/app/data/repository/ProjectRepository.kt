@@ -118,6 +118,13 @@ class ProjectRepository @Inject constructor(
         projectDao.setConfettiShown(id, 1)
     }
 
+    /** The goals logged against on each day from [since] on: date to goal ids. */
+    suspend fun goalsByDaySince(since: String): Map<String, Set<String>> =
+        logDao.getDailyTotalsByProjectSince(since)
+            .filter { it.total > 0 }
+            .groupBy({ it.date }, { it.projectId })
+            .mapValues { it.value.toSet() }
+
     /**
      * Builds the full dashboard data for all active projects.
      *

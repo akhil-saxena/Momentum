@@ -1,5 +1,14 @@
 package com.momentum.app.ui.screens.goals
 
+import com.momentum.app.ui.components.MomentumButton
+import com.momentum.app.ui.components.MomentumBottomSheet
+import androidx.compose.foundation.lazy.rememberLazyListState
+import com.momentum.app.ui.theme.cardTitle
+import com.momentum.app.ui.theme.Hue
+import com.momentum.app.ui.theme.content
+import com.momentum.app.ui.theme.asInk
+import com.momentum.app.ui.theme.AppLook
+import com.momentum.app.ui.theme.parseHexColor
 import com.momentum.app.ui.sound.Sfx
 import com.momentum.app.util.formatAmount
 import com.momentum.app.ui.components.charts.ChartPager
@@ -175,11 +184,7 @@ fun GoalDetailScreen(
         }
         return
     }
-    val projectColor = try {
-        Color(android.graphics.Color.parseColor(p.color))
-    } catch (_: Exception) {
-        MaterialTheme.colorScheme.primary
-    }
+    val projectColor = parseHexColor(p.color) ?: MaterialTheme.colorScheme.primary
 
     val progress = if ((p.totalTarget ?: 0.0) > 0) {
         (totalLogged / (p.totalTarget ?: 0.0)).toFloat().coerceIn(0f, 1f)
@@ -193,9 +198,7 @@ fun GoalDetailScreen(
                     title = p.name,
                     onBack = onNavigateBack,
                     titleIcon = AppIcons.resolve(p.icon),
-                    titleIconTint = try {
-                        Color(android.graphics.Color.parseColor(p.color))
-                    } catch (_: Exception) { MaterialTheme.colorScheme.primary },
+                    titleIconTint = parseHexColor(p.color) ?: MaterialTheme.colorScheme.primary,
                     actions = {
                         MomentumCircleButton(
                             icon = AppIcons.resolve("share"),
@@ -224,11 +227,13 @@ fun GoalDetailScreen(
                 )
             },
         ) { padding ->
+            val scroll = rememberLazyListState()
             LazyColumn(
+                state = scroll,
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(padding)
-                    .fadingEdges(),
+                    .fadingEdges(scroll),
                 contentPadding = PaddingValues(horizontal = Spacing.screen, vertical = Spacing.lg),
                 verticalArrangement = Arrangement.spacedBy(Spacing.md),
             ) {
@@ -236,6 +241,33 @@ fun GoalDetailScreen(
                 item {
                     val hasTarget = (p.totalTarget ?: 0.0) > 0
                     val activeTaskCount = tasks.count { it.completedAt == null }
+                    if (AppLook.classic) {
+                        ClassicGoalSummary(
+                            color = projectColor,
+                            progress = progress,
+                            hasTarget = hasTarget,
+                            amount = if (hasTarget) "${formatNum(totalLogged)} / ${formatNum(p.totalTarget ?: 0.0)} ${p.unit}" else "${p.unit} logged",
+                            total = formatNum(totalLogged),
+                            today = when {
+                                todayStats.required > 0 -> "${formatNum(todayStats.logged)} / ${formatNum(todayStats.required)} ${p.unit}"
+                                todayStats.logged > 0 -> formatAmount(todayStats.logged, p.unit)
+                                else -> "Nothing logged yet"
+                            },
+                            todayProgress = if (todayStats.required > 0) (todayStats.logged / todayStats.required).toFloat() else null,
+                            tasks = when (activeTaskCount) {
+                                0 -> "Tasks"
+                                1 -> "1 task"
+                                else -> "$activeTaskCount tasks"
+                            },
+                            onLog = {
+                                prefilledLogAmount = null
+                                viewModel.refreshMaxAllowable()
+                                showLogModal = true
+                            },
+                            onTasks = { onNavigateToTasksFiltered(p.id) },
+                        )
+                        return@item
+                    }
                     MomentumCard {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             ProgressRing(
@@ -290,7 +322,7 @@ fun GoalDetailScreen(
                                     .bounceOnClick(0.97f)
                                     .raised(Ui.control, 6.dp),
                                 shape = Ui.control,
-                                colors = ButtonDefaults.buttonColors(containerColor = projectColor),
+                                colors = ButtonDefaults.buttonColors(containerColor = projectColor, contentColor = projectColor.content),
                             ) {
                                 Text("Log progress", style = MaterialTheme.typography.labelLarge)
                             }
@@ -346,7 +378,7 @@ fun GoalDetailScreen(
                                     }
                                     Spacer(Modifier.width(Spacing.md))
                                     Column(modifier = Modifier.weight(1f)) {
-                                        Text("Strength: ${strength.label}", style = MaterialTheme.typography.titleMedium)
+                                        Text("Strength: ${strength.label}", style = MaterialTheme.typography.cardTitle)
                                         Spacer(Modifier.height(Spacing.xs))
                                         // Short on purpose; the longer explanation is one tap away
                                         Text(
@@ -590,7 +622,7 @@ fun GoalDetailScreen(
     )
 
     // Edit milestone dialog
-    EditMilestoneDialog(
+    EditMilestoneSheet(
         milestone = editingMilestone,
         onDismiss = { editingMilestone = null },
         onSave = { updated -> viewModel.updateMilestone(updated) },
@@ -608,7 +640,11 @@ private fun GoalProjectionCardInline(projection: GoalProjectionInfo, accentColor
         else -> ProjectionTier.RED
     }
 
-    val chipColor = when (tier) {
+    val chipColor = if (AppLook.classic) when (tier) {
+        ProjectionTier.GREEN -> Hue.Leaf
+        ProjectionTier.YELLOW, ProjectionTier.ORANGE -> Hue.Sun
+        ProjectionTier.RED -> Hue.Coral
+    } else when (tier) {
         ProjectionTier.GREEN -> Color(0xFF4CAF50)
         ProjectionTier.YELLOW -> Color(0xFFFFC107)
         ProjectionTier.ORANGE -> Color(0xFFFF9800)
@@ -639,7 +675,7 @@ private fun GoalProjectionCardInline(projection: GoalProjectionInfo, accentColor
                     AppIcons.resolve("calendar"),
                     contentDescription = null,
                     modifier = Modifier.size(IconSize.md),
-                    tint = accentColor,
+                    tint = accentColor.asInk,
                 )
             }
             Spacer(Modifier.width(Spacing.md))
@@ -648,21 +684,21 @@ private fun GoalProjectionCardInline(projection: GoalProjectionInfo, accentColor
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         "Likely finish",
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold,
+                        style = if (AppLook.classic) MaterialTheme.typography.cardTitle else MaterialTheme.typography.titleSmall,
+                        fontWeight = if (AppLook.classic) FontWeight.Bold else FontWeight.SemiBold,
                         modifier = Modifier.weight(1f),
                     )
                     Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(20.dp))
-                            .background(chipColor.copy(alpha = 0.14f))
+                            .background(chipColor.copy(alpha = if (AppLook.classic) 0.24f else 0.14f))
                             .padding(horizontal = Spacing.sm, vertical = Spacing.xs),
                     ) {
                         Text(
                             chipText,
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.SemiBold,
-                            color = chipColor,
+                            color = chipColor.asInk,
                         )
                     }
                 }
@@ -700,7 +736,7 @@ private fun MilestoneChip(
     onClick: () -> Unit = {},
 ) {
     val statusColor = when (status) {
-        "completed" -> color
+        "completed" -> color.asInk
         "missed" -> MaterialTheme.colorScheme.error
         else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
@@ -741,11 +777,11 @@ private fun MilestoneChip(
     }
 }
 
-// ---- Edit Milestone Dialog ----
+// ---- Edit Milestone Sheet ----
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun EditMilestoneDialog(
+private fun EditMilestoneSheet(
     milestone: MilestoneEntity?,
     onDismiss: () -> Unit,
     onSave: (MilestoneEntity) -> Unit,
@@ -756,61 +792,59 @@ private fun EditMilestoneDialog(
     var name by remember(milestone.id) { mutableStateOf(milestone.name) }
     var date by remember(milestone.id) { mutableStateOf(milestone.date) }
     var targetPercent by remember(milestone.id) {
-        mutableStateOf(milestone.targetPercent?.toString() ?: "")
+        mutableStateOf(milestone.targetPercent?.toString()?.removeSuffix(".0") ?: "")
     }
 
     var showMilestoneDatePicker by remember { mutableStateOf(false) }
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        shape = Ui.card,
-        containerColor = MaterialTheme.colorScheme.surface,
-        title = { Text("Edit milestone", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
-                MomentumTextField(
-                    value = name,
-                    onValueChange = { name = it },
-                    label = "Name",
-                )
-                MomentumPickerField(
-                    label = "Date",
-                    value = if (date.isNotBlank()) DateUtils.formatShort(date) else "Optional",
-                    onClick = { showMilestoneDatePicker = true },
-                    icon = AppIcons.resolve("calendar"),
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                MomentumTextField(
-                    value = targetPercent,
-                    onValueChange = { targetPercent = it },
-                    label = "Target",
-                    suffix = "%",
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                )
-            }
-        },
-        confirmButton = {
-            Row {
-                TextButton(onClick = onDismiss) { Text("Cancel") }
-                Spacer(Modifier.width(Spacing.sm))
-                TextButton(onClick = {
-                    val updated = milestone.copy(
-                        name = name.trim(),
-                        date = date.trim(),
-                        targetPercent = targetPercent.toDoubleOrNull(),
+    MomentumBottomSheet(visible = true, onDismiss = onDismiss) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = Spacing.sheet, end = Spacing.sheet, top = Spacing.xs, bottom = Spacing.sheet),
+            verticalArrangement = Arrangement.spacedBy(Spacing.field),
+        ) {
+            Text("Edit milestone", style = MaterialTheme.typography.headlineSmall)
+            MomentumTextField(
+                value = name,
+                onValueChange = { name = it },
+                label = "Name",
+            )
+            MomentumPickerField(
+                label = "Date",
+                value = if (date.isNotBlank()) DateUtils.formatShort(date) else "Optional",
+                onClick = { showMilestoneDatePicker = true },
+                icon = AppIcons.resolve("calendar"),
+                modifier = Modifier.fillMaxWidth(),
+            )
+            MomentumTextField(
+                value = targetPercent,
+                onValueChange = { targetPercent = it },
+                label = "Target",
+                suffix = "%",
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+            )
+            MomentumButton(
+                text = "Save",
+                enabled = name.isNotBlank(),
+                onClick = {
+                    onSave(
+                        milestone.copy(
+                            name = name.trim(),
+                            date = date.trim(),
+                            targetPercent = targetPercent.toDoubleOrNull(),
+                        ),
                     )
-                    onSave(updated)
                     onDismiss()
-                }) { Text("Save") }
-            }
-        },
-        dismissButton = {
+                },
+            )
             TextButton(
                 onClick = { onDelete(milestone.id); onDismiss() },
                 colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
-            ) { Text("Delete") }
-        },
-    )
+                modifier = Modifier.fillMaxWidth(),
+            ) { Text("Delete milestone") }
+        }
+    }
 
     if (showMilestoneDatePicker) {
         val dpState = rememberDatePickerState()
@@ -844,8 +878,68 @@ private fun StatBadge(label: String, value: String, accentColor: Color, modifier
             .padding(horizontal = Spacing.sm, vertical = Spacing.md),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+        Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = if (AppLook.classic) accentColor.asInk else MaterialTheme.colorScheme.onSurface)
         Spacer(Modifier.height(2.dp))
         Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+/**
+ * The top of a goal's page in the classic look: a big ring on the page itself, then today in a
+ * card with the button that logs.
+ *
+ * @param todayProgress How much of the day's target is logged, or null when it has none.
+ */
+@Composable
+private fun ClassicGoalSummary(
+    color: Color,
+    progress: Float,
+    hasTarget: Boolean,
+    amount: String,
+    total: String,
+    today: String,
+    todayProgress: Float?,
+    tasks: String,
+    onLog: () -> Unit,
+    onTasks: () -> Unit,
+) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        val percent = animateCountUp(progress * 100f)
+        ProgressRing(
+            progress = progress,
+            color = color,
+            size = 172.dp,
+            strokeWidth = 11.dp,
+            centerText = if (hasTarget) "${percent.toInt()}%" else total,
+            centerSubtext = amount,
+            centerTextStyle = MaterialTheme.typography.displaySmall,
+        )
+        Spacer(Modifier.height(Spacing.xl))
+        MomentumCard(padding = Spacing.lg) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("Today", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+                Text(today, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            if (todayProgress != null) {
+                Spacer(Modifier.height(Spacing.md))
+                AnimatedProgressBar(progress = todayProgress, color = color)
+            }
+            Spacer(Modifier.height(Spacing.lg))
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                Button(
+                    onClick = onLog,
+                    modifier = Modifier.weight(1f).height(48.dp).bounceOnClick(0.97f),
+                    shape = Ui.control,
+                    colors = ButtonDefaults.buttonColors(containerColor = color, contentColor = color.content),
+                ) { Text("Log progress", style = MaterialTheme.typography.labelLarge) }
+                OutlinedButton(
+                    onClick = onTasks,
+                    modifier = Modifier.height(48.dp).bounceOnClick(0.97f),
+                    shape = Ui.control,
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                ) { Text(tasks, style = MaterialTheme.typography.labelLarge) }
+            }
+        }
     }
 }

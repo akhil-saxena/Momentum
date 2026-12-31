@@ -1,5 +1,7 @@
 package com.momentum.app.ui.components
 
+import com.momentum.app.ui.theme.onAccentFill
+import com.momentum.app.ui.theme.accentFill
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -88,12 +90,12 @@ fun <T> ChoiceSheet(
                         modifier = Modifier
                             .size(22.dp)
                             .then(
-                                if (isSelected) Modifier.background(MaterialTheme.colorScheme.primary, Ui.round)
+                                if (isSelected) Modifier.background(MaterialTheme.colorScheme.accentFill, Ui.round)
                                 else Modifier.border(2.dp, MaterialTheme.colorScheme.outline, Ui.round),
                             ),
                         contentAlignment = Alignment.Center,
                     ) {
-                        if (isSelected) Box(Modifier.size(8.dp).background(MaterialTheme.colorScheme.onPrimary, Ui.round))
+                        if (isSelected) Box(Modifier.size(8.dp).background(MaterialTheme.colorScheme.onAccentFill, Ui.round))
                     }
                 }
             }

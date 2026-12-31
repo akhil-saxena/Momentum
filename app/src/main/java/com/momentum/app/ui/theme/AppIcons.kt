@@ -11,7 +11,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
  *
  * Names are the ones already stored in the database for a goal's icon (they date from an
  * earlier icon set, hence "zap" or "pen-tool"), plus names used by the UI itself. Keeping
- * the lookup in one place means the whole app changes icon style together.
+ * the lookup in one place means the whole app changes icon style together, which is what the
+ * classic look does: there the same names come from [ClassicIcons].
  */
 object AppIcons {
     private val icons: Map<String, ImageVector> = mapOf(
@@ -123,8 +124,17 @@ object AppIcons {
     )
 
     /** Returns the icon for [name], or a neutral dot if the name is unknown. */
-    fun resolve(name: String): ImageVector = icons[name] ?: Icons.Rounded.Circle
+    fun resolve(name: String): ImageVector =
+        of(name, AppLook.current)
+
+    /** The icon for [name] as drawn in [look], for showing a look other than the one in use. */
+    internal fun of(name: String, look: Look): ImageVector =
+        if (look == Look.CLASSIC) ClassicIcons.resolve(name) else icons[name] ?: Icons.Rounded.Circle
 
     /** Returns the outlined version of [name] where one exists, else the regular icon. */
-    fun resolveOutlined(name: String): ImageVector = outlined[name] ?: resolve(name)
+    fun resolveOutlined(name: String): ImageVector =
+        if (AppLook.classic) ClassicIcons.resolve(name) else outlined[name] ?: resolve(name)
+
+    /** Every name the app can ask for. */
+    internal val names: Set<String> get() = icons.keys
 }

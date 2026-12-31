@@ -1,5 +1,7 @@
 package com.momentum.app.ui.components
 
+import androidx.compose.ui.unit.dp
+import com.momentum.app.ui.theme.AppLook
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.rememberScrollState
@@ -35,7 +37,7 @@ fun MomentumBottomSheet(
             // A half-open sheet cannot grow when the keyboard appears, so fields end up
             // underneath it. Fully expanded, the content sits above the keyboard.
             sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-            shape = RoundedCornerShape(topStart = Radius.xxl, topEnd = Radius.xxl),
+            shape = (if (AppLook.classic) 20.dp else Radius.xxl).let { RoundedCornerShape(topStart = it, topEnd = it) },
             dragHandle = { BottomSheetDefaults.DragHandle() },
             containerColor = MaterialTheme.colorScheme.surface,
         ) {

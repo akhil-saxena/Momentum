@@ -1,5 +1,6 @@
 package com.momentum.app.ui.screens.search
 
+import androidx.compose.foundation.lazy.rememberLazyListState
 import com.momentum.app.util.NoteFormat
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -98,6 +99,7 @@ fun SearchScreen(
             }
         },
     ) { padding ->
+        val scroll = rememberLazyListState()
         when {
             query.isBlank() -> Box(Modifier.fillMaxSize().padding(padding).imePadding(), contentAlignment = Alignment.Center) {
                 EmptyState(
@@ -110,7 +112,8 @@ fun SearchScreen(
                 EmptyHint("Nothing matches \u201C${query.trim()}\u201D.", modifier = Modifier.padding(Spacing.screen))
             }
             else -> LazyColumn(
-                modifier = Modifier.fillMaxSize().padding(padding).imePadding().fadingEdges(),
+                state = scroll,
+                modifier = Modifier.fillMaxSize().padding(padding).imePadding().fadingEdges(scroll),
                 contentPadding = PaddingValues(horizontal = Spacing.screen, vertical = Spacing.sm),
                 verticalArrangement = Arrangement.spacedBy(Spacing.sm),
             ) {

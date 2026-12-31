@@ -1,5 +1,7 @@
 package com.momentum.app.ui.components
 
+import com.momentum.app.ui.theme.asInk
+import com.momentum.app.ui.theme.AppLook
 import com.momentum.app.ui.sound.SoundEvent
 import com.momentum.app.ui.sound.Sfx
 import androidx.compose.ui.unit.dp
@@ -63,7 +65,21 @@ fun MomentumChip(
                 )
             }
         },
-        colors = if (accentColor != null) {
+        colors = if (AppLook.classic) {
+            // Only a goal's own colour changes the chip; the theme's accent and its greys mean
+            // no more than "chosen", which has a look already.
+            val scheme = MaterialTheme.colorScheme
+            val goalColor = accentColor?.takeIf { it != scheme.primary && it != scheme.outline }
+            FilterChipDefaults.filterChipColors(
+                selectedContainerColor = goalColor?.copy(alpha = 0.24f) ?: MaterialTheme.colorScheme.primaryContainer,
+                selectedLabelColor = if (goalColor != null) MaterialTheme.colorScheme.onSurface
+                    else MaterialTheme.colorScheme.onPrimaryContainer,
+                selectedLeadingIconColor = goalColor?.asInk ?: MaterialTheme.colorScheme.onPrimaryContainer,
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                iconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        } else if (accentColor != null) {
             FilterChipDefaults.filterChipColors(
                 selectedContainerColor = accentColor.copy(alpha = 0.18f),
                 selectedLabelColor = MaterialTheme.colorScheme.onSurface,

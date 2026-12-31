@@ -1,5 +1,6 @@
 package com.momentum.app.ui.screens.settings
 
+import com.momentum.app.ui.theme.cardTitle
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
@@ -142,7 +143,7 @@ fun DriveBackupSheet(
                 Switch(checked = includePhotos, onCheckedChange = null, colors = momentumSwitchColors())
             }
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            Text("Google Drive", style = MaterialTheme.typography.titleMedium)
+            Text("Google Drive", style = MaterialTheme.typography.cardTitle)
 
             if (driveEmail == null) {
                 // Not signed in
@@ -253,7 +254,7 @@ fun DriveBackupSheet(
 
             // A file on this phone: no account needed, and a way to move data by hand.
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            Text("A file on this phone", style = MaterialTheme.typography.titleMedium)
+            Text("A file on this phone", style = MaterialTheme.typography.cardTitle)
             Text(
                 "Save everything to a file you can keep or send, or restore from one.",
                 style = MaterialTheme.typography.bodyMedium,
@@ -264,7 +265,7 @@ fun DriveBackupSheet(
 
             // Exports are for reading elsewhere. Unlike a backup, they cannot be restored.
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            Text("Export to read elsewhere", style = MaterialTheme.typography.titleMedium)
+            Text("Export to read elsewhere", style = MaterialTheme.typography.cardTitle)
             Text(
                 "A copy in a format other apps can open. The app cannot restore from these; use a backup for that.",
                 style = MaterialTheme.typography.bodyMedium,

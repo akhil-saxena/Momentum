@@ -134,6 +134,8 @@ dependencies {
 
     // Material Icons Extended
     implementation("androidx.compose.material:material-icons-extended")
+    // Feather (MIT): the line icons of the classic look
+    implementation("br.com.devsrsouza.compose.icons:feather:1.1.1")
 
 
     // WorkManager (for notifications)

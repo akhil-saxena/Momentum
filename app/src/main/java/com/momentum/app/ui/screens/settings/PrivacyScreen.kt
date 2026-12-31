@@ -1,5 +1,6 @@
 package com.momentum.app.ui.screens.settings
 
+import com.momentum.app.ui.animation.fadingEdges
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -88,11 +89,13 @@ internal fun LegalPage(
     onBack: () -> Unit,
 ) {
     Scaffold(topBar = { MomentumTopBar(title = title, onBack = onBack) }) { padding ->
+        val scroll = rememberScrollState()
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .verticalScroll(rememberScrollState())
+                .fadingEdges(scroll)
+                .verticalScroll(scroll)
                 .readingWidth()
                 .padding(horizontal = Spacing.screen),
         ) {

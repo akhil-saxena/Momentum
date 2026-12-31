@@ -1,5 +1,8 @@
 package com.momentum.app.ui.screens.goals
 
+import com.momentum.app.ui.theme.asInk
+import com.momentum.app.ui.theme.AppLook
+import com.momentum.app.ui.theme.parseHexColor
 import androidx.compose.runtime.LaunchedEffect
 import com.momentum.app.ui.components.IconLabel
 import com.momentum.app.ui.components.SheetAction
@@ -53,11 +56,7 @@ fun ProjectCard(
     onMenuShown: () -> Unit = {},
 ) {
     val project = item.project
-    val projectColor = try {
-        Color(android.graphics.Color.parseColor(project.color))
-    } catch (_: Exception) {
-        MaterialTheme.colorScheme.primary
-    }
+    val projectColor = parseHexColor(project.color) ?: MaterialTheme.colorScheme.primary
 
     val progress = if ((project.totalTarget ?: 0.0) > 0) {
         (item.totalLogged / project.totalTarget!!).toFloat().coerceIn(0f, 1f)
@@ -102,7 +101,20 @@ fun ProjectCard(
     }
 
     Box(modifier = modifier) {
-    MomentumCard(
+    if (AppLook.classic) ClassicGoalCard(
+        name = project.name,
+        icon = project.icon,
+        color = projectColor,
+        progress = progress,
+        amount = loggedText,
+        deadline = daysText,
+        late = isOverdue,
+        tag = tagName,
+        line = if (isCompleted) "Goal reached" else item.requiredMessage.takeIf { showNudge },
+        onClick = onClick,
+        onLongClick = { Haptics.pickup(); if (menuOnHold) menuOpen = true },
+    )
+    if (!AppLook.classic) MomentumCard(
         onClick = onClick,
         onLongClick = { Haptics.pickup(); if (menuOnHold) menuOpen = true },
     ) {
@@ -195,4 +207,59 @@ fun ProjectCard(
         ),
     )
     } // end Box
+}
+
+/**
+ * A goal as the first version showed it: its icon in a circle of its colour, how much and how
+ * long, the bar, and one line of advice in the goal's own colour.
+ */
+@Composable
+private fun ClassicGoalCard(
+    name: String,
+    icon: String,
+    color: Color,
+    progress: Float,
+    amount: String?,
+    deadline: String?,
+    late: Boolean,
+    tag: String?,
+    line: String?,
+    onClick: () -> Unit,
+    onLongClick: () -> Unit,
+) {
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    MomentumCard(padding = Spacing.lg, onClick = onClick, onLongClick = onLongClick) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+            IconBadge(icon = AppIcons.resolve(icon), color = color, size = 36.dp)
+            Spacer(Modifier.width(Spacing.md))
+            Text(
+                text = name,
+                style = MaterialTheme.typography.titleLarge,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            if (tag != null) {
+                Spacer(Modifier.width(Spacing.sm))
+                Text(
+                    tag, style = MaterialTheme.typography.labelSmall, color = muted, maxLines = 1,
+                    overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 112.dp),
+                )
+            }
+        }
+        Spacer(Modifier.height(Spacing.md))
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(amount ?: "Nothing logged yet", style = MaterialTheme.typography.bodySmall, color = muted)
+            if (deadline != null) Text(
+                deadline, style = MaterialTheme.typography.bodySmall,
+                color = if (late) MaterialTheme.colorScheme.error else muted,
+            )
+        }
+        Spacer(Modifier.height(Spacing.sm))
+        AnimatedProgressBar(progress = progress, color = color)
+        if (line != null) {
+            Spacer(Modifier.height(10.dp))
+            Text(line, style = MaterialTheme.typography.bodySmall, color = color.asInk)
+        }
+    }
 }

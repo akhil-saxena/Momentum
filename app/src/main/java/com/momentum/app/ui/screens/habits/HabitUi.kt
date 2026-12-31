@@ -1,5 +1,12 @@
 package com.momentum.app.ui.screens.habits
 
+import androidx.compose.foundation.layout.offset
+import androidx.compose.ui.unit.sp
+import com.momentum.app.ui.theme.ComponentSize
+import com.momentum.app.ui.theme.contentOrWhite
+import com.momentum.app.ui.theme.checkRing
+import com.momentum.app.ui.theme.asInk
+import com.momentum.app.ui.theme.AppLook
 import com.momentum.app.ui.animation.SparkleBurst
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.runtime.LaunchedEffect
@@ -204,14 +211,31 @@ fun HabitCheck(
             .semantics { contentDescription = if (item.done) "Done: $describe" else "Mark done: $describe" },
         contentAlignment = Alignment.Center,
     ) {
-        Canvas(modifier = Modifier.size(size - 12.dp)) {
+        val classic = AppLook.classic
+        // In the classic look a plain habit is ticked like a task, and a counted one has a
+        // tinted disc with a plus; its count is written out beside it by the row.
+        val counted = classic && target > 1 && !item.done
+        val ring = MaterialTheme.colorScheme.checkRing
+        // A bigger one than usual, as on the habit's own page, keeps its proportions.
+        val across = if (size > 48.dp) size - 12.dp else ComponentSize.check
+        if (counted) {
+            Box(
+                Modifier.size(across).background(color.copy(alpha = 0.24f), Ui.round),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    AppIcons.resolve("plus"), contentDescription = null, tint = color.asInk,
+                    modifier = Modifier.size(across * 0.6f).graphicsLayer { scaleX = hop.value; scaleY = hop.value },
+                )
+            }
+        } else Canvas(modifier = Modifier.size(across)) {
             val stroke = 2.5.dp.toPx()
             val inset = stroke / 2
             val arcSize = Size(this.size.width - stroke, this.size.height - stroke)
             drawCircle(color = fill, radius = this.size.minDimension / 2)
             if (!item.done) {
                 drawArc(
-                    color = if (target > 1) track else color.copy(alpha = 0.55f),
+                    color = if (target > 1) track else if (classic) ring else color.copy(alpha = 0.55f),
                     startAngle = 0f, sweepAngle = 360f, useCenter = false,
                     topLeft = Offset(inset, inset), size = arcSize, style = Stroke(stroke),
                 )
@@ -228,12 +252,13 @@ fun HabitCheck(
         when {
             item.done -> Icon(
                 AppIcons.resolve("check"), contentDescription = null,
-                tint = Color.White,
-                modifier = Modifier.size(size * 0.42f).graphicsLayer { scaleX = hop.value; scaleY = hop.value },
+                tint = color.contentOrWhite,
+                modifier = Modifier.size(across * 0.56f).graphicsLayer { scaleX = hop.value; scaleY = hop.value },
             )
-            target > 1 -> Text(
+            target > 1 && !classic -> Text(
                 text = item.count.toString(),
-                style = MaterialTheme.typography.labelMedium,
+                // Three digits only fit the circle a size down.
+                style = if (item.count > 99) MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp) else MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = if (item.count > 0) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.graphicsLayer { scaleX = hop.value; scaleY = hop.value },
@@ -266,14 +291,50 @@ fun HabitCheck(
     }
 }
 
+/** "5 / 8" in the habit's colour, beside its check in the classic look; nothing for a plain habit. */
+@Composable
+fun HabitCount(item: HabitItem, modifier: Modifier = Modifier) {
+    if (!AppLook.classic || item.habit.targetCount <= 1) return
+    Text(
+        text = "${item.count} / ${item.habit.targetCount}",
+        style = MaterialTheme.typography.labelLarge,
+        color = item.color.asInk,
+        maxLines = 1,
+        modifier = modifier.padding(end = Spacing.xs),
+    )
+}
+
+/** What the classic look says under a habit's name: its streak, or else when it repeats. */
+@Composable
+fun HabitLine(item: HabitItem) {
+    if (item.stats.currentStreak > 0) StreakLabel(item.stats.currentStreak)
+    else Text(
+        text = HabitEngine.describeSchedule(item.habit.days),
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+    )
+}
+
 /** A flame and "12 day streak", or nothing when there is no streak to show. */
 @Composable
 fun StreakLabel(days: Int, modifier: Modifier = Modifier) {
     if (days <= 0) return
+    if (AppLook.classic) {
+        Text(
+            text = "$days day streak",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            modifier = modifier,
+        )
+        return
+    }
     IconLabel(
         icon = AppIcons.resolve("flame"),
         text = if (days == 1) "1 day" else "$days days",
-        tint = Hue.Sun,
+        tint = Hue.Sun.asInk,
         textColor = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = modifier,
     )
@@ -294,6 +355,7 @@ fun RecentDays(
     dot: Dp = 10.dp,
     onDayClick: ((HabitDay) -> Unit)? = null,
 ) {
+    val today = LocalDate.now()
     Row(
         modifier = modifier,
         // The tappable version spans its card; the compact one sits in a tight group.
@@ -301,7 +363,7 @@ fun RecentDays(
     ) {
         days.forEach { day ->
             val letter = day.date.dayOfWeek.name.take(1)
-            val isToday = day == days.last()
+            val isToday = day.date == today
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = if (onDayClick != null) {
@@ -351,8 +413,10 @@ fun HabitCard(
 ) {
     MomentumCard(modifier = modifier, padding = Spacing.lg, onClick = onClick, onLongClick = onLongClick) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            IconBadge(icon = AppIcons.resolve(item.habit.icon), color = item.color)
-            Spacer(Modifier.width(Spacing.md))
+            if (!AppLook.classic) {
+                IconBadge(icon = AppIcons.resolve(item.habit.icon), color = item.color)
+                Spacer(Modifier.width(Spacing.md))
+            }
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = item.habit.name,
@@ -361,7 +425,8 @@ fun HabitCard(
                     overflow = TextOverflow.Ellipsis,
                 )
                 Spacer(Modifier.height(2.dp))
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                if (AppLook.classic) HabitLine(item)
+                else Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                     Text(
                         text = if (item.habit.targetCount > 1) item.statusText() else HabitEngine.describeSchedule(item.habit.days),
                         style = MaterialTheme.typography.labelSmall,
@@ -374,9 +439,13 @@ fun HabitCard(
                 }
             }
             Spacer(Modifier.width(Spacing.sm))
-            HabitCheck(item = item, onStep = onStep, onSetCount = onSetCount)
+            // The room around the check is for fingers; the circle itself sits on the card's
+            // margin, in line with the ones on the Tasks page.
+            val shift = Modifier.offset(x = (44.dp - ComponentSize.check) / 2)
+            HabitCount(item, shift)
+            HabitCheck(item = item, onStep = onStep, onSetCount = onSetCount, modifier = shift)
         }
         Spacer(Modifier.height(Spacing.md))
-        RecentDays(days = item.recent, color = item.color, modifier = Modifier.padding(start = 54.dp))
+        RecentDays(days = item.recent, color = item.color, modifier = Modifier.padding(start = if (AppLook.classic) 0.dp else 54.dp))
     }
 }

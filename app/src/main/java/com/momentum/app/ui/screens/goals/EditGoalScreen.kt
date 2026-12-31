@@ -1,5 +1,10 @@
 package com.momentum.app.ui.screens.goals
 
+import com.momentum.app.ui.theme.asInk
+import com.momentum.app.ui.animation.fadingEdges
+import com.momentum.app.ui.theme.onAccentFill
+import com.momentum.app.ui.theme.accentFill
+import com.momentum.app.ui.theme.parseHexColor
 import com.momentum.app.ui.sound.SoundEvent
 import com.momentum.app.ui.sound.Sfx
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -124,11 +129,7 @@ fun EditGoalScreen(
     var showNewTagField by remember { mutableStateOf(false) }
     var newTagName by remember { mutableStateOf("") }
 
-    val selectedColor = try {
-        Color(android.graphics.Color.parseColor(color))
-    } catch (_: Exception) {
-        MaterialTheme.colorScheme.primary
-    }
+    val selectedColor = parseHexColor(color) ?: MaterialTheme.colorScheme.primary
 
     // Track unsaved changes
     var hasChanges by remember { mutableStateOf(false) }
@@ -167,11 +168,13 @@ fun EditGoalScreen(
             )
         },
     ) { padding ->
+        val scroll = rememberScrollState()
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .verticalScroll(rememberScrollState())
+                .fadingEdges(scroll)
+                .verticalScroll(scroll)
                 .padding(horizontal = Spacing.screen, vertical = Spacing.lg),
             verticalArrangement = Arrangement.spacedBy(Spacing.field),
         ) {
@@ -196,7 +199,7 @@ fun EditGoalScreen(
                     Icon(
                         imageVector = AppIcons.resolve(icon),
                         contentDescription = "Goal icon",
-                        tint = selectedColor,
+                        tint = selectedColor.asInk,
                         modifier = Modifier.size(ComponentSize.goalIconInnerSize),
                     )
                 }
@@ -325,9 +328,7 @@ fun EditGoalScreen(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 allTags.forEach { tag ->
-                    val tagColor = try {
-                        Color(android.graphics.Color.parseColor(tag.color))
-                    } catch (_: Exception) { null }
+                    val tagColor = parseHexColor(tag.color)
                     MomentumChip(
                         selected = tag.id in selectedTagIds,
                         onClick = {
@@ -422,6 +423,10 @@ fun EditGoalScreen(
                     ),
                 enabled = saveEnabled,
                 shape = Ui.control,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.accentFill,
+                    contentColor = MaterialTheme.colorScheme.onAccentFill,
+                ),
             ) {
                 Text("Save changes", style = MaterialTheme.typography.labelLarge)
             }

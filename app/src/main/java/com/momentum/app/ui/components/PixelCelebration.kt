@@ -1,5 +1,8 @@
 package com.momentum.app.ui.components
 
+import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.unit.dp
+import com.momentum.app.ui.theme.AppLook
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
@@ -27,7 +30,7 @@ import kotlin.math.sin
 
 private const val SECONDS = 4.4f
 private const val COLUMNS = 64
-private val PARTY = listOf(Hue.Berry, Hue.Sun, Hue.Leaf, Hue.Sky, Hue.Grape)
+private val PARTY get() = listOf(Hue.Berry, Hue.Sun, Hue.Leaf, Hue.Sky, Hue.Grape)
 
 /**
  * A few seconds of celebration over a whole screen, drawn in the same chunky pixels as the
@@ -50,6 +53,10 @@ fun PixelCelebration(visible: Boolean, onFinish: () -> Unit, onStart: () -> Unit
             while (t < SECONDS) t = withFrameNanos { (it - began) / 1e9f }
         }
         onFinish()
+    }
+    if (AppLook.classic) {
+        PaperConfetti(t)
+        return
     }
     val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
     val ink = lerp(Hue.Leaf, Color(0xFF172E42), 0.45f)
@@ -127,6 +134,37 @@ fun PixelCelebration(visible: Boolean, onFinish: () -> Unit, onStart: () -> Unit
                 cell(x, row, ink)
                 val wing = if (wingsUp) row - 1 else row + 1
                 cell(x - 1, wing, ink); cell(x + 1, wing, ink)
+            }
+        }
+    }
+}
+
+/** The classic look's celebration: slips of paper in its pastels, tumbling down the page. */
+@Composable
+private fun PaperConfetti(t: Float) {
+    val party = PARTY
+    Canvas(Modifier.fillMaxSize()) {
+        val out = ((SECONDS - t) / 1.2f).coerceIn(0f, 1f)
+        for (k in 0 until 70) {
+            val age = t - (k % 14) * 0.09f
+            if (age <= 0f) continue
+            // Each slip has its own place, speed and turn, worked out from its number.
+            val seat = ((k * 37) % 100) / 100f
+            val fall = 0.24f + ((k * 13) % 10) * 0.022f
+            val x = size.width * seat + sin(age * 2.4f + k) * 14.dp.toPx()
+            val y = -20.dp.toPx() + size.height * fall * age
+            if (y > size.height) continue
+            val w = (6 + k % 4).dp.toPx()
+            val h = (if (k % 3 == 0) 6 else 11).dp.toPx()
+            rotate(degrees = age * (90f + (k * 29) % 160) * (if (k % 2 == 0) 1 else -1), pivot = Offset(x, y)) {
+                // Turning over as it falls: seen edge-on, a slip is thin.
+                val thin = 0.25f + 0.75f * kotlin.math.abs(cos(age * 3f + k))
+                drawRoundRect(
+                    color = party[k % party.size].copy(alpha = out),
+                    topLeft = Offset(x - w * thin / 2, y - h / 2),
+                    size = Size(w * thin, h),
+                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(1.5.dp.toPx()),
+                )
             }
         }
     }

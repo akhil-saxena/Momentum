@@ -1,5 +1,6 @@
 package com.momentum.app.ui.components
 
+import com.momentum.app.ui.theme.AppLook
 import com.momentum.app.ui.theme.Ui
 import com.momentum.app.ui.theme.Hue
 import androidx.compose.animation.*
@@ -48,7 +49,7 @@ fun OnboardingTip(
                 .fillMaxWidth()
                 .padding(horizontal = Spacing.screen),
             shape = Ui.field,
-            color = Hue.Sky.copy(alpha = 0.16f),
+            color = if (AppLook.classic) MaterialTheme.colorScheme.primaryContainer else Hue.Sky.copy(alpha = 0.16f),
         ) {
             Row(
                 modifier = Modifier.padding(start = Spacing.lg, end = Spacing.xs, top = Spacing.xs, bottom = Spacing.xs),

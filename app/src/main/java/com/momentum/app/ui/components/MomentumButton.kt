@@ -1,5 +1,7 @@
 package com.momentum.app.ui.components
 
+import com.momentum.app.ui.theme.content
+import com.momentum.app.ui.theme.accentFill
 import com.momentum.app.ui.theme.pillBorder
 import com.momentum.app.ui.theme.Ui
 import com.momentum.app.ui.theme.raised
@@ -49,7 +51,7 @@ fun MomentumButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     loading: Boolean = false,
-    containerColor: Color = MaterialTheme.colorScheme.primary,
+    containerColor: Color = MaterialTheme.colorScheme.accentFill,
 ) {
     Button(
         onClick = onClick,
@@ -67,13 +69,13 @@ fun MomentumButton(
         shape = Ui.control,
         colors = ButtonDefaults.buttonColors(
             containerColor = containerColor,
-            contentColor = MaterialTheme.colorScheme.onPrimary,
+            contentColor = containerColor.content,
         ),
     ) {
         if (loading) {
             CircularProgressIndicator(
                 modifier = Modifier.size(IconSize.lg),
-                color = MaterialTheme.colorScheme.onPrimary,
+                color = containerColor.content,
                 strokeWidth = 2.dp,
             )
         } else {

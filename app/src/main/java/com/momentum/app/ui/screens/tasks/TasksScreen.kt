@@ -1,5 +1,7 @@
 package com.momentum.app.ui.screens.tasks
 
+import com.momentum.app.ui.theme.accentFill
+import com.momentum.app.ui.theme.contentOrWhite
 import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.zIndex
@@ -246,9 +248,7 @@ fun TasksScreen(
                             )
                         }
                         items(goals, key = { it.id }) { goal ->
-                            val chipColor = try {
-                                androidx.compose.ui.graphics.Color(android.graphics.Color.parseColor(goal.color))
-                            } catch (_: Exception) { null }
+                            val chipColor = parseHexColor(goal.color)
                             MomentumChip(
                                 selected = selectedGoalFilter == goal.id,
                                 onClick = { selectedGoalFilter = if (selectedGoalFilter == goal.id) null else goal.id },
@@ -291,9 +291,9 @@ fun TasksScreen(
                     state = gridState,
                     // One column on a phone, two on a tablet or an opened foldable.
                     columns = StaggeredGridCells.Fixed(LocalWindowLayout.current.columns),
-                    modifier = Modifier.weight(1f).fadingEdges().reorderable(reorder),
-                    contentPadding = PaddingValues(top = Spacing.sm, bottom = Spacing.lg),
-                    verticalItemSpacing = Spacing.md,
+                    modifier = Modifier.weight(1f).fadingEdges(gridState).reorderable(reorder),
+                    contentPadding = PaddingValues(top = Spacing.sm, bottom = Ui.listBottom),
+                    verticalItemSpacing = Spacing.cardGap,
                     // Cards pad themselves at the screen edge, so pull the two columns back together.
                     horizontalArrangement = Arrangement.spacedBy(Spacing.md - Spacing.screen * 2),
                 ) {
@@ -566,7 +566,7 @@ private fun SwipeToDismissTaskCard(
                         .padding(horizontal = Spacing.xl),
                     contentAlignment = alignment,
                 ) {
-                    Text(label, color = Color.White, style = MaterialTheme.typography.labelMedium)
+                    Text(label, color = color.contentOrWhite, style = MaterialTheme.typography.labelMedium)
                 }
             },
         ) {
@@ -620,7 +620,7 @@ private fun ArchivedTaskCard(
         backgroundContent = {
             val direction = dismissState.dismissDirection
             val color = when (direction) {
-                SwipeToDismissBoxValue.StartToEnd -> MaterialTheme.colorScheme.primary
+                SwipeToDismissBoxValue.StartToEnd -> MaterialTheme.colorScheme.accentFill
                 SwipeToDismissBoxValue.EndToStart -> MaterialTheme.colorScheme.error
                 else -> Color.Transparent
             }
@@ -641,7 +641,7 @@ private fun ArchivedTaskCard(
                     .padding(horizontal = Spacing.xl),
                 contentAlignment = alignment,
             ) {
-                Text(label, color = Color.White, style = MaterialTheme.typography.labelMedium)
+                Text(label, color = color.contentOrWhite, style = MaterialTheme.typography.labelMedium)
             }
         },
     ) {

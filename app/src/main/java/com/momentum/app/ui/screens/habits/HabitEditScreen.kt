@@ -1,5 +1,8 @@
 package com.momentum.app.ui.screens.habits
 
+import com.momentum.app.ui.theme.asInk
+import com.momentum.app.ui.animation.fadingEdges
+import com.momentum.app.ui.theme.contentOrWhite
 import com.momentum.app.ui.sound.SoundEvent
 import com.momentum.app.ui.sound.Sfx
 import java.time.LocalTime
@@ -170,11 +173,13 @@ fun HabitEditScreen(
             )
         },
     ) { padding ->
+        val scroll = rememberScrollState()
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .verticalScroll(rememberScrollState())
+                .fadingEdges(scroll)
+                .verticalScroll(scroll)
                 .padding(horizontal = Spacing.screen, vertical = Spacing.lg),
             verticalArrangement = Arrangement.spacedBy(Spacing.field),
         ) {
@@ -189,7 +194,7 @@ fun HabitEditScreen(
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
-                        AppIcons.resolve(icon), contentDescription = "Habit icon", tint = accent,
+                        AppIcons.resolve(icon), contentDescription = "Habit icon", tint = accent.asInk,
                         modifier = Modifier.size(ComponentSize.goalIconInnerSize),
                     )
                 }
@@ -389,7 +394,7 @@ private fun WeekdayPicker(mask: Int, accent: androidx.compose.ui.graphics.Color,
                     text = day.getDisplayName(TextStyle.NARROW, Locale.getDefault()),
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = if (on) FontWeight.SemiBold else FontWeight.Medium,
-                    color = if (on) androidx.compose.ui.graphics.Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = if (on) accent.contentOrWhite else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }

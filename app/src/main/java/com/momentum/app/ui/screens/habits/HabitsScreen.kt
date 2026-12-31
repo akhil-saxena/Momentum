@@ -1,5 +1,6 @@
 package com.momentum.app.ui.screens.habits
 
+import com.momentum.app.ui.theme.Ui
 import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.zIndex
@@ -150,9 +151,9 @@ fun HabitsScreen(
             state = gridState,
             // One column on a phone, two on a tablet or an opened foldable.
             columns = StaggeredGridCells.Fixed(LocalWindowLayout.current.columns),
-            modifier = Modifier.fillMaxSize().padding(padding).fadingEdges().reorderable(reorder),
-            contentPadding = PaddingValues(top = Spacing.sm, bottom = Spacing.lg),
-            verticalItemSpacing = Spacing.md,
+            modifier = Modifier.fillMaxSize().padding(padding).fadingEdges(gridState).reorderable(reorder),
+            contentPadding = PaddingValues(top = Spacing.sm, bottom = Ui.listBottom),
+            verticalItemSpacing = Spacing.cardGap,
             // Cards pad themselves at the screen edge, so pull the two columns back together.
             horizontalArrangement = Arrangement.spacedBy(Spacing.md - Spacing.screen * 2),
         ) {

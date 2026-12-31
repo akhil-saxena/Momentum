@@ -1,5 +1,9 @@
 package com.momentum.app.ui.screens.journal
 
+import com.momentum.app.ui.theme.AppLook
+import com.momentum.app.ui.theme.cardTitle
+import com.momentum.app.ui.theme.asInk
+import com.momentum.app.ui.theme.contentOrWhite
 import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -143,7 +147,7 @@ fun MoodTrendCard(trend: MoodTrend, modifier: Modifier = Modifier) {
     MomentumCard(modifier = modifier, padding = Spacing.lg) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f)) {
-                Text("Mood", style = MaterialTheme.typography.titleMedium)
+                Text("Mood", style = MaterialTheme.typography.cardTitle)
                 Text(
                     "Last ${trend.days} days",
                     style = MaterialTheme.typography.bodySmall,
@@ -154,7 +158,7 @@ fun MoodTrendCard(trend: MoodTrend, modifier: Modifier = Modifier) {
                 IconLabel(
                     icon = typical.icon,
                     text = "Mostly ${typical.label.lowercase()}",
-                    tint = typical.color,
+                    tint = typical.color.asInk,
                     style = MaterialTheme.typography.labelMedium,
                     gap = Spacing.xs,
                 )
@@ -483,7 +487,7 @@ fun MoodMonthCard(moods: Map<String, Int>, onOpenDay: (String) -> Unit, modifier
     MomentumCard(modifier = modifier, padding = Spacing.lg) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f)) {
-                Text("Month of moods", style = MaterialTheme.typography.titleSmall)
+                Text("Month of moods", style = MaterialTheme.typography.let { if (AppLook.classic) it.cardTitle else it.titleSmall })
                 Text(
                     month.month.getDisplayName(TextStyle.FULL, Locale.getDefault()) + " " + month.year,
                     style = MaterialTheme.typography.bodySmall,
@@ -541,7 +545,7 @@ fun MoodMonthCard(moods: Map<String, Int>, onOpenDay: (String) -> Unit, modifier
                                     day.dayOfMonth.toString(),
                                     style = MaterialTheme.typography.labelMedium,
                                     color = when {
-                                        mood != null -> androidx.compose.ui.graphics.Color.White
+                                        mood != null -> mood.color.contentOrWhite
                                         reachable -> MaterialTheme.colorScheme.onSurface
                                         else -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
                                     },

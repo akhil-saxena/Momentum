@@ -1,5 +1,8 @@
 package com.momentum.app.ui.screens.notes
 
+import com.momentum.app.ui.theme.content
+import com.momentum.app.ui.theme.asInk
+import com.momentum.app.ui.theme.AppLook
 import com.momentum.app.ui.components.ChecklistEditor
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -132,8 +135,15 @@ fun NoteEditScreen(
                             icon = AppIcons.resolve("pin"),
                             onClick = { viewModel.togglePinned() },
                             contentDescription = if (draft.pinned) "Unpin" else "Pin to top",
-                            filled = draft.pinned,
+                            // The classic look's header has bare icons only: a pinned note's
+                            // turns amber, as its pin does in the list.
+                            filled = draft.pinned && !AppLook.classic,
                             containerColor = Hue.Sun,
+                            tint = when {
+                                !AppLook.classic -> if (draft.pinned) Hue.Sun.content else MaterialTheme.colorScheme.onSurface
+                                draft.pinned -> Hue.Sun.asInk
+                                else -> MaterialTheme.colorScheme.onSurfaceVariant
+                            },
                         )
                     }
                     MomentumCircleButton(

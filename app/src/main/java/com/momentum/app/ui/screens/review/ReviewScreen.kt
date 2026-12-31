@@ -1,5 +1,7 @@
 package com.momentum.app.ui.screens.review
 
+import androidx.compose.foundation.lazy.rememberLazyListState
+import com.momentum.app.ui.theme.asInk
 import com.momentum.app.ui.screens.journal.LocalJournalLocked
 import com.momentum.app.ui.components.IconLabel
 import androidx.compose.foundation.background
@@ -113,6 +115,7 @@ fun ReviewScreen(
         },
     ) { padding ->
         val week = review?.takeIf { it.start == start }
+        val scroll = rememberLazyListState()
         when {
             week == null -> Box(Modifier.fillMaxSize().padding(padding))
             week.isEmpty -> Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
@@ -123,7 +126,8 @@ fun ReviewScreen(
                 )
             }
             else -> LazyColumn(
-                modifier = Modifier.fillMaxSize().padding(padding).fadingEdges(),
+                state = scroll,
+                modifier = Modifier.fillMaxSize().padding(padding).fadingEdges(scroll),
                 contentPadding = PaddingValues(horizontal = Spacing.screen, vertical = Spacing.md),
                 verticalArrangement = Arrangement.spacedBy(Spacing.cardGap),
             ) {
@@ -172,7 +176,7 @@ private fun Headline(week: WeekReview) {
             IconLabel(
                 icon = AppIcons.resolve("star"),
                 text = "Most got done on ${day.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.getDefault())}",
-                tint = Hue.Sun,
+                tint = Hue.Sun.asInk,
                 textColor = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodyMedium,
                 gap = Spacing.sm,
@@ -212,7 +216,7 @@ private fun MoodWeek(week: WeekReview) {
                     Spacer(Modifier.height(Spacing.sm))
                     Box(modifier = Modifier.size(30.dp), contentAlignment = Alignment.Center) {
                         if (mood != null) {
-                            Icon(mood.icon, contentDescription = mood.label, tint = mood.color, modifier = Modifier.size(28.dp))
+                            Icon(mood.icon, contentDescription = mood.label, tint = mood.color.asInk, modifier = Modifier.size(28.dp))
                         } else {
                             Box(Modifier.size(5.dp).clip(Ui.round).background(MaterialTheme.colorScheme.outlineVariant))
                         }

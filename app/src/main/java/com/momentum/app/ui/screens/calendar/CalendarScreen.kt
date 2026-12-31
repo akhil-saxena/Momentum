@@ -1,5 +1,9 @@
 package com.momentum.app.ui.screens.calendar
 
+import com.momentum.app.ui.animation.fadingEdges
+import com.momentum.app.ui.theme.Ui
+import com.momentum.app.ui.theme.AppLook
+import com.momentum.app.ui.theme.parseHexColor
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -18,9 +22,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
-import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -74,7 +75,7 @@ fun CalendarScreen(
 
     // Accent color: selected goal color or default primary
     val goalAccentColor = selectedProject?.color?.let {
-        try { androidx.compose.ui.graphics.Color(android.graphics.Color.parseColor(it)) } catch (_: Exception) { null }
+        parseHexColor(it)
     } ?: MaterialTheme.colorScheme.primary
 
     // Each page is a month, counted from the month the screen was opened in, so a page
@@ -97,6 +98,7 @@ fun CalendarScreen(
         selectedGoalColor = goalAccentColor,
         selectedGoalId = selectedProject?.id,
         goalColorMap = projects.associate { it.id to it.color },
+        goalNameMap = projects.associate { it.id to it.name },
         onDismiss = { viewModel.dismissDayDetail() },
         onViewTasksForDate = { date ->
             viewModel.dismissDayDetail()
@@ -131,10 +133,12 @@ fun CalendarScreen(
         },
     ) { padding ->
       Row(modifier = Modifier.fillMaxSize().padding(padding)) {
+        val scroll = rememberScrollState()
         // A short window cannot hold the whole month under its header, so that side scrolls.
         Column(
             modifier = Modifier.weight(1f).fillMaxHeight()
-                .then(if (layout.compactHeight) Modifier.verticalScroll(rememberScrollState()) else Modifier),
+                // So does the classic look, which carries on into the chosen day under the month.
+                .then(if (layout.compactHeight || (AppLook.classic && !layout.twoPane)) Modifier.fadingEdges(scroll).verticalScroll(scroll) else Modifier),
         ) {
             // Goal filter chips
             if (projects.isNotEmpty()) {
@@ -157,9 +161,7 @@ fun CalendarScreen(
                         )
                     }
                     items(projects, key = { it.id }) { project ->
-                        val chipColor = try {
-                            androidx.compose.ui.graphics.Color(android.graphics.Color.parseColor(project.color))
-                        } catch (_: Exception) { null }
+                        val chipColor = parseHexColor(project.color)
                         MomentumChip(
                             selected = selectedProject?.id == project.id,
                             onClick = { viewModel.selectProject(project) },
@@ -181,7 +183,7 @@ fun CalendarScreen(
             ) {
                 MomentumCircleButton(
                     size = 40.dp,
-                    icon = Icons.AutoMirrored.Rounded.KeyboardArrowLeft,
+                    icon = AppIcons.resolve("chevron-left"),
                     onClick = { scope.launch { pagerState.animateScrollToPage(pagerState.currentPage - 1) } },
                     contentDescription = "Previous month",
                 )
@@ -194,7 +196,7 @@ fun CalendarScreen(
                 )
                 MomentumCircleButton(
                     size = 40.dp,
-                    icon = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                    icon = AppIcons.resolve("chevron-right"),
                     onClick = { scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) } },
                     contentDescription = "Next month",
                 )
@@ -206,6 +208,19 @@ fun CalendarScreen(
                 modifier = Modifier.fillMaxWidth(),
             ) { page ->
                 val pageMonth = monthOf(page)
+                if (AppLook.classic) {
+                    Column(modifier = Modifier.padding(horizontal = Spacing.screen)) {
+                        CalendarGrid(
+                            year = pageMonth.year,
+                            month = pageMonth.monthValue,
+                            dayData = dayData,
+                            selectedDay = selectedDay,
+                            accentColor = goalAccentColor,
+                            onDayClick = { Haptics.tick(); Sfx.play(SoundEvent.DAY_SELECT); viewModel.selectDay(it) },
+                        )
+                    }
+                    return@HorizontalPager
+                }
                 // Vertical padding keeps the card's shadow from being clipped by the pager.
                 MomentumCard(
                     modifier = Modifier.padding(horizontal = Spacing.screen, vertical = Spacing.sm),
@@ -223,7 +238,26 @@ fun CalendarScreen(
                     CalendarLegend()
                 }
             }
-
+            if (AppLook.classic) {
+                // Only the goals whose colours are on this month's page.
+                val monthKey = shownMonth.toString()
+                val seen = remember(dayData, monthKey, AppLook.current) {
+                    dayData.filterKeys { it.startsWith(monthKey) }.values
+                        .flatMap { day -> day.goalStripes.filter { it.intensity > 0 }.map { it.color } }.toSet()
+                }
+                ClassicCalendarLegend(
+                    goals = projects.filter { it.color in seen }.mapNotNull { p -> parseHexColor(p.color)?.let { p.name to it } },
+                    modifier = Modifier.padding(horizontal = Spacing.screen).padding(top = Spacing.md),
+                )
+                if (!layout.twoPane) {
+                    LaunchedEffect(dayDetail == null) {
+                        if (dayDetail == null) viewModel.selectDay(DateUtils.today())
+                    }
+                    Spacer(Modifier.height(Spacing.lg))
+                    dayDetailView(true)
+                    Spacer(Modifier.height(Ui.listBottom - Spacing.sheet))
+                }
+            }
         }
         if (layout.twoPane) {
             // In two panes a day is always open; with none chosen, today is.
@@ -247,7 +281,7 @@ fun CalendarScreen(
       }
     }
 
-    if (!layout.twoPane) dayDetailView(false)
+    if (!layout.twoPane && !AppLook.classic) dayDetailView(false)
 }
 
 /** The pager page that shows the month the screen was opened in. */

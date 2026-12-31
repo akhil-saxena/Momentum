@@ -97,6 +97,10 @@ class TodayViewModel @Inject constructor(
     private val _loaded = MutableStateFlow(false)
     val loaded: StateFlow<Boolean> = _loaded.asStateFlow()
 
+    /** Colours of the goals logged against on each day, for the classic look's striped week. */
+    private val _dayColors = MutableStateFlow<Map<String, List<String>>>(emptyMap())
+    val dayColors: StateFlow<Map<String, List<String>>> = _dayColors.asStateFlow()
+
     /** The load in flight. A new one cancels it, so an older result can never land last. */
     private var loadJob: Job? = null
 
@@ -169,6 +173,12 @@ class TodayViewModel @Inject constructor(
             }
         _goals.value = goals
         _loaded.value = true
+
+        // As far back as the week row can be paged.
+        val active = _activeGoals.value
+        _dayColors.value = projectRepo.goalsByDaySince(LocalDate.parse(today).minusWeeks(53).toString())
+            .mapValues { (_, ids) -> active.filter { it.id in ids }.take(4).map { it.color } }
+            .filterValues { it.isNotEmpty() }
     }
 
     /** Toggles completion; returns through [onDone] whether the task is now completed. */

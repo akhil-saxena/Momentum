@@ -1,5 +1,8 @@
 package com.momentum.app.ui.screens.habits
 
+import androidx.compose.foundation.lazy.rememberLazyListState
+import com.momentum.app.ui.theme.asInk
+import com.momentum.app.ui.theme.AppLook
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -91,8 +94,10 @@ fun HabitDetailScreen(
             )
         },
     ) { padding ->
+        val scroll = rememberLazyListState()
         LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(padding).fadingEdges(),
+            state = scroll,
+            modifier = Modifier.fillMaxSize().padding(padding).fadingEdges(scroll),
             contentPadding = PaddingValues(horizontal = Spacing.screen, vertical = Spacing.lg),
             verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
@@ -138,9 +143,9 @@ fun HabitDetailScreen(
                 MomentumCard {
                     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                         val stats = item.stats
-                        Stat("Streak", dayCount(stats.currentStreak), Modifier.weight(1f))
-                        Stat("Best", dayCount(stats.bestStreak), Modifier.weight(1f))
-                        Stat("Last 30 days", "${(stats.recentRate * 100).toInt()}%", Modifier.weight(1f))
+                        Stat("Streak", dayCount(stats.currentStreak), item.color, Modifier.weight(1f))
+                        Stat("Best", dayCount(stats.bestStreak), item.color, Modifier.weight(1f))
+                        Stat("Last 30 days", "${(stats.recentRate * 100).toInt()}%", item.color, Modifier.weight(1f))
                     }
                 }
             }
@@ -194,7 +199,7 @@ fun HabitDetailScreen(
 private fun dayCount(days: Int): String = if (days == 1) "1 day" else "$days days"
 
 @Composable
-private fun Stat(label: String, value: String, modifier: Modifier = Modifier) {
+private fun Stat(label: String, value: String, color: Color, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
             .clip(Ui.field)
@@ -202,7 +207,10 @@ private fun Stat(label: String, value: String, modifier: Modifier = Modifier) {
             .padding(horizontal = Spacing.sm, vertical = Spacing.md),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        Text(
+            value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold,
+            color = if (AppLook.classic) color.asInk else MaterialTheme.colorScheme.onSurface,
+        )
         Spacer(Modifier.height(2.dp))
         Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }

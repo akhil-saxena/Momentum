@@ -1,5 +1,12 @@
 package com.momentum.app.ui.screens.calendar
 
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.graphics.luminance
+import com.momentum.app.ui.components.stripeAlpha
+import com.momentum.app.ui.components.stripes
+import com.momentum.app.ui.theme.parseHexColor
+import com.momentum.app.ui.theme.accentFill
+import com.momentum.app.ui.theme.AppLook
 import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.ui.platform.LocalDensity
 import com.momentum.app.ui.theme.LocalWeekStart
@@ -84,10 +91,13 @@ fun CalendarGrid(
         val totalCells = firstDayOffset + days.size
         val rows = (totalCells + 6) / 7
 
+        // Coloured squares need the same air above and below as at their sides.
+        val gap = if (AppLook.classic) 5.dp else 4.dp
         for (row in 0 until rows) {
+            if (row > 0 && AppLook.classic) Spacer(Modifier.height(gap))
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                horizontalArrangement = Arrangement.spacedBy(gap),
             ) {
                 for (col in 0..6) {
                     val index = row * 7 + col - firstDayOffset
@@ -132,9 +142,7 @@ private fun DayCell(
 
     // Parse stripe colors, filtering out intensity 0
     val parsedStripes = stripes.filter { it.intensity > 0 }.mapNotNull { stripe ->
-        try {
-            Color(android.graphics.Color.parseColor(stripe.color)) to stripe.intensity
-        } catch (_: Exception) { null }
+        parseHexColor(stripe.color)?.let { it to stripe.intensity }
     }
 
     // Primary color for text: first stripe color or accent
@@ -158,6 +166,17 @@ private fun DayCell(
         }
         if (habitCount > 0) append(", ${info?.habitsDone ?: 0} of $habitCount habits done")
         if (isSelected) append(", selected")
+    }
+
+    if (AppLook.classic) {
+        ClassicDayCell(
+            dayNum = dayNum, stripes = parsedStripes, label = dayLabel,
+            isToday = isToday, isSelected = isSelected,
+            tasksDone = info?.takeIf { it.taskCount > 0 }?.let { it.completedTaskCount >= it.taskCount },
+            habitsDone = info?.takeIf { it.habitCount > 0 }?.let { it.habitsDone >= it.habitCount },
+            onClick = onClick, modifier = modifier,
+        )
+        return
     }
 
     val hasMarkers = parsedStripes.isNotEmpty() || (info?.taskCount ?: 0) > 0 || habitCount > 0
@@ -228,6 +247,81 @@ private fun DayCell(
     }
 }
 
+/**
+ * A day in the classic look: the colours of the goals worked on that day as upright stripes
+ * behind the number, stronger where the day's target was met, and two quiet marks for tasks
+ * and habits.
+ *
+ * @param tasksDone Whether all the day's tasks are done, or null when it has none.
+ * @param habitsDone The same for habits.
+ */
+@Composable
+private fun ClassicDayCell(
+    dayNum: Int,
+    stripes: List<Pair<Color, Int>>,
+    label: String,
+    isToday: Boolean,
+    isSelected: Boolean,
+    tasksDone: Boolean?,
+    habitsDone: Boolean?,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+    val shape = RoundedCornerShape(10.dp)
+    val mark = MaterialTheme.colorScheme.onSurfaceVariant
+    Box(
+        modifier = modifier
+            .aspectRatio(1f)
+            .clip(shape)
+            .stripes(stripes.map { (color, intensity) -> color.copy(alpha = stripeAlpha(dark, full = intensity == 2)) })
+            .then(if (isSelected) Modifier.border(2.dp, MaterialTheme.colorScheme.accentFill, shape) else Modifier)
+            .clickable(onClick = onClick)
+            .semantics { contentDescription = label },
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = dayNum.toString(),
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = if (isToday || isSelected) FontWeight.Bold else FontWeight.Normal,
+            color = if (isToday) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+        )
+        Row(
+            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 5.dp),
+            horizontalArrangement = Arrangement.spacedBy(3.dp),
+        ) {
+            if (tasksDone != null) DayMarker(mark, tasksDone, CircleShape, 5.dp)
+            if (habitsDone != null) DayMarker(mark, habitsDone, Diamond, 5.dp)
+        }
+    }
+}
+
+/** Says whose colours are on the calendar, and what the two marks are. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun ClassicCalendarLegend(goals: List<Pair<String, Color>>, modifier: Modifier = Modifier) {
+    val mark = MaterialTheme.colorScheme.onSurfaceVariant
+    FlowRow(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.md),
+        verticalArrangement = Arrangement.spacedBy(Spacing.xs),
+    ) {
+        goals.forEach { (name, color) ->
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                Box(Modifier.size(9.dp).background(color, RoundedCornerShape(2.dp)))
+                Text(
+                    name, style = MaterialTheme.typography.labelSmall, color = mark, maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    modifier = Modifier.widthIn(max = 150.dp),
+                )
+            }
+        }
+        LegendItem("Tasks") { DayMarker(mark, true, CircleShape, 5.dp) }
+        LegendItem("Habits") { DayMarker(mark, true, Diamond, 5.dp) }
+        LegendItem("Not all done") { DayMarker(mark, false, CircleShape, 5.dp) }
+    }
+}
+
 /** A square stood on its corner: the marker for habits. */
 private val Diamond = GenericShape { size, _ ->
     moveTo(size.width / 2, 0f)
@@ -239,13 +333,13 @@ private val Diamond = GenericShape { size, _ ->
 
 /** One 6dp marker in a calendar cell: solid when done, outlined when not. */
 @Composable
-private fun DayMarker(color: Color, filled: Boolean, shape: androidx.compose.ui.graphics.Shape) {
+private fun DayMarker(color: Color, filled: Boolean, shape: androidx.compose.ui.graphics.Shape, size: Dp = 6.dp) {
     Box(
         modifier = Modifier
-            .size(6.dp)
+            .size(size)
             .then(
                 if (filled) Modifier.background(color, shape)
-                else Modifier.border(1.5.dp, color, shape)
+                else Modifier.border(if (size < 6.dp) 1.dp else 1.5.dp, color, shape)
             ),
     )
 }

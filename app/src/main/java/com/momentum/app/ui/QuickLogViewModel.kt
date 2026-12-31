@@ -45,12 +45,16 @@ class QuickLogViewModel @AssistedInject constructor(
     private val _unit = MutableStateFlow("hours")
     val unit: StateFlow<String> = _unit.asStateFlow()
 
+    private val _color = MutableStateFlow<String?>(null)
+    val color: StateFlow<String?> = _color.asStateFlow()
+
     init {
         viewModelScope.launch {
             val project = projectDao.getById(goalId)
             if (project != null) {
                 _goalName.value = project.name
                 _unit.value = project.unit
+                _color.value = project.color
             }
         }
     }
@@ -62,7 +66,7 @@ class QuickLogViewModel @AssistedInject constructor(
      * the activity without cancelling the write mid-flight. Returns success=false (without
      * writing) if the goal no longer exists, avoiding an orphan log against a missing goal.
      */
-    fun log(amount: Double, onComplete: (Boolean) -> Unit) {
+    fun log(amount: Double, note: String, onComplete: (Boolean) -> Unit) {
         viewModelScope.launch {
             val project = projectDao.getById(goalId)
             if (project == null) {
@@ -73,7 +77,7 @@ class QuickLogViewModel @AssistedInject constructor(
                 projectId = goalId,
                 date = DateUtils.today(),
                 amount = amount,
-                note = "Logged from the widget",
+                note = note.ifBlank { "Logged from the widget" },
                 metric = project.unit,
             )
             Analytics.progressLogged("widget")

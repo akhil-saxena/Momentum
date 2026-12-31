@@ -131,7 +131,7 @@ What's new in 1.3.0
 | --- | --- | --- |
 | App icon | `ic_launcher-playstore.png` | 512 x 512 |
 | Feature graphic | `feature-graphic.png` | 1024 x 500 |
-| Phone screenshots | `screenshots/phone/` (9, Play takes 8) | 1080 x 2160 |
+| Phone screenshots | `screenshots/phone/1` to `9` (Play takes 8) | 1080 x 2160 |
 | Foldable, unfolded 1:1 | `screenshots/foldable/unfolded-1x1-*.png` (3) | 2000 x 2000 |
 | Foldable, unfolded 4:3 | `screenshots/foldable/unfolded-4x3-*.png` (3) | 2400 x 1800 |
 | Foldable, folded portrait 10:16 | `screenshots/foldable/folded-10x16-*.png` (3) | 1200 x 1920 |
@@ -143,6 +143,7 @@ Play asks for at least one unfolded screenshot at 1:1 and one at 4:3, and one fo
 screenshot at 10:16; the foldable set has three of each, at exactly those shapes. Phone
 screenshots are 2:1, the tallest Play accepts, with a 20:9 screen framed inside. Play takes at most
 eight of them, so `9-rose.png` goes in place of one of the others (`8-review.png` is the one to drop).
+`10-rose-page.png` shows six Rose screens on one page (1920 x 3200) and is meant for sharing.
 
 The screenshots are composed by `tools/compose_store_screenshots.py` from the captures in
 `screenshots/raw/`.

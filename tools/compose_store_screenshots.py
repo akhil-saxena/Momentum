@@ -83,6 +83,36 @@ sheet = [compose(s, 'phone/' + n, t, sub, bg, **PHONE) for s, n, t, sub, bg in p
 sheet.append(compose('rose', 'phone/9-rose.png', 'The original look is still here', 'Choose Rose in Settings, in white or black',
                      '#FBE1E7', other='rose_dark', **PHONE))
 
+def page(name, title, subtitle, bg, rows, size=(1920, 3200), status=66, shot_h=1230, gap=52, border=12, radius=44):
+    """Several captures on one page, in rows."""
+    from PIL import ImageFilter
+    W, H = size
+    canvas = Image.new('RGB', size, bg)
+    centred(ImageDraw.Draw(canvas), title, 150, font(124, 800), INK, W)
+    centred(ImageDraw.Draw(canvas), subtitle, 322, font(62, 500), MUTED, W)
+    y = 500
+    for row in rows:
+        shots = [clean_status_bar(Image.open(f'{HERE}/raw_{r}.png').convert('RGB'), status) for r in row]
+        w = round(shots[0].width * shot_h / shots[0].height)
+        x = (W - w * len(row) - gap * (len(row) - 1)) // 2
+        for shot in shots:
+            box = (x - border, y - border, x + w + border, y + shot_h + border)
+            shadow = Image.new('RGBA', size, (0, 0, 0, 0))
+            ImageDraw.Draw(shadow).rounded_rectangle(
+                (box[0], box[1] + 14, box[2], box[3] + 14), radius + border, fill=(23, 46, 66, 38))
+            canvas = Image.alpha_composite(canvas.convert('RGBA'), shadow.filter(ImageFilter.GaussianBlur(22))).convert('RGB')
+            ImageDraw.Draw(canvas).rounded_rectangle(box, radius + border, fill=FRAME)
+            shot = rounded(shot.resize((w, shot_h), Image.LANCZOS), radius)
+            canvas.paste(shot, (x, y), shot)
+            x += w + gap
+        y += shot_h + 90
+    canvas.save(f'{OUT}/{name}', optimize=True)
+    return canvas
+
+sheet.append(page('phone/10-rose-page.png', 'The original look is back', 'Rose, in white or black with pink', '#FBE1E7',
+                  [('rose_today', 'rose_goal', 'rose_calendar'),
+                   ('rose_dark_habits', 'rose_dark_journal', 'rose_dark_insights')]))
+
 TABLET = dict(size=(2560, 1600), status=50, shot_h=1180, title_y=96, title_size=84, sub_size=46, border=18, radius=40)
 tablet = [
     ('tab_today',    '1-today.png',    'Your day, side by side',        'The scene and week on the left, the plan on the right', '#DDEBD0'),

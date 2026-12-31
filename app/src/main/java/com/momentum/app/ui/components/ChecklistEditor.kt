@@ -1,5 +1,8 @@
 package com.momentum.app.ui.components
 
+import com.momentum.app.ui.theme.checkRing
+import com.momentum.app.ui.theme.onAccentFill
+import com.momentum.app.ui.theme.accentFill
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -70,15 +73,15 @@ fun ChecklistEditor(
                             modifier = Modifier
                                 .size(22.dp)
                                 .then(
-                                    if (item.done) Modifier.background(MaterialTheme.colorScheme.primary, Ui.check)
-                                    else Modifier.border(2.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.55f), Ui.check),
+                                    if (item.done) Modifier.background(MaterialTheme.colorScheme.accentFill, Ui.check)
+                                    else Modifier.border(2.dp, MaterialTheme.colorScheme.checkRing, Ui.check),
                                 ),
                             contentAlignment = Alignment.Center,
                         ) {
                             if (item.done) {
                                 Icon(
                                     AppIcons.resolve("check"), contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(14.dp),
+                                    tint = MaterialTheme.colorScheme.onAccentFill, modifier = Modifier.size(14.dp),
                                 )
                             }
                         }

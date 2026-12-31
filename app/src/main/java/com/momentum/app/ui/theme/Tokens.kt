@@ -25,6 +25,8 @@ object IconSize {
 
 /** Fixed dimensions and padding values for specific UI components. */
 object ComponentSize {
+    /** The circle that ticks a task or a habit; one size, so a mixed list lines up. */
+    val check get() = if (AppLook.classic) 26.dp else 30.dp
     val buttonHeight = 52.dp
     val chipHeight = 36.dp
     val pillButtonHeight = 48.dp

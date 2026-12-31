@@ -1,5 +1,8 @@
 package com.momentum.app.ui.components
 
+import androidx.compose.material3.ButtonDefaults
+import com.momentum.app.ui.theme.onAccentFill
+import com.momentum.app.ui.theme.accentFill
 import com.momentum.app.ui.theme.Ui
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.background
@@ -109,6 +112,10 @@ fun EmptyState(
                 onClick = onCta,
                 modifier = Modifier.height(ComponentSize.buttonHeight),
                 shape = Ui.control,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.accentFill,
+                    contentColor = MaterialTheme.colorScheme.onAccentFill,
+                ),
             ) {
                 Text(ctaText, style = MaterialTheme.typography.labelLarge)
             }

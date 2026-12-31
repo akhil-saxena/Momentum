@@ -21,7 +21,7 @@ Momentum: Goal & Habit Tracker
 Plan your day, build habits and reach your goals, with notes and a daily journal
 ```
 
-## Full description (2801/4000)
+## Full description (2890/4000)
 
 ```
 Momentum brings your day together: the tasks you need to do, the habits you are building and the goals you are working towards, in one calm list.
@@ -67,13 +67,27 @@ LOOK BACK AND PLAN AHEAD
 
 MADE FOR EVERY SCREEN
 • Layouts for phones, foldables, tablets and Chromebooks, in portrait and landscape
-• Light and dark themes
+• Two looks, each light or dark: Meadow, under a painted sky, and Rose, the original in white or black with pink
 • Home-screen widgets for tasks, goals, habits, notes and shortcuts
 
 YOUR DATA STAYS YOURS
 Everything you write is stored on your device. Back up to a file or to your own Google Drive, with or without photos, and restore on a new phone. Export your journal or goal progress to read elsewhere. Deleting something offers an undo. No account is needed.
 
 Momentum is built to be quiet: soft colours, gentle sounds and touch feedback you can turn down or off, and a small pixel celebration when you reach a goal.
+```
+
+## Release notes for 1.4.0 (437/500)
+
+```
+What's new in 1.4.0
+
+• The original look is back: Rose, in white or black with pink. Choose it in Settings, under Theme
+• A new theme menu with previews; both looks can follow your phone's light and dark
+• Logging from a widget opens as a drawer
+• The plus button moves out of the way as you scroll
+• The first card in a list is no longer faded
+• Likely finish dates are easier to read, with an explanation
+• Midnight is replaced by Dark
 ```
 
 ## Release notes for 1.3.2 (195/500)
@@ -117,7 +131,7 @@ What's new in 1.3.0
 | --- | --- | --- |
 | App icon | `ic_launcher-playstore.png` | 512 x 512 |
 | Feature graphic | `feature-graphic.png` | 1024 x 500 |
-| Phone screenshots | `screenshots/phone/` (8) | 1080 x 2160 |
+| Phone screenshots | `screenshots/phone/` (9, Play takes 8) | 1080 x 2160 |
 | Foldable, unfolded 1:1 | `screenshots/foldable/unfolded-1x1-*.png` (3) | 2000 x 2000 |
 | Foldable, unfolded 4:3 | `screenshots/foldable/unfolded-4x3-*.png` (3) | 2400 x 1800 |
 | Foldable, folded portrait 10:16 | `screenshots/foldable/folded-10x16-*.png` (3) | 1200 x 1920 |
@@ -127,7 +141,8 @@ What's new in 1.3.0
 
 Play asks for at least one unfolded screenshot at 1:1 and one at 4:3, and one folded portrait
 screenshot at 10:16; the foldable set has three of each, at exactly those shapes. Phone
-screenshots are 2:1, the tallest Play accepts, with a 20:9 screen framed inside.
+screenshots are 2:1, the tallest Play accepts, with a 20:9 screen framed inside. Play takes at most
+eight of them, so `9-rose.png` goes in place of one of the others (`8-review.png` is the one to drop).
 
 The screenshots are composed by `tools/compose_store_screenshots.py` from the captures in
 `screenshots/raw/`.

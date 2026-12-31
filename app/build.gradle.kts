@@ -49,8 +49,8 @@ android {
         applicationId = "com.momentum.goals"
         minSdk = 26
         targetSdk = 36
-        versionCode = 14
-        versionName = "1.3.2"
+        versionCode = 15
+        versionName = "1.4.0"
     }
 
     buildTypes {
@@ -134,6 +134,8 @@ dependencies {
 
     // Material Icons Extended
     implementation("androidx.compose.material:material-icons-extended")
+    // Feather (MIT): the line icons of the classic look
+    implementation("br.com.devsrsouza.compose.icons:feather:1.1.1")
 
 
     // WorkManager (for notifications)

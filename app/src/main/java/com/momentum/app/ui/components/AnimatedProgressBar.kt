@@ -1,5 +1,6 @@
 package com.momentum.app.ui.components
 
+import com.momentum.app.ui.theme.barTrack
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -32,7 +33,7 @@ fun AnimatedProgressBar(
     color: Color,
     modifier: Modifier = Modifier,
     height: Dp = 6.dp,
-    trackColor: Color = MaterialTheme.colorScheme.outlineVariant,
+    trackColor: Color = MaterialTheme.colorScheme.barTrack,
 ) {
     val animatedProgress by animateFloatAsState(
         targetValue = progress.coerceIn(0f, 1f),

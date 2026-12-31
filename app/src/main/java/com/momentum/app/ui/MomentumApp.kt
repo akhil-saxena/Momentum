@@ -1,5 +1,9 @@
 package com.momentum.app.ui
 
+import com.momentum.app.ui.theme.ThemeMode
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import com.momentum.app.ui.components.AddButtonScroll
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
@@ -108,6 +112,8 @@ fun MomentumApp(
     openNotes: Boolean = false,
     navigationNonce: Long = 0L,
     showOnboarding: Boolean = false,
+    themeMode: String = ThemeMode.SYSTEM,
+    onThemeChange: (String) -> Unit = {},
     onOnboardingComplete: () -> Unit = {},
 ) {
     val navController = rememberNavController()
@@ -208,6 +214,10 @@ fun MomentumApp(
     val habitPane = rememberDetailPane()
     val notePane = rememberDetailPane()
 
+    val density = LocalDensity.current
+    val addScroll = remember(density) { AddButtonScroll(with(density) { 12.dp.toPx() }) }
+    LaunchedEffect(currentDest, currentRoute) { addScroll.reset() }
+
     val onDockSelect: (Dest) -> Unit = { dest ->
         val route = dest.route
         if (route != null) navController.navigate(route) else goTo(dest)
@@ -240,6 +250,8 @@ fun MomentumApp(
         NavHost(navController = navController, startDestination = startDestination) {
             page("onboarding") {
                 OnboardingScreen(
+                    themeMode = themeMode,
+                    onThemeChange = onThemeChange,
                     onComplete = {
                         onOnboardingComplete()
                         navController.navigate("home") {
@@ -254,13 +266,15 @@ fun MomentumApp(
                     key = { pages[it] },
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(padding),
+                        .padding(padding)
+                        .nestedScroll(addScroll),
                 ) { page ->
                     when (pages[page]) {
                         Dest.Today -> TodayScreen(
                             onNavigateToGoal = { id -> navController.navigate("goal/$id") },
                             onNavigateToHabit = { id -> navController.navigate("habit/$id") },
                             onNavigateToJournal = { date -> navController.navigate("journal/$date") },
+                            onNavigateToSettings = { navController.navigate("settings") },
                             openNewTask = pendingTodayTask,
                             onNewTaskConsumed = { pendingTodayTask = false },
                         )
@@ -289,6 +303,7 @@ fun MomentumApp(
                                     if (layout.listDetail) goalPane.open("goal/$id") else navController.navigate("goal/$id")
                                 },
                                 onNavigateToNewGoal = { route -> navController.navigate(route) },
+                                onNavigateToSettings = { navController.navigate("settings") },
                             )
                         }
                         Dest.Habits -> ListDetail(
@@ -621,7 +636,7 @@ fun MomentumApp(
       }
     }
     if (showBottomBar && !layout.compactHeight) {
-        Dock(order = order, current = currentDest, onSelect = onDockSelect, onCreate = onCreate)
+        Dock(order = order, current = currentDest, onSelect = onDockSelect, onCreate = onCreate, addAside = addScroll.aside)
     }
     }
     // Beside a rail there is no room for the arc, so the same choices come as a sheet.

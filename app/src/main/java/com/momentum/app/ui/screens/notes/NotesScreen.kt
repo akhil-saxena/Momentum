@@ -1,5 +1,7 @@
 package com.momentum.app.ui.screens.notes
 
+import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
+import com.momentum.app.ui.theme.asInk
 import com.momentum.app.util.Checklist
 import com.momentum.app.ui.components.IconLabel
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
@@ -125,11 +127,13 @@ fun NotesScreen(
                 )
             }
         } else {
+            val scroll = rememberLazyStaggeredGridState()
             LazyVerticalStaggeredGrid(
+                state = scroll,
                 // One column on a phone, two on a tablet or an opened foldable.
                 columns = StaggeredGridCells.Fixed(LocalWindowLayout.current.columns),
-                modifier = Modifier.fillMaxSize().padding(padding).fadingEdges(),
-                contentPadding = PaddingValues(start = Spacing.screen, end = Spacing.screen, top = Spacing.sm, bottom = Spacing.lg),
+                modifier = Modifier.fillMaxSize().padding(padding).fadingEdges(scroll),
+                contentPadding = PaddingValues(start = Spacing.screen, end = Spacing.screen, top = Spacing.sm, bottom = Ui.listBottom),
                 verticalItemSpacing = Spacing.cardGap,
                 horizontalArrangement = Arrangement.spacedBy(Spacing.cardGap),
             ) {
@@ -334,6 +338,6 @@ private fun PinMark() {
     Spacer(Modifier.width(Spacing.sm))
     Icon(
         AppIcons.resolve("pin"), contentDescription = "Pinned",
-        tint = Hue.Sun, modifier = Modifier.size(16.dp),
+        tint = Hue.Sun.asInk, modifier = Modifier.size(16.dp),
     )
 }

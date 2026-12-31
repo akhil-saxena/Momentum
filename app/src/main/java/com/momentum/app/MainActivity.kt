@@ -1,5 +1,8 @@
 package com.momentum.app
 
+import androidx.compose.runtime.remember
+import kotlinx.coroutines.flow.onEach
+import com.momentum.app.ui.theme.ThemeMode
 import com.momentum.app.widget.NotesWidget
 import androidx.activity.result.contract.ActivityResultContracts
 import com.momentum.app.ui.theme.WeekStart
@@ -131,9 +134,13 @@ class MainActivity : ComponentActivity() {
         JournalLock.legacyConfirm = ::confirmWithScreenLock
 
         setContent {
-            val themeMode by settingsDao.observeValue("theme_mode")
-                .map { it?.value ?: "system" }
-                .collectAsStateWithLifecycle(initialValue = "system")
+            // Starts from the copy kept outside the database, so the app opens in its theme.
+            val themeFlow = remember {
+                settingsDao.observeValue(ThemeMode.KEY)
+                    .map { ThemeMode.of(it?.value) }
+                    .onEach { ThemeMode.remember(this@MainActivity, it) }
+            }
+            val themeMode by themeFlow.collectAsStateWithLifecycle(initialValue = remember { ThemeMode.saved(this) })
 
             val weekStart by settingsDao.observeValue(WeekStart.KEY)
                 .map { WeekStart.parse(it?.value) }
@@ -178,6 +185,12 @@ class MainActivity : ComponentActivity() {
                         openNotes = request.showNotes,
                         navigationNonce = request.nonce,
                         showOnboarding = onboarding,
+                        themeMode = themeMode,
+                        onThemeChange = { mode ->
+                            lifecycleScope.launch(Dispatchers.IO) {
+                                settingsDao.set(SettingsEntity(ThemeMode.KEY, mode))
+                            }
+                        },
                         onOnboardingComplete = {
                             lifecycleScope.launch(Dispatchers.IO) {
                                 settingsDao.set(SettingsEntity("onboarding_complete", "true"))

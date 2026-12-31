@@ -35,12 +35,18 @@ def centred(draw, text, y, fnt, fill, width):
     w = draw.textlength(text, font=fnt)
     draw.text(((width - w) / 2, y), text, font=fnt, fill=fill)
 
-def compose(src, name, title, subtitle, bg, size, status, shot_h, title_y, title_size, sub_size, border, radius):
+def compose(src, name, title, subtitle, bg, size, status, shot_h, title_y, title_size, sub_size, border, radius, other=None):
     W, H = size
     canvas = Image.new('RGB', size, bg)
     d = ImageDraw.Draw(canvas)
     centred(d, title, title_y, font(title_size, 800), INK, W)
     shot = clean_status_bar(Image.open(f'{HERE}/raw_{src}.png').convert('RGB'), status)
+    if other:
+        # The same screen in another theme, below a line from corner to corner.
+        lower = clean_status_bar(Image.open(f'{HERE}/raw_{other}.png').convert('RGB'), status)
+        big = Image.new('L', (shot.width * 2, shot.height * 2), 0)
+        ImageDraw.Draw(big).polygon([(big.width, 0), (big.width, big.height), (0, big.height)], fill=255)
+        shot.paste(lower, (0, 0), big.resize(shot.size, Image.LANCZOS))
     shot_w = round(shot.width * shot_h / shot.height)
     shot = rounded(shot.resize((shot_w, shot_h), Image.LANCZOS), radius)
     x = (W - shot_w) // 2
@@ -73,6 +79,9 @@ phone = [
     ('review',   '8-review.png',   'Your week, reviewed', 'What got done, and how the days felt',    '#DDEBD0'),
 ]
 sheet = [compose(s, 'phone/' + n, t, sub, bg, **PHONE) for s, n, t, sub, bg in phone]
+# The first version's look, white on one side and black on the other.
+sheet.append(compose('rose', 'phone/9-rose.png', 'The original look is still here', 'Choose Rose in Settings, in white or black',
+                     '#FBE1E7', other='rose_dark', **PHONE))
 
 TABLET = dict(size=(2560, 1600), status=50, shot_h=1180, title_y=96, title_size=84, sub_size=46, border=18, radius=40)
 tablet = [

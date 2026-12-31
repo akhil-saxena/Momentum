@@ -1,5 +1,6 @@
 package com.momentum.app.ui.screens.settings
 
+import com.momentum.app.ui.theme.ThemeMode
 import com.momentum.app.ui.sound.SoundEvent
 import com.momentum.app.ui.theme.WeekStart
 import com.momentum.app.util.Haptics
@@ -148,10 +149,6 @@ class SettingsViewModel @Inject constructor(
     private val _soundVolume = MutableStateFlow(1f)
     val soundVolume: StateFlow<Float> = _soundVolume.asStateFlow()
 
-    // Midnight theme easter egg
-    private val _midnightUnlocked = MutableStateFlow(false)
-    val midnightUnlocked: StateFlow<Boolean> = _midnightUnlocked.asStateFlow()
-
     // Drive backup state
     private val _driveEmail = MutableStateFlow<String?>(null)
     val driveEmail: StateFlow<String?> = _driveEmail.asStateFlow()
@@ -166,8 +163,7 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch {
             _weekStart.value = WeekStart.toSetting(WeekStart.parse(settingsDao.get(WeekStart.KEY)))
             _journalLock.value = settingsDao.get(JournalLock.KEY) == "true"
-            val savedTheme = settingsDao.get("theme_mode")
-            _themeMode.value = savedTheme ?: "system"
+            _themeMode.value = ThemeMode.of(settingsDao.get(ThemeMode.KEY))
             _notificationsEnabled.value = settingsDao.get("notifications_enabled") == "true"
             _hapticLevel.value = Haptics.Level.parse(settingsDao.get(Haptics.KEY))
             _backupPhotos.value = settingsDao.get(BackupRepository.KEY_INCLUDE_PHOTOS) != "false"
@@ -188,9 +184,6 @@ class SettingsViewModel @Inject constructor(
             _soundPack.value = soundManager.getCurrentPack()
             _soundVolume.value = soundManager.getVolume()
 
-            // Load midnight unlock state
-            _midnightUnlocked.value = settingsDao.get("midnight_unlocked") == "true"
-
             // Load saved Drive email and initialize
             val savedEmail = settingsDao.get("drive_email")
             if (!savedEmail.isNullOrEmpty()) {
@@ -201,7 +194,7 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
-    /** Sets the app theme to "system", "light", or "dark" and persists the choice. */
+    /** Sets the app theme to one of the values in [ThemeMode] and persists the choice. */
     fun setThemeMode(mode: String) {
         _themeMode.value = mode
         Analytics.themeChanged(mode)
@@ -211,14 +204,6 @@ class SettingsViewModel @Inject constructor(
         // Refresh widgets so they pick up the new theme
         context.sendBroadcast(android.content.Intent("com.momentum.goals.WIDGET_REFRESH")
             .setPackage(context.packageName))
-    }
-
-    /** Unlocks the secret Midnight AMOLED theme. */
-    fun unlockMidnight() {
-        _midnightUnlocked.value = true
-        viewModelScope.launch {
-            settingsDao.set(SettingsEntity("midnight_unlocked", "true"))
-        }
     }
 
     /** Enables or disables the daily reminder notification and schedules/cancels it. */

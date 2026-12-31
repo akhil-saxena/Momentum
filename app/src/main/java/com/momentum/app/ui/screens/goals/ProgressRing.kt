@@ -1,5 +1,6 @@
 package com.momentum.app.ui.screens.goals
 
+import com.momentum.app.ui.theme.barTrack
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
@@ -43,7 +44,7 @@ fun ProgressRing(
     centerSubtext: String = "",
     centerTextStyle: androidx.compose.ui.text.TextStyle = MaterialTheme.typography.headlineMedium,
 ) {
-    val trackColor = MaterialTheme.colorScheme.outlineVariant
+    val trackColor = MaterialTheme.colorScheme.barTrack
     val animatedProgress = remember { Animatable(0f) }
 
     LaunchedEffect(progress) {

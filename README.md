@@ -66,4 +66,4 @@ Bug reports and ideas are welcome as [issues](https://github.com/akhil-saxena/Mo
 
 ## License
 
-[MIT](LICENSE). The bundled font, Plus Jakarta Sans, is under the [SIL Open Font License](docs/licenses/PlusJakartaSans-OFL.txt).
+[MIT](LICENSE). The bundled font, Plus Jakarta Sans, is under the [SIL Open Font License](docs/licenses/PlusJakartaSans-OFL.txt). The line icons of the Rose themes are [Feather](docs/licenses/Feather-MIT.txt) (MIT), with a few from [Lucide](docs/licenses/Lucide-ISC.txt) (ISC).

@@ -1,5 +1,7 @@
 package com.momentum.app.ui.components.charts
 
+import com.momentum.app.ui.theme.AppLook
+import com.momentum.app.ui.theme.cardTitle
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
@@ -72,31 +74,34 @@ fun HeatmapGrid(
     }
 
     MomentumCard(modifier = modifier) {
-        Text("Activity", style = MaterialTheme.typography.titleMedium)
+        Text("Activity", style = MaterialTheme.typography.cardTitle)
         // No count here: the grid shows only the weeks that fit, so a total could disagree
         // with what is on screen.
         Text(
-            text = "Each square is a day; darker means more logged",
+            text = "Each square is a day; stronger means more logged",
             style = MaterialTheme.typography.bodySmall,
             color = labelColor,
         )
         Spacer(Modifier.height(Spacing.lg))
-        val cellDp = 12.dp
         val gapDp = 2.dp
         val labelsDp = 16.dp
 
         // The grid shows as many of the most recent weeks as fit the card, so it never
         // scrolls sideways (it sits in a swipeable pager on the goal screen).
         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-            val maxCols = ((maxWidth - labelsDp) / (cellDp + gapDp)).toInt().coerceAtLeast(4)
+            val classic = AppLook.classic
+            val maxCols = ((maxWidth - labelsDp) / (12.dp + gapDp)).toInt().coerceAtLeast(4)
+            // The classic look fills the card from side to side: squares grow by the little that
+            // is left over, and weeks from before it all began are there but fainter.
+            val cellDp = if (classic) (maxWidth - labelsDp + gapDp) / maxCols - gapDp else 12.dp
             val earliest = lastDay.with(TemporalAdjusters.previousOrSame(weekStart))
                 .minusWeeks((maxCols - 1).toLong())
-            val gridStart = maxOf(firstDay.with(TemporalAdjusters.previousOrSame(weekStart)), earliest)
+            val gridStart = if (classic) earliest else maxOf(firstDay.with(TemporalAdjusters.previousOrSame(weekStart)), earliest)
             val totalDays = ChronoUnit.DAYS.between(gridStart, lastDay).toInt() + 1
             val cols = (totalDays + 6) / 7
 
             Canvas(modifier = // Same height as the bar chart beside it in the pager
-            Modifier.fillMaxWidth().height(132.dp)) {
+            Modifier.fillMaxWidth().height(if (classic) 18.dp + (cellDp + gapDp) * 7 else 132.dp)) {
                 val dayLabelWidth = labelsDp.toPx()
                 val monthLabelHeight = 18.dp.toPx()
                 val cellSize = cellDp.toPx()
@@ -152,7 +157,7 @@ fun HeatmapGrid(
                     val color = if (intensity > 0) {
                         accentColor.copy(alpha = (0.2f + intensity * 0.8f) * alpha)
                     } else {
-                        emptyColor.copy(alpha = alpha)
+                        emptyColor.copy(alpha = if (date < firstDay) alpha * 0.45f else alpha)
                     }
 
                     drawRoundRect(

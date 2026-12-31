@@ -1,5 +1,7 @@
 package com.momentum.app.ui.components.charts
 
+import com.momentum.app.ui.theme.cardTitle
+import com.momentum.app.ui.theme.asInk
 import com.momentum.app.util.formatAmount
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
@@ -82,6 +84,7 @@ fun TrendLineChart(
     val labelColor = MaterialTheme.colorScheme.onSurfaceVariant
     val baselineColor = MaterialTheme.colorScheme.outlineVariant
     val emptyBarColor = MaterialTheme.colorScheme.outlineVariant
+    val todayColor = accentColor.asInk
     val n = visibleData.size
     val textMeasurer = rememberTextMeasurer()
     val axisStyle = MaterialTheme.typography.labelSmall.copy(color = labelColor)
@@ -98,7 +101,7 @@ fun TrendLineChart(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     if (days == 7) "Last 7 days" else "Last 14 days",
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.cardTitle,
                 )
                 Text(
                     text = buildString {
@@ -166,7 +169,7 @@ fun TrendLineChart(
                     label,
                     axisStyle.copy(
                         fontWeight = if (isToday) FontWeight.Bold else FontWeight.Medium,
-                        color = if (isToday) accentColor else labelColor,
+                        color = if (isToday) todayColor else labelColor,
                     ),
                 )
                 drawText(measured, topLeft = Offset(kotlin.math.round(cx - measured.size.width / 2f), chartHeight + 7.dp.toPx()))

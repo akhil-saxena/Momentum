@@ -1,5 +1,19 @@
 package com.momentum.app.ui.screens.today
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.shape.RoundedCornerShape
+import com.momentum.app.ui.screens.habits.HabitCount
+import com.momentum.app.ui.screens.habits.HabitLine
+import com.momentum.app.ui.components.MomentumChip
+import com.momentum.app.ui.components.PixelCelebration
+import com.momentum.app.ui.components.stripeAlpha
+import com.momentum.app.ui.components.stripes
+import com.momentum.app.ui.theme.parseHexColor
+import com.momentum.app.ui.theme.asInk
+import com.momentum.app.ui.theme.onAccentFill
+import com.momentum.app.ui.theme.accentFill
+import com.momentum.app.ui.theme.AppLook
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.ui.input.pointer.pointerInput
@@ -151,6 +165,7 @@ fun TodayScreen(
     onNavigateToGoal: (String) -> Unit = {},
     onNavigateToHabit: (String) -> Unit = {},
     onNavigateToJournal: (String) -> Unit = {},
+    onNavigateToSettings: () -> Unit = {},
     openNewTask: Boolean = false,
     onNewTaskConsumed: () -> Unit = {},
     viewModel: TodayViewModel = hiltViewModel(),
@@ -163,6 +178,7 @@ fun TodayScreen(
     val journalEntry by viewModel.journalEntry.collectAsState()
     val activeGoals by viewModel.activeGoals.collectAsState()
     val loaded by viewModel.loaded.collectAsState()
+    val dayColors by viewModel.dayColors.collectAsState()
 
     // Saveable so the filters survive leaving the tab.
     var showTasks by rememberSaveable { mutableStateOf(true) }
@@ -253,7 +269,27 @@ fun TodayScreen(
     }
 
     val layout = LocalWindowLayout.current
+    val goToToday = {
+        viewModel.selectDate(today)
+        scope.launch { weekPager.animateScrollToPage(WEEKS_EACH_WAY) }
+        Unit
+    }
+    val progressText = when {
+        !loaded -> " "
+        total == 0 -> "Nothing planned"
+        done >= total -> "All $total done"
+        else -> "$done of $total done"
+    }
     val sceneHeader: @Composable () -> Unit = {
+        if (AppLook.classic) {
+            ClassicHeader(
+                date = selectedDate,
+                line = progressText,
+                finished = total > 0 && done >= total,
+                onToday = goToToday.takeIf { !isToday },
+                onSettings = onNavigateToSettings,
+            )
+        } else {
             val timeOfDay = DesignPreview.sceneTime ?: currentTimeOfDay
             SceneHeader(
                 timeOfDay = timeOfDay,
@@ -264,6 +300,7 @@ fun TodayScreen(
                     prefs.edit().putBoolean(HEADER_FOLDED, it).apply()
                 },
             )
+        }
     }
 
     Scaffold(
@@ -280,6 +317,7 @@ fun TodayScreen(
                 today = today,
                 selectedDate = selectedDate,
                 onSelect = { Haptics.tick(); Sfx.play(SoundEvent.DAY_SELECT); viewModel.selectDate(it) },
+                dayColors = dayColors,
             )
         }
         // A sideways swipe on the day's list moves to the day before or after, and the week
@@ -308,8 +346,15 @@ fun TodayScreen(
         }
         // The chosen day: its title and filters, then everything planned for it.
         val dayPlan: @Composable ColumnScope.() -> Unit = {
+            if (AppLook.classic) {
+                ClassicFilters(
+                    tasks = tasks.size.takeIf { loaded }, habits = habits.size.takeIf { loaded }, goals = goals.size.takeIf { loaded },
+                    showTasks = showTasks, showHabits = showHabits, showGoals = showGoals,
+                    onShow = { t, h, g -> showTasks = t; showHabits = h; showGoals = g },
+                )
+            }
             // The day on the left, how far along it is on the right, on one line.
-            Row(
+            if (!AppLook.classic) Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(start = Spacing.screen, end = Spacing.screen, top = Spacing.lg, bottom = Spacing.sm)
@@ -327,20 +372,12 @@ fun TodayScreen(
                 if (!isToday) {
                     MomentumTextButton(
                         text = "Today",
-                        onClick = {
-                            viewModel.selectDate(today)
-                            scope.launch { weekPager.animateScrollToPage(WEEKS_EACH_WAY) }
-                        },
+                        onClick = goToToday,
                     )
                     Spacer(Modifier.width(Spacing.xs))
                 }
                 Text(
-                    text = when {
-                        !loaded -> " "
-                        total == 0 -> "Nothing planned"
-                        done >= total -> "All $total done"
-                        else -> "$done of $total done"
-                    },
+                    text = progressText,
                     style = MaterialTheme.typography.labelLarge,
                     color = if (total > 0 && done >= total) MaterialTheme.colorScheme.primary
                         else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -348,7 +385,7 @@ fun TodayScreen(
                 )
             }
             // What the day's list is showing. Each says what it is and how many there are.
-            Row(
+            if (!AppLook.classic) Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(start = Spacing.screen, end = Spacing.screen, bottom = Spacing.md),
@@ -400,9 +437,9 @@ fun TodayScreen(
                     // fades at the top once there is something to fade into.
                     modifier = Modifier.fillMaxSize()
                         .then(daySwipe)
-                        .fadingEdges(topFade = if (listState.canScrollBackward) 16.dp else 0.dp),
+                        .fadingEdges(listState),
                     contentPadding = PaddingValues(
-                        start = Spacing.screen, end = Spacing.screen, top = Spacing.xs, bottom = Spacing.lg,
+                        start = Spacing.screen, end = Spacing.screen, top = Spacing.xs, bottom = Ui.listBottom,
                     ),
                     verticalArrangement = Arrangement.spacedBy(Spacing.cardGap),
                 ) {
@@ -453,6 +490,11 @@ fun TodayScreen(
                             modifier = Modifier.staggeredFadeIn(index).animateItem(),
                         )
                     }
+                    // The classic look heads each kind of thing when it is showing them all.
+                    val headed = AppLook.classic && showTasks && showHabits && showGoals
+                    if (headed && visibleHabits.isNotEmpty() && visibleTasks.isNotEmpty()) {
+                        item(key = "habits_title") { ListTitle("Habits", Modifier.animateItem()) }
+                    }
                     itemsIndexed(visibleHabits, key = { _, it -> "habit_${it.habit.id}" }) { index, item ->
                         HabitTodayRow(
                             item = item,
@@ -464,6 +506,9 @@ fun TodayScreen(
                             onLongClick = { Haptics.pickup(); longPressedHabit = item },
                             modifier = Modifier.staggeredFadeIn(visibleTasks.size + index).animateItem(),
                         )
+                    }
+                    if (headed && visibleGoals.isNotEmpty() && visibleTasks.size + visibleHabits.size > 0) {
+                        item(key = "goals_title") { ListTitle("Goals", Modifier.animateItem()) }
                     }
                     itemsIndexed(visibleGoals, key = { _, it -> "goal_${it.project.id}" }) { index, item ->
                         GoalTodayRow(
@@ -506,10 +551,16 @@ fun TodayScreen(
         } else {
             Column(modifier = Modifier.fillMaxSize().padding(padding)) {
                 // Vertical rhythm of the home screen: header, 16, week row, 24, section title, 12, list.
-                Spacer(Modifier.height(Spacing.lg))
+                Spacer(Modifier.height(if (AppLook.classic) Spacing.sm else Spacing.lg))
                 weekRow()
                 dayPlan()
             }
+        }
+        // With no scene to light up, the classic look marks a finished day over the page.
+        if (AppLook.classic) {
+            var party by remember { mutableStateOf(false) }
+            LaunchedEffect(celebrate) { if (celebrate > 0) party = true }
+            PixelCelebration(visible = party, onFinish = { party = false })
         }
     }
 
@@ -633,9 +684,7 @@ fun TodayScreen(
     }
 }
 
-private fun parseColor(hex: String?): Color? = try {
-    hex?.let { Color(android.graphics.Color.parseColor(it)) }
-} catch (_: Exception) { null }
+private fun parseColor(hex: String?): Color? = parseHexColor(hex)
 
 /** Number of weeks the date row can page back and forward from the current week. */
 private const val WEEKS_EACH_WAY = 52
@@ -651,6 +700,7 @@ private fun WeekRow(
     today: String,
     selectedDate: String,
     onSelect: (String) -> Unit,
+    dayColors: Map<String, List<String>> = emptyMap(),
 ) {
     val weekStart = LocalWeekStart.current
     val firstDayOfThisWeek = remember(today, weekStart) {
@@ -666,7 +716,14 @@ private fun WeekRow(
             for (offset in 0..6) {
                 val day = start.plusDays(offset.toLong())
                 val date = day.toString()
-                DayChip(
+                if (AppLook.classic) ClassicDay(
+                    day = day,
+                    colors = dayColors[date].orEmpty().mapNotNull(::parseHexColor),
+                    selected = date == selectedDate,
+                    isToday = date == today,
+                    onClick = { onSelect(date) },
+                    modifier = Modifier.weight(1f),
+                ) else DayChip(
                     day = day,
                     selected = date == selectedDate,
                     isToday = date == today,
@@ -688,7 +745,7 @@ private fun DayChip(
 ) {
     val container by animateColorAsState(
         when {
-            selected -> MaterialTheme.colorScheme.primary
+            selected -> MaterialTheme.colorScheme.accentFill
             isToday -> MaterialTheme.colorScheme.primaryContainer
             else -> MaterialTheme.colorScheme.surface
         },
@@ -696,7 +753,7 @@ private fun DayChip(
     )
     val content by animateColorAsState(
         when {
-            selected -> MaterialTheme.colorScheme.onPrimary
+            selected -> MaterialTheme.colorScheme.onAccentFill
             isToday -> MaterialTheme.colorScheme.onPrimaryContainer
             else -> MaterialTheme.colorScheme.onSurface
         },
@@ -802,14 +859,20 @@ private fun HabitTodayRow(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = Spacing.lg, top = Spacing.md, bottom = Spacing.md, end = Spacing.sm),
+                .then(
+                    if (AppLook.classic) Modifier.padding(start = Spacing.lg, top = Spacing.sm, bottom = Spacing.sm, end = 7.dp)
+                    else Modifier.padding(start = Spacing.lg, top = Spacing.md, bottom = Spacing.md, end = 9.dp)
+                ),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            IconBadge(
-                icon = AppIcons.resolve(item.habit.icon),
-                color = if (item.done) item.color.copy(alpha = 0.5f) else item.color,
-            )
-            Spacer(Modifier.width(Spacing.md))
+            val classic = AppLook.classic
+            if (!classic) {
+                IconBadge(
+                    icon = AppIcons.resolve(item.habit.icon),
+                    color = if (item.done) item.color.copy(alpha = 0.5f) else item.color,
+                )
+                Spacer(Modifier.width(Spacing.md))
+            }
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = item.habit.name,
@@ -819,7 +882,8 @@ private fun HabitTodayRow(
                     overflow = TextOverflow.Ellipsis,
                 )
                 Spacer(Modifier.height(2.dp))
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                if (classic) HabitLine(item)
+                else Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                     Text(
                         text = if (item.habit.targetCount > 1) item.statusText() else "Habit",
                         style = MaterialTheme.typography.bodySmall,
@@ -828,7 +892,8 @@ private fun HabitTodayRow(
                     StreakLabel(item.stats.currentStreak)
                 }
             }
-            HabitCheck(item = item, onStep = onStep, size = 52.dp, enabled = enabled, onSetCount = onSetCount)
+            HabitCount(item)
+            HabitCheck(item = item, onStep = onStep, enabled = enabled, onSetCount = onSetCount)
         }
     }
 }
@@ -867,7 +932,7 @@ private fun GoalTodayRow(
                 .padding(start = Spacing.lg, top = Spacing.md, bottom = Spacing.md, end = Spacing.md),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            IconBadge(icon = AppIcons.resolve(project.icon), color = color)
+            IconBadge(icon = AppIcons.resolve(project.icon), color = color, size = if (AppLook.classic) 36.dp else 42.dp)
             Spacer(Modifier.width(Spacing.md))
             Column(modifier = Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -878,7 +943,7 @@ private fun GoalTodayRow(
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false),
                     )
-                    if (item.streak > 0) {
+                    if (item.streak > 0 && !AppLook.classic) {
                         Spacer(Modifier.width(Spacing.sm))
                         Row(
                             modifier = Modifier
@@ -897,7 +962,7 @@ private fun GoalTodayRow(
                 }
                 Spacer(Modifier.height(2.dp))
                 Text(
-                    text = subtitle,
+                    text = if (AppLook.classic && item.streak > 0) "$subtitle, ${item.streak} day streak" else subtitle,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -920,15 +985,16 @@ private fun GoalTodayRow(
                     icon = AppIcons.resolve(if (done) "check" else "plus"),
                     onClick = onLog,
                     contentDescription = "Log progress for ${project.name}",
-                    size = 40.dp,
+                    size = if (AppLook.classic) 32.dp else 40.dp,
                     filled = true,
-                    containerColor = color,
+                    containerColor = if (AppLook.classic) color.copy(alpha = 0.24f) else color,
+                    tint = if (AppLook.classic) color.asInk else MaterialTheme.colorScheme.onPrimary,
                 )
             } else if (done) {
                 Icon(
                     AppIcons.resolve("check-circle"),
                     contentDescription = "Today's target met",
-                    tint = color,
+                    tint = color.asInk,
                     modifier = Modifier.padding(end = Spacing.sm).size(IconSize.lg),
                 )
             }
@@ -1036,3 +1102,144 @@ private fun SceneHeader(
 }
 
 private const val HEADER_FOLDED = "header_folded"
+
+/**
+ * The classic look's header: the day itself as the page's title, how far along it is, and the
+ * gear in the corner.
+ *
+ * @param onToday Given when another day is open: goes back to today.
+ */
+@Composable
+private fun ClassicHeader(date: String, line: String, finished: Boolean, onToday: (() -> Unit)?, onSettings: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .windowInsetsPadding(WindowInsets.statusBars)
+            .padding(start = Spacing.screen, end = Spacing.screen - 11.dp, top = Spacing.xl, bottom = Spacing.sm)
+            // Room for the Today button whether or not it is there, so nothing moves with it.
+            .heightIn(min = 48.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            val title = remember(date) { LocalDate.parse(date).format(DateTimeFormatter.ofPattern("EEEE, d MMMM")) }
+            // The longest day and month still go on one line: the type gives way, not the date.
+            val full = MaterialTheme.typography.headlineLarge.fontSize
+            var fitted by remember(title, onToday == null, full) { mutableStateOf(full) }
+            Text(
+                text = title,
+                style = MaterialTheme.typography.headlineLarge,
+                fontSize = fitted,
+                maxLines = 1,
+                softWrap = false,
+                onTextLayout = { if (it.hasVisualOverflow && fitted > 15.sp) fitted *= 0.94f },
+            )
+            Text(
+                text = line,
+                style = MaterialTheme.typography.bodySmall,
+                color = if (finished) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        if (onToday != null) MomentumTextButton(text = "Today", onClick = onToday)
+        MomentumCircleButton(icon = AppIcons.resolve("settings"), onClick = onSettings, contentDescription = "Settings")
+    }
+}
+
+/** A day of the week row in the classic look: a square striped with the goals worked on that day. */
+@Composable
+private fun ClassicDay(
+    day: LocalDate,
+    colors: List<Color>,
+    selected: Boolean,
+    isToday: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+    val shape = RoundedCornerShape(10.dp)
+    Column(
+        modifier = modifier
+            .bounceOnClick(0.94f)
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                onClick = onClick,
+            )
+            .semantics(mergeDescendants = true) {
+                this.selected = selected
+                role = Role.Tab
+                contentDescription = day.format(DateTimeFormatter.ofPattern("EEEE d MMMM")) + if (isToday) ", today" else ""
+            },
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(
+            text = day.dayOfWeek.getDisplayName(TextStyle.NARROW, Locale.getDefault()),
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = if (isToday) FontWeight.Bold else FontWeight.Medium,
+            color = if (isToday) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.height(5.dp))
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(44.dp)
+                .clip(shape)
+                .background(MaterialTheme.colorScheme.surface)
+                .stripes(colors.map { it.copy(alpha = stripeAlpha(dark, full = false)) })
+                .border(
+                    if (selected) 2.dp else 1.dp,
+                    when {
+                        selected -> MaterialTheme.colorScheme.accentFill
+                        colors.isEmpty() -> MaterialTheme.colorScheme.outlineVariant
+                        else -> Color.Transparent
+                    },
+                    shape,
+                ),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = day.dayOfMonth.toString(),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = if (isToday || selected) FontWeight.Bold else FontWeight.Normal,
+            )
+        }
+    }
+}
+
+/** All, or only one kind of thing. Tapping the kind already on its own brings the rest back. */
+@Composable
+private fun ClassicFilters(
+    tasks: Int?, habits: Int?, goals: Int?,
+    showTasks: Boolean, showHabits: Boolean, showGoals: Boolean,
+    onShow: (tasks: Boolean, habits: Boolean, goals: Boolean) -> Unit,
+) {
+    val all = showTasks && showHabits && showGoals
+    val alone = listOf(showTasks, showHabits, showGoals).count { it } == 1
+    @Composable
+    fun kind(label: String, count: Int?, on: Boolean, t: Boolean, h: Boolean, g: Boolean) = MomentumChip(
+        selected = !all && on,
+        onClick = { if (alone && on) onShow(true, true, true) else onShow(t, h, g) },
+        label = if (count != null) "$label $count" else label,
+    )
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState())
+            .padding(start = Spacing.screen, end = Spacing.screen, top = Spacing.md, bottom = Spacing.md),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+    ) {
+        MomentumChip(selected = all, onClick = { onShow(true, true, true) }, label = "All")
+        kind("Tasks", tasks, showTasks, t = true, h = false, g = false)
+        kind("Habits", habits, showHabits, t = false, h = true, g = false)
+        kind("Goals", goals, showGoals, t = false, h = false, g = true)
+    }
+}
+
+/** The small heading over each part of the day's list in the classic look. */
+@Composable
+private fun ListTitle(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.headlineSmall,
+        modifier = modifier.padding(top = Spacing.md, bottom = 2.dp),
+    )
+}

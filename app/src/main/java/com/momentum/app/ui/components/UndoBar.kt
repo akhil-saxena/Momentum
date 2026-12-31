@@ -1,5 +1,6 @@
 package com.momentum.app.ui.components
 
+import com.momentum.app.ui.theme.AppLook
 import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -80,10 +81,12 @@ fun UndoBarHost(modifier: Modifier = Modifier) {
         androidx.compose.material3.Snackbar(
             snackbarData = data,
             modifier = Modifier.padding(horizontal = Spacing.sm),
-            shape = androidx.compose.foundation.shape.RoundedCornerShape(22.dp),
+            shape = androidx.compose.foundation.shape.RoundedCornerShape(if (AppLook.classic) 12.dp else 22.dp),
             containerColor = androidx.compose.material3.MaterialTheme.colorScheme.inverseSurface,
             contentColor = androidx.compose.material3.MaterialTheme.colorScheme.inverseOnSurface,
-            actionColor = androidx.compose.material3.MaterialTheme.colorScheme.primaryContainer,
+            actionColor = androidx.compose.material3.MaterialTheme.colorScheme.run {
+                if (AppLook.classic) inversePrimary else primaryContainer
+            },
         )
     }
 }

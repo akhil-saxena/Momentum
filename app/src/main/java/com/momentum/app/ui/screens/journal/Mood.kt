@@ -1,5 +1,7 @@
 package com.momentum.app.ui.screens.journal
 
+import com.momentum.app.ui.theme.AppLook
+import com.momentum.app.ui.theme.asInk
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.clickable
@@ -43,13 +45,14 @@ import com.momentum.app.ui.theme.Spacing
 import com.momentum.app.ui.theme.Ui
 
 /** How a day felt, as the journal offers it: five steps from rough to great. */
-enum class Mood(val value: Int, val label: String, val iconName: String, val color: Color) {
-    ROUGH(1, "Rough", "mood-1", Color(0xFFD9644A)),
-    LOW(2, "Low", "mood-2", Color(0xFFE99A2B)),
-    OKAY(3, "Okay", "mood-3", Color(0xFF8A9AA6)),
-    GOOD(4, "Good", "mood-4", Color(0xFF3FA066)),
-    GREAT(5, "Great", "mood-5", Color(0xFF3D8FD9));
+enum class Mood(val value: Int, val label: String, val iconName: String, private val hue: () -> Color) {
+    ROUGH(1, "Rough", "mood-1", { Hue.Coral }),
+    LOW(2, "Low", "mood-2", { Hue.Sun }),
+    OKAY(3, "Okay", "mood-3", { Hue.Slate }),
+    GOOD(4, "Good", "mood-4", { Hue.Leaf }),
+    GREAT(5, "Great", "mood-5", { Hue.Sky });
 
+    val color: Color get() = hue()
     val icon: ImageVector get() = AppIcons.resolve(iconName)
 
     companion object {
@@ -67,7 +70,7 @@ fun MoodPicker(selected: Mood?, onSelect: (Mood?) -> Unit, modifier: Modifier = 
         Mood.entries.forEach { mood ->
             val on = mood == selected
             val container by animateColorAsState(
-                if (on) mood.color.copy(alpha = 0.18f) else MaterialTheme.colorScheme.surfaceContainerHighest,
+                if (on) mood.color.copy(alpha = if (AppLook.classic) 0.28f else 0.18f) else MaterialTheme.colorScheme.surfaceContainerHighest,
                 label = "moodContainer",
             )
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -79,7 +82,7 @@ fun MoodPicker(selected: Mood?, onSelect: (Mood?) -> Unit, modifier: Modifier = 
                         .semantics { this.selected = on; role = Role.RadioButton; contentDescription = mood.label },
                     shape = Ui.round,
                     color = container,
-                    contentColor = if (on) mood.color else MaterialTheme.colorScheme.onSurfaceVariant,
+                    contentColor = if (on) mood.color.asInk else MaterialTheme.colorScheme.onSurfaceVariant,
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(mood.icon, contentDescription = null, modifier = Modifier.size(28.dp))

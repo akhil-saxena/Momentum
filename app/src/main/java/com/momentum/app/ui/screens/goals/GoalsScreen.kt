@@ -1,5 +1,9 @@
 package com.momentum.app.ui.screens.goals
 
+import androidx.compose.foundation.background
+import com.momentum.app.ui.components.MomentumCircleButton
+import com.momentum.app.ui.theme.AppLook
+import com.momentum.app.ui.theme.parseHexColor
 import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.zIndex
@@ -92,6 +96,7 @@ private val goalTemplates = listOf(
 fun GoalsScreen(
     onNavigateToGoal: (String) -> Unit = {},
     onNavigateToNewGoal: (String) -> Unit = {},
+    onNavigateToSettings: () -> Unit = {},
     viewModel: GoalsViewModel = hiltViewModel(),
 ) {
     val context = LocalContext.current
@@ -133,10 +138,19 @@ fun GoalsScreen(
             Column {
                 MomentumLargeTopBar(
                     title = "Goals",
-                    subtitle = when (allProjects.size) {
+                    // The classic look says something more useful in a line of its own, below.
+                    subtitle = if (AppLook.classic && allProjects.isNotEmpty()) null else when (allProjects.size) {
                         0 -> "Nothing in progress"
                         1 -> "1 goal in progress"
                         else -> "${allProjects.size} goals in progress"
+                    },
+                    actions = {
+                        // As in the first version, the gear sits at the top of the page.
+                        if (AppLook.classic) MomentumCircleButton(
+                            icon = AppIcons.resolve("settings"),
+                            onClick = onNavigateToSettings,
+                            contentDescription = "Settings",
+                        )
                     },
                 )
             }
@@ -161,13 +175,30 @@ fun GoalsScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .fadingEdges()
+                .fadingEdges(gridState)
                 .reorderable(reorder),
-            contentPadding = PaddingValues(top = Spacing.sm, bottom = Spacing.lg),
-            verticalItemSpacing = Spacing.md,
+            contentPadding = PaddingValues(top = Spacing.sm, bottom = Ui.listBottom),
+            verticalItemSpacing = if (AppLook.classic) 10.dp else Spacing.md,
             // Cards pad themselves at the screen edge, so pull the two columns back together.
             horizontalArrangement = Arrangement.spacedBy(Spacing.md - Spacing.screen * 2),
         ) {
+                        val line = if (AppLook.classic) goalsLine(allProjects) else null
+                        if (line != null) {
+                            item(key = "line", span = StaggeredGridItemSpan.FullLine) {
+                                Text(
+                                    text = line,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    fontStyle = androidx.compose.ui.text.font.FontStyle.Italic,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier
+                                        .padding(horizontal = Spacing.screen)
+                                        .fillMaxWidth()
+                                        .background(MaterialTheme.colorScheme.surfaceContainerHighest, Ui.field)
+                                        .padding(horizontal = Spacing.lg, vertical = Spacing.md),
+                                )
+                            }
+                        }
+
                         // Tag filter
                         if (tags.isNotEmpty()) {
                             item(span = StaggeredGridItemSpan.FullLine) {
@@ -394,11 +425,7 @@ private fun ArchivedGoalCard(
     onDelete: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val projectColor = try {
-        Color(android.graphics.Color.parseColor(project.color))
-    } catch (_: Exception) {
-        MaterialTheme.colorScheme.primary
-    }
+    val projectColor = parseHexColor(project.color) ?: MaterialTheme.colorScheme.primary
 
     MomentumCard(modifier = modifier) {
         Row(

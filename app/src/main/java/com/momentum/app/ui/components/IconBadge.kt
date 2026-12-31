@@ -1,5 +1,7 @@
 package com.momentum.app.ui.components
 
+import com.momentum.app.ui.theme.asInk
+import com.momentum.app.ui.theme.AppLook
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -32,24 +34,44 @@ fun IconBadge(
     modifier: Modifier = Modifier,
     size: Dp = 42.dp,
     contentDescription: String? = null,
+    /**
+     * For lists of things to do or set, where the mark names no goal: the classic look draws
+     * these as a bare grey line icon, with no circle.
+     */
+    quiet: Boolean = false,
 ) {
+    if (quiet && AppLook.classic) {
+        Box(modifier = modifier.size(size * 0.7f), contentAlignment = Alignment.Center) {
+            Icon(
+                imageVector = icon,
+                contentDescription = contentDescription,
+                // Red still means what it says; every other colour gives way to grey.
+                tint = if (color == MaterialTheme.colorScheme.error) color else MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(22.dp),
+            )
+        }
+        return
+    }
     // Tints need more strength on dark surfaces to stay visible.
     val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
     Box(
         modifier = modifier
             .size(size)
             .background(
-                color.copy(alpha = if (dark) 0.24f else 0.15f),
+                color.copy(alpha = color.alpha * when {
+                    AppLook.classic -> if (dark) 0.20f else 0.22f
+                    else -> if (dark) 0.24f else 0.15f
+                }),
                 // Keep the same corner proportion at any size.
-                if (size > 56.dp) RoundedCornerShape(size * 0.3f) else Ui.badge,
+                if (size > 56.dp && !AppLook.classic) RoundedCornerShape(size * 0.3f) else Ui.badge,
             ),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
             imageVector = icon,
             contentDescription = contentDescription,
-            tint = color,
-            modifier = Modifier.size(size * 0.52f),
+            tint = color.asInk,
+            modifier = Modifier.size(size * if (AppLook.classic) 0.48f else 0.52f),
         )
     }
 }

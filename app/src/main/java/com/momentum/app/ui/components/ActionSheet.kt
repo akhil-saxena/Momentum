@@ -77,7 +77,7 @@ fun ActionSheet(
                         .padding(vertical = Spacing.sm),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    IconBadge(icon = action.icon, color = tint, size = 40.dp)
+                    IconBadge(icon = action.icon, color = tint, size = 40.dp, quiet = true)
                     Spacer(Modifier.width(Spacing.md))
                     Text(
                         text = action.label,

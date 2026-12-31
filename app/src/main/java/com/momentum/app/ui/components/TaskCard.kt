@@ -1,5 +1,12 @@
 package com.momentum.app.ui.components
 
+import com.momentum.app.ui.theme.ComponentSize
+import com.momentum.app.ui.theme.parseHexColor
+import com.momentum.app.ui.theme.asInk
+import com.momentum.app.ui.theme.checkRing
+import com.momentum.app.ui.theme.onAccentFill
+import com.momentum.app.ui.theme.accentFill
+import com.momentum.app.ui.theme.AppLook
 import com.momentum.app.ui.animation.SparkleBurst
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
@@ -23,9 +30,6 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Repeat
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -113,6 +117,7 @@ fun TaskCard(
     }
 
     val shape = Ui.card
+    val rowPadding = if (AppLook.classic) 6.dp else Spacing.sm
     Surface(
         modifier = modifier
             .fillMaxWidth()
@@ -127,15 +132,17 @@ fun TaskCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .combinedClickable(onClick = onClick, onLongClick = onLongPress)
-                .padding(start = Spacing.lg, top = Spacing.sm, bottom = Spacing.sm, end = Spacing.xs),
+                .padding(start = Spacing.lg, top = rowPadding, bottom = rowPadding, end = Spacing.xs),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             // Leading mark in the goal's color, or the task color when unlinked
-            val markColor = (try {
-                task.goalColor?.let { Color(android.graphics.Color.parseColor(it)) }
-            } catch (_: Exception) { null } ?: Hue.Tasks).let { if (task.isCompleted) it.copy(alpha = 0.5f) else it }
-            IconBadge(icon = AppIcons.resolve("check-square"), color = markColor)
-            Spacer(Modifier.width(Spacing.md))
+            val markColor = (parseHexColor(task.goalColor) ?: Hue.Tasks).let { if (task.isCompleted) it.copy(alpha = 0.5f) else it }
+            // The classic look has no mark: its goal is named under the title instead.
+            val classic = AppLook.classic
+            if (!classic) {
+                IconBadge(icon = AppIcons.resolve("check-square"), color = markColor)
+                Spacer(Modifier.width(Spacing.md))
+            }
             // Content area
             Column(
                 modifier = Modifier
@@ -173,9 +180,10 @@ fun TaskCard(
                     overflow = TextOverflow.Ellipsis,
                 )
                 val hasSubtitle = !task.dueDate.isNullOrBlank() || task.dueTime != null ||
-                    (task.recurring != null && task.recurring != "none") || task.important || task.checklistTotal > 0
+                    (task.recurring != null && task.recurring != "none") || task.important || task.checklistTotal > 0 ||
+                    (classic && task.goalName != null)
                 if (hasSubtitle) {
-                    Spacer(Modifier.height(Spacing.xs))
+                    Spacer(Modifier.height(if (classic) 2.dp else Spacing.xs))
                     val muted = MaterialTheme.colorScheme.onSurfaceVariant
                     val formattedTime = task.dueTime?.let { formatClockTime(it) }
                     val displayDate = listOfNotNull(task.dueDate?.takeIf { it.isNotBlank() }, formattedTime)
@@ -187,7 +195,7 @@ fun TaskCard(
                             IconLabel(
                                 icon = AppIcons.resolve("important"),
                                 text = displayDate,
-                                tint = Hue.Berry.copy(alpha = if (task.isCompleted) 0.5f else 1f),
+                                tint = Hue.Berry.asInk.copy(alpha = if (task.isCompleted) 0.5f else 1f),
                                 textColor = dateColor,
                                 iconDescription = "Important",
                                 iconInset = 2.dp,
@@ -208,9 +216,15 @@ fun TaskCard(
                         }
                         if (task.recurring != null && task.recurring != "none") {
                             IconLabel(
-                                icon = Icons.Rounded.Repeat,
+                                icon = AppIcons.resolve("repeat"),
                                 text = task.recurring.replaceFirstChar { it.uppercase() },
                                 modifier = Modifier.alignByBaseline(),
+                            )
+                        }
+                        if (classic && task.goalName != null) {
+                            GoalDot(
+                                text = task.goalName, color = markColor,
+                                modifier = Modifier.weight(1f, fill = false),
                             )
                         }
                     }
@@ -218,7 +232,7 @@ fun TaskCard(
             }
 
             // The goal this task belongs to, as a pill in the goal's color
-            task.goalName?.let { name ->
+            task.goalName?.takeUnless { classic }?.let { name ->
                 Spacer(Modifier.width(Spacing.sm))
                 TagPill(text = name, color = markColor)
             }
@@ -234,12 +248,12 @@ fun TaskCard(
                     )
                     .semantics { contentDescription = "Done: ${task.title}" }
                     .padding(Spacing.md)
-                    .size(28.dp),
+                    .size(ComponentSize.check),
                 contentAlignment = Alignment.Center,
             ) {
                 SparkleBurst(
                     active = task.isCompleted,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = MaterialTheme.colorScheme.accentFill,
                     modifier = Modifier.fillMaxSize(),
                 )
                 if (task.isCompleted) {
@@ -247,13 +261,13 @@ fun TaskCard(
                         modifier = Modifier
                             .fillMaxSize()
                             .clip(Ui.check)
-                            .background(MaterialTheme.colorScheme.primary),
+                            .background(MaterialTheme.colorScheme.accentFill),
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(
-                            Icons.Rounded.Check,
+                            AppIcons.resolve("check"),
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onPrimary,
+                            tint = MaterialTheme.colorScheme.onAccentFill,
                             modifier = Modifier
                                 .size(16.dp)
                                 .graphicsLayer {
@@ -266,7 +280,7 @@ fun TaskCard(
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
-                            .border(2.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.55f), Ui.check),
+                            .border(2.dp, MaterialTheme.colorScheme.checkRing, Ui.check),
                     )
                 }
             }

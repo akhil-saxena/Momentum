@@ -32,6 +32,7 @@ import kotlinx.coroutines.launch
  * @param onSubmit called with the validated (amount, note) when the user confirms
  * @param unit the goal's measurement unit for labeling
  * @param accentColor the goal's theme color used for the submit button
+ * @param showGoal names the goal under the title, for when its page is not behind the sheet
  * @param prefilledAmount optional pre-filled amount (e.g. from a stopped timer)
  */
 @Composable
@@ -46,6 +47,7 @@ fun SmartLogModal(
     accentColor: Color,
     prefilledAmount: Double? = null,
     maxAllowable: Double? = null,
+    showGoal: Boolean = false,
 ) {
     MomentumBottomSheet(visible = visible, onDismiss = onDismiss) {
         var amountText by remember(prefilledAmount) {
@@ -76,10 +78,17 @@ fun SmartLogModal(
                 .padding(start = Spacing.sheet, end = Spacing.sheet, top = Spacing.xs, bottom = Spacing.sheet),
             verticalArrangement = Arrangement.spacedBy(Spacing.field),
         ) {
-            Text(
-                text = "Log progress",
-                style = MaterialTheme.typography.headlineSmall,
-            )
+            Column {
+                Text(
+                    text = "Log progress",
+                    style = MaterialTheme.typography.headlineSmall,
+                )
+                if (showGoal) Text(
+                    text = projectName,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
 
             MomentumTextField(
                 value = amountText,

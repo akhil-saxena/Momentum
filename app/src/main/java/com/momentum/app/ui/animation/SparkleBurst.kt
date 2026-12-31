@@ -1,5 +1,6 @@
 package com.momentum.app.ui.animation
 
+import com.momentum.app.ui.theme.Hue
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -34,7 +35,7 @@ fun SparkleBurst(
     active: Boolean,
     color: Color,
     modifier: Modifier = Modifier,
-    accent: Color = Color(0xFFE99A2B),
+    accent: Color = Hue.Sun,
 ) {
     val context = LocalContext.current
     val reduced = remember { MomentumMotion.isReducedMotion(context) }

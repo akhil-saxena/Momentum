@@ -1,5 +1,8 @@
 package com.momentum.app.ui.components
 
+import com.momentum.app.ui.theme.content
+import com.momentum.app.ui.theme.accentFill
+import com.momentum.app.ui.theme.AppLook
 import com.momentum.app.ui.sound.SoundEvent
 import com.momentum.app.ui.sound.Sfx
 import androidx.compose.foundation.layout.Box
@@ -35,21 +38,33 @@ fun MomentumCircleButton(
     modifier: Modifier = Modifier,
     size: Dp = 44.dp,
     filled: Boolean = false,
-    containerColor: Color = MaterialTheme.colorScheme.primary,
-    tint: Color = if (filled) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+    containerColor: Color = MaterialTheme.colorScheme.accentFill,
+    tint: Color = when {
+        filled -> containerColor.content
+        AppLook.classic && size >= 44.dp -> MaterialTheme.colorScheme.onSurfaceVariant
+        else -> MaterialTheme.colorScheme.onSurface
+    },
 ) {
     val context = LocalContext.current
+    // The classic look has no rings: header icons stand bare, and one inside the page sits on
+    // a soft disc so it still reads as a button.
+    val bare = AppLook.classic && !filled
     Surface(
         onClick = { Sfx.play(SoundEvent.TAP); onClick() },
         modifier = modifier.size(size).bounceOnClick(0.9f)
             .raised(Ui.round, if (size < 44.dp) 2.dp else 4.dp),
         shape = Ui.round,
-        color = if (filled) containerColor else MaterialTheme.colorScheme.surface,
+        color = when {
+            filled -> containerColor
+            bare && size >= 44.dp -> Color.Transparent
+            bare -> MaterialTheme.colorScheme.surfaceContainerHighest
+            else -> MaterialTheme.colorScheme.surface
+        },
         contentColor = tint,
-        border = if (filled) null else pillBorder(),
+        border = if (filled || bare) null else pillBorder(),
     ) {
         Box(contentAlignment = Alignment.Center) {
-            Icon(icon, contentDescription = contentDescription, modifier = Modifier.size(IconSize.md))
+            Icon(icon, contentDescription = contentDescription, modifier = Modifier.size(if (bare && size >= 44.dp) 22.dp else IconSize.md))
         }
     }
 }

@@ -47,8 +47,9 @@ object JournalLock {
     }
 
     /**
-     * Confirms the owner on Android 8, which has no system prompt to call directly: the
-     * activity shows the screen-lock confirmation and reports back. Set by the activity.
+     * Confirms the owner on Android 8 and 9: the activity shows the screen-lock confirmation
+     * and reports back. Android 8 has no system prompt, and the one in Android 9 cannot fall
+     * back to the screen lock. Set by the activity.
      */
     var legacyConfirm: ((title: String, onResult: (Boolean) -> Unit) -> Unit)? = null
 
@@ -68,7 +69,7 @@ object JournalLock {
             onResult(false)
             return
         }
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
             val confirm = legacyConfirm
             if (confirm == null) {
                 onResult(false)

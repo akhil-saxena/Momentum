@@ -222,7 +222,7 @@ class MainActivity : ComponentActivity() {
             credentialResult = null
         }
 
-    /** The journal lock's confirmation on Android 8: the system's own screen-lock check. */
+    /** The journal lock's confirmation on Android 8 and 9: the system's own screen-lock check. */
     private fun confirmWithScreenLock(title: String, onResult: (Boolean) -> Unit) {
         @Suppress("DEPRECATION")
         val intent = getSystemService(android.app.KeyguardManager::class.java)

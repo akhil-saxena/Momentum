@@ -78,6 +78,12 @@ android {
         buildConfig = true
     }
 
+    // Problems that existed when lint was added to CI. New ones fail the build; delete entries
+    // from the file as they are fixed.
+    lint {
+        baseline = file("lint-baseline.xml")
+    }
+
     packaging {
         resources {
             excludes += setOf(

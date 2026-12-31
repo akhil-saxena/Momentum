@@ -387,6 +387,7 @@ fun GoalDetailScreen(
                         GoalProjectionCardInline(
                             projection = goalProjection!!,
                             accentColor = projectColor,
+                            onExplain = { showingExplanation = "Likely finish" },
                         )
                     }
                 }
@@ -536,6 +537,8 @@ fun GoalDetailScreen(
                         "Daily average" -> "What you log on a typical day you log at all."
                         "Progress" -> "How far along you are towards your total target."
                         "Active days" -> "The number of days you logged anything."
+                        "Likely finish" -> "When you would reach your target if you carry on at the pace you have kept since you started, " +
+                            "and how far that is from your deadline.\n\nIt moves each time you log."
                         else -> ""
                     })
                 },
@@ -597,7 +600,7 @@ fun GoalDetailScreen(
 }
 
 @Composable
-private fun GoalProjectionCardInline(projection: GoalProjectionInfo, accentColor: Color) {
+private fun GoalProjectionCardInline(projection: GoalProjectionInfo, accentColor: Color, onExplain: () -> Unit) {
     val tier = when {
         projection.percentDelta <= 0f -> ProjectionTier.GREEN
         projection.percentDelta <= 0.10f -> ProjectionTier.YELLOW
@@ -622,7 +625,7 @@ private fun GoalProjectionCardInline(projection: GoalProjectionInfo, accentColor
 
     MomentumCard {
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().clip(Ui.small).clickable(onClick = onExplain),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(
@@ -641,11 +644,28 @@ private fun GoalProjectionCardInline(projection: GoalProjectionInfo, accentColor
             }
             Spacer(Modifier.width(Spacing.md))
             Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    "Likely finish",
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
-                )
+                // The badge sits by the title, so the dates below have the whole width.
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        "Likely finish",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(20.dp))
+                            .background(chipColor.copy(alpha = 0.14f))
+                            .padding(horizontal = Spacing.sm, vertical = Spacing.xs),
+                    ) {
+                        Text(
+                            chipText,
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = chipColor,
+                        )
+                    }
+                }
                 Spacer(Modifier.height(2.dp))
                 Text(
                     "Around ${projection.projectedDateStr} · deadline ${projection.deadlineDateStr}",
@@ -659,19 +679,13 @@ private fun GoalProjectionCardInline(projection: GoalProjectionInfo, accentColor
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                 )
             }
-            Box(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(20.dp))
-                    .background(chipColor.copy(alpha = 0.14f))
-                    .padding(horizontal = Spacing.sm, vertical = Spacing.xs),
-            ) {
-                Text(
-                    chipText,
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    color = chipColor,
-                )
-            }
+            Spacer(Modifier.width(Spacing.sm))
+            Icon(
+                AppIcons.resolve("info"),
+                contentDescription = "What is likely finish?",
+                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                modifier = Modifier.size(IconSize.md),
+            )
         }
     }
 }

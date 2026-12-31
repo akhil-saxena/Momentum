@@ -76,6 +76,20 @@ Everything you write is stored on your device. Back up to a file or to your own 
 Momentum is built to be quiet: soft colours, gentle sounds and touch feedback you can turn down or off, and a small pixel celebration when you reach a goal.
 ```
 
+## Release notes for 1.4.0 (437/500)
+
+```
+What's new in 1.4.0
+
+• The original look is back: Rose, in white or black with pink. Choose it in Settings, under Theme
+• A new theme menu with previews; both looks can follow your phone's light and dark
+• Logging from a widget opens as a drawer
+• The plus button moves out of the way as you scroll
+• The first card in a list is no longer faded
+• Likely finish dates are easier to read, with an explanation
+• Midnight is replaced by Dark
+```
+
 ## Release notes for 1.3.2 (195/500)
 
 ```
